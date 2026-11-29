@@ -34,7 +34,7 @@ src/
       components/             # UX Twig (+ optional co-located Name.php class VMs)
       storefront/             # Existing page/layout overrides only
     app/administration/
-      src/                    # Strict TypeScript only — minimal core CMS overrides (`sidebar`, `product-listing`, `product-description-reviews`)
+      src/                    # Strict TypeScript only — minimal core CMS overrides (`sidebar`, `product-listing`, `product-description-reviews`) + Settings → Extensions shortcut to native `sw.extension.config`
     app/meteor-app/           # Pure Meteor Admin SDK app (Vue 3 + strict TS + Meteor Component Library + shared admin snippets)
     app/storefront/
       src/                    # Theme SCSS/CSS + modules + legacy bundle entry
@@ -52,8 +52,8 @@ src/
 
 ### Administration (Pure Meteor App + minimal core CMS overrides)
 
-- **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Plugin configuration uses Shopware's native `config.xml` screen under **Extensions → My Extensions**. Zero hybrid bridges and zero classic admin modules.
-- **Core CMS overrides (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews}`). Kept minimal exclusively for patching core CMS components that do not expose SDK slots.
+- **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
+- **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews}`). Kept minimal exclusively for patching core CMS components without SDK slots and registering the **Settings → Extensions → Views Theme** shortcut directly to Shopware's native `sw.extension.config` (`config.xml`) screen.
 
 ### Storefront JS
 

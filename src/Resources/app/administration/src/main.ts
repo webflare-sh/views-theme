@@ -9,7 +9,29 @@ interface ViewsThemeCmsConfig {
     };
 }
 
-const { Service } = Shopware;
+const { Service, Store } = Shopware;
+
+const settingsItems = Store.get('settingsItems');
+type SettingsItemInput = Parameters<typeof settingsItems.addItem>[0];
+
+// Direct link to Shopware's native plugin configuration screen (config.xml).
+// Navigating directly from sw.settings.index.* lets sw-extension-config capture
+// `from` cleanly so its Back button returns to Settings (or My Extensions when
+// opened from there).
+settingsItems.addItem({
+    group: 'plugins',
+    id: 'views-theme-settings',
+    name: 'views-theme-settings',
+    label: 'viewsTheme.settings.title',
+    icon: 'regular-cog',
+    privilege: 'system.plugin_maintain',
+    to: {
+        name: 'sw.extension.config',
+        params: {
+            namespace: 'ViewsTheme',
+        },
+    },
+} as unknown as SettingsItemInput);
 
 const productListing = Service('cmsService').getCmsElementConfigByName('product-listing');
 if (productListing?.defaultConfig) {

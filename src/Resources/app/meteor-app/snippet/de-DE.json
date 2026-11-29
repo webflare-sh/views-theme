@@ -40,6 +40,9 @@
     }
   },
   "viewsTheme": {
+    "settings": {
+      "title": "Views Theme"
+    },
     "sw-cms": {
       "elements": {
         "productListing": {

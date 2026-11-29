@@ -4,7 +4,7 @@ ViewsTheme has two configuration surfaces: **plugin config** (system config) and
 
 ## Plugin configuration
 
-Defined in `src/Resources/config/config.xml` (the schema and defaults). Editable through Shopware's native plugin configuration screen under **Extensions → My Extensions → ViewsTheme → Configure**.
+Defined in `src/Resources/config/config.xml` (the schema and defaults). Editable through Shopware's native plugin configuration screen (`sw.extension.config`), reachable via **Settings → Extensions → Views Theme** (direct shortcut registered on the `settingsItems` store in `src/Resources/app/administration/src/main.ts`) or **Extensions → My Extensions → ViewsTheme → Configure**.
 
 Admin changes need an administration build (`bin/build-administration.sh`), run by the human.
 
