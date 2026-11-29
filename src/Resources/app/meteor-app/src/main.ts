@@ -20,7 +20,7 @@ async function registerExtensions(): Promise<void> {
         category: 'views-theme',
         label: 'viewsTheme.sw-cms.blocks.productGroupsTab.label',
         slots: [{ element: ELEMENT_NAME }],
-        slotLayout: { grid: 'auto / auto' },
+        slotLayout: { grid: 'auto / minmax(0, 1fr)' },
         previewImage: PRODUCT_GROUPS_TAB_PREVIEW_IMAGE,
     });
 }
