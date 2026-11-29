@@ -1,9 +1,10 @@
 import { createApp } from 'vue';
 import { cms, context, location } from '@shopware-ag/meteor-admin-sdk';
+import { DeviceHelperPlugin } from '@shopware-ag/meteor-component-library';
 import '@shopware-ag/meteor-component-library/styles.css';
 import '@shopware-ag/meteor-component-library/font.css';
 import App from './App.vue';
-import { initI18n } from './i18n';
+import { i18n, initI18n } from './i18n';
 import { ELEMENT_NAME, getDefaultConfig } from './cms/product-groups-tab/types';
 import { PRODUCT_GROUPS_TAB_PREVIEW_IMAGE } from './cms/product-groups-tab/preview-image';
 
@@ -28,6 +29,6 @@ if (location.is(location.MAIN_HIDDEN)) {
     void registerExtensions();
 } else {
     void Promise.all([context.syncTheme(), initI18n()]).then(() => {
-        createApp(App).mount('#app');
+        createApp(App).use(i18n).use(DeviceHelperPlugin).mount('#app');
     });
 }

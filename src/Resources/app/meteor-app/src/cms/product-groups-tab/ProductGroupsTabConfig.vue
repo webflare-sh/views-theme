@@ -387,6 +387,7 @@ onBeforeUnmount(() => {
                             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.sourceType')"
                             :options="sourceTypeOptions"
                             :hide-clearable-button="true"
+                            :enable-search="false"
                             @update:model-value="onSourceTypeChange(group, $event)"
                         />
 
@@ -450,6 +451,7 @@ onBeforeUnmount(() => {
                 :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.boxLayout')"
                 :options="boxLayoutOptions"
                 :hide-clearable-button="true"
+                :enable-search="false"
                 @update:model-value="onBoxLayoutChange"
             />
 
