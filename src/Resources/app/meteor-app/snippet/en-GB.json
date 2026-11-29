@@ -40,42 +40,6 @@
     }
   },
   "viewsTheme": {
-    "settings": {
-      "title": "Views Theme",
-      "description": "Configure shop information, variants grid, delivery date and checkout options of Views Theme.",
-      "salesChannel": "Sales Channel",
-      "allSalesChannels": "All Sales Channels",
-      "save": "Save",
-      "saveSuccess": "Settings have been saved.",
-      "saveError": "Failed to save settings.",
-      "loadError": "Failed to load settings.",
-      "inheritRestore": "Inherit from All Sales Channels",
-      "inheritOverride": "Override for this Sales Channel",
-      "cards": {
-        "shopInfo": "Shop information",
-        "variantsGrid": "Variants Grid",
-        "deliveryDate": "Delivery Date",
-        "checkout": "Checkout"
-      },
-      "fields": {
-        "shopInfoStreet": "Street",
-        "shopInfoZipcode": "Zip code",
-        "shopInfoCity": "City",
-        "shopInfoPhone": "Phone",
-        "shopInfoEmail": "Email",
-        "variantsGridActive": "Active",
-        "variantsGridRowsPerPage": "Rows per page",
-        "variantsGridShowPreviewColumn": "Show preview column",
-        "variantsGridShowProductNumberColumn": "Show product number column",
-        "deliveryDateActive": "Active",
-        "deliveryDateCustomFieldKey": "Custom field key",
-        "deliveryDateMaxDays": "Maximum days from today",
-        "checkoutArrivalDateActive": "Show arrival date in summary",
-        "checkoutShippingCalculationActive": "Show shipping calculation in cart page sidebar and cart drawer",
-        "checkoutPromotionFormActive": "Show promotion code field in cart page sidebar and cart drawer",
-        "checkoutRevocationNoticeActive": "Show revocation notice above the terms of service on the confirm page"
-      }
-    },
     "sw-cms": {
       "elements": {
         "productListing": {

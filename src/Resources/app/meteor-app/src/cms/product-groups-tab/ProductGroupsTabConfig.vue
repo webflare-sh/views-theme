@@ -297,7 +297,6 @@ onBeforeUnmount(() => {
         </MtBanner>
 
         <MtTabs
-            class="vi-pgt-config__tabs"
             :default-item="activeTab"
             :items="tabs"
             :small="true"

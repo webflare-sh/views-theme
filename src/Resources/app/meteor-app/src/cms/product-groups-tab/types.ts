@@ -2,7 +2,6 @@ export const ELEMENT_NAME = 'views-product-groups-tab';
 export const LOCATION_ELEMENT = `${ELEMENT_NAME}-element`;
 export const LOCATION_CONFIG = `${ELEMENT_NAME}-config`;
 export const LOCATION_PREVIEW = `${ELEMENT_NAME}-preview`;
-export const LOCATION_SETTINGS = 'views-theme-settings';
 
 export type ProductGroupsTabSourceType = 'product_stream' | 'category';
 

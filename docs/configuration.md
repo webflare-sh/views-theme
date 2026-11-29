@@ -4,9 +4,7 @@ ViewsTheme has two configuration surfaces: **plugin config** (system config) and
 
 ## Plugin configuration
 
-Defined in `src/Resources/config/config.xml` (the schema and defaults). Editable in the Shopware administration under **Settings → Extensions → Views Theme**.
-
-That page lives in the pure Meteor App (`src/Resources/app/meteor-app/src/settings/ViewsThemeSettings.vue`, schema in `schema.ts` mirroring `config.xml`). It registers via `ui.settings.addSettingsItem` in the `plugins` tab, loads and saves `system_config` entities (with per-sales-channel inheritance) through `data.repository('system_config')`, and reports results via `notification.dispatch`. Snippets live in `src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json` (auto-loaded by Shopware's `SnippetFinder`).
+Defined in `src/Resources/config/config.xml` (the schema and defaults). Editable through Shopware's native plugin configuration screen under **Extensions → My Extensions → ViewsTheme → Configure**.
 
 Admin changes need an administration build (`bin/build-administration.sh`), run by the human.
 

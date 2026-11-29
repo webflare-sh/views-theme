@@ -40,42 +40,6 @@
     }
   },
   "viewsTheme": {
-    "settings": {
-      "title": "Views Theme",
-      "description": "Shop-Informationen, Varianten-Raster, Lieferdatum und Kassen-Optionen des Views Theme konfigurieren.",
-      "salesChannel": "Verkaufskanal",
-      "allSalesChannels": "Alle Verkaufskanäle",
-      "save": "Speichern",
-      "saveSuccess": "Einstellungen wurden gespeichert.",
-      "saveError": "Einstellungen konnten nicht gespeichert werden.",
-      "loadError": "Einstellungen konnten nicht geladen werden.",
-      "inheritRestore": "Von Alle Verkaufskanäle übernehmen",
-      "inheritOverride": "Für diesen Verkaufskanal überschreiben",
-      "cards": {
-        "shopInfo": "Shop-Informationen",
-        "variantsGrid": "Varianten Raster",
-        "deliveryDate": "Lieferdatum",
-        "checkout": "Kasse"
-      },
-      "fields": {
-        "shopInfoStreet": "Straße",
-        "shopInfoZipcode": "Postleitzahl",
-        "shopInfoCity": "Stadt",
-        "shopInfoPhone": "Telefon",
-        "shopInfoEmail": "E-Mail",
-        "variantsGridActive": "Aktiv",
-        "variantsGridRowsPerPage": "Zeilen pro Seite",
-        "variantsGridShowPreviewColumn": "Vorschauspalte anzeigen",
-        "variantsGridShowProductNumberColumn": "Artikelnummerspalte anzeigen",
-        "deliveryDateActive": "Aktiv",
-        "deliveryDateCustomFieldKey": "Custom-Feld Schlüssel",
-        "deliveryDateMaxDays": "Maximale Tage ab heute",
-        "checkoutArrivalDateActive": "Lieferzeitraum in der Zusammenfassung anzeigen",
-        "checkoutShippingCalculationActive": "Versandberechnung in der Warenkorb-Seitenleiste und im Warenkorb-Drawer anzeigen",
-        "checkoutPromotionFormActive": "Gutscheincode-Feld in der Warenkorb-Seitenleiste und im Warenkorb-Drawer anzeigen",
-        "checkoutRevocationNoticeActive": "Widerrufshinweis über dem AGB-Hinweis auf der Bestellbestätigungsseite anzeigen"
-      }
-    },
     "sw-cms": {
       "elements": {
         "productListing": {

@@ -8,19 +8,6 @@ declare module '*.vue' {
 declare global {
     namespace EntitySchema {
         interface Entities {
-            system_config: {
-                id: string;
-                configurationKey: string;
-                configurationValue: unknown;
-                salesChannelId: string | null;
-            };
-            sales_channel: {
-                id: string;
-                name?: string;
-                translated?: {
-                    name?: string;
-                };
-            };
             product_stream: {
                 id: string;
                 name?: string;
