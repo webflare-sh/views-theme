@@ -4,6 +4,9 @@ import { data, location } from '@shopware-ag/meteor-admin-sdk';
 import {
     MtBanner,
     MtButton,
+    MtCollapsible,
+    MtCollapsibleContent,
+    MtCollapsibleTrigger,
     MtIcon,
     MtNumberField,
     MtSelect,
@@ -38,6 +41,7 @@ const config = ref<ProductGroupsTabConfig>(getDefaultConfig());
 const productStreamOptions = ref<SelectOption[]>([]);
 const categoryOptions = ref<SelectOption[]>([]);
 const entityNames = ref<Record<string, string>>({});
+const openGroups = ref<Record<string, boolean>>({});
 
 const productStreamRepo = data.repository('product_stream');
 const categoryRepo = data.repository('category');
@@ -143,20 +147,29 @@ function onTitleChange(value: string): void {
 }
 
 function onAddGroup(): void {
+    const id = createGroupId();
     config.value.groups.value.push({
-        id: createGroupId(),
+        id,
         sourceType: 'product_stream',
         productStreamId: null,
         categoryId: null,
         name: '',
         showCategoryButton: false,
     });
+    openGroups.value[id] = true;
     pushUpdate();
 }
 
 function onRemoveGroup(index: number): void {
-    config.value.groups.value.splice(index, 1);
+    const [removed] = config.value.groups.value.splice(index, 1);
+    if (removed) {
+        delete openGroups.value[removed.id];
+    }
     pushUpdate();
+}
+
+function onToggleGroupOpen(groupId: string, open: boolean): void {
+    openGroups.value[groupId] = open;
 }
 
 function onMoveGroup(index: number, delta: number): void {
@@ -326,15 +339,26 @@ onBeforeUnmount(() => {
                     {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.emptyGroups') }}
                 </div>
 
-                <div
+                <MtCollapsible
                     v-for="(group, index) in config.groups.value"
                     :key="group.id"
+                    v-slot="{ open }"
+                    :open="Boolean(openGroups[group.id])"
                     class="vi-pgt-config__group-card"
+                    @update:open="onToggleGroupOpen(group.id, $event)"
                 >
                     <div class="vi-pgt-config__group-header">
-                        <span class="vi-pgt-config__group-title">
-                            {{ getGroupHeading(group, index) }}
-                        </span>
+                        <MtCollapsibleTrigger class="vi-pgt-config__group-trigger">
+                            <MtIcon
+                                name="regular-chevron-right-xs"
+                                size="12px"
+                                class="vi-pgt-config__group-chevron"
+                                :class="{ 'is--open': open }"
+                            />
+                            <span class="vi-pgt-config__group-title">
+                                {{ getGroupHeading(group, index) }}
+                            </span>
+                        </MtCollapsibleTrigger>
 
                         <div class="vi-pgt-config__group-actions">
                             <MtButton
@@ -381,54 +405,56 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
-                    <div class="vi-pgt-config__group-fields">
-                        <MtSelect
-                            :model-value="group.sourceType"
-                            :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.sourceType')"
-                            :options="sourceTypeOptions"
-                            :hide-clearable-button="true"
-                            :enable-search="false"
-                            @update:model-value="onSourceTypeChange(group, $event)"
-                        />
+                    <MtCollapsibleContent>
+                        <div class="vi-pgt-config__group-fields">
+                            <MtSelect
+                                :model-value="group.sourceType"
+                                :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.sourceType')"
+                                :options="sourceTypeOptions"
+                                :hide-clearable-button="true"
+                                :enable-search="false"
+                                @update:model-value="onSourceTypeChange(group, $event)"
+                            />
 
-                        <MtSelect
-                            v-if="group.sourceType === 'product_stream'"
-                            :model-value="group.productStreamId ?? undefined"
-                            :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.productStream')"
-                            :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.productStream')"
-                            :options="productStreamOptions"
-                            required
-                            @update:model-value="onProductStreamChange(group, $event)"
-                        />
+                            <MtSelect
+                                v-if="group.sourceType === 'product_stream'"
+                                :model-value="group.productStreamId ?? undefined"
+                                :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.productStream')"
+                                :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.productStream')"
+                                :options="productStreamOptions"
+                                required
+                                @update:model-value="onProductStreamChange(group, $event)"
+                            />
 
-                        <MtSelect
-                            v-else
-                            :model-value="group.categoryId ?? undefined"
-                            :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.category')"
-                            :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.category')"
-                            :options="categoryOptions"
-                            required
-                            @update:model-value="onCategoryChange(group, $event)"
-                        />
+                            <MtSelect
+                                v-else
+                                :model-value="group.categoryId ?? undefined"
+                                :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.category')"
+                                :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.category')"
+                                :options="categoryOptions"
+                                required
+                                @update:model-value="onCategoryChange(group, $event)"
+                            />
 
-                        <MtTextField
-                            :model-value="group.name"
-                            :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.tabName')"
-                            :placeholder="getTabNamePlaceholder(group)"
-                            :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.tabName')"
-                            @update:model-value="onGroupNameChange(group, $event)"
-                        />
+                            <MtTextField
+                                :model-value="group.name"
+                                :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.tabName')"
+                                :placeholder="getTabNamePlaceholder(group)"
+                                :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.tabName')"
+                                @update:model-value="onGroupNameChange(group, $event)"
+                            />
 
-                        <MtSwitch
-                            v-if="group.sourceType === 'category'"
-                            :model-value="group.showCategoryButton"
-                            :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.showCategoryButton')"
-                            :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.showCategoryButton')"
-                            bordered
-                            @update:model-value="onShowCategoryButtonChange(group, $event)"
-                        />
-                    </div>
-                </div>
+                            <MtSwitch
+                                v-if="group.sourceType === 'category'"
+                                :model-value="group.showCategoryButton"
+                                :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.showCategoryButton')"
+                                :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.showCategoryButton')"
+                                bordered
+                                @update:model-value="onShowCategoryButtonChange(group, $event)"
+                            />
+                        </div>
+                    </MtCollapsibleContent>
+                </MtCollapsible>
 
                 <div>
                     <MtButton
@@ -513,7 +539,7 @@ onBeforeUnmount(() => {
 .vi-pgt-config__group-card {
     border: 1px solid var(--color-border-primary-default);
     border-radius: 6px;
-    background-color: var(--color-background-tertiary-default);
+    overflow: hidden;
 }
 
 .vi-pgt-config__group-header {
@@ -521,10 +547,38 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--color-border-primary-default);
-    border-radius: 6px 6px 0 0;
+    padding: 6px 10px 6px 8px;
     background-color: var(--color-background-primary-default);
+}
+
+.vi-pgt-config__group-trigger {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-primary-default);
+    text-align: left;
+    cursor: pointer;
+}
+
+.vi-pgt-config__group-trigger:focus-visible {
+    outline: 2px solid var(--color-border-brand-default);
+    outline-offset: 1px;
+}
+
+.vi-pgt-config__group-chevron {
+    flex-shrink: 0;
+    color: var(--color-icon-primary-default);
+    transition: transform 0.2s ease;
+}
+
+.vi-pgt-config__group-chevron.is--open {
+    transform: rotate(90deg);
 }
 
 .vi-pgt-config__group-title {
@@ -548,5 +602,6 @@ onBeforeUnmount(() => {
     flex-direction: column;
     gap: 12px;
     padding: 14px;
+    border-top: 1px solid var(--color-border-primary-default);
 }
 </style>

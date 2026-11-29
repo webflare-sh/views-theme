@@ -11,18 +11,24 @@ declare global {
             product_stream: {
                 id: string;
                 name?: string;
+                description?: string;
                 internal?: boolean;
+                invalid?: boolean;
                 translated?: {
                     name?: string;
+                    description?: string;
                 };
             };
             category: {
                 id: string;
                 name?: string;
                 type?: string;
+                active?: boolean;
+                visible?: boolean;
                 breadcrumb?: string[];
                 translated?: {
                     name?: string;
+                    breadcrumb?: string[];
                 };
             };
         }

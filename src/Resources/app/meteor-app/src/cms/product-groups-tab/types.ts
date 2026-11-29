@@ -1,3 +1,5 @@
+import type {} from '../../env';
+
 export const ELEMENT_NAME = 'views-product-groups-tab';
 export const LOCATION_ELEMENT = `${ELEMENT_NAME}-element`;
 export const LOCATION_CONFIG = `${ELEMENT_NAME}-config`;

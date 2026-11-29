@@ -81,8 +81,8 @@
               "settings": "Settings"
             },
             "themeOnlyInfo": "This CMS element is exclusive to Views Theme (or themes based on it).",
-            "emptyGroups": "No tabs configured yet. Add at least one tab below.",
-            "groupFallbackTitle": "Tab {index}",
+            "emptyGroups": "No groups configured yet. Add at least one group below.",
+            "groupFallbackTitle": "Group {index}",
             "sourceTypes": {
               "productStream": "Dynamic product group",
               "category": "Category"
@@ -94,7 +94,7 @@
             },
             "label": {
               "title": "Title",
-              "groups": "Tabs",
+              "groups": "Groups",
               "sourceType": "Product source type",
               "productStream": "Dynamic product group",
               "category": "Category",
@@ -102,7 +102,7 @@
               "showCategoryButton": "Show \"Go to category\" button",
               "boxLayout": "Layout type",
               "elMinWidth": "Minimal width",
-              "productLimit": "Max. products per tab"
+              "productLimit": "Max. products per group"
             },
             "placeholder": {
               "title": "Enter title...",
@@ -117,10 +117,10 @@
               "elMinWidth": "Minimum width of a single product card (e.g. 240px). Leave empty to use the theme default."
             },
             "actions": {
-              "addGroup": "Add tab",
-              "moveUp": "Move tab up",
-              "moveDown": "Move tab down",
-              "remove": "Remove tab"
+              "addGroup": "Add group",
+              "moveUp": "Move group up",
+              "moveDown": "Move group down",
+              "remove": "Remove group"
             }
           }
         }

@@ -23,7 +23,7 @@ Registered from the pure Meteor App (`src/Resources/app/meteor-app/src/main.ts`)
 | Field | Config key | Type / default | Notes |
 |-------|------------|----------------|-------|
 | Title | `title` | `string` (`''`) | Optional heading above the tabs |
-| Tabs | `groups` | `array` (`[]`, `required: true`) | Ordered list of tab entries (add, remove, reorder) |
+| Groups | `groups` | `array` (`[]`, `required: true`) | Ordered collapsible list of group entries (add, remove, reorder) |
 | Box layout | `boxLayout` | `standard` \| `image` \| `minimal` | Forwarded to `Product:Carousel` |
 | Min. item width | `elMinWidth` | `string` (`''`) | Forwarded to `Product:Carousel` (`itemWidth`) |
 | Max. products per tab | `productLimit` | `int` (`12`, clamped `1..50`) | Applied per tab in the CMS resolver |

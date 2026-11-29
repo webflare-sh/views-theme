@@ -81,8 +81,8 @@
               "settings": "Einstellungen"
             },
             "themeOnlyInfo": "Dieses CMS-Element ist exklusiv für das Views Theme (oder darauf basierende Themes).",
-            "emptyGroups": "Noch keine Tabs konfiguriert. Füge unten mindestens einen Tab hinzu.",
-            "groupFallbackTitle": "Tab {index}",
+            "emptyGroups": "Noch keine Gruppen konfiguriert. Füge unten mindestens eine Gruppe hinzu.",
+            "groupFallbackTitle": "Gruppe {index}",
             "sourceTypes": {
               "productStream": "Dynamische Produktgruppe",
               "category": "Kategorie"
@@ -94,7 +94,7 @@
             },
             "label": {
               "title": "Titel",
-              "groups": "Tabs",
+              "groups": "Gruppen",
               "sourceType": "Produktquelle",
               "productStream": "Dynamische Produktgruppe",
               "category": "Kategorie",
@@ -102,7 +102,7 @@
               "showCategoryButton": "„Zur Kategorie“-Button anzeigen",
               "boxLayout": "Layout-Typ",
               "elMinWidth": "Minimale Breite",
-              "productLimit": "Max. Produkte pro Tab"
+              "productLimit": "Max. Produkte pro Gruppe"
             },
             "placeholder": {
               "title": "Titel eingeben …",
@@ -117,10 +117,10 @@
               "elMinWidth": "Mindestbreite einer Produktkarte (z. B. 240px). Leer lassen für Theme-Standard."
             },
             "actions": {
-              "addGroup": "Tab hinzufügen",
-              "moveUp": "Tab nach oben verschieben",
-              "moveDown": "Tab nach unten verschieben",
-              "remove": "Tab entfernen"
+              "addGroup": "Gruppe hinzufügen",
+              "moveUp": "Gruppe nach oben verschieben",
+              "moveDown": "Gruppe nach unten verschieben",
+              "remove": "Gruppe entfernen"
             }
           }
         }
