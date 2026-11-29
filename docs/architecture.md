@@ -18,6 +18,7 @@ ViewsTheme is a Shopware 6.7 platform plugin (`webflare/views-theme`) that acts 
 ```
 src/
   ViewsTheme.php
+  Cms/                        # Custom CMS element resolvers (`shopware.cms.data_resolver`)
   Controller/
     Dev/                      # controllers loaded only when APP_ENV=dev
   Service/
@@ -32,6 +33,9 @@ src/
     views/
       components/             # UX Twig (+ optional co-located Name.php class VMs)
       storefront/             # Existing page/layout overrides only
+    app/administration/
+      src/                    # Strict TypeScript only — minimal core CMS overrides (`sidebar`, `product-listing`, `product-description-reviews`)
+    app/meteor-app/           # Pure Meteor Admin SDK app (Vue 3 + strict TS + Meteor Component Library + shared admin snippets)
     app/storefront/
       src/                    # Theme SCSS/CSS + modules + legacy bundle entry
       dist/
@@ -45,6 +49,11 @@ src/
 - **Page overrides** only in existing `views/storefront/` files.
 - **Thin bridges** (exception): new storefront files only when core has no theme override yet and a single include choke-point must mount UX — e.g. product card → [Product box](features/product-box.md), buy-widget → [Buy container](features/buy-container.md), product listing → [Product listing](features/product-listing.md), wishlist listing → [Wishlist](features/wishlist.md), pagination → [Pagination](features/pagination.md), sorting → [Sorting](features/sorting.md), breadcrumb → [Breadcrumb](features/breadcrumb.md), CMS product-description-reviews → [Product reviews](features/review.md) (`Cms:DescriptionReviews`), CMS image-gallery → [Gallery](features/gallery.md), CMS product-slider / cross-selling → [Carousel](features/carousel.md) (`Product:Carousel` / `Cms:CrossSelling`), CMS page / section / block templates → [CMS layout](features/cms.md), checkout cart page → [Cart page](features/cart-page.md), checkout finish page → [Checkout success](features/checkout-success.md), footer layout → [Footer](features/footer.md), cookie permission → [Cookie consent](features/cookie.md).
 - **Dev showcase pages** (`APP_ENV=dev` only): `storefront/page/showcase/*.html.twig` mount existing `<twig:ViewsTheme:…>` tags in the page template. No showcase UX component. See [Component showcase](features/component-showcase.md).
+
+### Administration (Pure Meteor App + minimal core CMS overrides)
+
+- **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Owns the ViewsTheme settings page (`ViewsThemeSettings.vue`), ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`), and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
+- **Core CMS overrides (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews}`). Kept minimal exclusively for patching core CMS components that do not expose SDK slots.
 
 ### Storefront JS
 

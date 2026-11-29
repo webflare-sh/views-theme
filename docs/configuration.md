@@ -6,7 +6,7 @@ ViewsTheme has two configuration surfaces: **plugin config** (system config) and
 
 Defined in `src/Resources/config/config.xml` (the schema and defaults). Editable in the Shopware administration under **Settings → Extensions → Views Theme**.
 
-That page is the admin module `views-theme-settings` (`src/Resources/app/administration/src/module/views-theme-settings/`). It registers a `settingsItem` in the `plugins` group (the **Extensions** column) with `iconComponent: 'views-theme-icon'`: the Views mark from `public/img/views-logo.svg` (without the wordmark) as an inline SVG in `currentColor`, so it follows the admin light/dark text color and renders `<sw-system-config domain="ViewsTheme.config" sales-channel-switchable>`, so every card and field below comes from `config.xml` with no duplicated form. Add a new option in `config.xml` only; it appears on the page automatically. Access requires the `system.system_config` privilege. Snippets: `viewsTheme.settings.*` in the admin `en-GB.json` / `de-DE.json`.
+That page lives in the pure Meteor App (`src/Resources/app/meteor-app/src/settings/ViewsThemeSettings.vue`, schema in `schema.ts` mirroring `config.xml`). It registers via `ui.settings.addSettingsItem` in the `plugins` tab, loads and saves `system_config` entities (with per-sales-channel inheritance) through `data.repository('system_config')`, and reports results via `notification.dispatch`. Snippets live in `src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json` (auto-loaded by Shopware's `SnippetFinder`).
 
 Admin changes need an administration build (`bin/build-administration.sh`), run by the human.
 
@@ -197,7 +197,7 @@ Brand colors, spacing, and theme-field colors are Shopware / Bootstrap custom pr
 
 ### Theme fields (admin)
 
-Views fields sit on their own theme-manager tabs. Storefront defaults stay on **General** (`tab` omitted). Each Views field uses `block: "default"` so the tab has no extra card title. Labels and help texts live only in the admin snippets (`src/Resources/app/administration/src/snippet/{en-GB,de-DE}.json`), loaded at runtime without an admin build: tab labels under `sw-theme.ViewsTheme.{tab}.label`, field labels and help texts under `sw-theme.ViewsTheme.{tab}.{block}.{section}.{field}.label` / `.helpText` (block and section are `default`). `theme.json` has no `config.tabs` and no inline `label` / `helpText`: Shopware 6.7 deprecates inline translations and drops them in 6.8. A new field with a label adds both snippet keys in EN and DE.
+Views fields sit on their own theme-manager tabs. Storefront defaults stay on **General** (`tab` omitted). Each Views field uses `block: "default"` so the tab has no extra card title. Labels and help texts live only in the admin snippets (`src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json`), loaded at runtime without an admin build: tab labels under `sw-theme.ViewsTheme.{tab}.label`, field labels and help texts under `sw-theme.ViewsTheme.{tab}.{block}.{section}.{field}.label` / `.helpText` (block and section are `default`). `theme.json` has no `config.tabs` and no inline `label` / `helpText`: Shopware 6.7 deprecates inline translations and drops them in 6.8. A new field with a label adds both snippet keys in EN and DE.
 
 | Tab | Field | Type | Default / notes |
 |-----|-------|------|-----------------|

@@ -1,0 +1,179 @@
+{
+  "apps": {
+    "sw-cms": {
+      "detail": {
+        "label": {
+          "blockCategory": {
+            "views-theme": "Views Theme"
+          }
+        }
+      }
+    }
+  },
+  "sw-theme": {
+    "ViewsTheme": {
+      "colors": {
+        "label": "Colors"
+      },
+      "typography": {
+        "label": "Typography"
+      },
+      "media": {
+        "label": "Media",
+        "default": {
+          "default": {
+            "logo-width-mobile": {
+              "label": "Logo width mobile (px)",
+              "helpText": "Header logo width below Tablet."
+            },
+            "logo-width-tablet": {
+              "label": "Logo width tablet (px)",
+              "helpText": "Header logo width from Tablet."
+            },
+            "logo-width-desktop": {
+              "label": "Logo width desktop (px)",
+              "helpText": "Header logo width from Desktop."
+            }
+          }
+        }
+      }
+    }
+  },
+  "viewsTheme": {
+    "settings": {
+      "title": "Views Theme",
+      "description": "Configure shop information, variants grid, delivery date and checkout options of Views Theme.",
+      "salesChannel": "Sales Channel",
+      "allSalesChannels": "All Sales Channels",
+      "save": "Save",
+      "saveSuccess": "Settings have been saved.",
+      "saveError": "Failed to save settings.",
+      "loadError": "Failed to load settings.",
+      "inheritRestore": "Inherit from All Sales Channels",
+      "inheritOverride": "Override for this Sales Channel",
+      "cards": {
+        "shopInfo": "Shop information",
+        "variantsGrid": "Variants Grid",
+        "deliveryDate": "Delivery Date",
+        "checkout": "Checkout"
+      },
+      "fields": {
+        "shopInfoStreet": "Street",
+        "shopInfoZipcode": "Zip code",
+        "shopInfoCity": "City",
+        "shopInfoPhone": "Phone",
+        "shopInfoEmail": "Email",
+        "variantsGridActive": "Active",
+        "variantsGridRowsPerPage": "Rows per page",
+        "variantsGridShowPreviewColumn": "Show preview column",
+        "variantsGridShowProductNumberColumn": "Show product number column",
+        "deliveryDateActive": "Active",
+        "deliveryDateCustomFieldKey": "Custom field key",
+        "deliveryDateMaxDays": "Maximum days from today",
+        "checkoutArrivalDateActive": "Show arrival date in summary",
+        "checkoutShippingCalculationActive": "Show shipping calculation in cart page sidebar and cart drawer",
+        "checkoutPromotionFormActive": "Show promotion code field in cart page sidebar and cart drawer",
+        "checkoutRevocationNoticeActive": "Show revocation notice above the terms of service on the confirm page"
+      }
+    },
+    "sw-cms": {
+      "elements": {
+        "productListing": {
+          "config": {
+            "filter": {
+              "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
+              "labelFilterLayout": "Filter layout",
+              "layoutBar": "Bar",
+              "layoutStacked": "Stacked",
+              "labelShowActiveFilters": "Show active filters",
+              "helpTextShowActiveFilters": "Displays removable chips for the currently selected filters (desktop bar and mobile drawer)."
+            }
+          }
+        },
+        "productDescriptionReviews": {
+          "config": {
+            "appearance": {
+              "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
+              "label": "Appearance",
+              "tabs": "Tabs",
+              "accordion": "Accordion"
+            }
+          }
+        },
+        "productGroupsTab": {
+          "label": "Product groups tab",
+          "preview": {
+            "tabOne": "Group 1",
+            "tabTwo": "Group 2",
+            "tabThree": "Group 3",
+            "goToCategory": "Go to category"
+          },
+          "config": {
+            "tabs": {
+              "content": "Content",
+              "settings": "Settings"
+            },
+            "themeOnlyInfo": "This CMS element is exclusive to Views Theme (or themes based on it).",
+            "emptyGroups": "No tabs configured yet. Add at least one tab below.",
+            "groupFallbackTitle": "Tab {index}",
+            "sourceTypes": {
+              "productStream": "Dynamic product group",
+              "category": "Category"
+            },
+            "boxLayouts": {
+              "standard": "Standard",
+              "image": "Big image",
+              "minimal": "Minimal"
+            },
+            "label": {
+              "title": "Title",
+              "groups": "Tabs",
+              "sourceType": "Product source type",
+              "productStream": "Dynamic product group",
+              "category": "Category",
+              "tabName": "Tab name (optional)",
+              "showCategoryButton": "Show \"Go to category\" button",
+              "boxLayout": "Layout type",
+              "elMinWidth": "Minimal width",
+              "productLimit": "Max. products per tab"
+            },
+            "placeholder": {
+              "title": "Enter title...",
+              "productStream": "Select dynamic product group...",
+              "category": "Select category...",
+              "tabName": "Uses product group or category name if empty",
+              "elMinWidth": "e.g. 240px"
+            },
+            "helpText": {
+              "tabName": "Leave empty to use the name of the selected dynamic product group or category.",
+              "showCategoryButton": "Displays a button linking to the selected category below the product carousel.",
+              "elMinWidth": "Minimum width of a single product card (e.g. 240px). Leave empty to use the theme default."
+            },
+            "actions": {
+              "addGroup": "Add tab",
+              "moveUp": "Move tab up",
+              "moveDown": "Move tab down",
+              "remove": "Remove tab"
+            }
+          }
+        }
+      },
+      "blocks": {
+        "productGroupsTab": {
+          "label": "Product groups tab"
+        }
+      },
+      "sections": {
+        "layout": {
+          "title": "Layout",
+          "gap": "Gap (px)",
+          "mobile": "Mobile",
+          "tablet": "Tablet",
+          "desktop": "Desktop",
+          "helpText": "Applies to the device selected in the editor toolbar. Space between the blocks of a default section, or between the sidebar and the main column. Leave empty to inherit the smaller viewport.",
+          "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes."
+        }
+      }
+    }
+  }
+}

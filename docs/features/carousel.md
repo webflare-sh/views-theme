@@ -197,5 +197,6 @@ A carousel in a hidden panel keeps its last state; its `ResizeObserver` re-syncs
 - [Product box](product-box.md)
 - [Tabs](tabs.md)
 - [Product reviews](review.md): `Cms:DescriptionReviews`, the same CMS-shell pattern
+- [Product groups tab](product-groups-tab.md): `Cms:ProductGroupsTab`, ViewsTheme-exclusive CMS element composing `Tabs` + `Product:Carousel`
 - [CMS layout](cms.md)
 - [JavaScript](../conventions/javascript.md)

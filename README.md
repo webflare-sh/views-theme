@@ -4,7 +4,7 @@ A Shopware 6.7 storefront theme focused on high-fidelity ecommerce UI design.
 
 ## Requirements
 
-- Shopware 6.7.11+ (Core & Storefront; UX Twig components)
+- Shopware 6.7.14+ (Core & Storefront; UX Twig components, Meteor Admin App)
 
 ## Installation
 

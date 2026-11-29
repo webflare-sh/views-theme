@@ -1,0 +1,179 @@
+{
+  "apps": {
+    "sw-cms": {
+      "detail": {
+        "label": {
+          "blockCategory": {
+            "views-theme": "Views Theme"
+          }
+        }
+      }
+    }
+  },
+  "sw-theme": {
+    "ViewsTheme": {
+      "colors": {
+        "label": "Farben"
+      },
+      "typography": {
+        "label": "Typografie"
+      },
+      "media": {
+        "label": "Medien",
+        "default": {
+          "default": {
+            "logo-width-mobile": {
+              "label": "Logo-Breite mobil (px)",
+              "helpText": "Breite des Header-Logos unter Tablet."
+            },
+            "logo-width-tablet": {
+              "label": "Logo-Breite Tablet (px)",
+              "helpText": "Breite des Header-Logos ab Tablet."
+            },
+            "logo-width-desktop": {
+              "label": "Logo-Breite Desktop (px)",
+              "helpText": "Breite des Header-Logos ab Desktop."
+            }
+          }
+        }
+      }
+    }
+  },
+  "viewsTheme": {
+    "settings": {
+      "title": "Views Theme",
+      "description": "Shop-Informationen, Varianten-Raster, Lieferdatum und Kassen-Optionen des Views Theme konfigurieren.",
+      "salesChannel": "Verkaufskanal",
+      "allSalesChannels": "Alle Verkaufskanäle",
+      "save": "Speichern",
+      "saveSuccess": "Einstellungen wurden gespeichert.",
+      "saveError": "Einstellungen konnten nicht gespeichert werden.",
+      "loadError": "Einstellungen konnten nicht geladen werden.",
+      "inheritRestore": "Von Alle Verkaufskanäle übernehmen",
+      "inheritOverride": "Für diesen Verkaufskanal überschreiben",
+      "cards": {
+        "shopInfo": "Shop-Informationen",
+        "variantsGrid": "Varianten Raster",
+        "deliveryDate": "Lieferdatum",
+        "checkout": "Kasse"
+      },
+      "fields": {
+        "shopInfoStreet": "Straße",
+        "shopInfoZipcode": "Postleitzahl",
+        "shopInfoCity": "Stadt",
+        "shopInfoPhone": "Telefon",
+        "shopInfoEmail": "E-Mail",
+        "variantsGridActive": "Aktiv",
+        "variantsGridRowsPerPage": "Zeilen pro Seite",
+        "variantsGridShowPreviewColumn": "Vorschauspalte anzeigen",
+        "variantsGridShowProductNumberColumn": "Artikelnummerspalte anzeigen",
+        "deliveryDateActive": "Aktiv",
+        "deliveryDateCustomFieldKey": "Custom-Feld Schlüssel",
+        "deliveryDateMaxDays": "Maximale Tage ab heute",
+        "checkoutArrivalDateActive": "Lieferzeitraum in der Zusammenfassung anzeigen",
+        "checkoutShippingCalculationActive": "Versandberechnung in der Warenkorb-Seitenleiste und im Warenkorb-Drawer anzeigen",
+        "checkoutPromotionFormActive": "Gutscheincode-Feld in der Warenkorb-Seitenleiste und im Warenkorb-Drawer anzeigen",
+        "checkoutRevocationNoticeActive": "Widerrufshinweis über dem AGB-Hinweis auf der Bestellbestätigungsseite anzeigen"
+      }
+    },
+    "sw-cms": {
+      "elements": {
+        "productListing": {
+          "config": {
+            "filter": {
+              "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
+              "labelFilterLayout": "Filter-Layout",
+              "layoutBar": "Leiste",
+              "layoutStacked": "Gestapelt",
+              "labelShowActiveFilters": "Aktive Filter anzeigen",
+              "helpTextShowActiveFilters": "Zeigt entfernbare Chips für die aktuell gewählten Filter (Desktop-Leiste und mobiler Drawer)."
+            }
+          }
+        },
+        "productDescriptionReviews": {
+          "config": {
+            "appearance": {
+              "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
+              "label": "Darstellung",
+              "tabs": "Tabs",
+              "accordion": "Akkordeon"
+            }
+          }
+        },
+        "productGroupsTab": {
+          "label": "Produktgruppen-Tabs",
+          "preview": {
+            "tabOne": "Gruppe 1",
+            "tabTwo": "Gruppe 2",
+            "tabThree": "Gruppe 3",
+            "goToCategory": "Zur Kategorie"
+          },
+          "config": {
+            "tabs": {
+              "content": "Inhalt",
+              "settings": "Einstellungen"
+            },
+            "themeOnlyInfo": "Dieses CMS-Element ist exklusiv für das Views Theme (oder darauf basierende Themes).",
+            "emptyGroups": "Noch keine Tabs konfiguriert. Füge unten mindestens einen Tab hinzu.",
+            "groupFallbackTitle": "Tab {index}",
+            "sourceTypes": {
+              "productStream": "Dynamische Produktgruppe",
+              "category": "Kategorie"
+            },
+            "boxLayouts": {
+              "standard": "Standard",
+              "image": "Großes Bild",
+              "minimal": "Minimal"
+            },
+            "label": {
+              "title": "Titel",
+              "groups": "Tabs",
+              "sourceType": "Produktquelle",
+              "productStream": "Dynamische Produktgruppe",
+              "category": "Kategorie",
+              "tabName": "Tab-Name (optional)",
+              "showCategoryButton": "„Zur Kategorie“-Button anzeigen",
+              "boxLayout": "Layout-Typ",
+              "elMinWidth": "Minimale Breite",
+              "productLimit": "Max. Produkte pro Tab"
+            },
+            "placeholder": {
+              "title": "Titel eingeben …",
+              "productStream": "Dynamische Produktgruppe auswählen …",
+              "category": "Kategorie auswählen …",
+              "tabName": "Nutzt Namen der Produktgruppe oder Kategorie, wenn leer",
+              "elMinWidth": "z. B. 240px"
+            },
+            "helpText": {
+              "tabName": "Leer lassen, um den Namen der ausgewählten dynamischen Produktgruppe oder Kategorie zu verwenden.",
+              "showCategoryButton": "Zeigt unterhalb des Produkt-Karussells einen Button zur ausgewählten Kategorie an.",
+              "elMinWidth": "Mindestbreite einer Produktkarte (z. B. 240px). Leer lassen für Theme-Standard."
+            },
+            "actions": {
+              "addGroup": "Tab hinzufügen",
+              "moveUp": "Tab nach oben verschieben",
+              "moveDown": "Tab nach unten verschieben",
+              "remove": "Tab entfernen"
+            }
+          }
+        }
+      },
+      "blocks": {
+        "productGroupsTab": {
+          "label": "Produktgruppen-Tabs"
+        }
+      },
+      "sections": {
+        "layout": {
+          "title": "Layout",
+          "gap": "Abstand (px)",
+          "mobile": "Mobil",
+          "tablet": "Tablet",
+          "desktop": "Desktop",
+          "helpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Abstand zwischen den Blöcken einer Standard-Sektion bzw. zwischen Sidebar und Hauptspalte. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder darauf basierende Themes). Bei anderen Storefront-Themes haben sie keine Wirkung."
+        }
+      }
+    }
+  }
+}

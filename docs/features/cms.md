@@ -98,6 +98,7 @@ The page, all section, and all 40 core block templates are overridden under `vie
 | `block/cms-block-*.html.twig` | `Cms:Element` per slot (a body-bearing one around stacked elements). `product-three-column` keeps the product-element gate. `app-renderer` replaces the core template (it has no Twig block) |
 | `element/cms-element-product-slider.html.twig` | `Product:Carousel`. See [Carousel](carousel.md#cms-bridge) |
 | `element/cms-element-cross-selling.html.twig` | `Cms:CrossSelling` (theme `Tabs` + `Product:Carousel`). See [Carousel](carousel.md#cmscrossselling) |
+| `element/cms-element-views-product-groups-tab.html.twig` | `Cms:ProductGroupsTab` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: theme `Tabs` + `Product:Carousel` + optional category CTA). See [Product groups tab](product-groups-tab.md) |
 
 Block templates `sw_extends` their core template and override the **outer** Twig block only. The inner `block_*_left` / `*_inner` Twig blocks of core are not kept: a `{% block %}` cannot sit inside a `<twig:…>` tag.
 

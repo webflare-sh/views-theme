@@ -1,0 +1,18 @@
+{
+  "name": "@webflare/views-theme-meteor-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@shopware-ag/meteor-admin-sdk": "^6.14.0",
+    "@shopware-ag/meteor-component-library": "^5.7.1",
+    "@shopware-ag/meteor-icon-kit": "^5.10.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vue-tsc": "^2.2.4"
+  }
+}
