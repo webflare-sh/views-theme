@@ -133,12 +133,10 @@
             "categoryFour": "Kategorie 4"
           },
           "config": {
-            "emptyCategories": "Noch keine Kategorien ausgewählt. Wähle oben eine oder mehrere Kategorien aus.",
             "categoryFallbackTitle": "Kategorie {index}",
             "label": {
               "title": "Titel (optional)",
-              "categories": "Kategorien",
-              "selectedOrder": "Anzeigereihenfolge"
+              "categories": "Kategorien"
             },
             "placeholder": {
               "title": "Unsere Kategorien",
@@ -146,11 +144,6 @@
             },
             "helpText": {
               "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen."
-            },
-            "actions": {
-              "moveUp": "Kategorie nach oben verschieben",
-              "moveDown": "Kategorie nach unten verschieben",
-              "remove": "Kategorie entfernen"
             }
           }
         }

@@ -23,7 +23,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 | Field | Config key | Type / default | Notes |
 |-------|------------|----------------|-------|
 | Title | `title` | `string` (`''`) | Optional heading above the grid; blank falls back to "Our categories" (`viewsTheme.cms.categoriesOverview.defaultTitle`) |
-| Categories | `categories` | `string[]` (`[]`, `required: true`) | Ordered list of category UUIDs (`type` in `page` \| `link`), selectable via multi-select and reorderable in the config view |
+| Categories | `categories` | `string[]` (`[]`, `required: true`) | List of category UUIDs (`type` in `page` \| `link`), selectable via multi-select |
 
 ## Data resolution (`CategoriesOverviewCmsElementResolver`)
 

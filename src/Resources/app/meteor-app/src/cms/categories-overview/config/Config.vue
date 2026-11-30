@@ -12,7 +12,6 @@ import {
     type CategoryOption,
     type CmsElementPayload,
 } from '../types';
-import CategoryItem from './CategoryItem.vue';
 import { t } from '../../../i18n';
 
 const datasetId = getDatasetId();
@@ -21,7 +20,6 @@ const rawElement = ref<CmsElementPayload>({ config: getDefaultConfig() });
 const config = ref<CategoriesOverviewConfig>(getDefaultConfig());
 
 const categoryOptions = ref<CategoryOption[]>([]);
-const categoryLabels = ref<Record<string, string>>({});
 
 const categoryRepo = data.repository('category');
 
@@ -75,35 +73,6 @@ function onCategoriesChange(value: unknown): void {
     updateCategories(Array.isArray(value) ? (value as string[]) : []);
 }
 
-function onMoveCategory(index: number, delta: number): void {
-    const target = index + delta;
-    const next = [...config.value.categories.value];
-    if (target < 0 || target >= next.length) {
-        return;
-    }
-
-    const [moved] = next.splice(index, 1);
-    if (!moved) {
-        return;
-    }
-
-    next.splice(target, 0, moved);
-    updateCategories(next);
-}
-
-function onRemoveCategory(index: number): void {
-    const next = [...config.value.categories.value];
-    next.splice(index, 1);
-    updateCategories(next);
-}
-
-function resolveCategoryLabel(categoryId: string, index: number): string {
-    return (
-        categoryLabels.value[categoryId]
-        || t('viewsTheme.sw-cms.elements.categoriesOverview.config.categoryFallbackTitle', { index: index + 1 })
-    );
-}
-
 async function loadCategories(): Promise<void> {
     const criteria = new data.Classes.Criteria(1, 500);
     criteria.addFilter(data.Classes.Criteria.equalsAny('type', ['page', 'link']));
@@ -118,7 +87,6 @@ async function loadCategories(): Promise<void> {
             Array.isArray(category.breadcrumb) && category.breadcrumb.length > 1
                 ? category.breadcrumb.join(' / ')
                 : name;
-        categoryLabels.value[category.id] = crumb;
         nextOptions.push({ id: category.id, value: category.id, label: crumb });
     });
 
@@ -185,35 +153,6 @@ onBeforeUnmount(() => {
             class="wf-field"
             @update:model-value="onCategoriesChange"
         />
-
-        <div
-            v-if="config.categories.value.length === 0"
-            class="wf-co-config__empty"
-        >
-            {{ t('viewsTheme.sw-cms.elements.categoriesOverview.config.emptyCategories') }}
-        </div>
-
-        <div
-            v-else
-            class="wf-stack wf-co-config__selected"
-        >
-            <span class="wf-co-config__selected-title">
-                {{ t('viewsTheme.sw-cms.elements.categoriesOverview.config.label.selectedOrder') }}
-            </span>
-
-            <div class="wf-stack wf-co-config__list">
-                <CategoryItem
-                    v-for="(categoryId, index) in config.categories.value"
-                    :key="categoryId"
-                    :label="resolveCategoryLabel(categoryId, index)"
-                    :is-first="index === 0"
-                    :is-last="index === config.categories.value.length - 1"
-                    @move-up="onMoveCategory(index, -1)"
-                    @move-down="onMoveCategory(index, 1)"
-                    @remove="onRemoveCategory(index)"
-                />
-            </div>
-        </div>
     </div>
 </template>
 
@@ -223,30 +162,5 @@ onBeforeUnmount(() => {
     padding-block-start: var(--wf-co-config-padding-top, var(--scale-size-4));
     padding-inline: var(--wf-co-config-padding-inline, var(--scale-size-2));
     padding-block-end: var(--wf-co-config-padding-bottom, var(--scale-size-16));
-}
-
-.wf-co-config__selected {
-    --wf-stack-gap: var(--wf-co-config-selected-gap, var(--scale-size-12));
-}
-
-.wf-co-config__selected-title {
-    font-size: var(--wf-co-config-selected-title-font-size, var(--font-size-s));
-    font-weight: var(--wf-co-config-selected-title-font-weight, var(--font-weight-bold));
-    color: var(--wf-co-config-selected-title-color, var(--color-text-primary-default));
-}
-
-.wf-co-config__list {
-    --wf-stack-gap: var(--wf-co-config-list-gap, var(--scale-size-8));
-}
-
-.wf-co-config__empty {
-    padding: var(--wf-co-config-empty-padding, var(--scale-size-16));
-    border-width: var(--wf-co-config-empty-border-width, var(--scale-size-1));
-    border-style: dashed;
-    border-color: var(--wf-co-config-empty-border-color, var(--color-border-primary-default));
-    border-radius: var(--wf-co-config-empty-border-radius, var(--border-radius-s));
-    color: var(--wf-co-config-empty-color, var(--color-text-secondary-default));
-    font-size: var(--wf-co-config-empty-font-size, var(--font-size-xs));
-    text-align: center;
 }
 </style>

@@ -133,12 +133,10 @@
             "categoryFour": "Category 4"
           },
           "config": {
-            "emptyCategories": "No categories selected yet. Choose one or more categories above.",
             "categoryFallbackTitle": "Category {index}",
             "label": {
               "title": "Title (optional)",
-              "categories": "Categories",
-              "selectedOrder": "Display order"
+              "categories": "Categories"
             },
             "placeholder": {
               "title": "Our categories",
@@ -146,11 +144,6 @@
             },
             "helpText": {
               "title": "Leave empty to show the default \"Our categories\" title in the storefront."
-            },
-            "actions": {
-              "moveUp": "Move category up",
-              "moveDown": "Move category down",
-              "remove": "Remove category"
             }
           }
         }
