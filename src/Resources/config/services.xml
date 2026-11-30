@@ -273,5 +273,11 @@
             <argument type="service" id="logger"/>
             <tag name="shopware.cms.data_resolver"/>
         </service>
+
+        <service id="Webflare\ViewsTheme\Cms\CategoriesOverviewCmsElementResolver">
+            <argument type="service" id="Shopware\Core\Content\Category\Service\CategoryUrlGenerator"/>
+            <argument type="service" id="Shopware\Core\Framework\Adapter\Cache\CacheTagCollector"/>
+            <tag name="shopware.cms.data_resolver"/>
+        </service>
     </services>
 </container>

@@ -26,6 +26,14 @@ declare global {
                 active?: boolean;
                 visible?: boolean;
                 breadcrumb?: string[];
+                media?: {
+                    id: string;
+                    url?: string;
+                    thumbnails?: Array<{
+                        url?: string;
+                        width?: number;
+                    }>;
+                } | null;
                 translated?: {
                     name?: string;
                     breadcrumb?: string[];

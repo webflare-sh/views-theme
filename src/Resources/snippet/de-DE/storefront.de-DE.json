@@ -36,6 +36,9 @@
         "cms": {
             "productGroupsTab": {
                 "goToCategory": "Zur Kategorie"
+            },
+            "categoriesOverview": {
+                "defaultTitle": "Unsere Kategorien"
             }
         },
         "checkout": {

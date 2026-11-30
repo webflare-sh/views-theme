@@ -1,0 +1,11 @@
+.grid.vi-cms-categories-overview__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vi-categories-overview-basis, 220px)), 1fr));
+}
+
+.vi-cms-categories-overview__media {
+    aspect-ratio: var(--vi-categories-overview-image-ar, 4 / 3);
+}
+
+.vi-cms-categories-overview__image {
+    object-fit: var(--vi-categories-overview-image-fit, cover);
+}

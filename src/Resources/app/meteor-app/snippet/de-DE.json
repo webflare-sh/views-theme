@@ -122,11 +122,45 @@
               "remove": "Gruppe entfernen"
             }
           }
+        },
+        "categoriesOverview": {
+          "label": "Kategorien-Übersicht",
+          "preview": {
+            "defaultTitle": "Unsere Kategorien",
+            "categoryOne": "Kategorie 1",
+            "categoryTwo": "Kategorie 2",
+            "categoryThree": "Kategorie 3",
+            "categoryFour": "Kategorie 4"
+          },
+          "config": {
+            "emptyCategories": "Noch keine Kategorien ausgewählt. Wähle oben eine oder mehrere Kategorien aus.",
+            "categoryFallbackTitle": "Kategorie {index}",
+            "label": {
+              "title": "Titel (optional)",
+              "categories": "Kategorien",
+              "selectedOrder": "Anzeigereihenfolge"
+            },
+            "placeholder": {
+              "title": "Unsere Kategorien",
+              "categories": "Kategorien auswählen …"
+            },
+            "helpText": {
+              "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen."
+            },
+            "actions": {
+              "moveUp": "Kategorie nach oben verschieben",
+              "moveDown": "Kategorie nach unten verschieben",
+              "remove": "Kategorie entfernen"
+            }
+          }
         }
       },
       "blocks": {
         "productGroupsTab": {
           "label": "Produktgruppen-Tabs"
+        },
+        "categoriesOverview": {
+          "label": "Kategorien-Übersicht"
         }
       },
       "sections": {

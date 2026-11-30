@@ -122,11 +122,45 @@
               "remove": "Remove group"
             }
           }
+        },
+        "categoriesOverview": {
+          "label": "Categories overview",
+          "preview": {
+            "defaultTitle": "Our categories",
+            "categoryOne": "Category 1",
+            "categoryTwo": "Category 2",
+            "categoryThree": "Category 3",
+            "categoryFour": "Category 4"
+          },
+          "config": {
+            "emptyCategories": "No categories selected yet. Choose one or more categories above.",
+            "categoryFallbackTitle": "Category {index}",
+            "label": {
+              "title": "Title (optional)",
+              "categories": "Categories",
+              "selectedOrder": "Display order"
+            },
+            "placeholder": {
+              "title": "Our categories",
+              "categories": "Select categories..."
+            },
+            "helpText": {
+              "title": "Leave empty to show the default \"Our categories\" title in the storefront."
+            },
+            "actions": {
+              "moveUp": "Move category up",
+              "moveDown": "Move category down",
+              "remove": "Remove category"
+            }
+          }
         }
       },
       "blocks": {
         "productGroupsTab": {
           "label": "Product groups tab"
+        },
+        "categoriesOverview": {
+          "label": "Categories overview"
         }
       },
       "sections": {
