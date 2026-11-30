@@ -3,6 +3,7 @@ import { cms, context, location } from '@shopware-ag/meteor-admin-sdk';
 import { DeviceHelperPlugin } from '@shopware-ag/meteor-component-library';
 import '@shopware-ag/meteor-component-library/styles.css';
 import '@shopware-ag/meteor-component-library/font.css';
+import './styles/base.css';
 import App from './App.vue';
 import { i18n, initI18n } from './i18n';
 import { ELEMENT_NAME, getDefaultConfig } from './cms/product-groups-tab/types';

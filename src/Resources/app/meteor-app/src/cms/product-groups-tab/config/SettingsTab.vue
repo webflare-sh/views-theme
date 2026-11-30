@@ -68,14 +68,14 @@ function onProductLimitChange(value: number | null | undefined): void {
 </script>
 
 <template>
-    <div class="wf-pgt-settings-tab">
+    <div class="wf-stack wf-tab-panel wf-pgt-settings-tab">
         <MtSelect
             :model-value="config.boxLayout.value"
             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.boxLayout')"
             :options="boxLayoutOptions"
             :hide-clearable-button="true"
             :enable-search="false"
-            class="wf-pgt-config-tab__field"
+            class="wf-field"
             @update:model-value="onBoxLayoutChange"
         />
 
@@ -84,8 +84,8 @@ function onProductLimitChange(value: number | null | undefined): void {
             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.elMinWidth')"
             :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.elMinWidth')"
             :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.elMinWidth')"
+            class="wf-field"
             @update:model-value="onElMinWidthChange"
-            class="wf-pgt-config-tab__field"
         />
 
         <MtNumberField
@@ -94,21 +94,8 @@ function onProductLimitChange(value: number | null | undefined): void {
             number-type="int"
             :min="1"
             :max="50"
-            class="wf-pgt-config-tab__field"
+            class="wf-field"
             @update:model-value="onProductLimitChange"
         />
     </div>
 </template>
-
-<style scoped>
-.wf-pgt-settings-tab {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-settings-tab-gap, var(--scale-size-32));
-}
-
-.wf-pgt-config-tab__field {
-    margin: var(--wf-pgt-config-tab-field-margin, var(--scale-size-0));
-    min-height: var(--wf-pgt-config-tab-field-min-height, var(--scale-size-0));
-}
-</style>

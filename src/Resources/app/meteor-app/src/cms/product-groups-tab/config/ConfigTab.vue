@@ -96,16 +96,16 @@ function onUpdateGroup(index: number, nextGroup: ProductGroupsTabGroup): void {
 </script>
 
 <template>
-    <div class="wf-pgt-config-tab">
+    <div class="wf-stack wf-tab-panel wf-pgt-config-tab">
         <MtTextField
             :model-value="config.title.value"
             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.title')"
             :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.title')"
-            class="wf-pgt-config-tab__field"
+            class="wf-field"
             @update:model-value="onTitleChange"
         />
 
-        <div class="wf-pgt-config-tab__item">
+        <div class="wf-stack wf-pgt-config-tab__item">
             <span class="wf-pgt-config-tab__item-title">
                 {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.groups') }}
             </span>
@@ -117,7 +117,7 @@ function onUpdateGroup(index: number, nextGroup: ProductGroupsTabGroup): void {
                 {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.emptyGroups') }}
             </div>
 
-            <div class="wf-pgt-config-tab__groups-container">
+            <div class="wf-stack wf-pgt-config-tab__groups-container">
                 <GroupCollapsible
                     v-for="(group, index) in config.groups.value"
                     :key="group.id"
@@ -149,36 +149,19 @@ function onUpdateGroup(index: number, nextGroup: ProductGroupsTabGroup): void {
 </template>
 
 <style scoped>
-.wf-pgt-config-tab {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-config-tab-gap, var(--scale-size-32));
-}
-
 .wf-pgt-config-tab__item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-config-tab-gap, var(--scale-size-20));
+    --wf-stack-gap: var(--wf-pgt-config-tab-item-gap, var(--scale-size-20));
 }
 
 .wf-pgt-config-tab__item-title {
-    font-size: var(--wf-pgt-config-tab-groups-label-font-size, var(--font-size-s));
-    font-weight: var(--wf-pgt-config-tab-groups-label-font-weight, var(--font-weight-bold));
-    color: var(--wf-pgt-config-tab-groups-label-color, var(--color-text-primary-default));
-}
-
-.wf-pgt-config-tab__field {
-    margin: var(--wf-pgt-config-tab-field-margin, var(--scale-size-0));
-    min-height: var(--wf-pgt-config-tab-field-min-height, var(--scale-size-0));
+    font-size: var(--wf-pgt-config-tab-item-title-font-size, var(--font-size-s));
+    font-weight: var(--wf-pgt-config-tab-item-title-font-weight, var(--font-weight-bold));
+    color: var(--wf-pgt-config-tab-item-title-color, var(--color-text-primary-default));
 }
 
 .wf-pgt-config-tab__groups-container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-config-tab-groups-gap, var(--scale-size-20));
+    --wf-stack-gap: var(--wf-pgt-config-tab-groups-gap, var(--scale-size-20));
 }
-
-
 
 .wf-pgt-config-tab__empty {
     padding: var(--wf-pgt-config-tab-empty-padding, var(--scale-size-16));

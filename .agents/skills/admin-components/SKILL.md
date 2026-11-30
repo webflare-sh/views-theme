@@ -46,6 +46,7 @@ Also follow project-wide workflow rules in [hard-rules.md](../../../docs/convent
   - **Colors:** `--color-text-*`, `--color-background-*`, `--color-border-*`, `--color-icon-*`, `--color-interaction-*`, `--color-elevation-*`
 - **Init once, assign on variants:** declare `prop: var(--wf-..., fallback)` once on the base rule — never assign defaults on the base selector. State and modifier selectors (`&.is--open`, `&.is--active`, `&:focus-visible`, modifier classes) override appearance by **assigning** `--wf-*` variables rather than re-declaring CSS properties.
 - **Icon sizing:** pass CSS variables (`var(--wf-..., var(--scale-size-...))`) to `MtIcon`'s `size` prop instead of pixel literals.
+- **Shared base primitives (`src/styles/base.css`):** reuse the global `wf-*` primitives (`.wf-stack`, `.wf-tab-panel`, `.wf-row`, `.wf-field`, `.wf-loading`, `.wf-button-reset`, `.wf-surface`, `.wf-wireframe-media`, `.wf-wireframe-line`, `.wf-carousel-grid`) and override via their `--wf-*` custom properties in `<style scoped>` rather than duplicating flex/grid/border/reset rules across components. When nesting `.wf-stack` or `.wf-row`, assign `--wf-stack-gap` / `--wf-row-gap` explicitly on each nested container so parent values do not leak downward.
 - **Logical spacing properties:** use `padding-block`, `padding-inline`, `padding-block-start`, `margin-block-start`, etc. when sides differ so each spacing slot maps cleanly to a single CSS variable.
 
 ## 5. Verification
@@ -54,7 +55,7 @@ Before finishing any admin component change:
 
 1. Verify no hardcoded length units, `vi-` classes, or `--vi-` variables exist under `src/Resources/app/meteor-app/src/`:
    ```bash
-   grep -rnE '[0-9](px|rem|em)\b' src/Resources/app/meteor-app/src/ --include="*.vue"
+   grep -rnE '[0-9](px|rem|em)\b' src/Resources/app/meteor-app/src/ --include="*.vue" --include="*.css"
    grep -rnE '(--vi-|\bvi-)' src/Resources/app/meteor-app/src/
    ```
 2. Run TypeScript / Vue typechecking (never run a build step):

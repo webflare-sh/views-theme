@@ -33,20 +33,3 @@ const activeComponent = computed<Component | null>(() => {
         v-if="activeComponent"
     />
 </template>
-
-<style>
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-html,
-body {
-    margin: var(--wf-app-margin, var(--scale-size-0));
-    padding: var(--wf-app-padding, var(--scale-size-0));
-    font-family: var(--wf-app-font-family, var(--font-family-body));
-    color: var(--wf-app-color, var(--color-text-primary-default));
-    background-color: var(--wf-app-bg, transparent);
-}
-</style>

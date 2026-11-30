@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
 <template>
     <div
         v-if="isLoading"
-        class="wf-pgt-element__loading"
+        class="wf-loading wf-pgt-element__loading"
         role="status"
         aria-busy="true"
     >
@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
 
     <div
         v-else
-        class="wf-pgt-element"
+        class="wf-stack wf-pgt-element"
     >
         <h2
             v-if="title"
@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
                 v-for="(tab, index) in displayTabs"
                 :key="tab.id"
                 type="button"
-                class="wf-pgt-element__tab"
+                class="wf-button-reset wf-pgt-element__tab"
                 :class="{ 'is--active': index === activeIndex }"
                 @click="activeIndex = index"
             >
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
             </button>
         </div>
 
-        <div class="wf-pgt-element__carousel">
+        <div class="wf-carousel-grid wf-pgt-element__carousel">
             <MtIcon
                 name="regular-chevron-left"
                 size="var(--wf-pgt-element-carousel-icon-size, var(--scale-size-16))"
@@ -196,11 +196,11 @@ onBeforeUnmount(() => {
                 <div
                     v-for="slot in 3"
                     :key="slot"
-                    class="wf-pgt-element__card"
+                    class="wf-stack wf-surface wf-pgt-element__card"
                 >
-                    <div class="wf-pgt-element__card-image"></div>
-                    <div class="wf-pgt-element__card-line"></div>
-                    <div class="wf-pgt-element__card-line wf-pgt-element__card-line--short"></div>
+                    <div class="wf-wireframe-media wf-pgt-element__card-image"></div>
+                    <div class="wf-wireframe-line wf-pgt-element__card-line"></div>
+                    <div class="wf-wireframe-line wf-pgt-element__card-line wf-pgt-element__card-line--short"></div>
                 </div>
             </div>
 
@@ -222,16 +222,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.wf-pgt-element__loading {
-    position: relative;
-    min-height: var(--wf-pgt-element-loading-min-height, var(--scale-size-160));
-}
-
 .wf-pgt-element {
+    --wf-stack-gap: var(--wf-pgt-element-gap, var(--scale-size-16));
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-element-gap, var(--scale-size-16));
     padding-block: var(--wf-pgt-element-padding-block, var(--scale-size-12));
     padding-inline: var(--wf-pgt-element-padding-inline, var(--scale-size-4));
 }
@@ -253,30 +246,18 @@ onBeforeUnmount(() => {
     padding-block-start: var(--wf-pgt-element-tab-padding-top, var(--scale-size-4));
     padding-inline: var(--wf-pgt-element-tab-padding-inline, var(--scale-size-0));
     padding-block-end: var(--wf-pgt-element-tab-padding-bottom, var(--scale-size-6));
-    border-width: var(--wf-pgt-element-tab-border-width, var(--scale-size-0));
-    border-style: none;
     border-bottom-width: var(--wf-pgt-element-tab-indicator-width, var(--scale-size-2));
     border-bottom-style: solid;
     border-bottom-color: var(--wf-pgt-element-tab-border-color, transparent);
-    background-color: var(--wf-pgt-element-tab-bg, transparent);
     font-size: var(--wf-pgt-element-tab-font-size, var(--font-size-xs));
     font-weight: var(--wf-pgt-element-tab-font-weight, var(--font-weight-regular));
     color: var(--wf-pgt-element-tab-color, var(--color-text-secondary-default));
-    cursor: pointer;
 
     &.is--active {
         --wf-pgt-element-tab-border-color: var(--color-interaction-primary-default);
         --wf-pgt-element-tab-color: var(--color-text-primary-default);
         --wf-pgt-element-tab-font-weight: var(--font-weight-semibold);
     }
-}
-
-.wf-pgt-element__carousel {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--wf-pgt-element-carousel-gap, var(--scale-size-12));
-    color: var(--wf-pgt-element-carousel-color, var(--color-icon-primary-default));
 }
 
 .wf-pgt-element__products {
@@ -286,31 +267,17 @@ onBeforeUnmount(() => {
 }
 
 .wf-pgt-element__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-element-card-gap, var(--scale-size-10));
+    --wf-stack-gap: var(--wf-pgt-element-card-gap, var(--scale-size-10));
     padding: var(--wf-pgt-element-card-padding, var(--scale-size-12));
-    border-width: var(--wf-pgt-element-card-border-width, var(--scale-size-1));
-    border-style: solid;
-    border-color: var(--wf-pgt-element-card-border-color, var(--color-border-primary-default));
-    border-radius: var(--wf-pgt-element-card-border-radius, var(--border-radius-s));
-    background-color: var(--wf-pgt-element-card-bg, var(--color-background-primary-default));
 }
 
 .wf-pgt-element__card-image {
     aspect-ratio: var(--wf-pgt-element-card-image-aspect-ratio, 4 / 3);
-    border-radius: var(--wf-pgt-element-card-image-border-radius, var(--border-radius-xs));
-    background-color: var(--wf-pgt-element-card-image-bg, var(--color-background-tertiary-default));
 }
 
 .wf-pgt-element__card-line {
-    width: var(--wf-pgt-element-card-line-width, 100%);
-    height: var(--wf-pgt-element-card-line-height, var(--scale-size-10));
-    border-radius: var(--wf-pgt-element-card-line-border-radius, var(--border-radius-xs));
-    background-color: var(--wf-pgt-element-card-line-bg, var(--color-border-primary-default));
-
     &.wf-pgt-element__card-line--short {
-        --wf-pgt-element-card-line-width: 60%;
+        --wf-wireframe-line-width: 60%;
     }
 }
 

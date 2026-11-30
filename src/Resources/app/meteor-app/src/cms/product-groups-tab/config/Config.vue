@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
 <template>
     <div
         v-if="isLoading"
-        class="wf-pgt-config__loading"
+        class="wf-loading wf-pgt-config__loading"
         role="status"
         aria-busy="true"
     >
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
     <div
         v-else
-        class="wf-pgt-config"
+        class="wf-stack wf-pgt-config"
     >
         <MtTabs
             :default-item="DEFAULT_TAB"
@@ -199,15 +199,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.wf-pgt-config__loading {
-    position: relative;
-    min-height: var(--wf-pgt-config-loading-min-height, var(--scale-size-160));
-}
-
 .wf-pgt-config {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wf-pgt-config-gap, var(--scale-size-40));
+    --wf-stack-gap: var(--wf-pgt-config-gap, var(--scale-size-40));
     padding-block-start: var(--wf-pgt-config-padding-top, var(--scale-size-4));
     padding-inline: var(--wf-pgt-config-padding-inline, var(--scale-size-2));
     padding-block-end: var(--wf-pgt-config-padding-bottom, var(--scale-size-16));
