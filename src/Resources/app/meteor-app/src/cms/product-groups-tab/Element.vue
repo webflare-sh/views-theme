@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
         <div class="vi-pgt-element__carousel">
             <MtIcon
                 name="regular-chevron-left"
-                size="16px"
+                size="var(--wf-pgt-element-carousel-icon-size, var(--scale-size-16))"
             />
 
             <div class="vi-pgt-element__products">
@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
 
             <MtIcon
                 name="regular-chevron-right"
-                size="16px"
+                size="var(--wf-pgt-element-carousel-icon-size, var(--scale-size-16))"
             />
         </div>
 
@@ -208,93 +208,104 @@ onBeforeUnmount(() => {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 12px 4px;
+    gap: var(--wf-pgt-element-gap, var(--scale-size-16));
+    padding-block: var(--wf-pgt-element-padding-block, var(--scale-size-12));
+    padding-inline: var(--wf-pgt-element-padding-inline, var(--scale-size-4));
 }
 
 .vi-pgt-element__title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--color-text-primary-default);
+    margin: var(--wf-pgt-element-title-margin, var(--scale-size-0));
+    font-size: var(--wf-pgt-element-title-font-size, var(--font-size-l));
+    font-weight: var(--wf-pgt-element-title-font-weight, var(--font-weight-semibold));
+    color: var(--wf-pgt-element-title-color, var(--color-text-primary-default));
 }
 
 .vi-pgt-element__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: var(--wf-pgt-element-tabs-gap, var(--scale-size-20));
 }
 
 .vi-pgt-element__tab {
-    padding: 4px 0 6px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    font-size: 14px;
-    color: var(--color-text-secondary-default);
+    padding-block-start: var(--wf-pgt-element-tab-padding-top, var(--scale-size-4));
+    padding-inline: var(--wf-pgt-element-tab-padding-inline, var(--scale-size-0));
+    padding-block-end: var(--wf-pgt-element-tab-padding-bottom, var(--scale-size-6));
+    border-width: var(--wf-pgt-element-tab-border-width, var(--scale-size-0));
+    border-style: none;
+    border-bottom-width: var(--wf-pgt-element-tab-indicator-width, var(--scale-size-2));
+    border-bottom-style: solid;
+    border-bottom-color: var(--wf-pgt-element-tab-border-color, transparent);
+    background-color: var(--wf-pgt-element-tab-bg, transparent);
+    font-size: var(--wf-pgt-element-tab-font-size, var(--font-size-xs));
+    font-weight: var(--wf-pgt-element-tab-font-weight, var(--font-weight-regular));
+    color: var(--wf-pgt-element-tab-color, var(--color-text-secondary-default));
     cursor: pointer;
-}
 
-.vi-pgt-element__tab.is--active {
-    border-bottom-color: var(--color-interaction-primary-default);
-    color: var(--color-text-primary-default);
-    font-weight: 600;
+    &.is--active {
+        --wf-pgt-element-tab-border-color: var(--color-interaction-primary-default);
+        --wf-pgt-element-tab-color: var(--color-text-primary-default);
+        --wf-pgt-element-tab-font-weight: var(--font-weight-semibold);
+    }
 }
 
 .vi-pgt-element__carousel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    color: var(--color-icon-primary-default);
+    gap: var(--wf-pgt-element-carousel-gap, var(--scale-size-12));
+    color: var(--wf-pgt-element-carousel-color, var(--color-icon-primary-default));
 }
 
 .vi-pgt-element__products {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(var(--wf-pgt-element-products-columns, 3), minmax(0, 1fr));
+    gap: var(--wf-pgt-element-products-gap, var(--scale-size-16));
 }
 
 .vi-pgt-element__card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--color-border-primary-default);
-    border-radius: 6px;
-    background-color: var(--color-background-primary-default);
+    gap: var(--wf-pgt-element-card-gap, var(--scale-size-10));
+    padding: var(--wf-pgt-element-card-padding, var(--scale-size-12));
+    border-width: var(--wf-pgt-element-card-border-width, var(--scale-size-1));
+    border-style: solid;
+    border-color: var(--wf-pgt-element-card-border-color, var(--color-border-primary-default));
+    border-radius: var(--wf-pgt-element-card-border-radius, var(--border-radius-s));
+    background-color: var(--wf-pgt-element-card-bg, var(--color-background-primary-default));
 }
 
 .vi-pgt-element__card-image {
-    aspect-ratio: 4 / 3;
-    border-radius: 4px;
-    background-color: var(--color-background-tertiary-default);
+    aspect-ratio: var(--wf-pgt-element-card-image-aspect-ratio, 4 / 3);
+    border-radius: var(--wf-pgt-element-card-image-border-radius, var(--border-radius-xs));
+    background-color: var(--wf-pgt-element-card-image-bg, var(--color-background-tertiary-default));
 }
 
 .vi-pgt-element__card-line {
-    height: 10px;
-    border-radius: 4px;
-    background-color: var(--color-border-primary-default);
-}
+    width: var(--wf-pgt-element-card-line-width, 100%);
+    height: var(--wf-pgt-element-card-line-height, var(--scale-size-10));
+    border-radius: var(--wf-pgt-element-card-line-border-radius, var(--border-radius-xs));
+    background-color: var(--wf-pgt-element-card-line-bg, var(--color-border-primary-default));
 
-.vi-pgt-element__card-line--short {
-    width: 60%;
+    &.vi-pgt-element__card-line--short {
+        --wf-pgt-element-card-line-width: 60%;
+    }
 }
 
 .vi-pgt-element__action {
     display: flex;
     justify-content: center;
-    margin-top: 4px;
+    margin-block-start: var(--wf-pgt-element-action-margin-top, var(--scale-size-4));
 }
 
 .vi-pgt-element__button {
     display: inline-flex;
     align-items: center;
-    padding: 6px 16px;
-    border-radius: 4px;
-    background-color: var(--color-interaction-primary-default);
-    color: var(--color-text-static-default);
-    font-size: 12px;
-    font-weight: 600;
+    padding-block: var(--wf-pgt-element-button-padding-block, var(--scale-size-6));
+    padding-inline: var(--wf-pgt-element-button-padding-inline, var(--scale-size-16));
+    border-radius: var(--wf-pgt-element-button-border-radius, var(--border-radius-button));
+    background-color: var(--wf-pgt-element-button-bg, var(--color-interaction-primary-default));
+    color: var(--wf-pgt-element-button-color, var(--color-text-static-default));
+    font-size: var(--wf-pgt-element-button-font-size, var(--font-size-2xs));
+    font-weight: var(--wf-pgt-element-button-font-weight, var(--font-weight-semibold));
 }
 </style>

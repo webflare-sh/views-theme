@@ -44,6 +44,7 @@ Full index: [docs/README.md](docs/README.md).
 
 | Skill | Path | Trigger |
 |-------|------|---------|
+| **`admin-components`** | [`.agents/skills/admin-components/SKILL.md`](.agents/skills/admin-components/SKILL.md) | Creating, refactoring, styling, or reviewing Meteor Admin App Vue 3 components (`src/Resources/app/meteor-app/`) |
 | **`component-audit`** | [`.claude/skills/component-audit/SKILL.md`](.claude/skills/component-audit/SKILL.md) | Recurring audit of dead/duplicated components (issue #64): audit, plan, then one PR per approved step |
 
 ## Quick reference (docs)

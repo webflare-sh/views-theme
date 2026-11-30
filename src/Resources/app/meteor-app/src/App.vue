@@ -6,9 +6,9 @@ import {
     LOCATION_ELEMENT,
     LOCATION_PREVIEW,
 } from './cms/product-groups-tab/types';
-import ProductGroupsTabElement from './cms/product-groups-tab/ProductGroupsTabElement.vue';
-import ProductGroupsTabConfig from './cms/product-groups-tab/ProductGroupsTabConfig.vue';
-import ProductGroupsTabPreview from './cms/product-groups-tab/ProductGroupsTabPreview.vue';
+import ProductGroupsTabElement from './cms/product-groups-tab/Element.vue';
+import ProductGroupsTabConfig from './cms/product-groups-tab/config/Config.vue';
+import ProductGroupsTabPreview from './cms/product-groups-tab/Preview.vue';
 
 const activeComponent = computed<Component | null>(() => {
     if (location.is(LOCATION_ELEMENT)) {
@@ -43,10 +43,10 @@ const activeComponent = computed<Component | null>(() => {
 
 html,
 body {
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-family-body, 'Inter', sans-serif);
-    color: var(--color-text-primary-default);
-    background-color: transparent;
+    margin: var(--wf-app-margin, var(--scale-size-0));
+    padding: var(--wf-app-padding, var(--scale-size-0));
+    font-family: var(--wf-app-font-family, var(--font-family-body));
+    color: var(--wf-app-color, var(--color-text-primary-default));
+    background-color: var(--wf-app-bg, transparent);
 }
 </style>

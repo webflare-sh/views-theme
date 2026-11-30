@@ -7,6 +7,12 @@ export const LOCATION_PREVIEW = `${ELEMENT_NAME}-preview`;
 
 export type ProductGroupsTabSourceType = 'product_stream' | 'category';
 
+export interface SelectOption<T extends string = string> {
+    id: string;
+    value: T;
+    label: string;
+}
+
 export interface ProductGroupsTabGroup {
     id: string;
     sourceType: ProductGroupsTabSourceType;
