@@ -18,8 +18,9 @@ Prefer the earliest row that covers the change:
 | 4. Nest attributes (`X:prop`) | Chrome on an overridable child (label, size, icon) | [Nested chrome](#override-nested-chrome) |
 | 5. `<twig:block>` / `{% vi_block %}` | Replace a markup chunk (no `parent()`) | [Blocks](#replace-chunks-with-blocks) |
 | 6. Storefront `sw_extends` / thin bridge | Wire an existing include, or add a thin storefront bridge that only mounts a UX component at an include choke-point | [Storefront templates](#storefront-templates-and-sw_extends) |
-| 7. Co-located `ShopwareComponent` | New or changed client behavior | [JavaScript](#javascript) |
-| 8. Subscribers, page extensions, hooks, services | Server data or XHR | [Backend](#backend-extension-points) |
+| 7. Twig component events | Swap which component or template renders, or inject/adjust props at every call site | [Twig component events](#twig-component-events) |
+| 8. Co-located `ShopwareComponent` | New or changed client behavior | [JavaScript](#javascript) |
+| 9. Subscribers, page extensions, hooks, services | Server data or XHR | [Backend](#backend-extension-points) |
 
 Do not copy a parent component tree into the child or plugin and edit the copy. Do not edit `vendor/webflare/views-theme` or `custom/static-plugins/ViewsTheme` unless the change belongs in the parent theme itself.
 
@@ -213,6 +214,136 @@ ViewsTheme's product-card bridge is the usual shape:
 
 Prefer a UX component that composes `<twig:ViewsTheme:…>` over a keepsake `sw_extends` shell under `components/`.
 
+## Twig component events
+
+Shopware 6.7 ships `symfony/ux-twig-component` `~2.35.0`. That package dispatches these lifecycle events (there are no others in 2.35):
+
+| Event | When | Typical use |
+|-------|------|-------------|
+| `PreCreateForRenderEvent` | Start of render, before the component is created and mounted | Swap which component is rendered, or short-circuit with your own HTML |
+| `PreMountEvent` | Before props are mounted | Adjust or inject props (`getData()` / `setData()`) |
+| `PostMountEvent` | After props are mounted, before render | Tweak leftover data or the mounted object |
+| `PreRenderEvent` | After mount, before the Twig template runs | Swap the template (`setTemplate()`) or Twig variables |
+| `PostRenderEvent` | After the template has rendered | After-render hooks |
+
+Use these from a child theme or plugin when you need a **global** change at every call site — including ViewsTheme components composed inside other ViewsTheme components. Prefer compose, CVA, nest attributes, or blocks when the change is local to one call site. Prefer a [thin storefront bridge](#storefront-templates-and-sw_extends) when you only need to mount a component at a Storefront include. Events are the better fit when many call sites must change at once, or when the decision lives in PHP.
+
+Match on the component name first (`ViewsTheme:Alert`, `ViewsTheme:Product:Box`, …) and keep the listener cheap. `PreCreateForRenderEvent::setRenderedString()` stops further listeners on that event. Use `getInputProps()` (not the deprecated `getProps()`).
+
+### Swap the component that renders
+
+`PreCreateForRenderEvent` has no `setName()`. To render a different component, render it yourself and short-circuit. Pass the original input props through. Target a **different** name than the one you matched, or the listener will recurse.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace MyChildTheme\Subscriber;
+
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\UX\TwigComponent\ComponentRendererInterface;
+use Symfony\UX\TwigComponent\Event\PreCreateForRenderEvent;
+
+final class ComponentOverrideSubscriber implements EventSubscriberInterface
+{
+    public function __construct(
+        private readonly ComponentRendererInterface $renderer,
+    ) {
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        // Higher priority runs first. setRenderedString() stops later listeners.
+        return [
+            PreCreateForRenderEvent::class => ['onPreCreateForRender', 10],
+        ];
+    }
+
+    public function onPreCreateForRender(PreCreateForRenderEvent $event): void
+    {
+        if ('ViewsTheme:Alert' !== $event->getName()) {
+            return;
+        }
+
+        $event->setRenderedString(
+            $this->renderer->createAndRender('MyChildTheme:Alert', $event->getInputProps())
+        );
+    }
+}
+```
+
+To keep the original component object and only change the template, listen to `PreRenderEvent` instead:
+
+```php
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
+
+public function onPreRender(PreRenderEvent $event): void
+{
+    if ('ViewsTheme:Alert' !== $event->getMetadata()->getName()) {
+        return;
+    }
+
+    $event->setTemplate('@MyChildTheme/components/Alert.html.twig');
+}
+```
+
+The replacement template must accept the same variables as the original. If you need a different composition tree, use the `PreCreateForRenderEvent` approach above.
+
+### Adjust props before mount
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace MyChildTheme\Subscriber;
+
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\UX\TwigComponent\Event\PreMountEvent;
+
+final class ComponentPropsSubscriber implements EventSubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            PreMountEvent::class => 'onPreMount',
+        ];
+    }
+
+    public function onPreMount(PreMountEvent $event): void
+    {
+        if ('ViewsTheme:Alert' !== $event->getMetadata()?->getName()) {
+            return;
+        }
+
+        $data = $event->getData();
+        $data['type'] ??= 'neutral';
+        $event->setData($data);
+    }
+}
+```
+
+`PreMountEvent` runs before the component's own `#[PreMount]` methods. After hydration, `PostMountEvent` can still change leftover data or, for a class component, the object from `getComponent()`.
+
+### Service registration
+
+Register the classes as event subscribers in the child theme or plugin `services.xml`. If the file already has `<defaults autowire="true" autoconfigure="true"/>`, implementing `EventSubscriberInterface` is enough. Otherwise tag them explicitly:
+
+```xml
+<services>
+    <service id="MyChildTheme\Subscriber\ComponentOverrideSubscriber">
+        <argument type="service" id="Symfony\UX\TwigComponent\ComponentRendererInterface"/>
+        <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="MyChildTheme\Subscriber\ComponentPropsSubscriber">
+        <tag name="kernel.event_subscriber"/>
+    </service>
+</services>
+```
+
+`#[AsEventListener]` also works on Shopware 6.7 (Symfony 7). For an override that must win over another plugin, give it a **higher** priority so it runs first and can `setRenderedString()`. Use a lower priority if you only want to run when nobody else short-circuited the event.
+
 ## JavaScript
 
 Interactive roots use `data-component="ViewsTheme:…"` and a co-located `Name.js` that extends global `ShopwareComponent`. Shopware loads them through the import map — no `PluginManager.register`. See [JavaScript conventions](conventions/javascript.md).
@@ -256,7 +387,7 @@ Shared helpers live under `@views-theme/modules/…`. Import rules and the layer
 
 ## Backend extension points
 
-Only the surfaces in [Architecture](architecture.md). Do not reimplement cart, navigation, search, or listing domain logic — load through core loaders / services (prefer interfaces), then map to component props.
+Only the surfaces in [Architecture](architecture.md). For swapping a UX component or adjusting its props, use [Twig component events](#twig-component-events). Do not reimplement cart, navigation, search, or listing domain logic — load through core loaders / services (prefer interfaces), then map to component props.
 
 | Surface | Where | Typical use |
 |---------|-------|-------------|
@@ -278,6 +409,7 @@ Child-theme structure is plugin routing. UI, CSS, and JS still follow the parent
 - Put new UI in the child's `src/Resources/views/components/` as `<twig:{ChildBundle}:…>` (for example `<twig:ChildTheme:Notice>`).
 - Compose parent components with `<twig:ViewsTheme:…>`. Do not copy parent component trees into the child.
 - A [thin storefront bridge](#storefront-templates-and-sw_extends) is allowed under the same rule as in ViewsTheme: a new file under `views/storefront/` that only mounts a UX component at an include choke-point, with no markup or logic beyond that. Otherwise do not add storefront files.
+- Symfony UX Twig Component event subscribers are allowed — [Twig component events](#twig-component-events).
 - Interactive JS is a co-located `ShopwareComponent` with `data-component="{ChildBundle}:…"`.
 - Never edit the vendor parent (`vendor/webflare/views-theme`) or a linked `custom/static-plugins/ViewsTheme` unless the task is a parent-theme change.
 - Same CVA, `px`, and surgical-edit rules as the parent docs. AI agents must not run asset or theme builds — [Agent workflow](conventions/agent-workflow.md). Humans compile as in [Getting started](getting-started.md).
@@ -288,7 +420,7 @@ Child-theme structure is plugin routing. UI, CSS, and JS still follow the parent
 - [CSS class API](conventions/css-classes.md)
 - [Component templates](conventions/components.md)
 - [JavaScript](conventions/javascript.md)
-- [Architecture](architecture.md)
+- [Architecture](architecture.md) ([Subscribers](architecture.md#subscribers))
 - [Configuration](configuration.md)
 - [Twig extensions](twig/overview.md)
 - [Hard rules](conventions/hard-rules.md)
