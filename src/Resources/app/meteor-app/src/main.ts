@@ -26,6 +26,7 @@ async function registerExtensions(): Promise<void> {
 }
 
 if (location.is(location.MAIN_HIDDEN)) {
+    document.getElementById('app')?.replaceChildren();
     void registerExtensions();
 } else {
     void Promise.all([context.syncTheme(), initI18n()]).then(() => {

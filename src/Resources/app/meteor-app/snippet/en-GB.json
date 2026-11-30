@@ -80,7 +80,6 @@
               "content": "Content",
               "settings": "Settings"
             },
-            "themeOnlyInfo": "This CMS element is exclusive to Views Theme (or themes based on it).",
             "emptyGroups": "No groups configured yet. Add at least one group below.",
             "groupFallbackTitle": "Group {index}",
             "sourceTypes": {

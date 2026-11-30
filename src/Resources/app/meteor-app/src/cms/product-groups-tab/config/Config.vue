@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
 import { data, location } from '@shopware-ag/meteor-admin-sdk';
-import { MtBanner, MtTabs } from '@shopware-ag/meteor-component-library';
+import { MtLoader, MtTabs } from '@shopware-ag/meteor-component-library';
 import {
     getDatasetId,
     getDefaultConfig,
@@ -22,6 +22,7 @@ interface ConfigTabDefinition {
 }
 
 const datasetId = getDatasetId();
+const isLoading = ref(true);
 const rawElement = ref<CmsElementPayload>({ config: getDefaultConfig() });
 const config = ref<ProductGroupsTabConfig>(getDefaultConfig());
 
@@ -143,9 +144,6 @@ async function loadOptions(): Promise<void> {
 onMounted(async () => {
     location.startAutoResizer();
 
-    const initial = await data.get({ id: datasetId });
-    applyElement(initial);
-
     const stop = data.subscribe(datasetId, ({ data: next }) => {
         applyElement(next);
     });
@@ -153,7 +151,15 @@ onMounted(async () => {
         unsubscribe = stop as () => void;
     }
 
-    void loadOptions();
+    try {
+        const [initial] = await Promise.all([
+            data.get({ id: datasetId }),
+            loadOptions(),
+        ]);
+        applyElement(initial);
+    } finally {
+        isLoading.value = false;
+    }
 });
 
 onBeforeUnmount(() => {
@@ -163,14 +169,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="wf-pgt-config">
-        <MtBanner
-            variant="info"
-            class="wf-pgt-config__banner"
-        >
-            {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.themeOnlyInfo') }}
-        </MtBanner>
+    <div
+        v-if="isLoading"
+        class="wf-pgt-config__loading"
+        role="status"
+        aria-busy="true"
+    >
+        <MtLoader :backdrop="false" />
+    </div>
 
+    <div
+        v-else
+        class="wf-pgt-config"
+    >
         <MtTabs
             :default-item="DEFAULT_TAB"
             :items="tabItems"
@@ -188,6 +199,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.wf-pgt-config__loading {
+    position: relative;
+    min-height: var(--wf-pgt-config-loading-min-height, var(--scale-size-160));
+}
+
 .wf-pgt-config {
     display: flex;
     flex-direction: column;

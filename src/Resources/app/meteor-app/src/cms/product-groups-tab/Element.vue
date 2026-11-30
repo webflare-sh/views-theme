@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { data, location } from '@shopware-ag/meteor-admin-sdk';
-import { MtIcon } from '@shopware-ag/meteor-component-library';
+import { MtIcon, MtLoader } from '@shopware-ag/meteor-component-library';
 import {
     getDatasetId,
     getDefaultConfig,
@@ -19,6 +19,7 @@ interface DisplayTab {
 }
 
 const datasetId = getDatasetId();
+const isLoading = ref(true);
 const config = ref<ProductGroupsTabConfig>(getDefaultConfig());
 const activeIndex = ref(0);
 const entityNames = ref<Record<string, string>>({});
@@ -113,9 +114,9 @@ async function loadMissingEntityNames(groups: ProductGroupsTabGroup[]): Promise<
     }
 }
 
-function applyElement(payload: unknown): void {
+function applyElement(payload: unknown): Promise<void> {
     if (!payload || typeof payload !== 'object') {
-        return;
+        return Promise.resolve();
     }
 
     const nextConfig = normalizeConfig((payload as CmsElementPayload).config);
@@ -123,20 +124,25 @@ function applyElement(payload: unknown): void {
     if (activeIndex.value >= displayTabs.value.length) {
         activeIndex.value = 0;
     }
-    void loadMissingEntityNames(nextConfig.groups.value);
+
+    return loadMissingEntityNames(nextConfig.groups.value);
 }
 
 onMounted(async () => {
     location.startAutoResizer();
 
-    const initial = await data.get({ id: datasetId });
-    applyElement(initial);
-
     const stop = data.subscribe(datasetId, ({ data: next }) => {
-        applyElement(next);
+        void applyElement(next);
     });
     if (typeof stop === 'function') {
         unsubscribe = stop as () => void;
+    }
+
+    try {
+        const initial = await data.get({ id: datasetId });
+        await applyElement(initial);
+    } finally {
+        isLoading.value = false;
     }
 });
 
@@ -147,7 +153,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="wf-pgt-element">
+    <div
+        v-if="isLoading"
+        class="wf-pgt-element__loading"
+        role="status"
+        aria-busy="true"
+    >
+        <MtLoader :backdrop="false" />
+    </div>
+
+    <div
+        v-else
+        class="wf-pgt-element"
+    >
         <h2
             v-if="title"
             class="wf-pgt-element__title"
@@ -204,6 +222,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.wf-pgt-element__loading {
+    position: relative;
+    min-height: var(--wf-pgt-element-loading-min-height, var(--scale-size-160));
+}
+
 .wf-pgt-element {
     width: 100%;
     display: flex;
