@@ -68,7 +68,7 @@ function onProductLimitChange(value: number | null | undefined): void {
 </script>
 
 <template>
-    <div class="vi-pgt-settings-tab">
+    <div class="wf-pgt-settings-tab">
         <MtSelect
             :model-value="config.boxLayout.value"
             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.boxLayout')"
@@ -98,7 +98,7 @@ function onProductLimitChange(value: number | null | undefined): void {
 </template>
 
 <style scoped>
-.vi-pgt-settings-tab {
+.wf-pgt-settings-tab {
     display: flex;
     flex-direction: column;
     gap: var(--wf-pgt-settings-tab-gap, var(--scale-size-16));

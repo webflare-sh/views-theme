@@ -163,10 +163,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="vi-pgt-config">
+    <div class="wf-pgt-config">
         <MtBanner
             variant="info"
-            class="vi-pgt-config__banner"
+            class="wf-pgt-config__banner"
         >
             {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.themeOnlyInfo') }}
         </MtBanner>
@@ -188,10 +188,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.vi-pgt-config {
+.wf-pgt-config {
     display: flex;
     flex-direction: column;
-    gap: var(--wf-pgt-config-gap, var(--scale-size-16));
+    gap: var(--wf-pgt-config-gap, var(--scale-size-40));
     padding-block-start: var(--wf-pgt-config-padding-top, var(--scale-size-4));
     padding-inline: var(--wf-pgt-config-padding-inline, var(--scale-size-2));
     padding-block-end: var(--wf-pgt-config-padding-bottom, var(--scale-size-16));

@@ -15,7 +15,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <div class="vi-pgt-group-actions">
+    <div class="wf-pgt-group-actions">
         <MtButton
             variant="secondary"
             size="x-small"
@@ -60,7 +60,7 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-.vi-pgt-group-actions {
+.wf-pgt-group-actions {
     display: flex;
     align-items: center;
     gap: var(--wf-group-actions-gap, var(--scale-size-8));

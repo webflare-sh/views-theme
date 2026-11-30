@@ -123,18 +123,18 @@ function onShowCategoryButtonChange(value: boolean): void {
     <MtCollapsible
         v-slot="{ open: isOpen }"
         :open="open"
-        class="vi-pgt-group"
+        class="wf-pgt-group"
         @update:open="emit('update:open', $event)"
     >
-        <div class="vi-pgt-group__header">
-            <MtCollapsibleTrigger class="vi-pgt-group__trigger">
+        <div class="wf-pgt-group__header">
+            <MtCollapsibleTrigger class="wf-pgt-group__trigger">
                 <MtIcon
                     name="regular-chevron-right-s"
                     size="var(--wf-group-chevron-size, var(--scale-size-10))"
-                    class="vi-pgt-group__chevron"
+                    class="wf-pgt-group__chevron"
                     :class="{ 'is--open': isOpen }"
                 />
-                <span class="vi-pgt-group__title">
+                <span class="wf-pgt-group__title">
                     {{ heading }}
                 </span>
             </MtCollapsibleTrigger>
@@ -149,14 +149,15 @@ function onShowCategoryButtonChange(value: boolean): void {
         </div>
 
         <MtCollapsibleContent>
-            <div class="vi-pgt-group__fields">
+            <div class="wf-pgt-group__fields">
                 <MtSelect
                     :model-value="group.sourceType"
                     :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.sourceType')"
                     :options="sourceTypeOptions"
                     :hide-clearable-button="true"
                     :enable-search="false"
-                    class="vi-pgt-group__field"
+                    size="small"
+                    class="wf-pgt-group__field"
                     @update:model-value="onSourceTypeChange"
                 />
 
@@ -167,7 +168,8 @@ function onShowCategoryButtonChange(value: boolean): void {
                     :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.productStream')"
                     :options="productStreamOptions"
                     required
-                    class="vi-pgt-group__field"
+                    class="wf-pgt-group__field"
+                    size="small"
                     @update:model-value="onProductStreamChange"
                 />
 
@@ -178,7 +180,8 @@ function onShowCategoryButtonChange(value: boolean): void {
                     :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.category')"
                     :options="categoryOptions"
                     required
-                    class="vi-pgt-group__field"
+                    size="small"
+                    class="wf-pgt-group__field"
                     @update:model-value="onCategoryChange"
                 />
 
@@ -187,7 +190,8 @@ function onShowCategoryButtonChange(value: boolean): void {
                     :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.tabName')"
                     :placeholder="tabNamePlaceholder"
                     :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.tabName')"
-                    class="vi-pgt-group__field"
+                    class="wf-pgt-group__field"
+                    size="small"
                     @update:model-value="onNameChange"
                 />
 
@@ -196,7 +200,7 @@ function onShowCategoryButtonChange(value: boolean): void {
                     :model-value="group.showCategoryButton"
                     :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.showCategoryButton')"
                     :help-text="t('viewsTheme.sw-cms.elements.productGroupsTab.config.helpText.showCategoryButton')"
-                    class="vi-pgt-group__field"
+                    class="wf-pgt-group__field"
                     @update:model-value="onShowCategoryButtonChange"
                 />
             </div>
@@ -205,7 +209,7 @@ function onShowCategoryButtonChange(value: boolean): void {
 </template>
 
 <style scoped>
-.vi-pgt-group {
+.wf-pgt-group {
     border-width: var(--wf-group-border-width, var(--scale-size-1));
     border-style: solid;
     border-color: var(--wf-group-border-color, var(--color-border-primary-default));
@@ -213,7 +217,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     overflow: hidden;
 }
 
-.vi-pgt-group__header {
+.wf-pgt-group__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -224,7 +228,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     background-color: var(--wf-group-header-bg, var(--color-background-primary-default));
 }
 
-.vi-pgt-group__trigger {
+.wf-pgt-group__trigger {
     flex: 1;
     min-width: var(--wf-group-trigger-min-width, var(--scale-size-0));
     display: flex;
@@ -248,7 +252,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     }
 }
 
-.vi-pgt-group__chevron {
+.wf-pgt-group__chevron {
     flex-shrink: 0;
     color: var(--wf-group-chevron-color, var(--color-icon-primary-default));
     transform: rotate(var(--wf-group-chevron-rotation, 0deg));
@@ -259,7 +263,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     }
 }
 
-.vi-pgt-group__title {
+.wf-pgt-group__title {
     font-size: var(--wf-group-title-font-size, var(--font-size-xs));
     font-weight: var(--wf-group-title-font-weight, var(--font-weight-semibold));
     color: var(--wf-group-title-color, var(--color-text-primary-default));
@@ -268,7 +272,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     white-space: nowrap;
 }
 
-.vi-pgt-group__fields {
+.wf-pgt-group__fields {
     display: flex;
     flex-direction: column;
     gap: var(--wf-group-fields-gap, var(--scale-size-24));
@@ -278,7 +282,7 @@ function onShowCategoryButtonChange(value: boolean): void {
     border-top-color: var(--wf-group-fields-border-color, var(--color-border-primary-default));
 }
 
-.vi-pgt-group__field {
+.wf-pgt-group__field {
     margin: var(--wf-group-field-margin, var(--scale-size-0));
     min-height: var(--wf-group-field-min-height, var(--scale-size-0));
 }

@@ -37,7 +37,7 @@ Also follow project-wide workflow rules in [hard-rules.md](../../../docs/convent
 
 - **No absolute/hardcoded values:** never write raw length units (`px`, `rem`, `em`), raw hex colors, or raw font weights in `<style scoped>`, inline `:style`, or component size props.
 - **No inline style objects:** replace `:style="{ ... }"` overrides with scoped classes backed by CSS variables.
-- **Prefix:** prefix all custom admin component CSS variables with **`--wf-*`**.
+- **Prefix:** prefix all custom admin component CSS classes with **`wf-*`** (never `vi-*`) and CSS variables with **`--wf-*`**.
 - **Semantic, structure-matching names:** name variables after the component and its internal structure (`--wf-<component>-<part>-<property>`). Omit feature-specific abbreviations on reusable or self-contained subcomponents so their styling tokens stay portable.
 - **Prioritize Shopware Admin / Meteor tokens as fallbacks:** always initialize properties with `prop: var(--wf-<semantic-name>, var(--<meteor-token>))`. Look up existing tokens in `src/Resources/app/meteor-app/node_modules/@shopware-ag/meteor-tokens/deliverables/` (`foundation/primitives.css` and `administration/light.css`) before falling back to anything else:
   - **Spacing, dimensions, border widths:** `--scale-size-*` (`0`, `1`, `2`, `4`, `6`, `8`, `10`, `12`, `14`, `16`, `20`, `24`, `32`, `40`, `48`, …)
@@ -52,10 +52,10 @@ Also follow project-wide workflow rules in [hard-rules.md](../../../docs/convent
 
 Before finishing any admin component change:
 
-1. Verify no hardcoded length units or `--vi-` variables exist under `src/Resources/app/meteor-app/src/`:
+1. Verify no hardcoded length units, `vi-` classes, or `--vi-` variables exist under `src/Resources/app/meteor-app/src/`:
    ```bash
    grep -rnE '[0-9](px|rem|em)\b' src/Resources/app/meteor-app/src/ --include="*.vue"
-   grep -rn -- '--vi-' src/Resources/app/meteor-app/src/
+   grep -rnE '(--vi-|\bvi-)' src/Resources/app/meteor-app/src/
    ```
 2. Run TypeScript / Vue typechecking (never run a build step):
    ```bash

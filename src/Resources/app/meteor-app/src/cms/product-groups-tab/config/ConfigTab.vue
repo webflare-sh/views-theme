@@ -96,83 +96,91 @@ function onUpdateGroup(index: number, nextGroup: ProductGroupsTabGroup): void {
 </script>
 
 <template>
-    <div class="vi-pgt-config-tab">
+    <div class="wf-pgt-config-tab">
         <MtTextField
             :model-value="config.title.value"
             :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.title')"
             :placeholder="t('viewsTheme.sw-cms.elements.productGroupsTab.config.placeholder.title')"
-            class="vi-pgt-config-tab__field"
+            class="wf-pgt-config-tab__field"
             @update:model-value="onTitleChange"
         />
 
-        <div class="vi-pgt-config-tab__groups-block">
-            <span class="vi-pgt-config-tab__groups-label">
+        <div class="wf-pgt-config-tab__item">
+            <span class="wf-pgt-config-tab__item-title">
                 {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.groups') }}
             </span>
 
             <div
                 v-if="config.groups.value.length === 0"
-                class="vi-pgt-config-tab__empty"
+                class="wf-pgt-config-tab__empty"
             >
                 {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.emptyGroups') }}
             </div>
 
-            <GroupCollapsible
-                v-for="(group, index) in config.groups.value"
-                :key="group.id"
-                :group="group"
-                :index="index"
-                :is-first="index === 0"
-                :is-last="index === config.groups.value.length - 1"
-                :open="Boolean(openGroups[group.id])"
-                :product-stream-options="productStreamOptions"
-                :category-options="categoryOptions"
-                :entity-names="entityNames"
-                @update:open="onToggleGroupOpen(group.id, $event)"
-                @update:group="onUpdateGroup(index, $event)"
-                @move-up="onMoveGroup(index, -1)"
-                @move-down="onMoveGroup(index, 1)"
-                @remove="onRemoveGroup(index)"
-            />
-
-            <div>
-                <MtButton
-                    variant="secondary"
-                    size="small"
-                    @click="onAddGroup"
-                >
-                    {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.addGroup') }}
-                </MtButton>
+            <div class="wf-pgt-config-tab__groups-container">
+                <GroupCollapsible
+                    v-for="(group, index) in config.groups.value"
+                    :key="group.id"
+                    :group="group"
+                    :index="index"
+                    :is-first="index === 0"
+                    :is-last="index === config.groups.value.length - 1"
+                    :open="Boolean(openGroups[group.id])"
+                    :product-stream-options="productStreamOptions"
+                    :category-options="categoryOptions"
+                    :entity-names="entityNames"
+                    @update:open="onToggleGroupOpen(group.id, $event)"
+                    @update:group="onUpdateGroup(index, $event)"
+                    @move-up="onMoveGroup(index, -1)"
+                    @move-down="onMoveGroup(index, 1)"
+                    @remove="onRemoveGroup(index)"
+                />
             </div>
+
+            <MtButton
+                variant="secondary"
+                size="small"
+                @click="onAddGroup"
+            >
+                {{ t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.addGroup') }}
+            </MtButton>
         </div>
     </div>
 </template>
 
 <style scoped>
-.vi-pgt-config-tab {
+.wf-pgt-config-tab {
     display: flex;
     flex-direction: column;
-    gap: var(--wf-pgt-config-tab-gap, var(--scale-size-16));
+    gap: var(--wf-pgt-config-tab-gap, var(--scale-size-32));
 }
 
-.vi-pgt-config-tab__field {
+.wf-pgt-config-tab__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wf-pgt-config-tab-gap, var(--scale-size-20));
+}
+
+.wf-pgt-config-tab__item-title {
+    font-size: var(--wf-pgt-config-tab-groups-label-font-size, var(--font-size-s));
+    font-weight: var(--wf-pgt-config-tab-groups-label-font-weight, var(--font-weight-bold));
+    color: var(--wf-pgt-config-tab-groups-label-color, var(--color-text-primary-default));
+}
+
+.wf-pgt-config-tab__field {
     margin: var(--wf-pgt-config-tab-field-margin, var(--scale-size-0));
     min-height: var(--wf-pgt-config-tab-field-min-height, var(--scale-size-0));
 }
 
-.vi-pgt-config-tab__groups-block {
+.wf-pgt-config-tab__groups-container {
     display: flex;
     flex-direction: column;
-    gap: var(--wf-pgt-config-tab-groups-gap, var(--scale-size-12));
+    gap: var(--wf-pgt-config-tab-groups-gap, var(--scale-size-20));
 }
 
-.vi-pgt-config-tab__groups-label {
-    font-size: var(--wf-pgt-config-tab-groups-label-font-size, var(--font-size-xs));
-    font-weight: var(--wf-pgt-config-tab-groups-label-font-weight, var(--font-weight-medium));
-    color: var(--wf-pgt-config-tab-groups-label-color, var(--color-text-primary-default));
-}
 
-.vi-pgt-config-tab__empty {
+
+.wf-pgt-config-tab__empty {
     padding: var(--wf-pgt-config-tab-empty-padding, var(--scale-size-16));
     border-width: var(--wf-pgt-config-tab-empty-border-width, var(--scale-size-1));
     border-style: dashed;

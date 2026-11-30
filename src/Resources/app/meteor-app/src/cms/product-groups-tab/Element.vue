@@ -147,20 +147,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="vi-pgt-element">
+    <div class="wf-pgt-element">
         <h2
             v-if="title"
-            class="vi-pgt-element__title"
+            class="wf-pgt-element__title"
         >
             {{ title }}
         </h2>
 
-        <div class="vi-pgt-element__tabs">
+        <div class="wf-pgt-element__tabs">
             <button
                 v-for="(tab, index) in displayTabs"
                 :key="tab.id"
                 type="button"
-                class="vi-pgt-element__tab"
+                class="wf-pgt-element__tab"
                 :class="{ 'is--active': index === activeIndex }"
                 @click="activeIndex = index"
             >
@@ -168,21 +168,21 @@ onBeforeUnmount(() => {
             </button>
         </div>
 
-        <div class="vi-pgt-element__carousel">
+        <div class="wf-pgt-element__carousel">
             <MtIcon
                 name="regular-chevron-left"
                 size="var(--wf-pgt-element-carousel-icon-size, var(--scale-size-16))"
             />
 
-            <div class="vi-pgt-element__products">
+            <div class="wf-pgt-element__products">
                 <div
                     v-for="slot in 3"
                     :key="slot"
-                    class="vi-pgt-element__card"
+                    class="wf-pgt-element__card"
                 >
-                    <div class="vi-pgt-element__card-image"></div>
-                    <div class="vi-pgt-element__card-line"></div>
-                    <div class="vi-pgt-element__card-line vi-pgt-element__card-line--short"></div>
+                    <div class="wf-pgt-element__card-image"></div>
+                    <div class="wf-pgt-element__card-line"></div>
+                    <div class="wf-pgt-element__card-line wf-pgt-element__card-line--short"></div>
                 </div>
             </div>
 
@@ -194,9 +194,9 @@ onBeforeUnmount(() => {
 
         <div
             v-if="activeTab && activeTab.showCategoryButton"
-            class="vi-pgt-element__action"
+            class="wf-pgt-element__action"
         >
-            <span class="vi-pgt-element__button">
+            <span class="wf-pgt-element__button">
                 {{ t('viewsTheme.sw-cms.elements.productGroupsTab.preview.goToCategory') }}
             </span>
         </div>
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.vi-pgt-element {
+.wf-pgt-element {
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -213,20 +213,20 @@ onBeforeUnmount(() => {
     padding-inline: var(--wf-pgt-element-padding-inline, var(--scale-size-4));
 }
 
-.vi-pgt-element__title {
+.wf-pgt-element__title {
     margin: var(--wf-pgt-element-title-margin, var(--scale-size-0));
     font-size: var(--wf-pgt-element-title-font-size, var(--font-size-l));
     font-weight: var(--wf-pgt-element-title-font-weight, var(--font-weight-semibold));
     color: var(--wf-pgt-element-title-color, var(--color-text-primary-default));
 }
 
-.vi-pgt-element__tabs {
+.wf-pgt-element__tabs {
     display: flex;
     flex-wrap: wrap;
     gap: var(--wf-pgt-element-tabs-gap, var(--scale-size-20));
 }
 
-.vi-pgt-element__tab {
+.wf-pgt-element__tab {
     padding-block-start: var(--wf-pgt-element-tab-padding-top, var(--scale-size-4));
     padding-inline: var(--wf-pgt-element-tab-padding-inline, var(--scale-size-0));
     padding-block-end: var(--wf-pgt-element-tab-padding-bottom, var(--scale-size-6));
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
     }
 }
 
-.vi-pgt-element__carousel {
+.wf-pgt-element__carousel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -256,13 +256,13 @@ onBeforeUnmount(() => {
     color: var(--wf-pgt-element-carousel-color, var(--color-icon-primary-default));
 }
 
-.vi-pgt-element__products {
+.wf-pgt-element__products {
     display: grid;
     grid-template-columns: repeat(var(--wf-pgt-element-products-columns, 3), minmax(0, 1fr));
     gap: var(--wf-pgt-element-products-gap, var(--scale-size-16));
 }
 
-.vi-pgt-element__card {
+.wf-pgt-element__card {
     display: flex;
     flex-direction: column;
     gap: var(--wf-pgt-element-card-gap, var(--scale-size-10));
@@ -274,30 +274,30 @@ onBeforeUnmount(() => {
     background-color: var(--wf-pgt-element-card-bg, var(--color-background-primary-default));
 }
 
-.vi-pgt-element__card-image {
+.wf-pgt-element__card-image {
     aspect-ratio: var(--wf-pgt-element-card-image-aspect-ratio, 4 / 3);
     border-radius: var(--wf-pgt-element-card-image-border-radius, var(--border-radius-xs));
     background-color: var(--wf-pgt-element-card-image-bg, var(--color-background-tertiary-default));
 }
 
-.vi-pgt-element__card-line {
+.wf-pgt-element__card-line {
     width: var(--wf-pgt-element-card-line-width, 100%);
     height: var(--wf-pgt-element-card-line-height, var(--scale-size-10));
     border-radius: var(--wf-pgt-element-card-line-border-radius, var(--border-radius-xs));
     background-color: var(--wf-pgt-element-card-line-bg, var(--color-border-primary-default));
 
-    &.vi-pgt-element__card-line--short {
+    &.wf-pgt-element__card-line--short {
         --wf-pgt-element-card-line-width: 60%;
     }
 }
 
-.vi-pgt-element__action {
+.wf-pgt-element__action {
     display: flex;
     justify-content: center;
     margin-block-start: var(--wf-pgt-element-action-margin-top, var(--scale-size-4));
 }
 
-.vi-pgt-element__button {
+.wf-pgt-element__button {
     display: inline-flex;
     align-items: center;
     padding-block: var(--wf-pgt-element-button-padding-block, var(--scale-size-6));
