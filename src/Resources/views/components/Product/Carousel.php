@@ -40,6 +40,8 @@ class Carousel
      */
     public string|int|null $itemWidth = null;
 
+    public ?string $slotId = null;
+
     public ?string $referrerCategoryId = null;
 
     /**

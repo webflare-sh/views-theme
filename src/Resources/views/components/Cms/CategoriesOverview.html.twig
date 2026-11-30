@@ -1,11 +1,17 @@
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['title', 'grid', 'item', 'link', 'media', 'placeholder', 'name']) %}
+{% do vi_define_attrs(['title', 'items', 'item', 'link', 'media', 'placeholder', 'name']) %}
 
 {% if visible %}
 <div
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
+    {% if itemWidth and slotId %}
+        <style>
+            [data-cms-element-id="{{ slotId }}"] { --vi-categories-overview-item-w: {{ itemWidth }}; }
+        </style>
+    {% endif %}
+
     {% block skip %}
         {% if skipTarget %}
             {% sw_include '@Storefront/storefront/component/skip-target.html.twig' with {
@@ -21,75 +27,68 @@
         </h2>
     {% endblock %}
 
-    {% block grid %}
-        <twig:ViewsTheme:Grid
-            class="{{ vi_class('grid') }}"
-            {{ ...vi_attrs('grid').defaults({
+    {% block items %}
+        <div
+            {{ vi_attrs('items').defaults({
                 role: 'list',
-                gap: 'md',
-                columns: 'custom',
-            }).all() }}
+            }) }}
+            class="{{ vi_class('items') }}"
         >
-            <twig:block name="content">
-                {% vi_block items %}
-                    {% for item in items %}
-                        {% vi_block item %}
+            {% for item in items %}
+                {% block item %}
+                    <div
+                        {{ vi_attrs('item') }}
+                        class="{{ vi_class('item') }}"
+                        role="listitem"
+                    >
+                        {% set itemTag = item.url ? 'a' : 'div' %}
+                        <{{ itemTag }}
+                            {{ vi_attrs('link').defaults(item.url ? {
+                                href: item.url,
+                                title: item.name,
+                                target: item.linkNewTab ? '_blank' : null,
+                                rel: item.linkNewTab ? 'noopener noreferrer' : null,
+                            } : {}) }}
+                            class="{{ vi_class('link') }}"
+                        >
                             <div
-                                {{ vi_attrs('item') }}
-                                class="{{ vi_class('item') }}"
-                                role="listitem"
+                                {{ vi_attrs('media') }}
+                                class="{{ vi_class('media') }}"
                             >
-                                {% set itemTag = item.url ? 'a' : 'div' %}
-                                <{{ itemTag }}
-                                    {{ vi_attrs('link').defaults(item.url ? {
-                                        href: item.url,
-                                        title: item.name,
-                                        target: item.linkNewTab ? '_blank' : null,
-                                        rel: item.linkNewTab ? 'noopener noreferrer' : null,
-                                    } : {}) }}
-                                    class="{{ vi_class('link') }}"
-                                >
+                                {% if item.media and item.media.url and item.media.isSpatialObject() == false %}
+                                    {% sw_thumbnails 'categories-overview-image' with {
+                                        media: item.media,
+                                        sizes: { default: itemWidth ?? '220px' },
+                                        autoColumnSizes: false,
+                                        attributes: {
+                                            class: vi_class('image'),
+                                            alt: (item.media.translated.alt ?: item.name),
+                                            title: (item.media.translated.title ?: item.name),
+                                            loading: 'lazy',
+                                        },
+                                    } %}
+                                {% else %}
                                     <div
-                                        {{ vi_attrs('media') }}
-                                        class="{{ vi_class('media') }}"
+                                        {{ vi_attrs('placeholder') }}
+                                        class="{{ vi_class('placeholder') }}"
+                                        aria-hidden="true"
                                     >
-                                        {% if item.media and item.media.url and item.media.isSpatialObject() == false %}
-                                            {# ViewsTheme:Grid exposes string `columns` in block context; disable core's numeric `columns` division in thumbnail.html.twig. #}
-                                            {% sw_thumbnails 'categories-overview-image' with {
-                                                media: item.media,
-                                                sizes: { default: '360px' },
-                                                autoColumnSizes: false,
-                                                attributes: {
-                                                    class: vi_class('image'),
-                                                    alt: (item.media.translated.alt ?: item.name),
-                                                    title: (item.media.translated.title ?: item.name),
-                                                    loading: 'lazy',
-                                                },
-                                            } %}
-                                        {% else %}
-                                            <div
-                                                {{ vi_attrs('placeholder') }}
-                                                class="{{ vi_class('placeholder') }}"
-                                                aria-hidden="true"
-                                            >
-                                                {{ vi_icon('placeholder') }}
-                                            </div>
-                                        {% endif %}
+                                        {{ vi_icon('placeholder') }}
                                     </div>
-
-                                    <span
-                                        {{ vi_attrs('name') }}
-                                        class="{{ vi_class('name') }}"
-                                    >
-                                        {{ item.name }}
-                                    </span>
-                                </{{ itemTag }}>
+                                {% endif %}
                             </div>
-                        {% endvi_block %}
-                    {% endfor %}
-                {% endvi_block %}
-            </twig:block>
-        </twig:ViewsTheme:Grid>
+
+                            <span
+                                {{ vi_attrs('name') }}
+                                class="{{ vi_class('name') }}"
+                            >
+                                {{ item.name }}
+                            </span>
+                        </{{ itemTag }}>
+                    </div>
+                {% endblock %}
+            {% endfor %}
+        </div>
     {% endblock %}
 </div>
 

@@ -11,12 +11,23 @@ use Webflare\ViewsTheme\Struct\CategoriesOverviewItem;
 #[AsTwigComponent]
 class CategoriesOverview
 {
+    public const DEFAULT_ITEM_WIDTH = '220px';
+
+    private const ITEM_WIDTH_PATTERN = '/^(\d+(?:\.\d+)?)(px|rem|em|vw)?$/i';
+
     public ?string $title = null;
 
     /**
      * Iterable of `CategoriesOverviewItem` entries from `element.data.categories`.
      */
     public mixed $categories = [];
+
+    /**
+     * Minimum item width (`220px`, `220`, `16rem`). Invalid values fall back to the CSS default.
+     */
+    public string|int|null $itemWidth = null;
+
+    public ?string $slotId = null;
 
     public ?string $skipTarget = null;
 
@@ -41,8 +52,19 @@ class CategoriesOverview
         $title = $this->title !== null ? trim($this->title) : '';
         $this->title = $title !== '' ? $title : null;
 
+        $this->itemWidth = $this->normalizeItemWidth($this->itemWidth);
         $this->items = $this->buildItems($this->categories);
         $this->visible = $this->items !== [];
+    }
+
+    private function normalizeItemWidth(string|int|null $itemWidth): ?string
+    {
+        $itemWidth = trim((string) $itemWidth);
+        if (!preg_match(self::ITEM_WIDTH_PATTERN, $itemWidth, $matches) || (float) $matches[1] <= 0) {
+            return null;
+        }
+
+        return $matches[1] . strtolower(($matches[2] ?? '') ?: 'px');
     }
 
     /**

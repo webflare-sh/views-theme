@@ -73,6 +73,17 @@ function onCategoriesChange(value: unknown): void {
     updateCategories(Array.isArray(value) ? (value as string[]) : []);
 }
 
+function onElMinWidthChange(value: string): void {
+    config.value = {
+        ...config.value,
+        elMinWidth: {
+            ...config.value.elMinWidth,
+            value,
+        },
+    };
+    pushUpdate();
+}
+
 async function loadCategories(): Promise<void> {
     const criteria = new data.Classes.Criteria(1, 500);
     criteria.addFilter(data.Classes.Criteria.equalsAny('type', ['page', 'link']));
@@ -152,6 +163,15 @@ onBeforeUnmount(() => {
             required
             class="wf-field"
             @update:model-value="onCategoriesChange"
+        />
+
+        <MtTextField
+            :model-value="config.elMinWidth.value"
+            :label="t('viewsTheme.sw-cms.elements.categoriesOverview.config.label.elMinWidth')"
+            :placeholder="t('viewsTheme.sw-cms.elements.categoriesOverview.config.placeholder.elMinWidth')"
+            :help-text="t('viewsTheme.sw-cms.elements.categoriesOverview.config.helpText.elMinWidth')"
+            class="wf-field"
+            @update:model-value="onElMinWidthChange"
         />
     </div>
 </template>

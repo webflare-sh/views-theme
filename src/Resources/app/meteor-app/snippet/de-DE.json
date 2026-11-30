@@ -136,14 +136,17 @@
             "categoryFallbackTitle": "Kategorie {index}",
             "label": {
               "title": "Titel (optional)",
-              "categories": "Kategorien"
+              "categories": "Kategorien",
+              "elMinWidth": "Minimale Breite"
             },
             "placeholder": {
               "title": "Unsere Kategorien",
-              "categories": "Kategorien auswählen …"
+              "categories": "Kategorien auswählen …",
+              "elMinWidth": "z. B. 220px"
             },
             "helpText": {
-              "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen."
+              "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen.",
+              "elMinWidth": "Mindestbreite einer Kategoriekarte (z. B. 220px). Leer lassen für Theme-Standard."
             }
           }
         }

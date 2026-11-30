@@ -32,6 +32,7 @@
                     :title="sliderConfig.title.value|default(null)"
                     :boxLayout="sliderConfig.boxLayout.value|default('default')"
                     :itemWidth="sliderConfig.elMinWidth.value|default(null)"
+                    :slotId="element.id|default(null)"
                     :carousel:controls="sliderConfig.navigationArrows.value|default('outside') != 'none'"
                 />
             {% endblock %}

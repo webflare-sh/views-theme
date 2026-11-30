@@ -1,5 +1,5 @@
-.grid.vi-cms-categories-overview__grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vi-categories-overview-basis, 220px)), 1fr));
+.vi-cms-categories-overview__items {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vi-categories-overview-item-w, 220px)), 1fr));
 }
 
 .vi-cms-categories-overview__media {

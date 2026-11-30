@@ -8,7 +8,7 @@ ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) 
 Cms:CategoriesOverview (class-backed; no JS)
 ├─ skip link            (when skipTarget)
 ├─ title                (<h2>: custom title or viewsTheme.cms.categoriesOverview.defaultTitle)
-├─ Grid                 (role="list", gap="md", columns="custom"; auto-fill tracks via --vi-categories-overview-basis)
+├─ items                (role="list", d-grid gap-4; auto-fill tracks via --vi-categories-overview-item-w)
 │    └─ item × N        (role="listitem")
 │         └─ link       (<a> when url is present, else <div>)
 │              ├─ media (sw_thumbnails when media.url exists, else vi_icon('placeholder'))
@@ -24,6 +24,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 |-------|------------|----------------|-------|
 | Title | `title` | `string` (`''`) | Optional heading above the grid; blank falls back to "Our categories" (`viewsTheme.cms.categoriesOverview.defaultTitle`) |
 | Categories | `categories` | `string[]` (`[]`, `required: true`) | List of category UUIDs (`type` in `page` \| `link`), selectable via multi-select |
+| Minimal item width | `elMinWidth` | `string` (`''`) | Forwarded as `itemWidth` → `--vi-categories-overview-item-w` (`grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vi-categories-overview-item-w, 220px)), 1fr))`) |
 
 ## Data resolution (`CategoriesOverviewCmsElementResolver`)
 
@@ -36,16 +37,18 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 |------|---------|------|
 | `title` | `null` | Optional `<h2>` heading; blank strings normalize to `null` and fall back to the `viewsTheme.cms.categoriesOverview.defaultTitle` snippet |
 | `categories` | `[]` | `element.data.categories` (`iterable<CategoriesOverviewItem>`) |
+| `itemWidth` | `null` | Minimum item width (`220px`, `220`, `16rem`); sanitized in `#[PostMount]` and applied via a component-scoped `<style>` tag (`[data-cms-element-id="…"] { --vi-categories-overview-item-w: …; }`) |
+| `slotId` | `null` | CMS slot id (`element.id`), matching `Cms:Element`'s `data-cms-element-id` wrapper |
 | `skipTarget` | `null` | CMS block id for skip link + `#content-after-target-{id}` |
-| `cva` | `{}` | Slots: `root`, `title`, `grid`, `item`, `link`, `media`, `image`, `placeholder`, `name` |
+| `cva` | `{}` | Slots: `root`, `title`, `items`, `item`, `link`, `media`, `image`, `placeholder`, `name` |
 
-Nests: `title`, `grid`, `item`, `link`, `media`, `placeholder`, `name`. Override blocks: `skip`, `title`, `grid`, `items`, `item`.
+Nests: `title`, `items`, `item`, `link`, `media`, `placeholder`, `name`. Override blocks: `skip`, `title`, `items`, `item`.
 
 CSS tokens (`components/Cms/CategoriesOverview.css`):
 
 | Token | Default | Role |
 |-------|---------|------|
-| `--vi-categories-overview-basis` | `220px` | Auto-fill minimum card track width |
+| `--vi-categories-overview-item-w` | `220px` | Auto-fill minimum card track width (`minmax(min(100%, var(...)), 1fr)`) |
 | `--vi-categories-overview-image-ar` | `4 / 3` | Category image / placeholder container aspect ratio |
 | `--vi-categories-overview-image-fit` | `cover` | Category image `object-fit` |
 

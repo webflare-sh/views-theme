@@ -4,6 +4,8 @@
     <twig:ViewsTheme:Cms:CategoriesOverview
         :title="config.title.value|default(null)"
         :categories="element.data.categories|default([])"
+        :itemWidth="config.elMinWidth.value|default(null)"
+        :slotId="element.id|default(null)"
         :skipTarget="block.id|default(null)"
     />
 {% endblock %}

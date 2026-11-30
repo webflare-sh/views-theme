@@ -136,14 +136,17 @@
             "categoryFallbackTitle": "Category {index}",
             "label": {
               "title": "Title (optional)",
-              "categories": "Categories"
+              "categories": "Categories",
+              "elMinWidth": "Minimal item width"
             },
             "placeholder": {
               "title": "Our categories",
-              "categories": "Select categories..."
+              "categories": "Select categories...",
+              "elMinWidth": "e.g. 220px"
             },
             "helpText": {
-              "title": "Leave empty to show the default \"Our categories\" title in the storefront."
+              "title": "Leave empty to show the default \"Our categories\" title in the storefront.",
+              "elMinWidth": "Minimum width of a single category card (e.g. 220px). Leave empty to use the theme default."
             }
           }
         }

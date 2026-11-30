@@ -21,6 +21,10 @@ export interface CategoriesOverviewConfig {
         value: string[];
         required?: boolean;
     };
+    elMinWidth: {
+        source: 'static';
+        value: string;
+    };
 }
 
 export interface CmsElementPayload {
@@ -34,6 +38,7 @@ export function getDefaultConfig(): CategoriesOverviewConfig {
     return {
         title: { source: 'static', value: '' },
         categories: { source: 'static', value: [], required: true },
+        elMinWidth: { source: 'static', value: '' },
     };
 }
 
@@ -67,6 +72,10 @@ export function normalizeConfig(raw: Partial<CategoriesOverviewConfig> | undefin
             source: 'static',
             value: normalizeCategoryIds(raw?.categories?.value),
             required: true,
+        },
+        elMinWidth: {
+            source: 'static',
+            value: typeof raw?.elMinWidth?.value === 'string' ? raw.elMinWidth.value : defaults.elMinWidth.value,
         },
     };
 }

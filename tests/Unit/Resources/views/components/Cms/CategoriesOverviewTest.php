@@ -43,6 +43,32 @@ final class CategoriesOverviewTest extends TestCase
         self::assertSame([$item], $component->items);
     }
 
+    public function testNormalizesItemWidthAndDropsInvalidValues(): void
+    {
+        $item = new CategoriesOverviewItem('cat-1', 'Electronics', null, '/electronics/');
+
+        foreach ([
+            ['280px', '280px'],
+            ['  240  ', '240px'],
+            [300, '300px'],
+            ['18REM', '18rem'],
+            ['0px', null],
+            ['-10px', null],
+            ['calc(100% - 10px)', null],
+            ['   ', null],
+            [null, null],
+        ] as [$input, $expected]) {
+            $component = new CategoriesOverview();
+            $component->categories = [$item];
+            $component->itemWidth = $input;
+            $component->slotId = 'slot-1';
+            $component->postMount([]);
+
+            self::assertSame($expected, $component->itemWidth);
+            self::assertSame('slot-1', $component->slotId);
+        }
+    }
+
     public function testInvisibleWhenNoValidCategories(): void
     {
         foreach ([null, [], ['invalid']] as $input) {
