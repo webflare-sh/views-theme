@@ -13,6 +13,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 | [Getting started](getting-started.md) | Install, activate, compile |
 | [Architecture](architecture.md) | Plugin layout and layers |
 | [Configuration](configuration.md) | Plugin config, `theme.json`, design tokens |
+| [Extending](extending.md) | Customize from a child theme or plugin |
 | [Hard rules](conventions/hard-rules.md) | Agent checklist (links into topic docs) |
 | [Conventions](conventions/ux-components.md) | UX components, CSS, JS |
 | [Twig extensions](twig/overview.md) | `vi_icon`, `vi_define_cva` / `vi_class`, `vi_define_attrs` / `vi_attrs`, `{% vi_block %}` |
@@ -26,6 +27,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [CSS class API](conventions/css-classes.md) (CVA vs CSS; CSS vars; **px** lengths)
 - [JavaScript selectors](conventions/javascript.md)
 - [Component templates](conventions/components.md)
+- [Extending ViewsTheme](extending.md) (child themes and plugins; points to the topic pages)
 
 ## Twig
 
@@ -93,5 +95,6 @@ Families that exist in code but are only covered lightly (or not at all) under `
 ## Related
 
 - Root [README](../README.md) — product overview and quick install
+- [Extending](extending.md) — customize from a child theme or plugin
 - [Upgrade to 2.0](../UPGRADE-2.0.md) — 1.x → 2.0 (Fyrst → Webflare package and namespace)
 - [AGENTS.md](../AGENTS.md) — AI agent routing (no convention prose)

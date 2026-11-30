@@ -104,6 +104,8 @@ src/
 | `ThemeConfigSubscriber` | `StorefrontRenderEvent` → Twig `themeParameters` |
 | `ReviewRequestSubscriber` | `KernelEvents::REQUEST` → normalize review `points` query |
 
+Child themes and plugins can also subscribe to Symfony UX Twig Component lifecycle events. See [Extending — Twig component events](extending.md#twig-component-events).
+
 ## Page extensions
 
 | Key | Subscriber | Purpose |
