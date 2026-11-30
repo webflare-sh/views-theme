@@ -17,7 +17,7 @@ Prefer the earliest row that covers the change:
 | 3. Theme tokens / `theme.json` / Sass | Colors, fonts, Bootstrap variables, `--vi-*` chrome | [Design tokens](#design-tokens-and-theme-config) |
 | 4. Nest attributes (`X:prop`) | Chrome on an overridable child (label, size, icon) | [Nested chrome](#override-nested-chrome) |
 | 5. `<twig:block>` / `{% vi_block %}` | Replace a markup chunk (no `parent()`) | [Blocks](#replace-chunks-with-blocks) |
-| 6. Storefront `sw_extends` | Wire an existing Storefront include to a component | [Storefront templates](#storefront-templates-and-sw_extends) |
+| 6. Storefront `sw_extends` / thin bridge | Wire an existing include, or add a thin storefront bridge that only mounts a UX component at an include choke-point | [Storefront templates](#storefront-templates-and-sw_extends) |
 | 7. Co-located `ShopwareComponent` | New or changed client behavior | [JavaScript](#javascript) |
 | 8. Subscribers, page extensions, hooks, services | Server data or XHR | [Backend](#backend-extension-points) |
 
@@ -187,7 +187,9 @@ Do not mix `{% block %}` with `<twig:block>` for the same name, and do not captu
 
 New UI belongs under `src/Resources/views/components/`, not under `views/storefront/` — [scope rules](conventions/ux-components.md#scope-rules), [component templates](conventions/components.md).
 
-**Edit** an existing storefront template only when it is already the include that must mount a component. ViewsTheme's product-card bridge is the usual shape:
+**Edit** an existing storefront template only when it is already the include that must mount a component. A **thin storefront bridge** is also allowed, in ViewsTheme and in child themes or plugins alike: a new file under `views/storefront/` that only mounts a UX component at an include choke-point, with no markup or logic beyond that mount, and only when core has no theme override yet ([Architecture — thin bridges](architecture.md#twig)). Documented bridges include the product box, buy widget, listing, wishlist, pagination, sorting, breadcrumb, reviews, gallery, carousel, CMS layout, cart page, checkout finish, footer, and cookie permission.
+
+ViewsTheme's product-card bridge is the usual shape:
 
 ```twig
 {# src/Resources/views/storefront/component/product/card/box.html.twig #}
@@ -209,9 +211,7 @@ New UI belongs under `src/Resources/views/components/`, not under `views/storefr
 {% endblock %}
 ```
 
-**New** `views/storefront/` files are a narrow exception in the parent theme: only when core has no theme override yet and a single include choke-point must mount UX ([Architecture — thin bridges](architecture.md#twig)). Documented bridges include the product box, buy widget, listing, wishlist, pagination, sorting, breadcrumb, reviews, gallery, carousel, CMS layout, cart page, checkout finish, footer, and cookie permission.
-
-A **child theme** should not add new storefront files except to wire an existing include to a component the same way. Prefer a child UX component that composes `<twig:ViewsTheme:…>` over a keepsake `sw_extends` shell under `components/`.
+Prefer a UX component that composes `<twig:ViewsTheme:…>` over a keepsake `sw_extends` shell under `components/`.
 
 ## JavaScript
 
@@ -277,7 +277,7 @@ Child-theme structure is plugin routing. UI, CSS, and JS still follow the parent
 - Confirm the child bundle / UX namespace from the child's plugin class or `theme.json`.
 - Put new UI in the child's `src/Resources/views/components/` as `<twig:{ChildBundle}:…>` (for example `<twig:ChildTheme:Notice>`).
 - Compose parent components with `<twig:ViewsTheme:…>`. Do not copy parent component trees into the child.
-- Do not create new child files under `views/storefront/` except to wire an existing Storefront include to a component.
+- A [thin storefront bridge](#storefront-templates-and-sw_extends) is allowed under the same rule as in ViewsTheme: a new file under `views/storefront/` that only mounts a UX component at an include choke-point, with no markup or logic beyond that. Otherwise do not add storefront files.
 - Interactive JS is a co-located `ShopwareComponent` with `data-component="{ChildBundle}:…"`.
 - Never edit the vendor parent (`vendor/webflare/views-theme`) or a linked `custom/static-plugins/ViewsTheme` unless the task is a parent-theme change.
 - Same CVA, `px`, and surgical-edit rules as the parent docs. AI agents must not run asset or theme builds — [Agent workflow](conventions/agent-workflow.md). Humans compile as in [Getting started](getting-started.md).

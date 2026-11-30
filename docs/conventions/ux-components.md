@@ -499,7 +499,7 @@ Co-located JS extends global `ShopwareComponent`. Build: `composer build:js:stor
 ## Scope rules
 
 - Migrate and create UI under **`src/Resources/views/components/` only**.
-- **Do not create** new files under `src/Resources/views/storefront/`.
+- **Do not create** new files under `src/Resources/views/storefront/`, except documented [thin bridges](../architecture.md#twig): a new storefront file only when core has no theme override yet and a single include choke-point must mount UX, with no markup or logic beyond that mount.
 - **Only edit** existing storefront templates when replacing an include that already lives there.
 
 ## Migration status
