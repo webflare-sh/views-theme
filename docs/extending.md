@@ -2,7 +2,7 @@
 
 How to customize ViewsTheme from a **child theme** or a **shop plugin**.
 
-This page is a guide. The topic pages under `docs/` stay the **source of truth** for APIs and rules — follow the links instead of copying rule text here. Confirm nest names, props, and events on the matching [feature page](features/variants-grid.md) and in the component under `src/Resources/views/components/`.
+This page is a guide. The topic pages under `docs/` stay the **source of truth** for APIs and rules — follow the links instead of copying rule text here. Confirm nest names, props, and events on the matching [feature page](README.md#features) and in the component under `src/Resources/views/components/`.
 
 PHP, Composer, and service IDs use the `Webflare\ViewsTheme` namespace (`webflare/views-theme`). See [Upgrade to 2.0](../UPGRADE-2.0.md) if you still have older class names in a child theme or plugin.
 
