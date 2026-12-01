@@ -8,7 +8,7 @@ ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) 
 Cms:CategoriesOverview (class-backed; no JS)
 ├─ skip link            (when skipTarget)
 ├─ title                (<h2>: custom title or viewsTheme.cms.categoriesOverview.defaultTitle)
-├─ items                (role="list", d-grid gap-4; auto-fill tracks via --vi-categories-overview-item-w)
+├─ items                (role="list", d-grid gap-4; responsive tracks via --vi-categories-overview-repeat and --vi-categories-overview-item-w)
 │    └─ item × N        (role="listitem")
 │         └─ link       (<a> when url is present, else <div>)
 │              ├─ media (sw_thumbnails when media.url exists, else vi_icon('placeholder'))
@@ -24,7 +24,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 |-------|------------|----------------|-------|
 | Title | `title` | `string` (`''`) | Optional heading above the grid; blank falls back to "Our categories" (`viewsTheme.cms.categoriesOverview.defaultTitle`) |
 | Categories | `categories` | `string[]` (`[]`, `required: true`) | List of category UUIDs (`type` in `page` \| `link`), selectable via multi-select |
-| Minimal item width | `elMinWidth` | `string` (`''`) | Forwarded as `itemWidth` → `--vi-categories-overview-item-w` (`grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vi-categories-overview-item-w, 220px)), 1fr))`) |
+| Minimal item width | `elMinWidth` | `string` (`''`) | Forwarded as `itemWidth` → `--vi-categories-overview-item-w` (`grid-template-columns: repeat(var(--vi-categories-overview-repeat, auto-fit), minmax(min(100%, var(--vi-categories-overview-item-w, 220px)), 1fr))`) |
 
 ## Data resolution (`CategoriesOverviewCmsElementResolver`)
 
@@ -48,7 +48,8 @@ CSS tokens (`components/Cms/CategoriesOverview.css`):
 
 | Token | Default | Role |
 |-------|---------|------|
-| `--vi-categories-overview-item-w` | `220px` | Auto-fill minimum card track width (`minmax(min(100%, var(...)), 1fr)`) |
+| `--vi-categories-overview-repeat` | `auto-fit` | Grid `repeat()` mode/count (`auto-fit`, `auto-fill`, or track count) |
+| `--vi-categories-overview-item-w` | `220px` | Minimum card track width (`minmax(min(100%, var(...)), 1fr)`) |
 | `--vi-categories-overview-image-ar` | `4 / 3` | Category image / placeholder container aspect ratio |
 | `--vi-categories-overview-image-fit` | `cover` | Category image `object-fit` |
 
