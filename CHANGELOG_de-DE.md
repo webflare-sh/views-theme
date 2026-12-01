@@ -1,3 +1,17 @@
+# 2.2.0
+
+**Hinweise zum Update**
+- **Mindestversion von Shopware:** ViewsTheme benötigt jetzt Shopware `>= 6.7.14` (`shopware/core` und `shopware/storefront` `^6.7.14`) für die Meteor-Admin-App-Unterstützung.
+- Die Administration-Oberfläche für die eigenen Erlebniswelten-Elemente wird jetzt als Meteor-Admin-App (`src/Resources/app/meteor-app/`) ausgeliefert. Das eigene Modul `views-theme-settings` und die Komponente `views-theme-icon` wurden entfernt und durch eine direkte Verknüpfung zur nativen Plugin-Konfiguration von Shopware (`sw.extension.config`) ersetzt. Die Administrations-Snippets sind von `src/Resources/app/administration/src/snippet/` nach `src/Resources/app/meteor-app/snippet/` umgezogen. Beim Update muss die Administration neu gebaut werden (`bin/build-administration.sh`).
+- `Product:Carousel` setzt kein Inline-`style="--vi-carousel-item-w: …"` mehr am Root-Element, sondern nimmt optional das Prop `slotId` entgegen und gibt eine gezielte `<style>`-Regel für `[data-cms-element-id="…"]` aus. Eigene Templates, die `Product:Carousel` direkt mit `itemWidth` einbinden, müssen zusätzlich `slotId` übergeben (oder `--vi-carousel-item-w` per CSS setzen).
+
+**Changelog**
+- Neuer Erlebniswelten-Block und -Element „Produktgruppen-Tabs“ (`views-product-groups-tab`, Kategorie Commerce): zeigt mehrere dynamische Produktgruppen oder Kategorien als Tabs mit Produkt-Karussell und optionalem „Zur Kategorie“-Button (#180)
+- Neuer Erlebniswelten-Block und -Element „Kategorien-Übersicht“ (`views-categories-overview`, Kategorie Commerce): zeigt ausgewählte Kategorien als verlinkte Karten mit Bild (oder Platzhalter) und Namen in einem responsiven Raster (#180)
+- Die Layout-Einstellungen für Erlebniswelten-Sektionen bieten jetzt neben dem Abstand auch horizontale und vertikale Innenabstände je Viewport (Innenabstand X / Innenabstand Y) sowie eine Theme-Auswahl für semantische Hintergrundfarben (`Standard`, `Hell`, `Dunkel`, `Primär`, `Sekundär`) (#180)
+- Die ViewsTheme-Einstellungen in der Administration öffnen über Einstellungen → Erweiterungen → Views Theme jetzt direkt die native Plugin-Konfiguration von Shopware (#180)
+- Anleitung zum Erweitern von ViewsTheme für Child-Themes und Plugins ergänzt (`docs/extending.md`) (#181)
+
 # 2.1.0
 
 **Hinweise zum Update**

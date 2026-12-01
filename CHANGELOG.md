@@ -1,3 +1,17 @@
+# 2.2.0
+
+**Upgrade notes**
+- **Minimum Shopware version:** ViewsTheme now requires Shopware `>= 6.7.14` (`shopware/core` and `shopware/storefront` `^6.7.14`) for Meteor Admin App support.
+- The Administration UI for ViewsTheme's exclusive CMS elements now ships as a Meteor Admin App (`src/Resources/app/meteor-app/`), and the custom `views-theme-settings` module and `views-theme-icon` component were removed in favor of a direct shortcut to Shopware's native plugin configuration (`sw.extension.config`). Administration snippets moved from `src/Resources/app/administration/src/snippet/` to `src/Resources/app/meteor-app/snippet/`. Rebuild the Administration (`bin/build-administration.sh`) when updating.
+- `Product:Carousel` no longer sets an inline `style="--vi-carousel-item-w: …"` on its root element. It now accepts an optional `slotId` prop and emits a scoped `<style>` rule targeting `[data-cms-element-id="…"]`. Custom templates mounting `Product:Carousel` directly with `itemWidth` must also pass `slotId` (or set `--vi-carousel-item-w` via CSS).
+
+**Changelog**
+- New "Product groups tab" Shopping Experiences block and element (`views-product-groups-tab`, Commerce category): display multiple dynamic product groups or categories as tabs, each with a product carousel and an optional "Go to category" button (#180)
+- New "Categories overview" Shopping Experiences block and element (`views-categories-overview`, Commerce category): display selected categories as linked cards with image (or placeholder) and title in a responsive grid (#180)
+- Shopping Experiences section layout settings now include per-viewport horizontal and vertical padding (Padding X / Padding Y) and a semantic background theme selector (`Default`, `Light`, `Dark`, `Primary`, `Secondary`) (#180)
+- ViewsTheme settings in the Administration now open Shopware's native plugin configuration screen directly via Settings → Extensions → Views Theme (#180)
+- Added an extending guide (`docs/extending.md`) for child themes and plugins (#181)
+
 # 2.1.0
 
 **Upgrade notes**
