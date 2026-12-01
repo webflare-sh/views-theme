@@ -6,22 +6,37 @@
     gapMobile = section.customFields.viewsTheme.layout.gap.mobile|default(null),
     gapTablet = section.customFields.viewsTheme.layout.gap.tablet|default(null),
     gapDesktop = section.customFields.viewsTheme.layout.gap.desktop|default(null),
+    paddingXMobile = section.customFields.viewsTheme.layout.paddingX.mobile|default(null),
+    paddingXTablet = section.customFields.viewsTheme.layout.paddingX.tablet|default(null),
+    paddingXDesktop = section.customFields.viewsTheme.layout.paddingX.desktop|default(null),
+    paddingYMobile = section.customFields.viewsTheme.layout.paddingY.mobile|default(null),
+    paddingYTablet = section.customFields.viewsTheme.layout.paddingY.tablet|default(null),
+    paddingYDesktop = section.customFields.viewsTheme.layout.paddingY.desktop|default(null),
     theme = section.customFields.viewsTheme.layout.theme|default('default'), # default | light | dark | primary | secondary
     cva = {},
 %}
 
-{% set gaps = {} %}
-{% for viewport, value in { mobile: gapMobile, tablet: gapTablet, desktop: gapDesktop } %}
-    {% if value is not null and (value ~ '') matches '/^-?\\d+(\\.\\d+)?$/' %}
-        {% set gaps = gaps|merge({ (viewport): max(value|round, 0)|number_format(0, '', '') }) %}
-    {% endif %}
+{% set viewportDecls = { mobile: [], tablet: [], desktop: [] } %}
+{% set spacingInputs = {
+    '--vi-cms-section-gap': { mobile: gapMobile, tablet: gapTablet, desktop: gapDesktop },
+    '--vi-cms-section-px': { mobile: paddingXMobile, tablet: paddingXTablet, desktop: paddingXDesktop },
+    '--vi-cms-section-py': { mobile: paddingYMobile, tablet: paddingYTablet, desktop: paddingYDesktop },
+} %}
+{% for token, values in spacingInputs %}
+    {% for viewport, value in values %}
+        {% if value is not null and (value ~ '') matches '/^-?\\d+(\\.\\d+)?$/' %}
+            {% set decl = token ~ ': ' ~ max(value|round, 0)|number_format(0, '', '') ~ 'px;' %}
+            {% set viewportDecls = viewportDecls|merge({ (viewport): viewportDecls[viewport]|merge([decl]) }) %}
+        {% endif %}
+    {% endfor %}
 {% endfor %}
+{% set hasResponsiveStyles = viewportDecls.mobile is not empty or viewportDecls.tablet is not empty or viewportDecls.desktop is not empty %}
 
 {% do vi_define_cva(cva) %}
 
 <div
     {{ attributes.defaults({
-        'data-cms-section-id': gaps is not empty ? section.id : false,
+        'data-cms-section-id': hasResponsiveStyles ? section.id : false,
         style: (backgroundColor ? 'background-color: ' ~ backgroundColor ~ ';' : '')
             ~ (backgroundImage ? 'background-image: url(' ~ backgroundImage ~ ');background-size: ' ~ section.backgroundMediaMode ~ ';' : '')
             ?: false,
@@ -35,16 +50,16 @@
         desktop: visibility.desktop,
     }) }}"
 >
-    {% if gaps is not empty %}
+    {% if hasResponsiveStyles %}
         <style>
-            {%- if gaps.mobile is defined %}
-            [data-cms-section-id="{{ section.id }}"] { --vi-cms-section-gap: {{ gaps.mobile }}px; }
+            {%- if viewportDecls.mobile is not empty %}
+            [data-cms-section-id="{{ section.id }}"] { {{ viewportDecls.mobile|join(' ') }} }
             {%- endif %}
-            {%- if gaps.tablet is defined %}
-            @media (min-width: {{ theme_config('breakpoint.md') }}px) { [data-cms-section-id="{{ section.id }}"] { --vi-cms-section-gap: {{ gaps.tablet }}px; } }
+            {%- if viewportDecls.tablet is not empty %}
+            @media (min-width: {{ theme_config('breakpoint.md') }}px) { [data-cms-section-id="{{ section.id }}"] { {{ viewportDecls.tablet|join(' ') }} } }
             {%- endif %}
-            {%- if gaps.desktop is defined %}
-            @media (min-width: {{ theme_config('breakpoint.lg') }}px) { [data-cms-section-id="{{ section.id }}"] { --vi-cms-section-gap: {{ gaps.desktop }}px; } }
+            {%- if viewportDecls.desktop is not empty %}
+            @media (min-width: {{ theme_config('breakpoint.lg') }}px) { [data-cms-section-id="{{ section.id }}"] { {{ viewportDecls.desktop|join(' ') }} } }
             {%- endif %}
         </style>
     {% endif %}

@@ -1,7 +1,8 @@
 import template from './sw-cms-sidebar.html.twig';
 
-type SectionGapViewport = 'mobile' | 'tablet' | 'desktop';
-type SectionGapValue = number | string | null;
+type SectionViewport = 'mobile' | 'tablet' | 'desktop';
+type SectionSpacingKey = 'gap' | 'paddingX' | 'paddingY';
+type SectionSpacingValue = number | string | null;
 type SectionTheme = 'default' | 'light' | 'dark' | 'primary' | 'secondary';
 
 interface SelectOption {
@@ -11,10 +12,18 @@ interface SelectOption {
 
 const SECTION_THEMES: readonly SectionTheme[] = ['default', 'light', 'dark', 'primary', 'secondary'];
 
+const SMALLER_VIEWPORTS: Record<SectionViewport, SectionViewport[]> = {
+    mobile: [],
+    tablet: ['mobile'],
+    desktop: ['tablet', 'mobile'],
+};
+
 interface SectionCustomFields {
     viewsTheme?: {
         layout?: {
-            gap?: Partial<Record<SectionGapViewport, SectionGapValue>>;
+            gap?: Partial<Record<SectionViewport, SectionSpacingValue>>;
+            paddingX?: Partial<Record<SectionViewport, SectionSpacingValue>>;
+            paddingY?: Partial<Record<SectionViewport, SectionSpacingValue>>;
             theme?: SectionTheme;
         };
         [key: string]: unknown;
@@ -32,7 +41,7 @@ Component.override('sw-cms-sidebar', {
     template,
 
     computed: {
-        sectionGapViewport(): SectionGapViewport {
+        sectionViewport(): SectionViewport {
             switch ((this as unknown as { currentDeviceView?: string }).currentDeviceView) {
                 case 'mobile':
                     return 'mobile';
@@ -41,27 +50,6 @@ Component.override('sw-cms-sidebar', {
                 default:
                     return 'desktop';
             }
-        },
-
-        sectionGapPlaceholder(): string {
-            const smaller: Record<SectionGapViewport, SectionGapViewport[]> = {
-                mobile: [],
-                tablet: ['mobile'],
-                desktop: ['tablet', 'mobile'],
-            };
-
-            const viewport: SectionGapViewport = this.sectionGapViewport;
-            const inherited = smaller[viewport]
-                .map((item: SectionGapViewport) => this.getSectionGap(item))
-                .find((value: SectionGapValue) => value !== null && value !== '');
-
-            return inherited === undefined ? '' : String(inherited);
-        },
-
-        sectionGapLabel(): string {
-            return `${this.$t('viewsTheme.sw-cms.sections.layout.gap')} – ${this.$t(
-                `viewsTheme.sw-cms.sections.layout.${this.sectionGapViewport}`,
-            )}`;
         },
 
         sectionTheme(): SectionTheme {
@@ -80,13 +68,28 @@ Component.override('sw-cms-sidebar', {
     },
 
     methods: {
-        getSectionGap(viewport: SectionGapViewport): SectionGapValue {
+        getSectionSpacing(key: SectionSpacingKey, viewport: SectionViewport): SectionSpacingValue {
             const section = (this as unknown as { selectedSection?: SidebarSection | null }).selectedSection;
 
-            return section?.customFields?.viewsTheme?.layout?.gap?.[viewport] ?? null;
+            return section?.customFields?.viewsTheme?.layout?.[key]?.[viewport] ?? null;
         },
 
-        onSectionGapChange(viewport: SectionGapViewport, value: SectionGapValue): void {
+        getSectionSpacingPlaceholder(key: SectionSpacingKey): string {
+            const viewport: SectionViewport = this.sectionViewport;
+            const inherited = SMALLER_VIEWPORTS[viewport]
+                .map((item: SectionViewport) => this.getSectionSpacing(key, item))
+                .find((value: SectionSpacingValue) => value !== null && value !== '');
+
+            return inherited === undefined ? '' : String(inherited);
+        },
+
+        getSectionSpacingLabel(key: SectionSpacingKey): string {
+            return `${this.$t(`viewsTheme.sw-cms.sections.layout.${key}`)} – ${this.$t(
+                `viewsTheme.sw-cms.sections.layout.${this.sectionViewport}`,
+            )}`;
+        },
+
+        onSectionSpacingChange(key: SectionSpacingKey, viewport: SectionViewport, value: SectionSpacingValue): void {
             const section = (this as unknown as { selectedSection?: SidebarSection | null }).selectedSection;
             if (!section) {
                 return;
@@ -95,7 +98,7 @@ Component.override('sw-cms-sidebar', {
             const customFields: SectionCustomFields = section.customFields ?? {};
             const viewsTheme = customFields.viewsTheme ?? {};
             const layout = viewsTheme.layout ?? {};
-            const gap = layout.gap ?? {};
+            const spacing = layout[key] ?? {};
 
             section.customFields = {
                 ...customFields,
@@ -103,8 +106,8 @@ Component.override('sw-cms-sidebar', {
                     ...viewsTheme,
                     layout: {
                         ...layout,
-                        gap: {
-                            ...gap,
+                        [key]: {
+                            ...spacing,
                             [viewport]: value === '' ? null : value,
                         },
                     },

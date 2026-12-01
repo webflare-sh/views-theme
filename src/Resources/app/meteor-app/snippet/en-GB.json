@@ -163,10 +163,14 @@
         "layout": {
           "title": "Layout",
           "gap": "Gap (px)",
+          "paddingX": "Padding X (px)",
+          "paddingY": "Padding Y (px)",
           "mobile": "Mobile",
           "tablet": "Tablet",
           "desktop": "Desktop",
           "helpText": "Applies to the device selected in the editor toolbar. Space between the blocks of a default section, or between the sidebar and the main column. Leave empty to inherit the smaller viewport.",
+          "paddingXHelpText": "Applies to the device selected in the editor toolbar. Horizontal inner spacing of the section. Leave empty to inherit the smaller viewport.",
+          "paddingYHelpText": "Applies to the device selected in the editor toolbar. Vertical inner spacing of the section. Leave empty to inherit the smaller viewport.",
           "theme": "Theme",
           "themeHelpText": "Applies a semantic background color from the theme palette to this section.",
           "themeOptions": {

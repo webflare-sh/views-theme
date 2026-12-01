@@ -163,10 +163,14 @@
         "layout": {
           "title": "Layout",
           "gap": "Abstand (px)",
+          "paddingX": "Innenabstand X (px)",
+          "paddingY": "Innenabstand Y (px)",
           "mobile": "Mobil",
           "tablet": "Tablet",
           "desktop": "Desktop",
           "helpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Abstand zwischen den Blöcken einer Standard-Sektion bzw. zwischen Sidebar und Hauptspalte. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "paddingXHelpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Horizontaler Innenabstand der Sektion. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "paddingYHelpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Vertikaler Innenabstand der Sektion. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
           "theme": "Theme",
           "themeHelpText": "Weist dieser Sektion eine semantische Hintergrundfarbe aus der Theme-Farbpalette zu.",
           "themeOptions": {
