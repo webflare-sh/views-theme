@@ -1,6 +1,6 @@
 # Categories overview (CMS element)
 
-ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) and matching single-slot CMS block (`views-categories-overview`, category `views-theme`). Renders a heading (optional custom title, falling back to the `viewsTheme.cms.categoriesOverview.defaultTitle` snippet — "Our categories" / "Unsere Kategorien") above a responsive [`Grid`](grid.md) of linked category cards showing each category's image (or `vi_icon('placeholder')` when no image is assigned) and name.
+ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) and matching single-slot CMS block (`views-categories-overview`, category `commerce`). Renders a heading (optional custom title, falling back to the `viewsTheme.cms.categoriesOverview.defaultTitle` snippet — "Our categories" / "Unsere Kategorien") above a responsive [`Grid`](grid.md) of linked category cards showing each category's image (or `vi_icon('placeholder')` when no image is assigned) and name.
 
 ## Composition
 
@@ -18,7 +18,7 @@ Cms:CategoriesOverview (class-backed; no JS)
 
 ## Admin configuration
 
-Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/src/main.ts`) via `cms.registerCmsElement`, and paired with a named single-slot CMS block (`views-categories-overview`, category `views-theme`) registered in `src/Resources/app/administration/src/cms/blocks.ts` via `cmsService.registerCmsBlock` (Shopware 6.7's SDK `cmsRegisterBlock` handler hardcodes `name: 'app-renderer'`, which would overwrite multiple blocks). Config, canvas preview, and element picker views live under `src/Resources/app/meteor-app/src/cms/categories-overview/`. On the storefront, the block renders through `storefront/block/cms-block-views-categories-overview.html.twig` into `storefront/element/cms-element-views-categories-overview.html.twig`.
+Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/src/main.ts`) via `cms.registerCmsElement`, and paired with a named single-slot CMS block (`views-categories-overview`, category `commerce`) registered in `src/Resources/app/administration/src/cms/blocks.ts` via `cmsService.registerCmsBlock` (Shopware 6.7's SDK `cmsRegisterBlock` handler hardcodes `name: 'app-renderer'`, which would overwrite multiple blocks). Config, canvas preview, and element picker views live under `src/Resources/app/meteor-app/src/cms/categories-overview/`. On the storefront, the block renders through `storefront/block/cms-block-views-categories-overview.html.twig` into `storefront/element/cms-element-views-categories-overview.html.twig`.
 
 | Field | Config key | Type / default | Notes |
 |-------|------------|----------------|-------|

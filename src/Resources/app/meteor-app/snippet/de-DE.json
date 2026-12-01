@@ -1,15 +1,4 @@
 {
-  "apps": {
-    "sw-cms": {
-      "detail": {
-        "label": {
-          "blockCategory": {
-            "views-theme": "Views Theme"
-          }
-        }
-      }
-    }
-  },
   "sw-theme": {
     "ViewsTheme": {
       "colors": {

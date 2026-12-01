@@ -62,7 +62,7 @@ for (const block of VIEWS_THEME_BLOCKS) {
     cmsService.registerCmsBlock({
         name: block.name,
         label: block.label,
-        category: 'views-theme',
+        category: 'commerce',
         component: 'sw-cms-block-app-renderer',
         previewComponent: 'sw-cms-block-app-preview-renderer',
         previewImage: block.previewImage,

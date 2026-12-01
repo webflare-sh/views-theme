@@ -1,6 +1,6 @@
 # Product groups tab (CMS element)
 
-ViewsTheme-exclusive Shopping Experiences element (`views-product-groups-tab`) and matching single-slot CMS block (`views-product-groups-tab`, category `views-theme`). Renders an optional heading followed by ViewsTheme [`Tabs`](tabs.md), where each tab displays a [`Product:Carousel`](carousel.md) fed from either a dynamic product group (`product_stream`) or a category (`category`), with an optional "Go to category" [`Button`](../conventions/ux-components.md) on category tabs.
+ViewsTheme-exclusive Shopping Experiences element (`views-product-groups-tab`) and matching single-slot CMS block (`views-product-groups-tab`, category `commerce`). Renders an optional heading followed by ViewsTheme [`Tabs`](tabs.md), where each tab displays a [`Product:Carousel`](carousel.md) fed from either a dynamic product group (`product_stream`) or a category (`category`), with an optional "Go to category" [`Button`](../conventions/ux-components.md) on category tabs.
 
 ## Composition
 
@@ -18,7 +18,7 @@ Cms:ProductGroupsTab (class-backed; no JS)
 
 ## Admin configuration
 
-Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/src/main.ts`) via `cms.registerCmsElement`, and paired with a named single-slot CMS block (`views-product-groups-tab`, category `views-theme`, snippet `apps.sw-cms.detail.label.blockCategory.views-theme`) registered in `src/Resources/app/administration/src/cms/blocks.ts` via `cmsService.registerCmsBlock` (Shopware 6.7's SDK `cmsRegisterBlock` handler hardcodes `name: 'app-renderer'`, which would overwrite multiple blocks). Config, canvas preview, and element picker views are Vue 3 `<script setup lang="ts">` components using `@shopware-ag/meteor-component-library` and `@shopware-ag/meteor-admin-sdk` (`data.get` / `data.subscribe` / `data.update` scoped by `?elementId=…` and `data.repository('product_stream' | 'category')`). On the storefront, the block renders through `storefront/block/cms-block-views-product-groups-tab.html.twig` (with `cms-block-app-renderer.html.twig` retained for legacy saved blocks) into `storefront/element/cms-element-views-product-groups-tab.html.twig`.
+Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/src/main.ts`) via `cms.registerCmsElement`, and paired with a named single-slot CMS block (`views-product-groups-tab`, category `commerce`) registered in `src/Resources/app/administration/src/cms/blocks.ts` via `cmsService.registerCmsBlock` (Shopware 6.7's SDK `cmsRegisterBlock` handler hardcodes `name: 'app-renderer'`, which would overwrite multiple blocks). Config, canvas preview, and element picker views are Vue 3 `<script setup lang="ts">` components using `@shopware-ag/meteor-component-library` and `@shopware-ag/meteor-admin-sdk` (`data.get` / `data.subscribe` / `data.update` scoped by `?elementId=…` and `data.repository('product_stream' | 'category')`). On the storefront, the block renders through `storefront/block/cms-block-views-product-groups-tab.html.twig` (with `cms-block-app-renderer.html.twig` retained for legacy saved blocks) into `storefront/element/cms-element-views-product-groups-tab.html.twig`.
 
 | Field | Config key | Type / default | Notes |
 |-------|------------|----------------|-------|
