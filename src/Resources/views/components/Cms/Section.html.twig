@@ -6,6 +6,7 @@
     gapMobile = section.customFields.viewsTheme.layout.gap.mobile|default(null),
     gapTablet = section.customFields.viewsTheme.layout.gap.tablet|default(null),
     gapDesktop = section.customFields.viewsTheme.layout.gap.desktop|default(null),
+    theme = section.customFields.viewsTheme.layout.theme|default('default'), # default | light | dark | primary | secondary
     cva = {},
 %}
 
@@ -28,6 +29,7 @@
     class="{{ vi_class('root', {
         image: backgroundImage is not empty,
         color: backgroundColor is not empty,
+        theme: theme,
         mobile: visibility.mobile,
         tablet: visibility.tablet,
         desktop: visibility.desktop,

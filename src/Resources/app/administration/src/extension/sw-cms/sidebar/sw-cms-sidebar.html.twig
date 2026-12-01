@@ -34,6 +34,18 @@
                         :min="0"
                         @update:model-value="(value) => onSectionGapChange(sectionGapViewport, value)"
                     />
+
+                    {% block vi_cms_sidebar_section_layout_settings_theme %}
+                        <mt-select
+                            :model-value="sectionTheme"
+                            :label="$t('viewsTheme.sw-cms.sections.layout.theme')"
+                            :help-text="$t('viewsTheme.sw-cms.sections.layout.themeHelpText')"
+                            :options="sectionThemeOptions"
+                            :hide-clearable-button="true"
+                            :style="{ margin: '0px' }"
+                            @update:model-value="onSectionThemeChange"
+                        />
+                    {% endblock %}
                 </div>
             </template>
         {% endblock %}

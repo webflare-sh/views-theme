@@ -105,14 +105,20 @@ Block templates `sw_extends` their core template and override the **outer** Twig
 
 ## Section layout settings
 
-Admin: section settings in the CMS editor have a collapsible **Layout** group (`extension/sw-cms/sidebar`, override of `sw-cms-sidebar`) with one option, **Gap (px)**, stored per viewport (mobile, tablet, desktop). The field shows only the viewport of the device selected in the editor toolbar (`currentDeviceView`: `mobile` → mobile, `tablet-landscape` → tablet, `desktop` and list view → desktop). An empty field shows the inherited value (the nearest smaller viewport that has one) as its placeholder. Integers `>= 0`; an empty field inherits the next smaller viewport. The admin editor preview does not render it.
+Admin: section settings in the CMS editor have a collapsible **Layout** group (`extension/sw-cms/sidebar`, override of `sw-cms-sidebar`) with two options:
+
+- **Gap (px)**, stored per viewport (mobile, tablet, desktop). The field shows only the viewport of the device selected in the editor toolbar (`currentDeviceView`: `mobile` → mobile, `tablet-landscape` → tablet, `desktop` and list view → desktop). An empty field shows the inherited value (the nearest smaller viewport that has one) as its placeholder. Integers `>= 0`; an empty field inherits the next smaller viewport.
+- **Theme**, a semantic color select with values `default` (default), `light`, `dark`, `primary`, and `secondary`.
+
+The admin editor preview does not render either setting.
 
 | Piece | Detail |
 |-------|--------|
-| Storage | `cms_section.customFields.viewsTheme.layout.gap = { mobile, tablet, desktop }` (no migration; `cms_section` has `customFields`) |
+| Storage | `cms_section.customFields.viewsTheme.layout.gap = { mobile, tablet, desktop }` and `cms_section.customFields.viewsTheme.layout.theme` (no migration; `cms_section` has `customFields`) |
 | Viewports | mobile `< md`, tablet `md` to `< lg`, desktop `>= lg`; widths from `theme_config('breakpoint.md')` / `('breakpoint.lg')` ([Theme breakpoints](../conventions/css-classes.md#theme-breakpoints)) |
-| Storefront | `Cms:Section` adds `data-cms-section-id` and, only when a gap is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
-| Token | `--vi-cms-section-gap` on the section wrapper. `Cms/Section.css` reads it on `Cms:Section:Default` (fallback `0`) and `Cms:Section:Sidebar` (fallback `24px`); both Grids use `gap="custom"` |
+| Storefront (gap) | `Cms:Section` adds `data-cms-section-id` and, only when a gap is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
+| Storefront (theme) | `Cms:Section` applies the CVA `theme` variant class `vi-section-theme-{default\|light\|dark\|primary\|secondary}` (not Bootstrap `bg-*`). `Cms/Section.css` initializes `background-color: var(--vi-cms-section-bg, transparent)` on `.vi-cms-section` and each `&.vi-section-theme-*` assigns `--vi-cms-section-bg` to the matching CSS color variable (`--body-bg`, `--light`, `--dark`, `--primary`, `--secondary`) |
+| Token | `--vi-cms-section-gap` on the section wrapper (`Cms/Section.css` reads it on `Cms:Section:Default` with fallback `0` and `Cms:Section:Sidebar` with fallback `24px`; both Grids use `gap="custom"`), and `--vi-cms-section-bg` on `.vi-cms-section` |
 
 Values are sanitised in `Section.html.twig` (numeric only, clamped to `>= 0`, emitted as `px`). The `<style>` relies on the shop CSP allowing inline styles.
 

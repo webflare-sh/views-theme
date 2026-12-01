@@ -1,3 +1,27 @@
+.vi-cms-section {
+    background-color: var(--vi-cms-section-bg, transparent);
+
+    &.vi-section-theme-default {
+        --vi-cms-section-bg: var(--body-bg);
+    }
+
+    &.vi-section-theme-light {
+        --vi-cms-section-bg: var(--light);
+    }
+
+    &.vi-section-theme-dark {
+        --vi-cms-section-bg: var(--dark);
+    }
+
+    &.vi-section-theme-primary {
+        --vi-cms-section-bg: var(--primary);
+    }
+
+    &.vi-section-theme-secondary {
+        --vi-cms-section-bg: var(--secondary);
+    }
+}
+
 .vi-cms-section-default {
     gap: var(--vi-cms-section-gap, 0);
 }

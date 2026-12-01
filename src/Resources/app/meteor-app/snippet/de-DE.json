@@ -167,6 +167,15 @@
           "tablet": "Tablet",
           "desktop": "Desktop",
           "helpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Abstand zwischen den Blöcken einer Standard-Sektion bzw. zwischen Sidebar und Hauptspalte. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "theme": "Theme",
+          "themeHelpText": "Weist dieser Sektion eine semantische Hintergrundfarbe aus der Theme-Farbpalette zu.",
+          "themeOptions": {
+            "default": "Standard",
+            "light": "Hell",
+            "dark": "Dunkel",
+            "primary": "Primär",
+            "secondary": "Sekundär"
+          },
           "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder darauf basierende Themes). Bei anderen Storefront-Themes haben sie keine Wirkung."
         }
       }
