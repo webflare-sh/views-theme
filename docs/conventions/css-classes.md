@@ -216,6 +216,24 @@ Defaults live only as the second argument to `var()` on the base rule. Do **not*
 
 Reference: `Dropdown.css` uses `max-width: var(--vi-max-w, min(100vw - 24px, 352px))`. Gallery host (`Gallery.css`) is the SoT for orientation + mode token assigns.
 
+### Runtime CMS styles (critical)
+
+**Never** write runtime CMS/config CSS values directly onto HTML elements via inline `style="..."` attributes. Apply runtime styles through a **component-scoped `<style>` tag** assigning `--vi-*` custom properties to the existing CMS scope selector (`[data-cms-element-id="{{ slotId }}"]` from `Cms:Element`, or `[data-cms-section-id="{{ section.id }}"]` on `Cms:Section`):
+
+```twig
+{# ❌ NEVER — inline style attribute on HTML element #}
+<div style="--vi-categories-overview-item-w: {{ itemWidth }}">
+
+{# ✅ ALWAYS — component-scoped <style> tag targeting the CMS slot/section id #}
+{% if itemWidth and slotId %}
+    <style>
+        [data-cms-element-id="{{ slotId }}"] { --vi-categories-overview-item-w: {{ itemWidth }}; }
+    </style>
+{% endif %}
+```
+
+Only emit `<style>` when a sanitized runtime value and `slotId` are present. Reference: `Cms:CategoriesOverview`, `Product:Carousel`, `Cms:Section`.
+
 ### Theme assigns
 
 `_theme.scss` (and other callers) may set tokens on a host/class so component rules pick them up:

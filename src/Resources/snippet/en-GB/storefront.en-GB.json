@@ -33,6 +33,14 @@
         "carousel": {
             "slideLabel": "%index% of %total%"
         },
+        "cms": {
+            "productGroupsTab": {
+                "goToCategory": "Go to category"
+            },
+            "categoriesOverview": {
+                "defaultTitle": "Our categories"
+            }
+        },
         "checkout": {
             "confirmShippingTitle": "Shipping",
             "confirmBillingTitle": "Billing",

@@ -72,6 +72,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [Accordion](features/accordion.md)
 - [Grid](features/grid.md)
 - [CMS layout](features/cms.md)
+- [Product groups tab](features/product-groups-tab.md)
 - [Stepper](features/stepper.md)
 - [Summary box](features/summary-box.md)
 - [Pagination](features/pagination.md)

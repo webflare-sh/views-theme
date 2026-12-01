@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Views Theme</title>
+        <script>
+            // Match the parent Admin color-scheme before first paint so the browser
+            // keeps the iframe transparent instead of painting an opaque white backdrop.
+            (function () {
+                const scheme = new URLSearchParams(window.location.search).get('color-scheme');
+                if (scheme === 'dark' || scheme === 'light') {
+                    document.documentElement.style.setProperty('color-scheme', scheme);
+                }
+            })();
+        </script>
+        <style>
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                background: transparent;
+            }
+
+            .wf-boot-loader {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+            .wf-boot-loader__spinner {
+                position: relative;
+                width: var(--wf-boot-loader-size, 50px);
+                height: var(--wf-boot-loader-size, 50px);
+            }
+
+            .wf-boot-loader__spinner div {
+                box-sizing: border-box;
+                position: absolute;
+                inset: 0;
+                border: var(--wf-boot-loader-border-width, 4px) solid transparent;
+                border-top-color: var(--wf-boot-loader-color, var(--color-border-brand-default, #0870ff));
+                border-radius: 50%;
+                animation: wf-boot-loader-spin 1.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            }
+
+            .wf-boot-loader__spinner div:nth-child(1) {
+                animation-delay: -0.45s;
+            }
+
+            .wf-boot-loader__spinner div:nth-child(2) {
+                animation-delay: -0.3s;
+            }
+
+            .wf-boot-loader__spinner div:nth-child(3) {
+                animation-delay: -0.15s;
+            }
+
+            @keyframes wf-boot-loader-spin {
+                0% {
+                    transform: rotate(0deg);
+                }
+
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <div class="wf-boot-loader" role="status">
+                <div class="wf-boot-loader__spinner" aria-hidden="true">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

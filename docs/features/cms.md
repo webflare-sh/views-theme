@@ -98,19 +98,27 @@ The page, all section, and all 40 core block templates are overridden under `vie
 | `block/cms-block-*.html.twig` | `Cms:Element` per slot (a body-bearing one around stacked elements). `product-three-column` keeps the product-element gate. `app-renderer` replaces the core template (it has no Twig block) |
 | `element/cms-element-product-slider.html.twig` | `Product:Carousel`. See [Carousel](carousel.md#cms-bridge) |
 | `element/cms-element-cross-selling.html.twig` | `Cms:CrossSelling` (theme `Tabs` + `Product:Carousel`). See [Carousel](carousel.md#cmscrossselling) |
+| `element/cms-element-views-product-groups-tab.html.twig` | `Cms:ProductGroupsTab` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: theme `Tabs` + `Product:Carousel` + optional category CTA). See [Product groups tab](product-groups-tab.md) |
+| `element/cms-element-views-categories-overview.html.twig` | `Cms:CategoriesOverview` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: linked category cards with image/placeholder in a responsive `Grid`). See [Categories overview](categories-overview.md) |
 
 Block templates `sw_extends` their core template and override the **outer** Twig block only. The inner `block_*_left` / `*_inner` Twig blocks of core are not kept: a `{% block %}` cannot sit inside a `<twig:…>` tag.
 
 ## Section layout settings
 
-Admin: section settings in the CMS editor have a collapsible **Layout** group (`extension/sw-cms/sidebar`, override of `sw-cms-sidebar`) with one option, **Gap (px)**, stored per viewport (mobile, tablet, desktop). The field shows only the viewport of the device selected in the editor toolbar (`currentDeviceView`: `mobile` → mobile, `tablet-landscape` → tablet, `desktop` and list view → desktop). An empty field shows the inherited value (the nearest smaller viewport that has one) as its placeholder. Integers `>= 0`; an empty field inherits the next smaller viewport. The admin editor preview does not render it.
+Admin: section settings in the CMS editor have a collapsible **Layout** group (`extension/sw-cms/sidebar`, override of `sw-cms-sidebar`) with four options:
+
+- **Gap (px)**, **Padding X (px)**, and **Padding Y (px)**, stored per viewport (mobile, tablet, desktop). Each field shows only the viewport of the device selected in the editor toolbar (`currentDeviceView`: `mobile` → mobile, `tablet-landscape` → tablet, `desktop` and list view → desktop). An empty field shows the inherited value (the nearest smaller viewport that has one) as its placeholder. Integers `>= 0`; an empty field inherits the next smaller viewport.
+- **Theme**, a semantic color select with values `default` (default), `light`, `dark`, `primary`, and `secondary`.
+
+The admin editor preview does not render these settings.
 
 | Piece | Detail |
 |-------|--------|
-| Storage | `cms_section.customFields.viewsTheme.layout.gap = { mobile, tablet, desktop }` (no migration; `cms_section` has `customFields`) |
+| Storage | `cms_section.customFields.viewsTheme.layout.{gap,paddingX,paddingY} = { mobile, tablet, desktop }` and `cms_section.customFields.viewsTheme.layout.theme` (no migration; `cms_section` has `customFields`) |
 | Viewports | mobile `< md`, tablet `md` to `< lg`, desktop `>= lg`; widths from `theme_config('breakpoint.md')` / `('breakpoint.lg')` ([Theme breakpoints](../conventions/css-classes.md#theme-breakpoints)) |
-| Storefront | `Cms:Section` adds `data-cms-section-id` and, only when a gap is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
-| Token | `--vi-cms-section-gap` on the section wrapper. `Cms/Section.css` reads it on `Cms:Section:Default` (fallback `0`) and `Cms:Section:Sidebar` (fallback `24px`); both Grids use `gap="custom"` |
+| Storefront (spacing) | `Cms:Section` adds `data-cms-section-id` and, only when any gap or padding value is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
+| Storefront (theme) | `Cms:Section` applies the CVA `theme` variant class `vi-section-theme-{default\|light\|dark\|primary\|secondary}` (not Bootstrap `bg-*`). `Cms/Section.css` initializes `background-color: var(--vi-cms-section-bg, transparent)` on `.vi-cms-section` and each `&.vi-section-theme-*` assigns `--vi-cms-section-bg` to the matching CSS color variable (`--body-bg`, `--light`, `--dark`, `--primary`, `--secondary`) |
+| Tokens | `--vi-cms-section-gap` (`Cms:Section:Default` fallback `0`, `Cms:Section:Sidebar` fallback `24px`; both Grids use `gap="custom"`), `--vi-cms-section-px` / `--vi-cms-section-py` (`padding-inline` / `padding-block` on `.vi-cms-section`, fallback `0`), and `--vi-cms-section-bg` on `.vi-cms-section` |
 
 Values are sanitised in `Section.html.twig` (numeric only, clamped to `>= 0`, emitted as `px`). The `<style>` relies on the shop CSP allowing inline styles.
 

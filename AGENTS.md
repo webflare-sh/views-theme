@@ -9,7 +9,7 @@
 
 Shopware 6.7 storefront theme (`webflare/views-theme`) with high-fidelity ecommerce UI (Twig/SCSS/JS). Desktop (1280px+) and mobile (375px).
 
-Requires **Shopware Storefront ≥ 6.7.11** (UX Twig components).
+Requires **Shopware ≥ 6.7.14** (Core & Storefront; UX Twig components, Meteor Admin App).
 
 ## Cloud Agent shop
 
@@ -44,6 +44,7 @@ Full index: [docs/README.md](docs/README.md).
 
 | Skill | Path | Trigger |
 |-------|------|---------|
+| **`admin-components`** | [`.agents/skills/admin-components/SKILL.md`](.agents/skills/admin-components/SKILL.md) | Creating, refactoring, styling, or reviewing Meteor Admin App Vue 3 components (`src/Resources/app/meteor-app/`) |
 | **`component-audit`** | [`.claude/skills/component-audit/SKILL.md`](.claude/skills/component-audit/SKILL.md) | Recurring audit of dead/duplicated components (issue #64): audit, plan, then one PR per approved step |
 
 ## Quick reference (docs)
@@ -90,6 +91,8 @@ Full index: [docs/README.md](docs/README.md).
 | Accordion | [docs/features/accordion.md](docs/features/accordion.md) |
 | Grid | [docs/features/grid.md](docs/features/grid.md) |
 | CMS layout (sections, blocks; grid only) | [docs/features/cms.md](docs/features/cms.md) |
+| Product groups tab (exclusive CMS element) | [docs/features/product-groups-tab.md](docs/features/product-groups-tab.md) |
+| Categories overview (exclusive CMS element) | [docs/features/categories-overview.md](docs/features/categories-overview.md) |
 | Stepper | [docs/features/stepper.md](docs/features/stepper.md) |
 | Summary box (shared shell) | [docs/features/summary-box.md](docs/features/summary-box.md) |
 | Filters | [docs/features/filters.md](docs/features/filters.md) |

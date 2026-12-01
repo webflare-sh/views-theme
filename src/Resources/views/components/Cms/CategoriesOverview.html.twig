@@ -1,0 +1,98 @@
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['title', 'items', 'item', 'link', 'media', 'placeholder', 'name']) %}
+
+{% if visible %}
+<div
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    {% if itemWidth and slotId %}
+        <style>
+            [data-cms-element-id="{{ slotId }}"] { --vi-categories-overview-item-w: {{ itemWidth }}; }
+        </style>
+    {% endif %}
+
+    {% block skip %}
+        {% if skipTarget %}
+            {% sw_include '@Storefront/storefront/component/skip-target.html.twig' with {
+                targetId: skipTarget,
+                snippet: 'component.cms.productGallery.skipProductGallery',
+            } %}
+        {% endif %}
+    {% endblock %}
+
+    {% block title %}
+        <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">
+            {{ title ?: 'viewsTheme.cms.categoriesOverview.defaultTitle'|trans|sw_sanitize }}
+        </h2>
+    {% endblock %}
+
+    {% block items %}
+        <div
+            {{ vi_attrs('items').defaults({
+                role: 'list',
+            }) }}
+            class="{{ vi_class('items') }}"
+        >
+            {% for item in items %}
+                {% block item %}
+                    <div
+                        {{ vi_attrs('item') }}
+                        class="{{ vi_class('item') }}"
+                        role="listitem"
+                    >
+                        {% set itemTag = item.url ? 'a' : 'div' %}
+                        <{{ itemTag }}
+                            {{ vi_attrs('link').defaults(item.url ? {
+                                href: item.url,
+                                title: item.name,
+                                target: item.linkNewTab ? '_blank' : null,
+                                rel: item.linkNewTab ? 'noopener noreferrer' : null,
+                            } : {}) }}
+                            class="{{ vi_class('link') }}"
+                        >
+                            <div
+                                {{ vi_attrs('media') }}
+                                class="{{ vi_class('media') }}"
+                            >
+                                {% if item.media and item.media.url and item.media.isSpatialObject() == false %}
+                                    {% sw_thumbnails 'categories-overview-image' with {
+                                        media: item.media,
+                                        sizes: { default: itemWidth ?? '220px' },
+                                        autoColumnSizes: false,
+                                        attributes: {
+                                            class: vi_class('image'),
+                                            alt: (item.media.translated.alt ?: item.name),
+                                            title: (item.media.translated.title ?: item.name),
+                                            loading: 'lazy',
+                                        },
+                                    } %}
+                                {% else %}
+                                    <div
+                                        {{ vi_attrs('placeholder') }}
+                                        class="{{ vi_class('placeholder') }}"
+                                        aria-hidden="true"
+                                    >
+                                        {{ vi_icon('placeholder') }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <span
+                                {{ vi_attrs('name') }}
+                                class="{{ vi_class('name') }}"
+                            >
+                                {{ item.name }}
+                            </span>
+                        </{{ itemTag }}>
+                    </div>
+                {% endblock %}
+            {% endfor %}
+        </div>
+    {% endblock %}
+</div>
+
+{% if skipTarget %}
+    <div id="content-after-target-{{ skipTarget }}"></div>
+{% endif %}
+{% endif %}

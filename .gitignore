@@ -2,6 +2,7 @@ node_modules
 src/Resources/app/storefront/dist/storefront
 src/Resources/app/administration/.tmp
 src/Resources/public/administration
+src/Resources/public/meteor-app
 src/Resources/public/storefront
 vendor
 .phpunit.cache

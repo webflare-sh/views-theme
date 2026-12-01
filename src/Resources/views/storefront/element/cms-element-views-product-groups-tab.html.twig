@@ -1,0 +1,12 @@
+{% block element_views_product_groups_tab %}
+    {% set config = element.fieldConfig.elements %}
+
+    <twig:ViewsTheme:Cms:ProductGroupsTab
+        :title="config.title.value|default(null)"
+        :groups="element.data.tabs|default([])"
+        :boxLayout="config.boxLayout.value|default('default')"
+        :itemWidth="config.elMinWidth.value|default(null)"
+        :slotId="element.id|default(null)"
+        :skipTarget="block.id|default(null)"
+    />
+{% endblock %}

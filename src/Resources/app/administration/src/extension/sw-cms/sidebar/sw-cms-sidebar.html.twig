@@ -23,17 +23,62 @@
                         {{ $t('viewsTheme.sw-cms.sections.layout.themeOnlyInfo') }}
                     </mt-banner>
 
-                    <mt-number-field
-                        :key="sectionGapViewport"
-                        :model-value="getSectionGap(sectionGapViewport)"
-                        :label="sectionGapLabel"
-                        :placeholder="sectionGapPlaceholder"
-                        :help-text="$t('viewsTheme.sw-cms.sections.layout.helpText')"
-                        number-type="int"
-                        allow-empty
-                        :min="0"
-                        @update:model-value="(value) => onSectionGapChange(sectionGapViewport, value)"
-                    />
+                    {% block vi_cms_sidebar_section_layout_settings_gap %}
+                        <mt-number-field
+                            :key="`gap-${sectionViewport}`"
+                            :model-value="getSectionSpacing('gap', sectionViewport)"
+                            :label="getSectionSpacingLabel('gap')"
+                            :placeholder="getSectionSpacingPlaceholder('gap')"
+                            :help-text="$t('viewsTheme.sw-cms.sections.layout.helpText')"
+                            number-type="int"
+                            allow-empty
+                            :min="0"
+                            class="wf-field"
+                            @update:model-value="(value) => onSectionSpacingChange('gap', sectionViewport, value)"
+                        />
+                    {% endblock %}
+
+                    {% block vi_cms_sidebar_section_layout_settings_padding_x %}
+                        <mt-number-field
+                            :key="`paddingX-${sectionViewport}`"
+                            :model-value="getSectionSpacing('paddingX', sectionViewport)"
+                            :label="getSectionSpacingLabel('paddingX')"
+                            :placeholder="getSectionSpacingPlaceholder('paddingX')"
+                            :help-text="$t('viewsTheme.sw-cms.sections.layout.paddingXHelpText')"
+                            number-type="int"
+                            allow-empty
+                            :min="0"
+                            class="wf-field"
+                            @update:model-value="(value) => onSectionSpacingChange('paddingX', sectionViewport, value)"
+                        />
+                    {% endblock %}
+
+                    {% block vi_cms_sidebar_section_layout_settings_padding_y %}
+                        <mt-number-field
+                            :key="`paddingY-${sectionViewport}`"
+                            :model-value="getSectionSpacing('paddingY', sectionViewport)"
+                            :label="getSectionSpacingLabel('paddingY')"
+                            :placeholder="getSectionSpacingPlaceholder('paddingY')"
+                            :help-text="$t('viewsTheme.sw-cms.sections.layout.paddingYHelpText')"
+                            number-type="int"
+                            allow-empty
+                            :min="0"
+                            class="wf-field"
+                            @update:model-value="(value) => onSectionSpacingChange('paddingY', sectionViewport, value)"
+                        />
+                    {% endblock %}
+
+                    {% block vi_cms_sidebar_section_layout_settings_theme %}
+                        <mt-select
+                            :model-value="sectionTheme"
+                            :label="$t('viewsTheme.sw-cms.sections.layout.theme')"
+                            :help-text="$t('viewsTheme.sw-cms.sections.layout.themeHelpText')"
+                            :options="sectionThemeOptions"
+                            :hide-clearable-button="true"
+                            class="wf-field"
+                            @update:model-value="onSectionThemeChange"
+                        />
+                    {% endblock %}
                 </div>
             </template>
         {% endblock %}

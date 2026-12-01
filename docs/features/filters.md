@@ -267,7 +267,7 @@ Derived from controls + listing `baseParams` (`p`, `order`, `manufacturer`, `pro
 | Role | Path |
 |------|------|
 | Drawer compose / Action | `components/Filter/Drawer.*`, `components/Filter/Drawer/Action.*` |
-| CMS admin config extension | `app/administration/src/extension/sw-cms/elements/product-listing/` + `main.js` |
+| CMS admin config extension | `app/administration/src/extension/sw-cms/elements/product-listing/` + `main.ts` |
 | Panel (class + Twig + busy CSS) | `components/Filter/Panel.{php,html.twig,js,cva.twig,css}` |
 | Group disclosure host + popover CSS | `components/Filter/Group.{js,html.twig,cva.twig,css}` (CSS targets Collapse root `.vi-filter-group-body`) |
 | Form SCSS | `app/storefront/src/scss/_form.scss` |

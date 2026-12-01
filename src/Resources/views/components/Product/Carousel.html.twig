@@ -4,11 +4,14 @@
 {% set total = items|length %}
 
 <div
-    {{ attributes.defaults({
-        style: itemWidth ? '--vi-carousel-item-w: ' ~ itemWidth : false,
-    }) }}
+    {{ attributes }}
     class="{{ vi_class('root') }}"
 >
+    {% if itemWidth and slotId %}
+        <style>
+            [data-cms-element-id="{{ slotId }}"] { --vi-carousel-item-w: {{ itemWidth }}; }
+        </style>
+    {% endif %}
     {% block title %}
         {% if title %}
             <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h2>

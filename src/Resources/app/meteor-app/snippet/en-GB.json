@@ -1,0 +1,177 @@
+{
+  "sw-theme": {
+    "ViewsTheme": {
+      "colors": {
+        "label": "Colors"
+      },
+      "typography": {
+        "label": "Typography"
+      },
+      "media": {
+        "label": "Media",
+        "default": {
+          "default": {
+            "logo-width-mobile": {
+              "label": "Logo width mobile (px)",
+              "helpText": "Header logo width below Tablet."
+            },
+            "logo-width-tablet": {
+              "label": "Logo width tablet (px)",
+              "helpText": "Header logo width from Tablet."
+            },
+            "logo-width-desktop": {
+              "label": "Logo width desktop (px)",
+              "helpText": "Header logo width from Desktop."
+            }
+          }
+        }
+      }
+    }
+  },
+  "viewsTheme": {
+    "settings": {
+      "title": "Views Theme"
+    },
+    "sw-cms": {
+      "elements": {
+        "productListing": {
+          "config": {
+            "filter": {
+              "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
+              "labelFilterLayout": "Filter layout",
+              "layoutBar": "Bar",
+              "layoutStacked": "Stacked",
+              "labelShowActiveFilters": "Show active filters",
+              "helpTextShowActiveFilters": "Displays removable chips for the currently selected filters (desktop bar and mobile drawer)."
+            }
+          }
+        },
+        "productDescriptionReviews": {
+          "config": {
+            "appearance": {
+              "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
+              "label": "Appearance",
+              "tabs": "Tabs",
+              "accordion": "Accordion"
+            }
+          }
+        },
+        "productGroupsTab": {
+          "label": "Product groups tab",
+          "preview": {
+            "tabOne": "Group 1",
+            "tabTwo": "Group 2",
+            "tabThree": "Group 3",
+            "goToCategory": "Go to category"
+          },
+          "config": {
+            "tabs": {
+              "content": "Content",
+              "settings": "Settings"
+            },
+            "emptyGroups": "No groups configured yet. Add at least one group below.",
+            "groupFallbackTitle": "Group {index}",
+            "sourceTypes": {
+              "productStream": "Dynamic product group",
+              "category": "Category"
+            },
+            "boxLayouts": {
+              "standard": "Standard",
+              "image": "Big image",
+              "minimal": "Minimal"
+            },
+            "label": {
+              "title": "Title",
+              "groups": "Groups",
+              "sourceType": "Product source type",
+              "productStream": "Dynamic product group",
+              "category": "Category",
+              "tabName": "Tab name (optional)",
+              "showCategoryButton": "Show \"Go to category\" button",
+              "boxLayout": "Layout type",
+              "elMinWidth": "Minimal width",
+              "productLimit": "Max. products per group"
+            },
+            "placeholder": {
+              "title": "Enter title...",
+              "productStream": "Select dynamic product group...",
+              "category": "Select category...",
+              "tabName": "Uses product group or category name if empty",
+              "elMinWidth": "e.g. 240px"
+            },
+            "helpText": {
+              "tabName": "Leave empty to use the name of the selected dynamic product group or category.",
+              "showCategoryButton": "Displays a button linking to the selected category below the product carousel.",
+              "elMinWidth": "Minimum width of a single product card (e.g. 240px). Leave empty to use the theme default."
+            },
+            "actions": {
+              "addGroup": "Add group",
+              "moveUp": "Move group up",
+              "moveDown": "Move group down",
+              "remove": "Remove group"
+            }
+          }
+        },
+        "categoriesOverview": {
+          "label": "Categories overview",
+          "preview": {
+            "defaultTitle": "Our categories",
+            "categoryOne": "Category 1",
+            "categoryTwo": "Category 2",
+            "categoryThree": "Category 3",
+            "categoryFour": "Category 4"
+          },
+          "config": {
+            "categoryFallbackTitle": "Category {index}",
+            "label": {
+              "title": "Title (optional)",
+              "categories": "Categories",
+              "elMinWidth": "Minimal item width"
+            },
+            "placeholder": {
+              "title": "Our categories",
+              "categories": "Select categories...",
+              "elMinWidth": "e.g. 220px"
+            },
+            "helpText": {
+              "title": "Leave empty to show the default \"Our categories\" title in the storefront.",
+              "elMinWidth": "Minimum width of a single category card (e.g. 220px). Leave empty to use the theme default."
+            }
+          }
+        }
+      },
+      "blocks": {
+        "productGroupsTab": {
+          "label": "Product groups tab"
+        },
+        "categoriesOverview": {
+          "label": "Categories overview"
+        }
+      },
+      "sections": {
+        "layout": {
+          "title": "Layout",
+          "gap": "Gap (px)",
+          "paddingX": "Padding X (px)",
+          "paddingY": "Padding Y (px)",
+          "mobile": "Mobile",
+          "tablet": "Tablet",
+          "desktop": "Desktop",
+          "helpText": "Applies to the device selected in the editor toolbar. Space between the blocks of a default section, or between the sidebar and the main column. Leave empty to inherit the smaller viewport.",
+          "paddingXHelpText": "Applies to the device selected in the editor toolbar. Horizontal inner spacing of the section. Leave empty to inherit the smaller viewport.",
+          "paddingYHelpText": "Applies to the device selected in the editor toolbar. Vertical inner spacing of the section. Leave empty to inherit the smaller viewport.",
+          "theme": "Theme",
+          "themeHelpText": "Applies a semantic background color from the theme palette to this section.",
+          "themeOptions": {
+            "default": "Default",
+            "light": "Light",
+            "dark": "Dark",
+            "primary": "Primary",
+            "secondary": "Secondary"
+          },
+          "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes."
+        }
+      }
+    }
+  }
+}

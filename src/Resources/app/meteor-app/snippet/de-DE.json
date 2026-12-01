@@ -1,0 +1,177 @@
+{
+  "sw-theme": {
+    "ViewsTheme": {
+      "colors": {
+        "label": "Farben"
+      },
+      "typography": {
+        "label": "Typografie"
+      },
+      "media": {
+        "label": "Medien",
+        "default": {
+          "default": {
+            "logo-width-mobile": {
+              "label": "Logo-Breite mobil (px)",
+              "helpText": "Breite des Header-Logos unter Tablet."
+            },
+            "logo-width-tablet": {
+              "label": "Logo-Breite Tablet (px)",
+              "helpText": "Breite des Header-Logos ab Tablet."
+            },
+            "logo-width-desktop": {
+              "label": "Logo-Breite Desktop (px)",
+              "helpText": "Breite des Header-Logos ab Desktop."
+            }
+          }
+        }
+      }
+    }
+  },
+  "viewsTheme": {
+    "settings": {
+      "title": "Views Theme"
+    },
+    "sw-cms": {
+      "elements": {
+        "productListing": {
+          "config": {
+            "filter": {
+              "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
+              "labelFilterLayout": "Filter-Layout",
+              "layoutBar": "Leiste",
+              "layoutStacked": "Gestapelt",
+              "labelShowActiveFilters": "Aktive Filter anzeigen",
+              "helpTextShowActiveFilters": "Zeigt entfernbare Chips für die aktuell gewählten Filter (Desktop-Leiste und mobiler Drawer)."
+            }
+          }
+        },
+        "productDescriptionReviews": {
+          "config": {
+            "appearance": {
+              "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
+              "label": "Darstellung",
+              "tabs": "Tabs",
+              "accordion": "Akkordeon"
+            }
+          }
+        },
+        "productGroupsTab": {
+          "label": "Produktgruppen-Tabs",
+          "preview": {
+            "tabOne": "Gruppe 1",
+            "tabTwo": "Gruppe 2",
+            "tabThree": "Gruppe 3",
+            "goToCategory": "Zur Kategorie"
+          },
+          "config": {
+            "tabs": {
+              "content": "Inhalt",
+              "settings": "Einstellungen"
+            },
+            "emptyGroups": "Noch keine Gruppen konfiguriert. Füge unten mindestens eine Gruppe hinzu.",
+            "groupFallbackTitle": "Gruppe {index}",
+            "sourceTypes": {
+              "productStream": "Dynamische Produktgruppe",
+              "category": "Kategorie"
+            },
+            "boxLayouts": {
+              "standard": "Standard",
+              "image": "Großes Bild",
+              "minimal": "Minimal"
+            },
+            "label": {
+              "title": "Titel",
+              "groups": "Gruppen",
+              "sourceType": "Produktquelle",
+              "productStream": "Dynamische Produktgruppe",
+              "category": "Kategorie",
+              "tabName": "Tab-Name (optional)",
+              "showCategoryButton": "„Zur Kategorie“-Button anzeigen",
+              "boxLayout": "Layout-Typ",
+              "elMinWidth": "Minimale Breite",
+              "productLimit": "Max. Produkte pro Gruppe"
+            },
+            "placeholder": {
+              "title": "Titel eingeben …",
+              "productStream": "Dynamische Produktgruppe auswählen …",
+              "category": "Kategorie auswählen …",
+              "tabName": "Nutzt Namen der Produktgruppe oder Kategorie, wenn leer",
+              "elMinWidth": "z. B. 240px"
+            },
+            "helpText": {
+              "tabName": "Leer lassen, um den Namen der ausgewählten dynamischen Produktgruppe oder Kategorie zu verwenden.",
+              "showCategoryButton": "Zeigt unterhalb des Produkt-Karussells einen Button zur ausgewählten Kategorie an.",
+              "elMinWidth": "Mindestbreite einer Produktkarte (z. B. 240px). Leer lassen für Theme-Standard."
+            },
+            "actions": {
+              "addGroup": "Gruppe hinzufügen",
+              "moveUp": "Gruppe nach oben verschieben",
+              "moveDown": "Gruppe nach unten verschieben",
+              "remove": "Gruppe entfernen"
+            }
+          }
+        },
+        "categoriesOverview": {
+          "label": "Kategorien-Übersicht",
+          "preview": {
+            "defaultTitle": "Unsere Kategorien",
+            "categoryOne": "Kategorie 1",
+            "categoryTwo": "Kategorie 2",
+            "categoryThree": "Kategorie 3",
+            "categoryFour": "Kategorie 4"
+          },
+          "config": {
+            "categoryFallbackTitle": "Kategorie {index}",
+            "label": {
+              "title": "Titel (optional)",
+              "categories": "Kategorien",
+              "elMinWidth": "Minimale Breite"
+            },
+            "placeholder": {
+              "title": "Unsere Kategorien",
+              "categories": "Kategorien auswählen …",
+              "elMinWidth": "z. B. 220px"
+            },
+            "helpText": {
+              "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen.",
+              "elMinWidth": "Mindestbreite einer Kategoriekarte (z. B. 220px). Leer lassen für Theme-Standard."
+            }
+          }
+        }
+      },
+      "blocks": {
+        "productGroupsTab": {
+          "label": "Produktgruppen-Tabs"
+        },
+        "categoriesOverview": {
+          "label": "Kategorien-Übersicht"
+        }
+      },
+      "sections": {
+        "layout": {
+          "title": "Layout",
+          "gap": "Abstand (px)",
+          "paddingX": "Innenabstand X (px)",
+          "paddingY": "Innenabstand Y (px)",
+          "mobile": "Mobil",
+          "tablet": "Tablet",
+          "desktop": "Desktop",
+          "helpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Abstand zwischen den Blöcken einer Standard-Sektion bzw. zwischen Sidebar und Hauptspalte. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "paddingXHelpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Horizontaler Innenabstand der Sektion. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "paddingYHelpText": "Gilt für das in der Editor-Leiste gewählte Gerät. Vertikaler Innenabstand der Sektion. Leer lassen, um den Wert des kleineren Viewports zu übernehmen.",
+          "theme": "Theme",
+          "themeHelpText": "Weist dieser Sektion eine semantische Hintergrundfarbe aus der Theme-Farbpalette zu.",
+          "themeOptions": {
+            "default": "Standard",
+            "light": "Hell",
+            "dark": "Dunkel",
+            "primary": "Primär",
+            "secondary": "Sekundär"
+          },
+          "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder darauf basierende Themes). Bei anderen Storefront-Themes haben sie keine Wirkung."
+        }
+      }
+    }
+  }
+}

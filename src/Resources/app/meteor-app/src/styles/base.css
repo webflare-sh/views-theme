@@ -1,0 +1,74 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: var(--wf-app-margin, var(--scale-size-0));
+    padding: var(--wf-app-padding, var(--scale-size-0));
+    font-family: var(--wf-app-font-family, var(--font-family-body));
+    color: var(--wf-app-color, var(--color-text-primary-default));
+    background-color: var(--wf-app-bg, transparent);
+}
+
+.wf-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wf-stack-gap, var(--scale-size-16));
+}
+
+.wf-tab-panel {
+    --wf-stack-gap: var(--wf-tab-panel-gap, var(--scale-size-32));
+}
+
+.wf-row {
+    display: flex;
+    align-items: center;
+    gap: var(--wf-row-gap, var(--scale-size-8));
+}
+
+.wf-field {
+    margin: var(--wf-field-margin, var(--scale-size-0));
+    min-height: var(--wf-field-min-height, var(--scale-size-0));
+}
+
+.wf-loading {
+    position: relative;
+    min-height: var(--wf-loading-min-height, var(--scale-size-160));
+}
+
+.wf-button-reset {
+    border-style: none;
+    background-color: var(--wf-button-reset-bg, transparent);
+    cursor: pointer;
+}
+
+.wf-surface {
+    border-width: var(--wf-surface-border-width, var(--scale-size-1));
+    border-style: solid;
+    border-color: var(--wf-surface-border-color, var(--color-border-primary-default));
+    border-radius: var(--wf-surface-border-radius, var(--border-radius-s));
+    background-color: var(--wf-surface-bg, var(--color-background-primary-default));
+}
+
+.wf-wireframe-media {
+    border-radius: var(--wf-wireframe-media-border-radius, var(--border-radius-xs));
+    background-color: var(--wf-wireframe-media-bg, var(--color-background-tertiary-default));
+}
+
+.wf-wireframe-line {
+    width: var(--wf-wireframe-line-width, 100%);
+    height: var(--wf-wireframe-line-height, var(--scale-size-10));
+    border-radius: var(--wf-wireframe-line-border-radius, var(--border-radius-xs));
+    background-color: var(--wf-wireframe-line-bg, var(--color-border-primary-default));
+}
+
+.wf-carousel-grid {
+    display: grid;
+    grid-template-columns: var(--wf-carousel-grid-columns, auto minmax(0, 1fr) auto);
+    align-items: center;
+    gap: var(--wf-carousel-grid-gap, var(--scale-size-12));
+    color: var(--wf-carousel-grid-color, var(--color-icon-primary-default));
+}

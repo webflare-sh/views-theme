@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import { computed, type Component } from 'vue';
+import { location } from '@shopware-ag/meteor-admin-sdk';
+import {
+    LOCATION_CONFIG as PGT_LOCATION_CONFIG,
+    LOCATION_ELEMENT as PGT_LOCATION_ELEMENT,
+    LOCATION_PREVIEW as PGT_LOCATION_PREVIEW,
+} from './cms/product-groups-tab/types';
+import ProductGroupsTabElement from './cms/product-groups-tab/Element.vue';
+import ProductGroupsTabConfig from './cms/product-groups-tab/config/Config.vue';
+import ProductGroupsTabPreview from './cms/product-groups-tab/Preview.vue';
+import {
+    LOCATION_CONFIG as CO_LOCATION_CONFIG,
+    LOCATION_ELEMENT as CO_LOCATION_ELEMENT,
+    LOCATION_PREVIEW as CO_LOCATION_PREVIEW,
+} from './cms/categories-overview/types';
+import CategoriesOverviewElement from './cms/categories-overview/Element.vue';
+import CategoriesOverviewConfig from './cms/categories-overview/config/Config.vue';
+import CategoriesOverviewPreview from './cms/categories-overview/Preview.vue';
+
+const LOCATION_COMPONENTS: Record<string, Component> = {
+    [PGT_LOCATION_ELEMENT]: ProductGroupsTabElement,
+    [PGT_LOCATION_CONFIG]: ProductGroupsTabConfig,
+    [PGT_LOCATION_PREVIEW]: ProductGroupsTabPreview,
+    [CO_LOCATION_ELEMENT]: CategoriesOverviewElement,
+    [CO_LOCATION_CONFIG]: CategoriesOverviewConfig,
+    [CO_LOCATION_PREVIEW]: CategoriesOverviewPreview,
+};
+
+const activeComponent = computed<Component | null>(() => {
+    for (const [locationId, component] of Object.entries(LOCATION_COMPONENTS)) {
+        if (location.is(locationId)) {
+            return component;
+        }
+    }
+
+    return null;
+});
+</script>
+
+<template>
+    <component
+        :is="activeComponent"
+        v-if="activeComponent"
+    />
+</template>

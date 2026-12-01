@@ -1,0 +1,46 @@
+declare module '*.vue' {
+    import type { DefineComponent } from 'vue';
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-explicit-any
+    const component: DefineComponent<{}, {}, any>;
+    export default component;
+}
+
+declare global {
+    namespace EntitySchema {
+        interface Entities {
+            product_stream: {
+                id: string;
+                name?: string;
+                description?: string;
+                internal?: boolean;
+                invalid?: boolean;
+                translated?: {
+                    name?: string;
+                    description?: string;
+                };
+            };
+            category: {
+                id: string;
+                name?: string;
+                type?: string;
+                active?: boolean;
+                visible?: boolean;
+                breadcrumb?: string[];
+                media?: {
+                    id: string;
+                    url?: string;
+                    thumbnails?: Array<{
+                        url?: string;
+                        width?: number;
+                    }>;
+                } | null;
+                translated?: {
+                    name?: string;
+                    breadcrumb?: string[];
+                };
+            };
+        }
+    }
+}
+
+export {};
