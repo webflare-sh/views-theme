@@ -2,6 +2,9 @@
   "name": "viewstheme",
   "version": "2.2.0",
   "description": "",
+  "workspaces": [
+    "src/Resources/app/meteor-app"
+  ],
   "scripts": {
     "build:icons": "node build.icons.mts",
     "test": "node --test --import ./tests/js/setup.mjs \"tests/js/**/*.test.mjs\"",

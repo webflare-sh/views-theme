@@ -39,7 +39,7 @@ Also follow project-wide workflow rules in [hard-rules.md](../../../docs/convent
 - **No inline style objects:** replace `:style="{ ... }"` overrides with scoped classes backed by CSS variables.
 - **Prefix:** prefix all custom admin component CSS classes with **`wf-*`** (never `vi-*`) and CSS variables with **`--wf-*`**.
 - **Semantic, structure-matching names:** name variables after the component and its internal structure (`--wf-<component>-<part>-<property>`). Omit feature-specific abbreviations on reusable or self-contained subcomponents so their styling tokens stay portable.
-- **Prioritize Shopware Admin / Meteor tokens as fallbacks:** always initialize properties with `prop: var(--wf-<semantic-name>, var(--<meteor-token>))`. Look up existing tokens in `src/Resources/app/meteor-app/node_modules/@shopware-ag/meteor-tokens/deliverables/` (`foundation/primitives.css` and `administration/light.css`) before falling back to anything else:
+- **Prioritize Shopware Admin / Meteor tokens as fallbacks:** always initialize properties with `prop: var(--wf-<semantic-name>, var(--<meteor-token>))`. Look up existing tokens in `node_modules/@shopware-ag/meteor-tokens/deliverables/` (hoisted from the `src/Resources/app/meteor-app` npm workspace; `foundation/primitives.css` and `administration/light.css`) before falling back to anything else:
   - **Spacing, dimensions, border widths:** `--scale-size-*` (`0`, `1`, `2`, `4`, `6`, `8`, `10`, `12`, `14`, `16`, `20`, `24`, `32`, `40`, `48`, …)
   - **Border radii:** `--border-radius-*` (`none`, `2xs`, `xs`, `s`, `m`, `l`, `button`, `card`, `round`, …)
   - **Typography:** `--font-family-*`, `--font-size-*`, `--font-weight-*`, `--font-line-height-*`

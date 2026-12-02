@@ -52,7 +52,7 @@ src/
 
 ### Administration (Pure Meteor App + minimal core CMS overrides)
 
-- **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
+- **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Registered as an npm workspace in the root `package.json` (single root `package-lock.json`), so `shopware-cli` and Shopware's `bin/build-administration.sh` automatically install and hoist its runtime dependencies into the plugin root `node_modules/`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`, `views-categories-overview`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
 - **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews}`). Kept minimal exclusively for patching core CMS components without SDK slots and registering the **Settings → Extensions → Views Theme** shortcut directly to Shopware's native `sw.extension.config` (`config.xml`) screen.
 
 ### Storefront JS
