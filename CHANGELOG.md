@@ -1,3 +1,8 @@
+# 2.2.1
+
+**Changelog**
+- Registered the Meteor Admin App (`src/Resources/app/meteor-app`) as an npm workspace in the root `package.json` with a single root `package-lock.json`, so `shopware-cli` and `bin/build-administration.sh` automatically install and hoist its runtime dependencies (`vue`, `vue-i18n`, `@shopware-ag/meteor-*`) during CI and local Administration builds without per-shop configuration
+
 # 2.2.0
 
 **Upgrade notes**
