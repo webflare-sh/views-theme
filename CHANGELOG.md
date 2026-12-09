@@ -1,4 +1,4 @@
-# Unreleased
+# 2.2.2
 
 **Changelog**
 - Fixed variant parent product pricing in listings and search: the "From" prefix now also appears when the parent shares the cheapest variant's price while other variants differ, and parent rule prices no longer overwrite the cheapest variant price

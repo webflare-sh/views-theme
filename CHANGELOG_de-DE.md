@@ -1,4 +1,4 @@
-# Unreleased
+# 2.2.2
 
 **Changelog**
 - Preisanzeige für Hauptprodukte mit Varianten in Listings und Suche behoben: Der „Ab“-Zusatz erscheint jetzt auch dann, wenn das Hauptprodukt denselben Preis wie die günstigste Variante hat, andere Varianten aber abweichen, und Regelpreise am Hauptprodukt überschreiben nicht mehr den günstigsten Variantenpreis
