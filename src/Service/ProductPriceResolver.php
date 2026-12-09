@@ -16,37 +16,32 @@ final class ProductPriceResolver
         $base = $product->getCalculatedPrice();
         $hasRange = $prices->count() > 1;
 
+        $real = $base;
+        if ($prices->count() > 0) {
+            $last = $prices->last();
+            if ($last instanceof CalculatedPrice) {
+                $real = $last;
+            }
+        }
+
         $variantConfig = $product->getVariantListingConfig();
         $displayParent = $variantConfig !== null
             && $variantConfig->getDisplayParent()
             && $product->getParentId() === null;
 
+        $display = $real;
         $displayFromVariants = false;
         if ($displayParent) {
-            $displayFromVariants = $base->getUnitPrice() !== $product->getCalculatedCheapestPrice()->getUnitPrice();
-        }
-
-        $display = $base;
-        if ($displayParent) {
-            $display = $product->getCalculatedCheapestPrice();
-        }
-
-        if ($prices->count() > 0) {
-            $last = $prices->last();
-            if ($last instanceof CalculatedPrice) {
-                $display = $last;
-            }
-        }
-
-        $listPriceSource = $prices->count() > 0 ? $prices->last() : $base;
-        if (!$listPriceSource instanceof CalculatedPrice) {
-            $listPriceSource = $base;
+            $cheapest = $product->getCalculatedCheapestPrice();
+            $displayFromVariants = $cheapest->hasRange()
+                || $real->getUnitPrice() !== $cheapest->getUnitPrice();
+            $display = $cheapest;
         }
 
         $displayListPrice = $display->getListPrice();
         $hasListPrice = $displayListPrice !== null && $displayListPrice->getPercentage() > 0;
 
-        $sourceListPrice = $listPriceSource->getListPrice();
+        $sourceListPrice = $real->getListPrice();
         $sourceHasListPrice = $sourceListPrice !== null && $sourceListPrice->getPercentage() > 0;
         $showDiscountBadge = $sourceHasListPrice && !$hasRange && !$displayFromVariants;
 
