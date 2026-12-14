@@ -11,6 +11,10 @@
     cva = {},
 %}
 
+{% set formData = data and data.id|default(null) and formViolations and formViolations.getInputData() is not empty
+    ? formViolations.getInputData()|merge({ id: data.id })
+    : data %}
+
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['heading', 'editor']) %}
 
@@ -32,7 +36,7 @@
             class="{{ vi_class('editor') }}"
             {{ ...vi_attrs('editor').defaults({
                 action: action,
-                data: data,
+                data: formData,
                 page: page,
                 formViolations: formViolations,
                 accountType: accountType,

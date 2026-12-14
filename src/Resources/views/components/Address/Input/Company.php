@@ -63,8 +63,8 @@ class Company
         $this->vatValue = ComponentData::scalar($this->vatValue) ?? $this->resolveVatValue();
 
         $this->fields = [
-            'company' => ComponentData::field($this->idPrefix, $this->prefix, '-company', 'company', ComponentData::get($this->data, 'company'), true, 'section-personal organization'),
-            'department' => ComponentData::field($this->idPrefix, $this->prefix, '-department', 'department', ComponentData::get($this->data, 'department'), true, 'organization'),
+            'company' => ComponentData::field($this->idPrefix, $this->prefix, '-company', 'company', ComponentData::get($this->data, 'company'), true, 'section-personal organization', $this->formViolations),
+            'department' => ComponentData::field($this->idPrefix, $this->prefix, '-department', 'department', ComponentData::get($this->data, 'department'), true, 'organization', $this->formViolations),
             'vat' => [
                 'id' => $this->idPrefix . $this->prefix . '-vatIds',
                 'name' => $vatName,

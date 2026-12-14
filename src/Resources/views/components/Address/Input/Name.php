@@ -56,6 +56,9 @@ class Name
             '-personalFirstName',
             'firstName',
             ComponentData::get($this->data, 'firstName'),
+            true,
+            null,
+            $this->formViolations,
         );
         $this->lastName = ComponentData::field(
             $this->idPrefix,
@@ -63,6 +66,9 @@ class Name
             '-personalLastName',
             'lastName',
             ComponentData::get($this->data, 'lastName'),
+            true,
+            null,
+            $this->formViolations,
         );
     }
 }

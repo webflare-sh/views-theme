@@ -7,11 +7,14 @@ namespace Webflare\ViewsTheme\Tests\Unit\Service;
 use Webflare\ViewsTheme\Service\ComponentData;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Validation\DataBag\DataBag;
+use Shopware\Core\Framework\Validation\Exception\ConstraintViolationException;
 use Shopware\Core\System\Country\CountryEntity;
 use Shopware\Core\System\Salutation\SalutationCollection;
 use Shopware\Core\System\Salutation\SalutationEntity;
 use Shopware\Storefront\Page\Account\Profile\AccountProfilePage;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
 
 final class ComponentDataTest extends TestCase
 {
@@ -140,5 +143,77 @@ final class ComponentDataTest extends TestCase
         self::assertSame($fromRequest, ComponentData::formViolations(null, $request));
         self::assertNull(ComponentData::formViolations(null, new Request()));
         self::assertNull(ComponentData::formViolations(null, null));
+    }
+
+    public function testResolveViolationPathMatchesAddressUnprefixedAndPrefixed(): void
+    {
+        $unprefixed = $this->createViolations(['/zipcode']);
+        self::assertSame('/zipcode', ComponentData::resolveViolationPath($unprefixed, 'address', 'zipcode'));
+
+        $prefixed = $this->createViolations(['/address/zipcode']);
+        self::assertSame('/address/zipcode', ComponentData::resolveViolationPath($prefixed, 'address', 'zipcode'));
+
+        $both = $this->createViolations(['/zipcode', '/address/zipcode']);
+        self::assertSame('/address/zipcode', ComponentData::resolveViolationPath($both, 'address', 'zipcode'));
+
+        self::assertSame('/address/zipcode', ComponentData::resolveViolationPath(null, 'address', 'zipcode'));
+    }
+
+    public function testResolveViolationPathKeepsShippingDistinctFromTopLevelAndBilling(): void
+    {
+        $billingAndTop = $this->createViolations(['/firstName', '/billingAddress/firstName', '/billingAddress/zipcode']);
+
+        self::assertSame('/billingAddress/firstName', ComponentData::resolveViolationPath($billingAndTop, 'billingAddress', 'firstName'));
+        self::assertSame('/shippingAddress/firstName', ComponentData::resolveViolationPath($billingAndTop, 'shippingAddress', 'firstName'));
+        self::assertSame('/shippingAddress/zipcode', ComponentData::resolveViolationPath($billingAndTop, 'shippingAddress', 'zipcode'));
+
+        $shippingOnly = $this->createViolations(['/shippingAddress/zipcode']);
+        self::assertSame('/shippingAddress/zipcode', ComponentData::resolveViolationPath($shippingOnly, 'shippingAddress', 'zipcode'));
+        self::assertSame('/billingAddress/zipcode', ComponentData::resolveViolationPath($shippingOnly, 'billingAddress', 'zipcode'));
+    }
+
+    public function testResolveViolationPathSupportsUnprefixedNameFields(): void
+    {
+        $topLevel = $this->createViolations(['/salutationId']);
+        self::assertSame('/salutationId', ComponentData::resolveViolationPath($topLevel, 'billingAddress', 'salutationId', false));
+
+        $billingOnly = $this->createViolations(['/billingAddress/salutationId']);
+        self::assertSame('/billingAddress/salutationId', ComponentData::resolveViolationPath($billingOnly, 'billingAddress', 'salutationId', false));
+
+        $shippingViolations = $this->createViolations(['/shippingAddress/salutationId']);
+        self::assertSame('/salutationId', ComponentData::resolveViolationPath($shippingViolations, 'billingAddress', 'salutationId', false));
+    }
+
+    public function testFieldResolvesViolationPathWhenViolationsPassed(): void
+    {
+        $violations = $this->createViolations(['/zipcode']);
+        $field = ComponentData::field('', 'address', 'AddressZipcode', 'zipcode', 'BAD', true, 'postal-code', $violations);
+
+        self::assertSame('address[zipcode]', $field['name']);
+        self::assertSame('/zipcode', $field['violationPath']);
+    }
+
+    public function testInputDataReadsPresentKeysIncludingEmptyStrings(): void
+    {
+        $violations = $this->createViolations(['/zipcode'], ['zipcode' => '', 'city' => 'Berlin']);
+
+        self::assertSame('', ComponentData::inputData($violations, 'zipcode'));
+        self::assertSame('Berlin', ComponentData::inputData($violations, 'city'));
+        self::assertNull(ComponentData::inputData($violations, 'missing'));
+        self::assertNull(ComponentData::inputData(null, 'zipcode'));
+    }
+
+    /**
+     * @param list<string> $paths
+     * @param array<string, mixed> $inputData
+     */
+    private function createViolations(array $paths, array $inputData = []): ConstraintViolationException
+    {
+        $list = new ConstraintViolationList();
+        foreach ($paths as $path) {
+            $list->add(new ConstraintViolation('Invalid', 'Invalid', [], null, $path, null));
+        }
+
+        return new ConstraintViolationException($list, $inputData);
     }
 }

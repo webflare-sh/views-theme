@@ -62,6 +62,8 @@ class Title
             'title',
             ComponentData::get($this->data, 'title'),
             $this->prefixedName,
+            null,
+            $this->formViolations,
         );
     }
 }

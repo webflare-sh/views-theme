@@ -64,6 +64,7 @@ class Phone
             ComponentData::get($this->data, 'phoneNumber'),
             true,
             ComponentData::addressAutocompletePrefix($this->prefix) . 'tel',
+            $this->formViolations,
         );
     }
 }

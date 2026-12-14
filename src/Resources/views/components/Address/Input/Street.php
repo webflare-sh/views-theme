@@ -65,9 +65,9 @@ class Street
 
         $auto = ComponentData::addressAutocompletePrefix($this->prefix);
         $this->fields = [
-            'street' => ComponentData::field($this->idPrefix, $this->prefix, '-AddressStreet', 'street', ComponentData::get($this->data, 'street'), true, $auto . 'address-line1'),
-            'additionalAddressLine1' => ComponentData::field($this->idPrefix, $this->prefix, 'AdditionalField1', 'additionalAddressLine1', ComponentData::get($this->data, 'additionalAddressLine1'), true, $auto . 'address-line2'),
-            'additionalAddressLine2' => ComponentData::field($this->idPrefix, $this->prefix, 'AdditionalField2', 'additionalAddressLine2', ComponentData::get($this->data, 'additionalAddressLine2'), true, $auto . 'address-line3'),
+            'street' => ComponentData::field($this->idPrefix, $this->prefix, '-AddressStreet', 'street', ComponentData::get($this->data, 'street'), true, $auto . 'address-line1', $this->formViolations),
+            'additionalAddressLine1' => ComponentData::field($this->idPrefix, $this->prefix, 'AdditionalField1', 'additionalAddressLine1', ComponentData::get($this->data, 'additionalAddressLine1'), true, $auto . 'address-line2', $this->formViolations),
+            'additionalAddressLine2' => ComponentData::field($this->idPrefix, $this->prefix, 'AdditionalField2', 'additionalAddressLine2', ComponentData::get($this->data, 'additionalAddressLine2'), true, $auto . 'address-line3', $this->formViolations),
         ];
     }
 }

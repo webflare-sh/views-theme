@@ -74,6 +74,8 @@ class Salutation
             'salutationId',
             ComponentData::get($this->data, 'salutationId'),
             $this->prefixedName,
+            null,
+            $this->formViolations,
         );
     }
 

@@ -84,6 +84,7 @@ class Country
             $countryId,
             true,
             $auto . 'country-name',
+            $this->formViolations,
         );
         $this->state = ComponentData::field(
             $this->idPrefix,
@@ -93,6 +94,7 @@ class Country
             ComponentData::scalar(ComponentData::get($this->data, 'countryStateId')),
             true,
             $auto . 'address-level1',
+            $this->formViolations,
         );
     }
 
