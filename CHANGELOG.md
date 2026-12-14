@@ -11,6 +11,7 @@
 - Cart errors, warnings, and notices (such as minimum order values or unavailable shipping and payment methods) are now surfaced in the cart drawer and during cart page AJAX refreshes (#182)
 - The cart drawer now respects Shopware's "Open offcanvas cart after adding a product" setting (`core.cart.openOffcanvasAfterAddToCart`); when disabled, adding a product updates the cart badge without opening the drawer (#182)
 - The checkout customer comment is now stored in sessionStorage instead of localStorage and is cleared automatically when the order is submitted, so comments from earlier orders no longer carry over to subsequent checkouts (#182)
+- Fixed payment method selection and flash messages on the edit-order / complete-payment page: the order's selected payment method is now preselected and submitted instead of the active sales channel context's payment method, and session flash messages are now displayed at the top of the page (#182)
 
 # 2.2.2
 

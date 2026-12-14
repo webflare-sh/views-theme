@@ -46,7 +46,7 @@
                     }).all() }}
                 >
                     <twig:block name="content">
-                        <input type="hidden" name="paymentMethodId" value="{{ context.paymentMethod.id }}">
+                        <input type="hidden" name="paymentMethodId" value="{{ page.selectedPaymentMethodId }}">
 
                         {% vi_block submit %}
                             <twig:ViewsTheme:Button

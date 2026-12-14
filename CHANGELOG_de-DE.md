@@ -11,6 +11,7 @@
 - Warenkorb-Fehler, -Warnungen und -Hinweise (z. B. Mindestbestellwert oder nicht verfügbare Versand- und Zahlungsarten) werden jetzt im Warenkorb-Drawer und bei AJAX-Aktualisierungen der Warenkorbseite angezeigt (#182)
 - Der Warenkorb-Drawer berücksichtigt jetzt die Shopware-Einstellung „Offcanvas-Warenkorb nach dem Hinzufügen eines Produkts öffnen“ (`core.cart.openOffcanvasAfterAddToCart`); ist sie deaktiviert, aktualisiert das Hinzufügen eines Produkts nur den Warenkorb-Zähler, ohne den Drawer zu öffnen (#182)
 - Der Kundenkommentar im Checkout wird jetzt im sessionStorage statt im localStorage gespeichert und beim Absenden der Bestellung automatisch geleert, sodass Kommentare früherer Bestellungen nicht mehr in nachfolgende Bestellungen übernommen werden (#182)
+- Zahlungsart-Auswahl und Flash-Meldungen auf der Seite zum Ändern bzw. Abschließen der Bestellzahlung behoben: Es wird jetzt die ausgewählte Zahlungsart der Bestellung statt der Zahlungsart aus dem aktiven Verkaufskanal-Kontext vorausgewählt und übermittelt, und Session-Flash-Meldungen werden oben auf der Seite angezeigt (#182)
 
 # 2.2.2
 
