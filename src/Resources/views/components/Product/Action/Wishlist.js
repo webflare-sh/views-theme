@@ -5,6 +5,7 @@ export default class ProductActionWishlist extends ShopwareComponent {
     static options = {
         productId: null,
         showText: false,
+        removeCard: false,
         texts: {
             add: 'Add to wishlist',
             remove: 'Remove from wishlist',
@@ -79,6 +80,46 @@ export default class ProductActionWishlist extends ShopwareComponent {
         if (inList !== null) {
             this._sync(inList)
         }
+
+        if (
+            this.options.removeCard &&
+            payload.ok === true &&
+            payload.action === 'remove' &&
+            productId &&
+            payload.productId === productId
+        ) {
+            this._removeCard()
+        }
+    }
+
+    _removeCard() {
+        const results = this.el.closest('[data-component="ViewsTheme:Product:Listing:Results"]')
+        const card =
+            this.el.closest('[role="listitem"]') ?? this.el.closest('[data-product-information]')
+        if (!card) {
+            return
+        }
+
+        card.remove()
+
+        if (
+            results &&
+            !results.querySelector('[role="listitem"]') &&
+            !results.querySelector('[data-product-information]')
+        ) {
+            this._reloadAfterEmpty()
+        }
+    }
+
+    _reloadAfterEmpty() {
+        const url = new URL(window.location.href)
+        if (url.searchParams.has('p')) {
+            url.searchParams.delete('p')
+            window.location.href = url.toString()
+            return
+        }
+
+        window.location.reload()
     }
 
     _inList(payload, productId) {

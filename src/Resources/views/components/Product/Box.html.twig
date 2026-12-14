@@ -37,6 +37,7 @@
                             productId: id,
                             showText: false,
                             appearance: 'circle',
+                            removeCard: layout == 'wishlist',
                         }).all() }}
                     />
                 {% endif %}
@@ -66,6 +67,8 @@
                         product: product,
                         showDescription: showDescription,
                         showVariations: showVariations,
+                        showManufacturer: layout == 'wishlist',
+                        showDelivery: layout == 'wishlist',
                     }).all() }}
                 />
             {% endblock %}

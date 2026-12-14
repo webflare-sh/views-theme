@@ -17,12 +17,20 @@ class Body
 
     public bool $showVariations = true;
 
+    public bool $showManufacturer = false;
+
+    public bool $showDelivery = false;
+
     /**
      * @var array<string, mixed>
      */
     public array $cva = [];
 
     public bool $showVariationsBlock = false;
+
+    public bool $showManufacturerBlock = false;
+
+    public bool $showDeliveryBlock = false;
 
     public bool $visible = false;
 
@@ -53,6 +61,29 @@ class Body
             && $this->variations !== []
             && $this->showVariations;
 
-        $this->visible = $this->showVariationsBlock || $this->showDescription;
+        $this->showManufacturerBlock = $this->showManufacturer
+            && $this->manufacturerName($this->product) !== '';
+
+        $this->showDeliveryBlock = $this->showDelivery;
+
+        $this->visible = $this->showVariationsBlock
+            || $this->showManufacturerBlock
+            || $this->showDeliveryBlock
+            || $this->showDescription;
+    }
+
+    private function manufacturerName(SalesChannelProductEntity $product): string
+    {
+        $manufacturer = $product->getManufacturer();
+        if ($manufacturer === null) {
+            return '';
+        }
+
+        $translated = $manufacturer->getTranslation('name');
+        if (\is_string($translated) && $translated !== '') {
+            return $translated;
+        }
+
+        return (string) ($manufacturer->getName() ?? '');
     }
 }

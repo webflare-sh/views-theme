@@ -1,6 +1,6 @@
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['variations', 'description']) %}
+{% do vi_define_attrs(['variations', 'manufacturer', 'delivery', 'description']) %}
 
 {% if visible %}
     <div
@@ -16,6 +16,28 @@
                         variations: variations,
                     }).all() }}
                 />
+            {% endif %}
+        {% endblock %}
+
+        {% block manufacturer %}
+            {% if showManufacturerBlock %}
+                <twig:ViewsTheme:Product:Manufacturer
+                    class="{{ vi_class('manufacturer') }}"
+                    {{ ...vi_attrs('manufacturer').defaults({
+                        product: product,
+                    }).all() }}
+                />
+            {% endif %}
+        {% endblock %}
+
+        {% block delivery %}
+            {% if showDeliveryBlock %}
+                <div
+                    {{ vi_attrs('delivery') }}
+                    class="{{ vi_class('delivery') }}"
+                >
+                    {% sw_include '@Storefront/storefront/component/wishlist/delivery-information.html.twig' %}
+                </div>
             {% endif %}
         {% endblock %}
 
