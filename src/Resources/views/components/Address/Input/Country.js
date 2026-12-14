@@ -4,7 +4,12 @@ import {
     fetchJson,
     urlWithParams,
 } from '@views-theme/modules/shared/http.js'
-import { setFieldEnabled, setRequired } from '@views-theme/modules/shared/form.js'
+import {
+    setFieldEnabled,
+    setInvalidChrome,
+    setPattern,
+    setRequired,
+} from '@views-theme/modules/shared/form.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -21,6 +26,7 @@ export default class AddressInputCountry extends ShopwareComponent {
             ? this.options.initialStateId
             : ''
         this._onCountryChange = this._onCountryChange.bind(this)
+        this._onVatInput = this._onVatInput.bind(this)
         this._select = this._countrySelect()
         const form = this.el.closest('form')
         const prefix = this._prefix(this._select?.name || '')
@@ -28,11 +34,13 @@ export default class AddressInputCountry extends ShopwareComponent {
         this._zip = this._control(form, this._fieldName(prefix, 'zipcode'))
         this._vat = this._control(form, this._vatName(prefix))
         this._select?.addEventListener('change', this._onCountryChange)
+        this._vat?.addEventListener('input', this._onVatInput)
         this._apply(this._select?.value || '', { preserveState: true })
     }
 
     destroy() {
         this._select?.removeEventListener('change', this._onCountryChange)
+        this._vat?.removeEventListener('input', this._onVatInput)
         abortRequest(this._fetch)
     }
 
@@ -55,7 +63,14 @@ export default class AddressInputCountry extends ShopwareComponent {
         const flags = this._flags()
 
         setRequired(this._zip, flags.requiredZip)
+        setPattern(this._zip, flags.checkZipPattern ? flags.zipPattern : null)
         setRequired(this._vat, flags.requiredVat)
+        setPattern(this._vat, flags.checkVatPattern ? flags.vatPattern : null)
+
+        if (!preserveState) {
+            this._revalidateFilled(this._zip)
+            this._revalidateFilled(this._vat)
+        }
 
         if (!countryId || !this.options.countryDataUrl) {
             this._setStateOptions([], flags, preserveState)
@@ -80,17 +95,59 @@ export default class AddressInputCountry extends ShopwareComponent {
     }
 
     /**
-     * @returns {{ requiredZip: boolean, requiredState: boolean, requiredVat: boolean, displayState: boolean }}
+     * @returns {{ requiredZip: boolean, zipPattern: string, checkZipPattern: boolean, requiredState: boolean, requiredVat: boolean, vatPattern: string, checkVatPattern: boolean, displayState: boolean }}
      */
     _flags() {
         const option = this._select?.selectedOptions?.[0]
 
         return {
             requiredZip: option?.dataset.zipRequired === 'true',
+            zipPattern: option?.dataset.zipcodePattern || '',
+            checkZipPattern: option?.dataset.checkZipcodePattern === 'true',
             requiredState: option?.dataset.stateRequired === 'true',
             requiredVat: option?.dataset.vatRequired === 'true',
+            vatPattern: option?.dataset.vatIdPattern || '',
+            checkVatPattern: option?.dataset.checkVatIdPattern === 'true',
             displayState: option?.dataset.stateDisplayed === 'true',
         }
+    }
+
+    /**
+     * Normalise VAT IDs while a pattern constraint is active so spaces or
+     * lower-case input do not trigger native pattern mismatches.
+     *
+     * @param {Event} event
+     */
+    _onVatInput(event) {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement) || !input.hasAttribute('pattern')) {
+            return
+        }
+
+        const normalized = input.value.replace(/\s+/gu, '').toUpperCase()
+        if (normalized === input.value) {
+            return
+        }
+
+        const caretOffsetFromEnd = input.value.length - (input.selectionEnd ?? input.value.length)
+        input.value = normalized
+        if (typeof input.setSelectionRange === 'function') {
+            const caret = Math.max(0, normalized.length - caretOffsetFromEnd)
+            input.setSelectionRange(caret, caret)
+        }
+    }
+
+    /**
+     * Re-check already-filled controls after a country switch without touching
+     * server-rendered invalid state on initial mount.
+     *
+     * @param {HTMLInputElement|HTMLSelectElement|null} field
+     */
+    _revalidateFilled(field) {
+        if (!field || field.value.trim() === '') {
+            return
+        }
+        setInvalidChrome(field, !field.checkValidity())
     }
 
     /**

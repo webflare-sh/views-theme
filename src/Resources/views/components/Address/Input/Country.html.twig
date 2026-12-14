@@ -42,8 +42,12 @@
                         %}selected="selected"{% endif %}
                         {% if option.value is not empty %}
                             data-zip-required="{{ option.zipRequired ? 'true' : 'false' }}"
+                            data-zipcode-pattern="{{ option.zipPattern|default('') }}"
+                            data-check-zipcode-pattern="{{ option.checkZipPattern ? 'true' : 'false' }}"
                             data-state-required="{{ option.stateRequired ? 'true' : 'false' }}"
                             data-vat-required="{{ option.vatRequired ? 'true' : 'false' }}"
+                            data-vat-id-pattern="{{ option.vatPattern|default('') }}"
+                            data-check-vat-id-pattern="{{ option.checkVatPattern ? 'true' : 'false' }}"
                             data-state-displayed="{{ option.stateDisplayed ? 'true' : 'false' }}"
                         {% endif %}
                     >{{ option.label }}</option>

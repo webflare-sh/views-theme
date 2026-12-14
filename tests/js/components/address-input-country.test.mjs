@@ -49,6 +49,10 @@ class FakeElement {
         return this.attributes.has(name) ? this.attributes.get(name) : null
     }
 
+    hasAttribute(name) {
+        return this.attributes.has(name)
+    }
+
     removeAttribute(name) {
         this.attributes.delete(name)
     }
@@ -146,6 +150,27 @@ class FakeInputElement extends FakeElement {
         this.required = false
         this.disabled = false
         this.value = ''
+        this.selectionStart = 0
+        this.selectionEnd = 0
+    }
+
+    setSelectionRange(start, end) {
+        this.selectionStart = start
+        this.selectionEnd = end
+    }
+
+    checkValidity() {
+        if (this.disabled) {
+            return true
+        }
+        if (this.required && this.value === '') {
+            return false
+        }
+        const pattern = this.getAttribute('pattern')
+        if (pattern && this.value !== '') {
+            return new RegExp(`^(?:${pattern})$`, 'v').test(this.value)
+        }
+        return true
     }
 }
 
@@ -153,8 +178,10 @@ function createFixture({
     countries = [],
     selectedCountry = '',
     prefix = 'address',
+    withVat = false,
 } = {}) {
     const fieldName = (key) => (prefix ? `${prefix}[${key}]` : key)
+    const vatName = prefix === '' || prefix === 'billingAddress' ? 'vatIds[]' : `${prefix}[vatIds][]`
 
     const countrySelect = new FakeSelectElement({
         name: fieldName('countryId'),
@@ -164,8 +191,12 @@ function createFixture({
             selected: country.id === selectedCountry,
             dataset: {
                 zipRequired: String(!!country.zipRequired),
+                zipcodePattern: country.zipPattern ?? '',
+                checkZipcodePattern: String(!!country.checkZipPattern),
                 stateRequired: String(!!country.stateRequired),
                 vatRequired: String(!!country.vatRequired),
+                vatIdPattern: country.vatPattern ?? '',
+                checkVatIdPattern: String(!!country.checkVatPattern),
                 stateDisplayed: String(!!country.stateDisplayed),
             },
         })),
@@ -177,6 +208,7 @@ function createFixture({
     })
 
     const zipInput = new FakeInputElement({ name: fieldName('zipcode') })
+    const vatInput = withVat ? new FakeInputElement({ name: vatName }) : null
 
     const countryHost = new FakeElement('div')
     countryHost.append(countrySelect)
@@ -189,6 +221,9 @@ function createFixture({
         [stateSelect.name, stateSelect],
         [zipInput.name, zipInput],
     ])
+    if (vatInput) {
+        namedControls.set(vatInput.name, vatInput)
+    }
 
     const form = {
         elements: {
@@ -203,7 +238,7 @@ function createFixture({
     root.closest = (selector) => (selector === 'form' ? form : null)
     root.querySelectorAll = (selector) => (selector === 'select' ? [countrySelect, stateSelect] : [])
 
-    return { root, countryHost, stateHost, countrySelect, stateSelect, zipInput }
+    return { root, countryHost, stateHost, countrySelect, stateSelect, zipInput, vatInput }
 }
 
 function flushMicrotasks() {
@@ -395,5 +430,182 @@ describe('Address:Input:Country', () => {
         assert.equal(fixture.stateSelect.required, false)
 
         component.destroy()
+    })
+
+    it('applies and removes postal code and VAT ID patterns on init and country change', () => {
+        const fixture = createFixture({
+            prefix: 'billingAddress',
+            selectedCountry: 'de',
+            withVat: true,
+            countries: [
+                {
+                    id: 'de',
+                    zipRequired: true,
+                    zipPattern: '^[0-9]{5}$',
+                    checkZipPattern: true,
+                    vatRequired: true,
+                    vatPattern: '^DE[0-9]{9}$',
+                    checkVatPattern: true,
+                },
+                {
+                    id: 'at',
+                    zipRequired: true,
+                    zipPattern: '^[0-9]{4}$',
+                    checkZipPattern: false,
+                    vatRequired: false,
+                    vatPattern: '^ATU[0-9]{8}$',
+                    checkVatPattern: false,
+                },
+                {
+                    id: 'empty',
+                    zipRequired: false,
+                    zipPattern: '',
+                    checkZipPattern: true,
+                    vatRequired: false,
+                    vatPattern: '',
+                    checkVatPattern: true,
+                },
+            ],
+        })
+
+        const component = new AddressInputCountry(fixture.root, {})
+        component.init()
+
+        assert.equal(fixture.zipInput.getAttribute('pattern'), '^[0-9]{5}$')
+        assert.equal(fixture.vatInput.getAttribute('pattern'), '^DE[0-9]{9}$')
+
+        fixture.countrySelect.value = 'at'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.zipInput.getAttribute('pattern'), null)
+        assert.equal(fixture.vatInput.getAttribute('pattern'), null)
+
+        fixture.countrySelect.value = 'de'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.zipInput.getAttribute('pattern'), '^[0-9]{5}$')
+        assert.equal(fixture.vatInput.getAttribute('pattern'), '^DE[0-9]{9}$')
+
+        fixture.countrySelect.value = 'empty'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.zipInput.getAttribute('pattern'), null)
+        assert.equal(fixture.vatInput.getAttribute('pattern'), null)
+
+        component.destroy()
+    })
+
+    it('keeps server invalid chrome on init and revalidates filled zip and VAT inputs on country change', () => {
+        const fixture = createFixture({
+            prefix: 'billingAddress',
+            selectedCountry: 'de',
+            withVat: true,
+            countries: [
+                {
+                    id: 'de',
+                    zipPattern: '^[0-9]{5}$',
+                    checkZipPattern: true,
+                    vatPattern: '^DE[0-9]{9}$',
+                    checkVatPattern: true,
+                },
+                {
+                    id: 'at',
+                    zipPattern: '^[0-9]{4}$',
+                    checkZipPattern: true,
+                    vatPattern: '^ATU[0-9]{8}$',
+                    checkVatPattern: false,
+                },
+            ],
+        })
+
+        // Simulate server-rendered invalid feedback on a filled input
+        fixture.zipInput.value = '10115'
+        fixture.zipInput.classList.toggle('is-invalid', true)
+        fixture.zipInput.setAttribute('aria-invalid', 'true')
+
+        const component = new AddressInputCountry(fixture.root, {})
+        component.init()
+
+        // Must not clear server-rendered invalid state on init
+        assert.equal(fixture.zipInput.classList.contains('is-invalid'), true)
+        assert.equal(fixture.zipInput.getAttribute('aria-invalid'), 'true')
+        // Untouched empty VAT stays neutral
+        assert.equal(fixture.vatInput.classList.contains('is-invalid'), false)
+
+        // Switching to Austria (4-digit zip) makes '10115' invalid; empty VAT stays neutral
+        fixture.countrySelect.value = 'at'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.zipInput.classList.contains('is-invalid'), true)
+        assert.equal(fixture.zipInput.getAttribute('aria-invalid'), 'true')
+        assert.equal(fixture.vatInput.classList.contains('is-invalid'), false)
+
+        // Switching back to Germany makes '10115' valid and clears invalid chrome;
+        // filled invalid VAT becomes invalid
+        fixture.vatInput.value = 'INVALID'
+        fixture.countrySelect.value = 'de'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.zipInput.classList.contains('is-invalid'), false)
+        assert.equal(fixture.zipInput.getAttribute('aria-invalid'), null)
+        assert.equal(fixture.vatInput.classList.contains('is-invalid'), true)
+        assert.equal(fixture.vatInput.getAttribute('aria-invalid'), 'true')
+
+        // Switching to Austria (no VAT pattern check) clears VAT invalid chrome
+        fixture.countrySelect.value = 'at'
+        fixture.countrySelect.dispatch('change')
+
+        assert.equal(fixture.vatInput.classList.contains('is-invalid'), false)
+        assert.equal(fixture.vatInput.getAttribute('aria-invalid'), null)
+
+        component.destroy()
+    })
+
+    it('normalizes VAT ID input while pattern is active and stops after destroy', () => {
+        const fixture = createFixture({
+            prefix: 'billingAddress',
+            selectedCountry: 'de',
+            withVat: true,
+            countries: [
+                {
+                    id: 'de',
+                    vatPattern: '^DE[0-9]{9}$',
+                    checkVatPattern: true,
+                },
+                {
+                    id: 'no-check',
+                    vatPattern: '^DE[0-9]{9}$',
+                    checkVatPattern: false,
+                },
+            ],
+        })
+
+        const component = new AddressInputCountry(fixture.root, {})
+        component.init()
+
+        fixture.vatInput.value = 'de 123 456'
+        fixture.vatInput.selectionEnd = 6 // right after 'de 123'
+        fixture.vatInput.dispatch('input')
+
+        assert.equal(fixture.vatInput.value, 'DE123456')
+        assert.equal(fixture.vatInput.selectionStart, 4)
+        assert.equal(fixture.vatInput.selectionEnd, 4)
+
+        // Without active pattern, VAT input is not modified
+        fixture.countrySelect.value = 'no-check'
+        fixture.countrySelect.dispatch('change')
+
+        fixture.vatInput.value = 'de 123'
+        fixture.vatInput.dispatch('input')
+        assert.equal(fixture.vatInput.value, 'de 123')
+
+        // After destroy, listener is removed even if pattern is active
+        fixture.countrySelect.value = 'de'
+        fixture.countrySelect.dispatch('change')
+        component.destroy()
+
+        fixture.vatInput.value = 'de 999'
+        fixture.vatInput.dispatch('input')
+        assert.equal(fixture.vatInput.value, 'de 999')
     })
 })

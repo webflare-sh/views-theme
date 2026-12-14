@@ -39,7 +39,7 @@ class Country
     public bool $stateDisplayed = false;
 
     /**
-     * @var list<array{value: string, label: string, disabled?: bool, selected?: bool, zipRequired?: bool, stateRequired?: bool, vatRequired?: bool, stateDisplayed?: bool}>
+     * @var list<array{value: string, label: string, disabled?: bool, selected?: bool, zipRequired?: bool, zipPattern?: ?string, checkZipPattern?: bool, stateRequired?: bool, vatRequired?: bool, vatPattern?: ?string, checkVatPattern?: bool, stateDisplayed?: bool}>
      */
     public array $options = [];
 
@@ -141,7 +141,7 @@ class Country
     }
 
     /**
-     * @return list<array{value: string, label: string, disabled?: bool, selected?: bool, zipRequired?: bool, stateRequired?: bool, vatRequired?: bool, stateDisplayed?: bool}>
+     * @return list<array{value: string, label: string, disabled?: bool, selected?: bool, zipRequired?: bool, zipPattern?: ?string, checkZipPattern?: bool, stateRequired?: bool, vatRequired?: bool, vatPattern?: ?string, checkVatPattern?: bool, stateDisplayed?: bool}>
      */
     private function buildOptions(?string $countryId): array
     {
@@ -174,13 +174,21 @@ class Country
                 $label .= ' ' . $noShipping;
             }
 
+            $checkAdvancedPostalCodePattern = $country->getCheckAdvancedPostalCodePattern();
+
             $options[] = [
                 'value' => $id,
                 'label' => $label,
                 'disabled' => $this->disableNonShippableCountries && !$shippingAvailable,
                 'zipRequired' => $country->getPostalCodeRequired(),
+                'zipPattern' => $checkAdvancedPostalCodePattern
+                    ? $country->getAdvancedPostalCodePattern()
+                    : $country->getDefaultPostalCodePattern(),
+                'checkZipPattern' => $country->getCheckPostalCodePattern() || $checkAdvancedPostalCodePattern,
                 'stateRequired' => $country->getForceStateInRegistration(),
                 'vatRequired' => $country->getVatIdRequired(),
+                'vatPattern' => $country->getVatIdPattern(),
+                'checkVatPattern' => $country->getCheckVatIdPattern(),
                 'stateDisplayed' => $country->getDisplayStateInRegistration(),
             ];
         }
