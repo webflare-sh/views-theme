@@ -1,3 +1,7 @@
 .vi-cart-page-aside {
   top: var(--vi-top, 24px);
 }
+
+.vi-cart-page__add-product {
+  max-width: var(--vi-max-w, 400px);
+}

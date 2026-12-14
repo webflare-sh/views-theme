@@ -95,7 +95,9 @@
                                 />
                             {% endif %}
 
-                            <twig:ViewsTheme:Order:Reorder :order="order" />
+                            {% if reorderable %}
+                                <twig:ViewsTheme:Order:Reorder :order="order" />
+                            {% endif %}
 
                             {% if allowOrderCancellation %}
                                 <twig:ViewsTheme:Modal:Open

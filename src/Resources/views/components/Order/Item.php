@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Resources\views\components\Order;
 
+use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
@@ -11,6 +12,7 @@ use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Order\OrderStates;
 use Shopware\Core\Checkout\Order\SalesChannel\OrderService;
 use Shopware\Core\Framework\Feature;
+use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
@@ -45,6 +47,12 @@ class Item
 
     public ?string $shippingMethodName = null;
 
+    /**
+     * Same rule as the core order history: reorderable as long as the line items
+     * are not loaded or any product line item is still visible in the sales channel.
+     */
+    public bool $reorderable = true;
+
     public function __construct(
         private readonly SystemConfigService $systemConfigService,
     ) {
@@ -60,6 +68,7 @@ class Item
             return;
         }
 
+        $this->reorderable = $this->isReorderable($this->order);
         $this->orderState = (string) ($this->order->getStateMachineState()?->getTechnicalName() ?? '');
         $transaction = $this->transaction($this->order);
         $this->paymentState = (string) ($transaction?->getStateMachineState()?->getTechnicalName() ?? '');
@@ -89,6 +98,31 @@ class Item
             $this->shippingStatus = $this->translatedName($delivery->getStateMachineState());
             $this->shippingMethodName = $this->translatedName($delivery->getShippingMethod());
         }
+    }
+
+    private function isReorderable(OrderEntity $order): bool
+    {
+        $lineItems = $order->getLineItems();
+        if ($lineItems === null) {
+            return true;
+        }
+
+        foreach ($lineItems as $lineItem) {
+            if ($lineItem->getType() !== LineItem::PRODUCT_LINE_ITEM_TYPE) {
+                continue;
+            }
+
+            $availability = $lineItem->getExtension('productAvailability');
+            if (!$availability instanceof ArrayStruct) {
+                return true;
+            }
+
+            if ((bool) ($availability->get('visible') ?? true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function translatedName(mixed $entity): ?string

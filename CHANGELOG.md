@@ -1,5 +1,8 @@
 # 2.3.0
 
+**Upgrade notes**
+- `Order:Reorder` now posts to Shopware's `frontend.checkout.cart.reorder` route (via XHR, `url` = form `action`) instead of `frontend.checkout.line-item.add`, and no longer renders hidden `lineItems[…]` inputs (the `items` block was removed). Child themes that override `Order/Reorder.html.twig` or relied on those inputs must be adjusted. The reorder action is now hidden when no ordered product is available in the sales channel anymore, like in core (#182)
+
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
 - Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
@@ -12,6 +15,9 @@
 - The cart drawer now respects Shopware's "Open offcanvas cart after adding a product" setting (`core.cart.openOffcanvasAfterAddToCart`); when disabled, adding a product updates the cart badge without opening the drawer (#182)
 - The checkout customer comment is now stored in sessionStorage instead of localStorage and is cleared automatically when the order is submitted, so comments from earlier orders no longer carry over to subsequent checkouts (#182)
 - Fixed payment method selection and flash messages on the edit-order / complete-payment page: the order's selected payment method is now preselected and submitted instead of the active sales channel context's payment method, and session flash messages are now displayed at the top of the page (#182)
+- Added an optional add-product-by-number form below the line items on the cart page, controlled by the new setting `checkoutAddProductByNumberFormActive` (default off) (#182)
+- The account order history now shows the tracking codes of all deliveries, linked to the shipping method's tracking URL when it is a valid http(s) URL (#182)
+- Reorder in the account order history now uses Shopware's core reorder route, so availability, variants, and extensions are handled by the core (#182)
 
 # 2.2.2
 

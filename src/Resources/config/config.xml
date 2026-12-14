@@ -126,6 +126,13 @@
         </input-field>
 
         <input-field type="bool">
+            <name>checkoutAddProductByNumberFormActive</name>
+            <label>Show add product by number form on the cart page</label>
+            <label lang="de-DE">Formular zum Hinzufügen von Produkten per Artikelnummer auf der Warenkorbseite anzeigen</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+
+        <input-field type="bool">
             <name>checkoutRevocationNoticeActive</name>
             <label>Show revocation notice above the terms of service on the confirm page</label>
             <label lang="de-DE">Widerrufshinweis über dem AGB-Hinweis auf der Bestellbestätigungsseite anzeigen</label>

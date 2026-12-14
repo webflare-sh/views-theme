@@ -1,0 +1,51 @@
+{% props
+    redirectTo = 'frontend.checkout.cart.page',
+    inputId = 'vi-cart-add-product-input-' ~ random(),
+    submitId = 'vi-cart-add-product-submit-' ~ random(),
+    cva = {},
+%}
+
+{% do vi_define_cva(cva, ['root', 'field', 'submit']) %}
+{% do vi_define_attrs(['field', 'submit']) %}
+
+{% set submitTitle = 'checkout.addProductLabel'|trans|striptags %}
+
+<form
+    {{ attributes.defaults({
+        action: path('frontend.checkout.product.add-by-number'),
+        method: 'post',
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    {% block redirect %}
+        <input type="hidden" name="redirectTo" value="{{ redirectTo }}">
+    {% endblock %}
+
+    {% block field %}
+        <twig:ViewsTheme:Form:Input:Group
+            class="{{ vi_class('field') }}"
+            label:class="visually-hidden"
+            {{ ...vi_attrs('field').defaults({
+                id: inputId,
+                name: 'number',
+                label: 'checkout.addProductLabel'|trans|sw_sanitize,
+                placeholder: 'checkout.addProductPlaceholder'|trans|striptags,
+                validationRules: 'required',
+            }).all() }}
+        >
+            <twig:block name="append">
+                <twig:ViewsTheme:Button
+                    class="{{ vi_class('submit') }}"
+                    {{ ...vi_attrs('submit').defaults({
+                        type: 'submit',
+                        id: submitId,
+                        title: submitTitle,
+                        'aria-label': submitTitle,
+                        color: 'secondary',
+                        icon: 'plus',
+                    }).all() }}
+                />
+            </twig:block>
+        </twig:ViewsTheme:Form:Input:Group>
+    {% endblock %}
+</form>

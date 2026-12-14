@@ -5,7 +5,7 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['flashes', 'heading', 'items', 'aside']) %}
+{% do vi_define_attrs(['flashes', 'heading', 'main', 'items', 'addProduct', 'aside']) %}
 
 {% set cart = page.cart %}
 {% set productsQuantity = cart.lineItems|length %}
@@ -46,13 +46,29 @@
         />
     {% endblock %}
 
-    {% block items %}
-        <twig:ViewsTheme:LineItems:Table
-            class="{{ vi_class('items', { empty: isEmpty }) }}"
-            {{ ...vi_attrs('items').defaults({
-                cart: cart,
-            }).all() }}
-        />
+    {% block main %}
+        <div
+            {{ vi_attrs('main').defaults({ 'data-cart-page-main': '' }) }}
+            class="{{ vi_class('main', { empty: isEmpty }) }}"
+        >
+            {% block items %}
+                <twig:ViewsTheme:LineItems:Table
+                    class="{{ vi_class('items') }}"
+                    {{ ...vi_attrs('items').defaults({
+                        cart: cart,
+                    }).all() }}
+                />
+            {% endblock %}
+
+            {% block add_product %}
+                {% if config('ViewsTheme.config.checkoutAddProductByNumberFormActive') %}
+                    <twig:ViewsTheme:Cart:AddProductForm
+                        class="{{ vi_class('addProduct') }}"
+                        {{ ...vi_attrs('addProduct').all() }}
+                    />
+                {% endif %}
+            {% endblock %}
+        </div>
     {% endblock %}
 
     {% block aside %}

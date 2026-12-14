@@ -7,7 +7,7 @@ Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX comp
 | Piece | Responsibility |
 |-------|----------------|
 | Storefront bridge | `storefront/page/checkout/cart/index.html.twig` → `page_checkout` → `Cart:Page` |
-| `Cart:Page` | Owner JS: listen `Cart:Changed`, fetch `/vi/cart/page`, swap islands |
+| `Cart:Page` | Owner JS: listen `Cart:Changed`, fetch `/vi/cart/page`, swap islands, and copy the refreshed classes onto the static `main` wrapper (`data-cart-page-main`) so the `empty` variant follows the cart |
 | `Cart:Flashes` | Session flash bag (`app.flashes`) via `Alert`; shared with drawer. With `clientError` (the page sets it) it also holds a `<template>` with the default danger `Alert` (`error.message-default`), which `Cart:Page` mounts when a cart change fails |
 | `Page:Title` | Page title (`h1` “Shopping cart” with the item count in the meta line). Reuses the shared atomic page title; `Cart:Page` passes `heading` (`checkout.cartHeader`) and `meta.items` (`checkout.itemCounter`, e.g. “6 items”; omitted when the cart is empty) and sets `data-component="ViewsTheme:Cart:Heading"` so the island swap keeps working |
 | `Cart:Heading` | Cart drawer title only (inline count, `div`); island inside `Cart:Drawer:Heading` |
@@ -18,6 +18,7 @@ Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX comp
 | `Cart:Shipping` | Dedicated card above the summary box (same chrome as [`Checkout:Additions`](checkout-confirm.md): border, `rounded-4`, `p-5`, `fs-4` title `checkout.shippingDetailsHeader`, “Shipping details”). Mounts `Shipping:Calculation`, which is always open. Omitted without a physical line item. The callers (`Cart:Page:Aside`, `Cart:Drawer:Body`) skip it when `ViewsTheme.config.checkoutShippingCalculationActive` is off — the component itself does not read the config. Island (`data-component="ViewsTheme:Cart:Shipping"`), shared with the cart drawer |
 | `Cart:Options` | Shipping pre-calc + promotion form. The page and the drawer empty the `shipping` block (shipping lives in `Cart:Shipping`), so both render the promotion form only. Both callers (`Cart:Page:Aside`, `Cart:Drawer:Footer`) skip `Cart:Options` when `ViewsTheme.config.checkoutPromotionFormActive` is off — the component itself does not read the config |
 | `Cart:Actions` | Checkout only (`cart` nest emptied) |
+| `Cart:AddProductForm` | Optional add-by-product-number form below the table inside `main` (nest `addProduct`). Native POST (no JS; the core route is not XHR-enabled) to `frontend.checkout.product.add-by-number` with `redirectTo=frontend.checkout.cart.page`, input `number` (`checkout.addProductLabel` visually hidden, `checkout.addProductPlaceholder`) and a `plus` submit `Button` in the `Form:Input:Group` append slot. Rendered only when `ViewsTheme.config.checkoutAddProductByNumberFormActive` is on (default off); the component does not read the config. Errors (unknown number) come back as session flashes in `Cart:Flashes`. Lives outside the swapped islands |
 | `LineItem` | `layout="table"` row inside `LineItems:Table`. Cart page shows the actions group whenever quantity can be changed or the line item can be removed, and shows remove on removable promotion rows |
 | `Cart` | HTTP owner (header); page does **not** reload |
 
@@ -27,10 +28,12 @@ Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX comp
 Cart:Page (data-component owner; .grid, grid-columns-1 / xl-8 / xxl-12)
 ├─ Cart:Flashes                          (g-col-1 g-col-xl-8 g-col-xxl-12; flash bag + client-error template)
 ├─ Page:Title                        (g-col-1 g-col-xl-8 g-col-xxl-12; h1 heading prop + meta.items, data-component=ViewsTheme:Cart:Heading)
-├─ LineItems:Table                       (g-col-1 g-col-xl-5 g-col-xxl-8; full row when empty)
-│    ├─ Product / Qty / Total (d-none d-lg-block; Product spans 2)
-│    ├─ Divider (header, d-none d-lg-block)
-│    └─ LineItem layout="table" d-lg-contents × N, then Divider after each row except the last (every viewport)  |  Cart:Empty
+├─ main (div, data-cart-page-main; g-col-1 g-col-xl-5 g-col-xxl-8; full row when empty; flex column, gap-6)
+│  ├─ LineItems:Table
+│  │   ├─ Product / Qty / Total (d-none d-lg-block; Product spans 2)
+│  │   ├─ Divider (header, d-none d-lg-block)
+│  │   └─ LineItem layout="table" d-lg-contents × N, then Divider after each row except the last (every viewport)  |  Cart:Empty
+│  └─ Cart:AddProductForm             (only when checkoutAddProductByNumberFormActive; max-width 400px via --vi-max-w)
 └─ Cart:Page:Aside                       (div root; when not empty; g-col-1 g-col-xl-3 g-col-xxl-4; position-xl-sticky, align-self-start)
     ├─ Cart:Shipping → Shipping:Calculation (always open; physical carts only)
     └─ Summary:Box
@@ -42,7 +45,7 @@ Cart:Page (data-component owner; .grid, grid-columns-1 / xl-8 / xxl-12)
 
 The page root is the layout grid, the same one as [`Checkout:Confirm`](checkout-confirm.md): `d-grid grid grid-columns-1 grid-columns-xl-8 grid-columns-xxl-12 row-gap-7 column-gap-xl-9`. There is no body wrapper. Every direct child gets its span from the `Cart:Page` CVA, never from the child's own CVA.
 
-Desktop (`xl` / 1260px+): eight tracks. Flashes and the title span the row. `LineItems:Table` is `g-col-xl-5` (`g-col-xxl-8` from `xxl`) and the sticky aside is `g-col-xl-3` (`g-col-xxl-4`); both are `align-self-start`. An empty cart has no aside, so the table spans the full row (`empty` variant on `items`). Row gap 32px, column gap 64px. Mobile: one track, children stack.
+Desktop (`xl` / 1260px+): eight tracks. Flashes and the title span the row. The `main` wrapper (line item table, then the optional add-by-number form) is `g-col-xl-5` (`g-col-xxl-8` from `xxl`) and the sticky aside is `g-col-xl-3` (`g-col-xxl-4`); both are `align-self-start`. An empty cart has no aside, so `main` spans the full row (`empty` variant on `main`, kept in sync on XHR refresh by `Cart:Page`). Row gap 32px, column gap 64px. Mobile: one track, children stack.
 
 ## Cart:Summary
 
