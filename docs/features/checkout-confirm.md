@@ -25,7 +25,7 @@ Does **not** own account edit-order / complete-payment. That page is [`Account:O
 | `Checkout:Method:Form` | POST `frontend.checkout.configure`; native change → submit |
 | `Checkout:Confirm:Tos` | Required `tos` (+ `revocation` when `page.showRevocation`). Modal links like `Privacy:Note` |
 | `Checkout:Additions` | Pen “Before you order” box around comment and delivery date. Card chrome lives here |
-| `Checkout:Confirm:Comment` | Inside Additions. `Form:Textarea` + comment-only localStorage persist |
+| `Checkout:Confirm:Comment` | Inside Additions. `Form:Textarea` + comment-only sessionStorage persist |
 | `Checkout:DeliveryDateSelection` | Inside Additions, next to the comment. Subscribers unchanged ([delivery-date](delivery-date.md)) |
 | `Form:Handler` | `#confirmOrderForm` owner — hash + submit (`frontend.checkout.finish.order`) |
 | Footer | [`Page:Footer:Minimal`](footer.md) via `base_esi_footer` (inline, no ESI) |
@@ -77,7 +77,7 @@ Desktop (`xl` / 1260px): eight equal tracks (`grid-columns-xl-8`). Flashes, viol
 
 Mobile: one track (`grid-columns-1`), so every direct child is `g-col-1`. The title, `Checkout:Confirm:Main`, and `Checkout:Aside` stack with a 32px row gap (top padding 24px). Inside the main column, addresses, payment and delivery, and items stack with a 32px gap. `Checkout:Aside` follows as the closing stack: `Additions` then `Summary` (gap 16px, padding 20px / 28px). The horizontal inset stays the storefront `.container`, shared with the minimal header.
 
-`Cart:Items` stays the stacked list for the cart drawer and the register aside. Comment localStorage and the delivery-date subscriber stay on those components; `Additions` is the chrome around them. Confirm does not mount `Comment` or `DeliveryDateSelection` itself.
+`Cart:Items` stays the stacked list for the cart drawer and the register aside. Comment sessionStorage and the delivery-date subscriber stay on those components; `Additions` is the chrome around them. Confirm does not mount `Comment` or `DeliveryDateSelection` itself.
 
 TOS lives **in the summary** with submit (not top of main). Associated fields (`tos`, `revocation`, `customerComment`, `viewsThemeDeliveryDate`) use `form="confirmOrderForm"`.
 
@@ -133,7 +133,7 @@ Secure note: `checkout.confirmSecureNote` (`text-muted`). The lock is `icon-size
 |------------------|-------------|
 | `FormHandler` / `data-form-handler` / `data-form-submit-loader` | `Form:Handler` on `#confirmOrderForm` |
 | `FormAutoSubmit` / `data-form-auto-submit` | `Checkout:Method:Form` — radio `change` → `requestSubmit()` |
-| `FormPreserver` / `CheckoutCustomerStorage` | `Checkout:Confirm:Comment` only — localStorage keyed by customer id. **Never** persist `tos` / `revocation` |
+| `FormPreserver` / `CheckoutCustomerStorage` | `Checkout:Confirm:Comment` only — sessionStorage keyed by customer id, cleared on valid confirm submit. **Never** persist `tos` / `revocation` |
 | `FormAddHistory` / `data-form-add-history` | Drop |
 | `AddressManager` / `data-address-manager` | `Address:Manager:Action` — [address manager](address-manager.md) |
 
@@ -205,7 +205,7 @@ Snippets: `checkout.confirmTermsHeader`, `checkout.confirmTermsTextModal`, `chec
 
 Pen component `Checkout/Before you order`. White card, 1px linen border, 12px radius, 20px padding, 16px gap between the title and the fields and between the fields. Title snippet `checkout.beforeYouOrderHeader` (20px / 600, ink). That box title is the only headline.
 
-Wraps `Checkout:Confirm:Comment` and `Checkout:DeliveryDateSelection`. That card chrome stays on this box. Comment localStorage and the delivery-date subscriber stay on those components. The comment has no inner title. Additions passes an empty `title` into the delivery-date picker. The picker is `Form:Input`.
+Wraps `Checkout:Confirm:Comment` and `Checkout:DeliveryDateSelection`. That card chrome stays on this box. Comment sessionStorage and the delivery-date subscriber stay on those components. The comment has no inner title. Additions passes an empty `title` into the delivery-date picker. The picker is `Form:Input`.
 
 `Checkout:Aside` passes `page` in (self-closing `component()` does not inherit it). Additions passes `page.extensions.viewsTheme.deliveryDate` into `Checkout:DeliveryDateSelection` as `deliveryDate`.
 
@@ -226,9 +226,9 @@ Shown when `core.cart.showCustomerComment`. `Form:Textarea` name/id = `OrderServ
 | Hook | Attribute |
 |------|-----------|
 | Root | `data-component="ViewsTheme:Checkout:Confirm:Comment"` |
-| Options | `customerId`, `fieldName` |
+| Options | `customerId`, `fieldName`, `formId` (`storagePrefix`, `submitEvent` have defaults) |
 
-Storage key: `views-theme:checkout:comment:{customerId}`. Restore on init; save on input; remove key when empty.
+Storage key: `views-theme:checkout:comment:{customerId}` in `sessionStorage` (scoped to the browser tab/session). On init it removes any legacy `localStorage` entry for the same key and restores the draft from `sessionStorage`. On input it saves to `sessionStorage` (removing the key when emptied). On a valid confirm-order submit (`ViewsTheme:Form:Handler:Submit` matching the textarea’s `form` or `#confirmOrderForm` via `formId`) it clears the stored entry while keeping the textarea value for the native POST; invalid submits (such as an unchecked TOS box) keep the draft. There are no reset beacons on other pages, so logging out and logging back in as the same customer in the same tab keeps an unsubmitted draft until the tab closes.
 
 ## Edit-order isolation
 
