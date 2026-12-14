@@ -2,6 +2,7 @@
 
 **Hinweise zum Update**
 - `Order:Reorder` sendet jetzt an die Shopware-Route `frontend.checkout.cart.reorder` (per XHR, `url` = Formular-`action`) statt an `frontend.checkout.line-item.add` und rendert keine versteckten `lineItems[…]`-Felder mehr (der Block `items` wurde entfernt). Child-Themes, die `Order/Reorder.html.twig` überschreiben oder sich auf diese Felder verlassen, müssen angepasst werden. Die Aktion „Erneut bestellen“ wird wie im Shopware-Standard ausgeblendet, wenn kein bestelltes Produkt mehr im Verkaufskanal verfügbar ist (#182)
+- `Product:Listing:Results` stellt den Block `empty` jetzt per `{% vi_block empty %}` statt `{% block empty %}` bereit, damit übergeordnete Komponenten (wie `Wishlist:Listing`) ihn per `<twig:block name="empty">` überschreiben können; außerdem wird das Root-Element von `Wishlist` nicht mehr mit `hidden`, sondern mit `d-contents` gerendert, damit `Wishlist:MergeHint` angezeigt werden kann. Child-Themes, die `Product/Listing/Results.html.twig` mit `{% block empty %}` überschreiben oder sich auf `[hidden]` an `.vi-wishlist` verlassen, müssen angepasst werden (#185)
 
 **Changelog**
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
@@ -18,6 +19,11 @@
 - Optionales Formular zum Hinzufügen von Produkten per Artikelnummer unterhalb der Positionen auf der Warenkorbseite, steuerbar über die neue Einstellung `checkoutAddProductByNumberFormActive` (standardmäßig aus) (#182)
 - Die Bestellübersicht im Kundenkonto zeigt jetzt die Sendungsnummern aller Lieferungen an, verlinkt mit der Tracking-URL der Versandart, sofern diese eine gültige http(s)-URL ist (#182)
 - „Erneut bestellen“ in der Bestellübersicht nutzt jetzt die Shopware-Route für Nachbestellungen, sodass Verfügbarkeit, Varianten und Erweiterungen vom Shopware-Standard behandelt werden (#182)
+- Die Merkzettel-Seite für Gäste lädt gespeicherte Produkte jetzt über eine eigene Theme-Komponente (`Wishlist:GuestPage`, neueste zuerst, bis zu 100 Artikel) ohne Core-Merkzettel-Plugins und entfernt nicht mehr verfügbare Produkt-IDs automatisch (#185)
+- Die Seitennummerierung im Merkzettel angemeldeter Kunden lädt weitere Seiten jetzt per XHR nach (#185)
+- Produktkarten auf dem Merkzettel zeigen jetzt Hersteller und Lieferinformationen an, und das Entfernen vom Merkzettel löscht die Karte direkt aus der Ansicht (sobald die letzte Karte entfernt wird, lädt die Seite neu) (#185)
+- Leerer Zustand des Merkzettels behoben: Illustration und Hinweistext werden jetzt angezeigt, wenn keine Produkte gespeichert sind (#185)
+- Seiten mit minimalem Header (wie Kasse und Bestellseiten im Kundenkonto) binden jetzt den Merkzettel-Owner ein, sodass Gast-Merkzettel direkt nach dem Login zusammengeführt werden, und ein schließbarer Hinweis informiert Kunden über übernommene Gast-Artikel (#185)
 
 # 2.2.2
 

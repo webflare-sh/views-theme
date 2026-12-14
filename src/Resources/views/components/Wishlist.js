@@ -16,6 +16,7 @@ export default class Wishlist extends ShopwareComponent {
         cookieName: 'wishlist-enabled',
         toggleEvent: 'ViewsTheme:Wishlist:Toggle',
         changedEvent: 'ViewsTheme:Wishlist:Changed',
+        mergedEvent: 'ViewsTheme:Wishlist:Merged',
         consentRequestEvent: 'ViewsTheme:Cookie:Consent:Request',
     }
 
@@ -40,6 +41,35 @@ export default class Wishlist extends ShopwareComponent {
     destroy() {
         window.Shopware.off(this.options.toggleEvent, this._onToggle)
         this._queue?.clear()
+    }
+
+    /**
+     * Removes stale guest product IDs in one batch without touching logged-in state.
+     *
+     * @param {string[]} ids
+     */
+    pruneGuestIds(ids) {
+        if (this.options.loggedIn || !Array.isArray(ids) || !ids.length) {
+            return
+        }
+
+        let changed = false
+        for (const id of ids) {
+            if (id && Object.hasOwn(this._products, id)) {
+                delete this._products[id]
+                changed = true
+            }
+        }
+
+        if (!changed) {
+            return
+        }
+
+        this._writeLocal()
+        this._emitChanged({
+            ok: true,
+            action: 'prune',
+        })
     }
 
     _onToggle(payload) {
@@ -176,6 +206,9 @@ export default class Wishlist extends ShopwareComponent {
 
         if (response.ok) {
             this._clearLocal()
+            window.Shopware.emitQueued(this.options.mergedEvent, {
+                count: ids.length,
+            })
         }
     }
 

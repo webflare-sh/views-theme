@@ -2,6 +2,7 @@
 
 **Upgrade notes**
 - `Order:Reorder` now posts to Shopware's `frontend.checkout.cart.reorder` route (via XHR, `url` = form `action`) instead of `frontend.checkout.line-item.add`, and no longer renders hidden `lineItems[…]` inputs (the `items` block was removed). Child themes that override `Order/Reorder.html.twig` or relied on those inputs must be adjusted. The reorder action is now hidden when no ordered product is available in the sales channel anymore, like in core (#182)
+- `Product:Listing:Results` now exposes its `empty` block via `{% vi_block empty %}` instead of `{% block empty %}` so parent components (such as `Wishlist:Listing`) can override it with `<twig:block name="empty">`, and the `Wishlist` owner root is no longer rendered with `hidden` (it now uses `d-contents` so `Wishlist:MergeHint` can display). Child themes overriding `Product/Listing/Results.html.twig` with `{% block empty %}` or relying on `[hidden]` on `.vi-wishlist` must be adjusted (#185)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -18,6 +19,11 @@
 - Added an optional add-product-by-number form below the line items on the cart page, controlled by the new setting `checkoutAddProductByNumberFormActive` (default off) (#182)
 - The account order history now shows the tracking codes of all deliveries, linked to the shipping method's tracking URL when it is a valid http(s) URL (#182)
 - Reorder in the account order history now uses Shopware's core reorder route, so availability, variants, and extensions are handled by the core (#182)
+- The guest wishlist page now loads saved products through a theme component (`Wishlist:GuestPage`, newest first, up to 100 items) without relying on core wishlist plugins, and automatically prunes product IDs that are no longer available (#185)
+- Account wishlist pagination now loads subsequent pages via XHR for logged-in customers (#185)
+- Wishlist product cards now display the manufacturer and delivery information, and unfavouriting a product removes its card immediately (reloading the page once the last card is removed) (#185)
+- Fixed the wishlist empty state so the empty-wishlist illustration and message render when no products are saved (#185)
+- Pages using the minimal header (such as checkout and account order pages) now mount the wishlist owner so guest wishlists merge immediately after login, and a dismissible notice informs customers when guest items have been merged into their account wishlist (#185)
 
 # 2.2.2
 

@@ -7,6 +7,7 @@
     appearance = null, # null | circle
     icon = 'heart-bold', # vi_icon name (not yet wishlisted)
     iconActive = 'heart-fill',
+    removeCard = false,
     cva = {},
 %}
 
@@ -33,6 +34,7 @@
             'data-component-options': {
                 productId: productId,
                 showText: showText is same as(true),
+                removeCard: removeCard is same as(true),
                 texts: {
                     add: addLabel,
                     remove: removeLabel,

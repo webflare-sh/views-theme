@@ -1,6 +1,7 @@
 {% props
     supportDisplay = 'all', # all | desktop
     action = 'home', # home | cart | account (back link target)
+    wishlist = config('core.cart.wishlistEnabled'),
     cva = {},
 %}
 
@@ -59,4 +60,8 @@
             {% endblock %}
         </div>
     {% endblock %}
+
+    {% if wishlist %}
+        <twig:ViewsTheme:Wishlist />
+    {% endif %}
 </header>

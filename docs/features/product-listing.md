@@ -121,13 +121,12 @@ Search pagelet bridge (`storefront/page/search/search-pagelet.html.twig`) mounts
 | On | Blocks |
 |----|--------|
 | Listing | `results` |
-| Results | `actions`, `grid` (attrs + block → Grid), `items` (loop block), `item` (Box), `empty` (→ Listing:Empty), `paginationBottom` |
+| Results | `actions`, `grid` (attrs + block → Grid), `items` (loop block), `item` (Box), `empty` (`vi_block` → `Listing:Empty`), `paginationBottom` |
 | Actions | `pagination`, `sorting` |
 | Empty | `content` (default Alert) |
 
 ## Known gaps
 
-- Wishlist listing XHR route not added yet
 - Human must rebuild storefront JS after pull
 - Results `size` not forwarded from Listing / XHR yet
 
