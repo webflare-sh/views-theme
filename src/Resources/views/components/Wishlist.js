@@ -42,6 +42,35 @@ export default class Wishlist extends ShopwareComponent {
         this._queue?.clear()
     }
 
+    /**
+     * Removes stale guest product IDs in one batch without touching logged-in state.
+     *
+     * @param {string[]} ids
+     */
+    pruneGuestIds(ids) {
+        if (this.options.loggedIn || !Array.isArray(ids) || !ids.length) {
+            return
+        }
+
+        let changed = false
+        for (const id of ids) {
+            if (id && Object.hasOwn(this._products, id)) {
+                delete this._products[id]
+                changed = true
+            }
+        }
+
+        if (!changed) {
+            return
+        }
+
+        this._writeLocal()
+        this._emitChanged({
+            ok: true,
+            action: 'prune',
+        })
+    }
+
     _onToggle(payload) {
         const productId = payload?.productId
         if (!productId) {

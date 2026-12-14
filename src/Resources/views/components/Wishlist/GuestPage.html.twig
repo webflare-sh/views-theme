@@ -1,0 +1,44 @@
+{% props
+    pageletUrl = path('frontend.wishlist.guestPage.pagelet'),
+    limit = 100,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['loading', 'spinner', 'error']) %}
+
+<div
+    {{ attributes.defaults({
+        'data-component': 'ViewsTheme:Wishlist:GuestPage',
+        'data-component-options': {
+            pageletUrl: pageletUrl,
+            changedEvent: 'ViewsTheme:Wishlist:Changed',
+            wishlistComponent: 'ViewsTheme:Wishlist',
+            limit: limit,
+        }|json_encode,
+        'aria-busy': 'true',
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    {% block loading %}
+        <div
+            {{ vi_attrs('loading') }}
+            class="{{ vi_class('loading') }}"
+        >
+            <twig:ViewsTheme:Spinner {{ ...vi_attrs('spinner').all() }} />
+        </div>
+    {% endblock %}
+
+    {% block error %}
+        <template>
+            <twig:ViewsTheme:Alert
+                class="{{ vi_class('error') }}"
+                {{ ...vi_attrs('error').defaults({
+                    type: 'danger',
+                    content: 'error.message-default'|trans|striptags,
+                    ariaLive: 'assertive',
+                }).all() }}
+            />
+        </template>
+    {% endblock %}
+</div>

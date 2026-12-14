@@ -1,0 +1,13 @@
+{% sw_extends '@Storefront/storefront/page/wishlist/index.html.twig' %}
+
+{% block page_wishlist %}
+    <div class="cms-page wishlist-page">
+        {% set searchResult = page.wishlist.productListing %}
+
+        {% if context.customer and not context.customer.guest %}
+            {% sw_include '@Storefront/storefront/page/wishlist/wishlist-pagelet.html.twig' with { searchResult: searchResult } %}
+        {% else %}
+            <twig:ViewsTheme:Wishlist:GuestPage />
+        {% endif %}
+    </div>
+{% endblock %}
