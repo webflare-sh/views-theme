@@ -6,8 +6,8 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
 
-.vi-accordion__item:has([aria-expanded='true']) .vi-accordion__panel {
-  block-size: auto;
+  &:not([inert]) {
+    block-size: auto;
+  }
 }

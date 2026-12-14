@@ -4,6 +4,9 @@
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
 - Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
 - Line item prices in the account order history now format in the order's currency instead of the active sales channel currency (#182)
+- Nested line items (such as bundles or custom products) now render inside a collapsible accordion below their parent item in the cart, checkout, and order history (#182)
+- Digital products with granted downloads now display download links in the account order history, and digital products with a maximum purchase quantity above 1 keep their quantity selector unlocked in the cart (#182)
+- Product features in cart, checkout, and order line items now format attributes (including dates and measurement units), properties, custom fields, and reference prices like Shopware core (#182)
 
 # 2.2.2
 

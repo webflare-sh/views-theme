@@ -1,6 +1,8 @@
 {% props
     options = [],
     features = [],
+    hasReferencePrice = false,
+    currency = null,
     cva = {},
 %}
 
@@ -28,6 +30,8 @@
             <twig:ViewsTheme:LineItem:Features
                 {{ ...vi_attrs('features').defaults({
                     features: features,
+                    hasReferencePrice: hasReferencePrice,
+                    currency: currency,
                 }).all() }}
             />
         {% endif %}

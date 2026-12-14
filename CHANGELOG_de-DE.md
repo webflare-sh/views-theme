@@ -4,6 +4,9 @@
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
 - Mengenauswahl und Entfernen-Button bei Warenkorb-Positionen werden jetzt unabhängig voneinander ausgewertet, sodass nicht stapelbare Artikel weiterhin entfernt werden können und nicht entfernbare Artikel ihre Mengenauswahl behalten (#182)
 - Positionspreise in der Bestellübersicht im Kundenkonto werden jetzt in der Währung der jeweiligen Bestellung statt in der aktiven Verkaufskanal-Währung formatiert (#182)
+- Verschachtelte Positionen (wie Bundles oder konfigurierte Produkte) werden jetzt in Warenkorb, Kasse und Bestellübersicht in einem einklappbaren Akkordeon unterhalb der Hauptposition angezeigt (#182)
+- Digitale Produkte mit freigegebenen Downloads zeigen jetzt Download-Links in der Bestellübersicht im Kundenkonto an, und digitale Produkte mit einer maximalen Bestellmenge über 1 behalten im Warenkorb eine bearbeitbare Mengenauswahl (#182)
+- Produktmerkmale an Positionen in Warenkorb, Kasse und Bestellungen formatieren jetzt Attribute (einschließlich Datum und Maßeinheiten), Eigenschaften, Zusatzfelder und Grundpreise wie im Shopware-Standard (#182)
 
 # 2.2.2
 

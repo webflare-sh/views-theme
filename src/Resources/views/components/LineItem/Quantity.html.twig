@@ -16,6 +16,7 @@
         or (lineItem.states is defined and DOWNLOAD_STATE in lineItem.states)
         or (quantityInformation and quantityInformation.maxPurchase === 1) %}
 {% endif %}
+{% set isDigital = isDigital and (not quantityInformation or quantityInformation.maxPurchase <= 1) %}
 
 {% do vi_define_cva(cva) %}
 

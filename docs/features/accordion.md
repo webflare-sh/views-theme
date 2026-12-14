@@ -62,7 +62,7 @@ Accordion (data-component owner)
 | `close(headerId, { focus, emit })` | Collapse; no-op when `collapsible=false` and it is the last open item |
 | `ViewsTheme:Accordion:Change` | `{ el, itemId, panelId, expanded }` after user (or emitting) change |
 
-Discovery uses `[data-component="ViewsTheme:Accordion:Header|Panel"]` — never CSS classes.
+Discovery uses `[data-component="ViewsTheme:Accordion:Header|Panel"]` — never CSS classes. Each `Accordion` owns only headers and panels whose nearest `Accordion` ancestor is itself, so nested accordions (such as `LineItem:Children` inside `Order:Item`) operate independently.
 
 ### Active state
 
@@ -70,7 +70,7 @@ Discovery uses `[data-component="ViewsTheme:Accordion:Header|Panel"]` — never 
 |---------|-----|
 | Expanded header | `aria-expanded` — set SSR from `active` prop; JS updates on change |
 | Collapsed panel | `inert` on `Accordion:Panel` (not `hidden` — `display: none` cannot animate) |
-| Visible panel | `Accordion/Panel.css`: `block-size: 0` → `auto` when Item `:has([aria-expanded='true'])` (`interpolate-size: allow-keywords`; Firefox snaps until it ships) |
+| Visible panel | `Accordion/Panel.css`: `block-size: 0` → `auto` on `.vi-accordion__panel:not([inert])` (`interpolate-size: allow-keywords`; Firefox snaps until it ships) |
 | Visual header | `Accordion/Header.css` keyed off `[aria-expanded='true']` — **not** CVA variants or JS `classList` |
 
 Padding belongs on nest `content` (`content:class`), not the Panel root.
@@ -83,6 +83,7 @@ CVA on Header is chrome only (`base`). Runtime look cannot use CVA variants (Twi
 |-------|-----|
 | `Cms:DescriptionReviews` (`appearance=accordion`) | [review.md](review.md) |
 | `Account:Profile` (email / password) · `Order:Item` (details) | [account.md](account.md) |
+| `LineItem:Children` (nested line items) | [cart-drawer.md](cart-drawer.md) |
 
 ## Related
 

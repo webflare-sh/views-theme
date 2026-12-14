@@ -20,16 +20,19 @@
 <{{ tag|raw }}
     {{ attributes.defaults({
         'data-layout': layout,
+        'data-nested': nestingLevel >= 1 ? 'true' : false,
     }) }}
     class="{{ vi_class('root', { layout: layout }) }}"
 >
     {% block image %}
-        <div
-            {{ vi_attrs('image') }}
-            class="{{ vi_class('image', { layout: layout }) }}"
-        >
-            {{ vi_icon('tag') }}
-        </div>
+        {% if nestingLevel < 1 %}
+            <div
+                {{ vi_attrs('image') }}
+                class="{{ vi_class('image', { layout: layout }) }}"
+            >
+                {{ vi_icon('tag') }}
+            </div>
+        {% endif %}
     {% endblock %}
 
     {% block content %}
