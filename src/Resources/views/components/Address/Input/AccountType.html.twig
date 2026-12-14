@@ -54,7 +54,7 @@
     {% if companyAlways %}
         <input type="hidden" name="{{ field.name }}" value="{{ businessType }}">
     {% endif %}
-    {% vi_block company %}
+    {% block company %}
         <twig:ViewsTheme:Address:Input:Company
             class="{{ vi_class('company') }}"
             :data="data"
@@ -63,5 +63,5 @@
             :showVat="showVat"
             :formViolations="formViolations"
         />
-    {% endvi_block %}
+    {% endblock %}
 {% endif %}

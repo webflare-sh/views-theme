@@ -14,15 +14,116 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class AccountTypeTest extends TestCase
 {
-    public function testProfileAlwaysShowsCompanyFieldsWhenAccountTypeIsHidden(): void
+    public function testPrivateProfileHidesCompanyFieldsWhenAccountTypeSelectionIsOff(): void
     {
+        $customer = new CustomerEntity();
+        $customer->setAccountType(CustomerEntity::ACCOUNT_TYPE_PRIVATE);
+
         $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->data = $customer;
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertFalse($component->showAccountType);
+        self::assertFalse($component->showCompany);
+        self::assertFalse($component->companyAlways);
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_PRIVATE, $component->accountTypeValue);
+    }
+
+    public function testBusinessProfileShowsCompanyFieldsWhenAccountTypeSelectionIsOff(): void
+    {
+        $customer = new CustomerEntity();
+        $customer->setAccountType(CustomerEntity::ACCOUNT_TYPE_BUSINESS);
+
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->data = $customer;
         $component->showCompanyFields = true;
         $component->postMount([]);
 
         self::assertFalse($component->showAccountType);
         self::assertTrue($component->showCompany);
         self::assertFalse($component->companyAlways);
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_BUSINESS, $component->accountTypeValue);
+    }
+
+    public function testExplicitPrivateAccountTypeInDataWinsOverNonEmptyCompany(): void
+    {
+        $customer = new CustomerEntity();
+        $customer->setAccountType(CustomerEntity::ACCOUNT_TYPE_PRIVATE);
+        $customer->setCompany('Acme GmbH');
+
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->data = $customer;
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_PRIVATE, $component->accountTypeValue);
+        self::assertFalse($component->showCompany);
+    }
+
+    public function testExplicitAccountTypePropWinsOverDataAccountTypeAndCompany(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->accountType = CustomerEntity::ACCOUNT_TYPE_PRIVATE;
+        $component->data = [
+            'accountType' => CustomerEntity::ACCOUNT_TYPE_BUSINESS,
+            'company' => 'Acme GmbH',
+        ];
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_PRIVATE, $component->accountTypeValue);
+        self::assertFalse($component->showCompany);
+    }
+
+    public function testCompanyValueInfersBusinessWhenAccountTypeIsMissing(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->data = ['company' => 'Acme GmbH'];
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_BUSINESS, $component->accountTypeValue);
+        self::assertTrue($component->showCompany);
+    }
+
+    public function testAccountTypeSelectionOnShowsSelectAndCompanyForPrivateCustomer(): void
+    {
+        $customer = new CustomerEntity();
+        $customer->setAccountType(CustomerEntity::ACCOUNT_TYPE_PRIVATE);
+
+        $component = $this->createComponent(showAccountTypeSelection: true);
+        $component->data = $customer;
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertTrue($component->showAccountType);
+        self::assertTrue($component->showCompany);
+        self::assertSame(CustomerEntity::ACCOUNT_TYPE_PRIVATE, $component->accountTypeValue);
+    }
+
+    public function testHiddenSelectWithAccountTypeSelectionOnShowsCompanyWhenRequested(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: true);
+        $component->hideCustomerTypeSelect = true;
+        $component->showCompanyFields = true;
+        $component->postMount([]);
+
+        self::assertFalse($component->showAccountType);
+        self::assertTrue($component->showCompany);
+    }
+
+    public function testBusinessWithoutShowCompanyFieldsKeepsCompanyHiddenWhenSelectionIsOff(): void
+    {
+        $customer = new CustomerEntity();
+        $customer->setAccountType(CustomerEntity::ACCOUNT_TYPE_BUSINESS);
+
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->data = $customer;
+        $component->postMount([]);
+
+        self::assertFalse($component->showAccountType);
+        self::assertFalse($component->showCompany);
     }
 
     public function testCompanyFieldsStayHiddenWhenNotRequestedAndAccountTypeIsOff(): void

@@ -18,7 +18,13 @@ class Company
 
     public string $idPrefix = '';
 
+    public bool $companyRequired = true;
+
+    public bool $showDepartment = true;
+
     public bool $showVat = true;
+
+    public bool $vatRequired = false;
 
     public mixed $vatValue = null;
 
