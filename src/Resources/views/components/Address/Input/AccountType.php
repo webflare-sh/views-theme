@@ -36,6 +36,8 @@ class AccountType
 
     public bool $showCompanyFields = false;
 
+    public bool $showOptionalCompany = false;
+
     /**
      * @var array<string, mixed>
      */
@@ -46,6 +48,8 @@ class AccountType
     public bool $showCompany = false;
 
     public bool $companyAlways = false;
+
+    public bool $companyRequired = true;
 
     public string $businessType = CustomerEntity::ACCOUNT_TYPE_BUSINESS;
 
@@ -88,9 +92,14 @@ class AccountType
         $resolvedType = $this->resolveAccountType();
         $this->accountTypeValue = $resolvedType;
         $isBusiness = $resolvedType === CustomerEntity::ACCOUNT_TYPE_BUSINESS;
+        $optionalCompany = !$showAccountTypeConfig
+            && !$this->onlyCompanyRegistration
+            && $this->showOptionalCompany;
         $this->showCompany = $this->showAccountType
             || $this->companyAlways
+            || $optionalCompany
             || (($showAccountTypeConfig || $this->onlyCompanyRegistration || $isBusiness) && $this->showCompanyFields);
+        $this->companyRequired = !$optionalCompany;
 
         $this->options = $this->showAccountType ? $this->buildAccountTypeOptions($resolvedType) : [];
         $this->field = ComponentData::field(

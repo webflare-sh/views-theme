@@ -170,6 +170,59 @@ final class AccountTypeTest extends TestCase
         self::assertSame('/shippingAddress/accountType', $component->field['violationPath']);
     }
 
+    public function testOptionalCompanyShowsOptionalBlockWhenAccountTypeSelectionIsOff(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->prefix = 'address';
+        $component->showCompanyFields = true;
+        $component->showOptionalCompany = true;
+        $component->postMount([]);
+
+        self::assertFalse($component->showAccountType);
+        self::assertTrue($component->showCompany);
+        self::assertFalse($component->companyRequired);
+    }
+
+    public function testOptionalCompanyStaysOptionalEvenWhenEditingAddressWithSavedCompany(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->prefix = 'address';
+        $component->data = ['company' => 'Acme GmbH', 'department' => 'Sales'];
+        $component->showCompanyFields = true;
+        $component->showOptionalCompany = true;
+        $component->postMount([]);
+
+        self::assertFalse($component->showAccountType);
+        self::assertTrue($component->showCompany);
+        self::assertFalse($component->companyRequired);
+    }
+
+    public function testOptionalCompanyUsesToggleAndRequiredCompanyWhenAccountTypeSelectionIsOn(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: true);
+        $component->prefix = 'address';
+        $component->showCompanyFields = true;
+        $component->showOptionalCompany = true;
+        $component->postMount([]);
+
+        self::assertTrue($component->showAccountType);
+        self::assertTrue($component->showCompany);
+        self::assertTrue($component->companyRequired);
+    }
+
+    public function testOnlyCompanyRegistrationKeepsCompanyRequiredEvenWithOptionalCompanyProp(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: false);
+        $component->onlyCompanyRegistration = true;
+        $component->showOptionalCompany = true;
+        $component->postMount([]);
+
+        self::assertTrue($component->showAccountType);
+        self::assertTrue($component->companyAlways);
+        self::assertTrue($component->showCompany);
+        self::assertTrue($component->companyRequired);
+    }
+
     private function createComponent(bool $showAccountTypeSelection): AccountType
     {
         $config = $this->createStub(SystemConfigService::class);

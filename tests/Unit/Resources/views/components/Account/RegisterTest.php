@@ -140,9 +140,28 @@ final class RegisterTest extends TestCase
         self::assertStringContainsString('id="shippingAddressaccountType" name="shippingAddress[accountType]" violation="/shippingAddress/accountType"', $html);
         self::assertStringContainsString('id="shippingAddresspersonalSalutation" name="shippingAddress[salutationId]" violation="/shippingAddress/salutationId" value="sal-mrs"', $html);
         self::assertStringContainsString('id="shippingAddresspersonalTitle" name="shippingAddress[title]" violation="/shippingAddress/title" value="Prof."', $html);
+        self::assertStringContainsString('name="billingAddress[company]" violation="/billingAddress/company" value="Acme GmbH" required', $html);
+        self::assertStringContainsString('name="shippingAddress[company]" violation="/shippingAddress/company" value="" required', $html);
+        self::assertStringNotContainsString('name="shippingAddress[vatIds][]"', $html);
     }
 
-    private function renderRegister(RequestDataBag $data): string
+    public function testRegisterShowsOptionalCompanyAndDepartmentOnlyOnShippingWhenAccountTypeSelectionIsOff(): void
+    {
+        $html = $this->renderRegister(new RequestDataBag(), showAccountTypeSelection: false);
+
+        self::assertStringNotContainsString('name="accountType"', $html);
+        self::assertStringNotContainsString('name="billingAddress[company]"', $html);
+        self::assertStringNotContainsString('name="billingAddress[department]"', $html);
+        self::assertStringNotContainsString('name="vatIds[]"', $html);
+
+        self::assertStringNotContainsString('name="shippingAddress[accountType]"', $html);
+        self::assertStringContainsString('name="shippingAddress[company]" violation="/shippingAddress/company" value="">', $html);
+        self::assertStringNotContainsString('name="shippingAddress[company]" violation="/shippingAddress/company" value="" required', $html);
+        self::assertStringContainsString('name="shippingAddress[department]"', $html);
+        self::assertStringNotContainsString('name="shippingAddress[vatIds][]"', $html);
+    }
+
+    private function renderRegister(RequestDataBag $data, bool $showAccountTypeSelection = true): string
     {
         $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
         $fsLoader = new FilesystemLoader();
@@ -155,7 +174,7 @@ final class RegisterTest extends TestCase
             'stub/Button.html.twig' => '<button></button>',
             'stub/Noop.html.twig' => '',
             'stub/FormSelect.html.twig' => '{% props id = "", name = "", value = "", violationPath = "" %}<select id="{{ id }}" name="{{ name }}" violation="{{ violationPath }}" value="{{ value }}"></select>',
-            'stub/FormInput.html.twig' => '{% props id = "", name = "", value = "", violationPath = "" %}<input id="{{ id }}" name="{{ name }}" violation="{{ violationPath }}" value="{{ value }}">',
+            'stub/FormInput.html.twig' => '{% props id = "", name = "", value = "", violationPath = "", validationRules = null %}<input id="{{ id }}" name="{{ name }}" violation="{{ violationPath }}" value="{{ value }}"{% if validationRules and "required" in validationRules %} required{% endif %}>',
         ];
 
         $twig = new Environment(new ChainLoader([new ArrayLoader($stubs), $fsLoader]));
@@ -164,18 +183,17 @@ final class RegisterTest extends TestCase
         $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
         $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
         $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/' . $name));
-        $twig->addFunction(new TwigFunction('config', static fn (string $key): mixed => false));
-
         $config = $this->createStub(SystemConfigService::class);
         $config->method('get')->willReturnCallback(
             static fn (string $key): mixed => match ($key) {
-                'core.loginRegistration.showAccountTypeSelection',
+                'core.loginRegistration.showAccountTypeSelection' => $showAccountTypeSelection,
                 'core.loginRegistration.showSalutation',
                 'core.loginRegistration.showTitleField' => true,
                 'core.loginRegistration.passwordMinLength' => 0,
                 default => false,
             },
         );
+        $twig->addFunction(new TwigFunction('config', static fn (string $key): mixed => $config->get($key)));
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
         $accessor = new SalesChannelContextAccessor(new RequestStack());

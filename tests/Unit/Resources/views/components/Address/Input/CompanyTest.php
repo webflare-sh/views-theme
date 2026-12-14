@@ -120,6 +120,66 @@ final class CompanyTest extends TestCase
         self::assertStringContainsString('name="vatIds[]" required', $html);
     }
 
+    public function testAddressEditorShowsOptionalCompanyAndDepartmentWithoutVatWhenSelectionIsOff(): void
+    {
+        $address = new CustomerAddressEntity();
+        $address->setId('addr-1');
+        $address->setCompany('Acme GmbH');
+        $address->setDepartment('Sales');
+
+        $html = $this->renderWithComponents(
+            '<twig:ViewsTheme:Address:Editor action="/save" :data="address" />',
+            showAccountTypeSelection: false,
+            context: ['address' => $address],
+        );
+
+        self::assertStringNotContainsString('name="address[accountType]"', $html);
+        self::assertStringContainsString('name="address[company]"', $html);
+        self::assertStringNotContainsString('name="address[company]" required', $html);
+        self::assertStringContainsString('name="address[department]"', $html);
+        self::assertStringNotContainsString('vatIds', $html);
+    }
+
+    public function testAddressEditorRespectsShowVatWhenSelectionIsOff(): void
+    {
+        $html = $this->renderWithComponents(
+            '<twig:ViewsTheme:Address:Editor action="/save" :showVat="true" />',
+            showAccountTypeSelection: false,
+        );
+
+        self::assertStringContainsString('name="address[company]"', $html);
+        self::assertStringNotContainsString('name="address[company]" required', $html);
+        self::assertStringContainsString('name="address[department]"', $html);
+        self::assertStringContainsString('name="address[vatIds][]"', $html);
+    }
+
+    public function testAddressEditorKeepsAccountTypeToggleAndRequiredCompanyWhenSelectionIsOn(): void
+    {
+        $html = $this->renderWithComponents(
+            '<twig:ViewsTheme:Address:Editor action="/save" />',
+            showAccountTypeSelection: true,
+        );
+
+        self::assertStringContainsString('name="address[accountType]"', $html);
+        self::assertStringContainsString('name="address[company]" required', $html);
+        self::assertStringContainsString('name="address[department]"', $html);
+        self::assertStringNotContainsString('vatIds', $html);
+    }
+
+    public function testStandaloneAccountTypeOptionalCompanyForwardsCompanyRequiredAndShowVat(): void
+    {
+        $html = $this->renderWithComponents(
+            '<twig:ViewsTheme:Address:Input:AccountType prefix="address" :showOptionalCompany="true" :showVat="true" />',
+            showAccountTypeSelection: false,
+        );
+
+        self::assertStringNotContainsString('name="address[accountType]"', $html);
+        self::assertStringContainsString('name="address[company]"', $html);
+        self::assertStringNotContainsString('name="address[company]" required', $html);
+        self::assertStringContainsString('name="address[department]"', $html);
+        self::assertStringContainsString('name="address[vatIds][]"', $html);
+    }
+
     private function createCustomer(string $accountType, bool $vatIdRequired): CustomerEntity
     {
         $country = new CountryEntity();
@@ -161,14 +221,13 @@ final class CompanyTest extends TestCase
         $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
         $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
         $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/' . $name));
-        $twig->addFunction(new TwigFunction('config', static fn (string $key): mixed => false));
-
         $config = $this->createStub(SystemConfigService::class);
         $config->method('get')->willReturnCallback(
             static fn (string $key): mixed => $key === 'core.loginRegistration.showAccountTypeSelection'
                 ? $showAccountTypeSelection
                 : false,
         );
+        $twig->addFunction(new TwigFunction('config', static fn (string $key): mixed => $config->get($key)));
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
@@ -186,6 +245,8 @@ final class CompanyTest extends TestCase
         $map = [
             'ViewsTheme:Account:Profile:Personal' => ['key' => 'ViewsTheme:Account:Profile:Personal', 'template' => '@ViewsTheme/components/Account/Profile/Personal.html.twig', 'anonymous' => true],
             'ViewsTheme:Account:Form:Personal' => ['key' => 'ViewsTheme:Account:Form:Personal', 'template' => '@ViewsTheme/components/Account/Form/Personal.html.twig', 'anonymous' => true],
+            'ViewsTheme:Address:Editor' => ['key' => 'ViewsTheme:Address:Editor', 'template' => '@ViewsTheme/components/Address/Editor.html.twig', 'anonymous' => true],
+            'ViewsTheme:Address:Form' => ['key' => 'ViewsTheme:Address:Form', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
             'ViewsTheme:Address:Input:AccountType' => [
                 'key' => 'ViewsTheme:Address:Input:AccountType',
                 'service_id' => AccountType::class,

@@ -12,6 +12,7 @@
     showBirthdayField = null,
     showVat = true,
     showCompanyFields = false,
+    showOptionalCompany = false,
     heading = null,
     headingTag = 'h2', # HTML heading tag: h1 | h2 | h3 | h4 | h5 | h6
     cva = {},
@@ -19,6 +20,10 @@
 
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['heading', 'grid', 'accountType', 'salutation', 'title', 'name', 'birthday', 'company']) %}
+
+{% set optionalCompany = showOptionalCompany
+    and not onlyCompanyRegistration
+    and not config('core.loginRegistration.showAccountTypeSelection') %}
 
 <div
     {{ attributes }}
@@ -57,6 +62,7 @@
                         hideCustomerTypeSelect: hideCustomerTypeSelect,
                         onlyCompanyRegistration: onlyCompanyRegistration,
                         showCompanyFields: showCompanyFields,
+                        showOptionalCompany: showOptionalCompany,
                         showVat: showVat,
                         formViolations: formViolations,
                     }).all() }}
@@ -69,6 +75,7 @@
                                     data: data,
                                     prefix: prefix,
                                     idPrefix: idPrefix,
+                                    companyRequired: not optionalCompany,
                                     showVat: showVat,
                                     formViolations: formViolations,
                                 }).all() }}
