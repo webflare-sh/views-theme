@@ -1,3 +1,10 @@
+# 2.3.0
+
+**Changelog**
+- Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
+- Mengenauswahl und Entfernen-Button bei Warenkorb-Positionen werden jetzt unabhängig voneinander ausgewertet, sodass nicht stapelbare Artikel weiterhin entfernt werden können und nicht entfernbare Artikel ihre Mengenauswahl behalten (#182)
+- Positionspreise in der Bestellübersicht im Kundenkonto werden jetzt in der Währung der jeweiligen Bestellung statt in der aktiven Verkaufskanal-Währung formatiert (#182)
+
 # 2.2.2
 
 **Changelog**

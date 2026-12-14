@@ -1,3 +1,10 @@
+# 2.3.0
+
+**Changelog**
+- Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
+- Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
+- Line item prices in the account order history now format in the order's currency instead of the active sales channel currency (#182)
+
 # 2.2.2
 
 **Changelog**

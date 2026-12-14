@@ -123,23 +123,23 @@ LineItem:Product
 
 | Component | Role |
 |-----------|------|
-| `LineItem` | Class router. `#[PostMount]` sets `typeComponent` and `typeProps`; Twig calls `component()`. Order: `product` → Product (wins over a discount-like price); not-good with `totalPrice <= 0`, or type `discount` → Promotion; everything else (`container`, generic) → Product. `tag` (`div` from `Cart:Items` and `LineItems:Table`) and `layout` (`stacked` default on drawer and register `Cart:Items`, `table` on [cart page](cart-page.md) and [confirm](checkout-confirm.md) `LineItems:Table`) are in `typeProps`. Caller `cva`, `class`, and nests are merged into the `component()` data (`typeProps|merge(attributes.all())`), not nested under an `attributes` key, so leaf `{% props %}` can bind `cva`. Promotion’s bag is only `lineItem`, `tag`, `layout` |
-| `LineItem:Product` | Thin orchestrator; root tag from `tag` |
+| `LineItem` | Class router. `#[PostMount]` sets `typeComponent` and `typeProps`; Twig calls `component()`. Order: `product` → Product (wins over a discount-like price); not-good with `totalPrice <= 0`, or type `discount` → Promotion; everything else (`container`, generic) → Product. `tag` (`div` from `Cart:Items` and `LineItems:Table`), `layout` (`stacked` default on drawer and register `Cart:Items`, `table` on [cart page](cart-page.md) and [confirm](checkout-confirm.md) `LineItems:Table`), `showRemoveButton`, `nestingLevel`, and `currency` (optional ISO code, default `null`) are in `typeProps` for both leaves; `showQuantitySelect`, `showPrice`, and `deliveries` stay product-only. Caller `cva`, `class`, and nests are merged into the `component()` data (`typeProps\|merge(attributes.all())`), not nested under an `attributes` key, so leaf `{% props %}` can bind `cva` |
+| `LineItem:Product` | Thin orchestrator; root tag from `tag`; forwards `currency` to `Footer` |
 | `LineItem:Content` | Right column stack |
 | `LineItem:Header` | Product name, then the delivery window. Name is `d-inline` here (`Product:Name` stays `d-inline-flex` elsewhere). `header:name:class` appends on Header, then that string replaces `Product:Name`’s root |
 | `LineItem:Body` | Variations / features. Props are `options` and `features` only (not the line item). `LineItem:Product` reads them from the payload and mounts Body only when at least one is non-empty, so no empty wrapper is rendered |
-| `LineItem:Footer` | `LineItem:Actions` or `LineItem:Quantity`, then the line total. Never both. Actions when `showQuantitySelect` and `showRemoveButton` are true, `nestingLevel < 1`, and the line item has `quantityInformation`, is `stackable`, and is `removable`. Otherwise the plain number. `stacked` stays that flex row at every width (total `ms-auto`). `table` below `lg` is the same flex row. The stepper and remove stay one group when the footer wraps. From `lg`, the table-layout line item root is `d-lg-contents` and the footer is `display: contents`, so cover, content, qty, and price are cells of `LineItems:Table`. The row rule is a sibling `Divider` on the table (`itemLine`), at every viewport, not after the last row |
-| `LineItem:Price` | Line total (`totalPrice\|currency`); skip delivery-discount scope — not `Product:Price` |
+| `LineItem:Footer` | `LineItem:Actions` or `LineItem:Quantity`, then the line total (forwards `currency` to `LineItem:Price`). Never both. Evaluates quantity editing (`showQuantitySelect`, `nestingLevel < 1`, `quantityInformation`, `stackable`) and removal (`showRemoveButton`, `nestingLevel < 1`, `removable`) independently: mounts `LineItem:Actions` when either is true (passing those flags), otherwise the plain `LineItem:Quantity`. `stacked` stays that flex row at every width (total `ms-auto`). `table` below `lg` is the same flex row. The stepper (or plain quantity) and remove stay one group when the footer wraps. From `lg`, the table-layout line item root is `d-lg-contents` and the footer is `display: contents`, so cover, content, qty, and price are cells of `LineItems:Table`. The row rule is a sibling `Divider` on the table (`itemLine`), at every viewport, not after the last row |
+| `LineItem:Price` | Line total (`totalPrice\|currency(currency)`, falling back to sales channel currency when `currency` is `null`); skip delivery-discount scope — not `Product:Price` |
 | `Product:Cover` | Line thumb / placeholder |
 | `Product:Name` | Label + optional PDP link (scalar `name`/`url`) |
 | `Product:Variations` | `payload.options`. Each badge is `group: option` (for example `Color: Oat`). An empty `group` shows the option alone |
 | `LineItem:Features` | `features` prop (from `payload.features`). `LineItem:Body` mounts it only when there are features |
 | `LineItem:DeliveryDate` | Delivery window when configured. In the header, under the name, in every layout including `table` below `lg` |
-| `LineItem:Actions` | Flex group. Always renders `QuantityInput` and `Remove` |
+| `LineItem:Actions` | Flex group (`showQuantitySelect` and `showRemoveButton`, both default `true`). Renders `QuantityInput` when `showQuantitySelect`, `quantityInformation`, and `stackable`, else plain `LineItem:Quantity`; renders `Remove` only when `showRemoveButton` and `removable` |
 | `LineItem:Quantity` | Plain quantity. No JS. Below `lg` the label is “Quantity” (`viewsTheme.lineItems.quantityLabel`) beside a `fw-semibold` amount; from `lg` only the amount shows |
 | `LineItem:QuantityInput` | Debounced emit `Cart:Update`. Digital rows keep the stepper disabled |
 | `LineItem:Remove` | Emit `Cart:Remove` |
-| `LineItem:Promotion` | Slim promotion row; reuses `Content` + `Price` |
+| `LineItem:Promotion` | Slim promotion row; reuses `Content`, `Remove` (in `footer` when `showRemoveButton`, `lineItem.removable`, and `nestingLevel < 1`; independent of `Price` so delivery-scope vouchers stay removable; `redirectTo` / `redirectParameters` props match `Actions`), and `Price` (with `currency`) |
 
 Region-nested override keys on `LineItem:Product`:
 
@@ -157,8 +157,9 @@ Region-nested override keys on `LineItem:Product`:
 | `footer:price` | `LineItem:Price` |
 | `footer:actions` | `LineItem:Actions` |
 | `footer:actions:quantityInput` | `LineItem:QuantityInput` (further `quantityInput:*` → `QuantityInput`; ± are `Button` nests; `quantityInput:icon:class` / `decrease:*` / `increase:*`) |
+| `footer:actions:quantity` | `LineItem:Quantity` (plain number inside `Actions` when removable but quantity is not editable) |
 | `footer:actions:remove` | `LineItem:Remove` (`button:*` → remove Button) |
-| `footer:quantity` | `LineItem:Quantity` (plain number) |
+| `footer:quantity` | `LineItem:Quantity` (plain number when neither editable nor removable) |
 
 The table row rule is not a Product nest. `LineItems:Table` renders `Divider` after each row (`itemLine`) except the last — [cart page](cart-page.md).
 

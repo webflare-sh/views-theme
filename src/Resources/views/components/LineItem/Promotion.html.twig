@@ -1,5 +1,10 @@
 {% props
     lineItem,
+    showRemoveButton = true,
+    nestingLevel = 0,
+    redirectTo = 'frontend.checkout.cart.page',
+    redirectParameters = null,
+    currency = null,
     tag = 'li', # HTML tag name: li | div | …
     layout = 'stacked', # stacked | table
     cva = {},
@@ -7,9 +12,10 @@
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['image', 'content', 'header', 'name', 'label', 'price']) %}
+{% do vi_define_attrs(['image', 'content', 'header', 'name', 'label', 'footer', 'remove', 'price']) %}
 
 {% set label = lineItem.label|trans|sw_sanitize %}
+{% set canRemove = showRemoveButton is same as(true) and lineItem.removable and nestingLevel < 1 %}
 
 <{{ tag|raw }}
     {{ attributes.defaults({
@@ -57,16 +63,36 @@
                     </span>
                 </div>
             </div>
-
-            <twig:ViewsTheme:LineItem:Price
-                class="{{ vi_class('price', { layout: layout }) }}"
-                {{ ...vi_attrs('price').defaults({
-                    lineItem: lineItem,
-                }).all() }}
-            />
         </twig:ViewsTheme:LineItem:Content>
     {% endblock %}
 
-    {% block price %}
+    {% block footer %}
+        <div
+            {{ vi_attrs('footer') }}
+            class="{{ vi_class('footer', { layout: layout }) }}"
+        >
+            {% block remove %}
+                {% if canRemove %}
+                    <twig:ViewsTheme:LineItem:Remove
+                        class="{{ vi_class('remove', { layout: layout }) }}"
+                        {{ ...vi_attrs('remove').defaults({
+                            lineItem: lineItem,
+                            redirectTo: redirectTo,
+                            redirectParameters: redirectParameters,
+                        }).all() }}
+                    />
+                {% endif %}
+            {% endblock %}
+
+            {% block price %}
+                <twig:ViewsTheme:LineItem:Price
+                    class="{{ vi_class('price', { layout: layout }) }}"
+                    {{ ...vi_attrs('price').defaults({
+                        lineItem: lineItem,
+                        currency: currency,
+                    }).all() }}
+                />
+            {% endblock %}
+        </div>
     {% endblock %}
 </{{ tag|raw }}>

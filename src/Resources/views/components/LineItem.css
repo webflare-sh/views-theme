@@ -8,6 +8,10 @@
   grid-column: var(--vi-line-item-header-column, auto);
 }
 
+.vi-line-item__remove {
+  grid-column: var(--vi-line-item-remove-column, auto);
+}
+
 .vi-line-item__price {
   grid-column: var(--vi-line-item-price-column, auto);
 }
@@ -28,8 +32,8 @@
 
 .vi-line-item__promotion {
   &[data-layout='table'] {
-    --vi-line-item-areas: 'cover content';
     --vi-line-item-header-column: 2;
+    --vi-line-item-remove-column: 3;
     --vi-line-item-price-column: -2 / -1;
   }
 }

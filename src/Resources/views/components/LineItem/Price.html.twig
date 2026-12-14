@@ -1,6 +1,7 @@
 {% props
     lineItem,
     showPrice = true,
+    currency = null,
     cva = {},
 %}
 
@@ -11,6 +12,6 @@
         {{ attributes }}
         class="{{ vi_class('root') }}"
     >
-        {{ lineItem.price.totalPrice|currency }}
+        {{ lineItem.price.totalPrice|currency(currency) }}
     </div>
 {% endif %}

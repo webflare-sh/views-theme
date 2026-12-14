@@ -22,6 +22,19 @@
     },
     footer: {
         base: 'vi-line-item__footer d-flex align-items-center gap-2',
+        variants: {
+            layout: {
+                table: 'd-lg-contents',
+            },
+        },
+    },
+    remove: {
+        base: 'vi-line-item__remove flex-shrink-0',
+        variants: {
+            layout: {
+                table: 'd-lg-flex justify-content-lg-end',
+            },
+        },
     },
     price: {
         base: 'vi-line-item__price fw-semibold flex-shrink-0 ms-auto',

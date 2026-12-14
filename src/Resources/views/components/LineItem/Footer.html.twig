@@ -4,6 +4,7 @@
     nestingLevel = 0,
     showRemoveButton = true,
     showQuantitySelect = true,
+    currency = null,
     layout = 'stacked', # stacked | table
     cva = {},
 %}
@@ -12,11 +13,12 @@
 
 {% do vi_define_attrs(['price', 'actions', 'quantity']) %}
 
-{% set showActions = showQuantitySelect is same as(true)
-    and showRemoveButton is same as(true)
+{% set canChangeQuantity = showQuantitySelect is same as(true)
     and nestingLevel < 1
     and lineItem.quantityInformation
-    and lineItem.stackable
+    and lineItem.stackable %}
+{% set canRemove = showRemoveButton is same as(true)
+    and nestingLevel < 1
     and lineItem.removable %}
 
 <div
@@ -25,12 +27,14 @@
     }) }}
     class="{{ vi_class('root', { layout: layout }) }}"
 >
-    {% if showActions %}
+    {% if canChangeQuantity or canRemove %}
         {% block actions %}
             <twig:ViewsTheme:LineItem:Actions
                 class="{{ vi_class('actions') }}"
                 {{ ...vi_attrs('actions').defaults({
                     lineItem: lineItem,
+                    showQuantitySelect: canChangeQuantity,
+                    showRemoveButton: canRemove,
                 }).all() }}
             />
         {% endblock %}
@@ -51,6 +55,7 @@
             {{ ...vi_attrs('price').defaults({
                 lineItem: lineItem,
                 showPrice: showPrice,
+                currency: currency,
             }).all() }}
         />
     {% endblock %}
