@@ -6,8 +6,11 @@ namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Order;
 
 use Webflare\ViewsTheme\Resources\views\components\Order\Item;
 use PHPUnit\Framework\TestCase;
+use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection;
+use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
@@ -15,6 +18,7 @@ use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Order\OrderStates;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Checkout\Shipping\ShippingMethodEntity;
+use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Core\System\StateMachine\Aggregation\StateMachineState\StateMachineStateEntity;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 
@@ -64,6 +68,66 @@ final class ItemTest extends TestCase
 
         self::assertFalse($component->isPaymentNeeded);
         self::assertFalse($component->allowOrderCancellation);
+    }
+
+    public function testReorderableWhenLineItemsAreNotLoaded(): void
+    {
+        $component = $this->createComponent(enableRefunds: false);
+        $component->order = $this->order(OrderStates::STATE_OPEN, OrderTransactionStates::STATE_PAID);
+        $component->postMount([]);
+
+        self::assertTrue($component->reorderable);
+    }
+
+    public function testReorderableWhenAnyProductIsVisible(): void
+    {
+        $component = $this->createComponent(enableRefunds: false);
+        $component->order = $this->order(OrderStates::STATE_OPEN, OrderTransactionStates::STATE_PAID);
+        $component->order->setLineItems(new OrderLineItemCollection([
+            $this->lineItem('li-1', LineItem::PRODUCT_LINE_ITEM_TYPE, false),
+            $this->lineItem('li-2', LineItem::PRODUCT_LINE_ITEM_TYPE, true),
+        ]));
+        $component->postMount([]);
+
+        self::assertTrue($component->reorderable);
+    }
+
+    public function testReorderableWithoutAvailabilityExtension(): void
+    {
+        $component = $this->createComponent(enableRefunds: false);
+        $component->order = $this->order(OrderStates::STATE_OPEN, OrderTransactionStates::STATE_PAID);
+        $component->order->setLineItems(new OrderLineItemCollection([
+            $this->lineItem('li-1', LineItem::PRODUCT_LINE_ITEM_TYPE, null),
+        ]));
+        $component->postMount([]);
+
+        self::assertTrue($component->reorderable);
+    }
+
+    public function testNotReorderableWhenNoProductIsVisible(): void
+    {
+        $component = $this->createComponent(enableRefunds: false);
+        $component->order = $this->order(OrderStates::STATE_OPEN, OrderTransactionStates::STATE_PAID);
+        $component->order->setLineItems(new OrderLineItemCollection([
+            $this->lineItem('li-1', LineItem::PRODUCT_LINE_ITEM_TYPE, false),
+            $this->lineItem('li-2', LineItem::PROMOTION_LINE_ITEM_TYPE, null),
+        ]));
+        $component->postMount([]);
+
+        self::assertFalse($component->reorderable);
+    }
+
+    private function lineItem(string $id, string $type, ?bool $visible): OrderLineItemEntity
+    {
+        $lineItem = new OrderLineItemEntity();
+        $lineItem->setId($id);
+        $lineItem->setIdentifier($id);
+        $lineItem->setType($type);
+        if ($visible !== null) {
+            $lineItem->addExtension('productAvailability', new ArrayStruct(['visible' => $visible]));
+        }
+
+        return $lineItem;
     }
 
     private function createComponent(bool $enableRefunds): Item

@@ -33,10 +33,12 @@ class LineItem
 
     public string $layout = 'stacked';
 
+    public ?string $currency = null;
+
     public string $typeComponent = '';
 
     /**
-     * Props for {@see $typeComponent}. Promotion only accepts lineItem, tag, and layout.
+     * Props for {@see $typeComponent}. Promotion only receives lineItem, tag, layout, showRemoveButton, nestingLevel, and currency.
      *
      * @var array<string, mixed>
      */
@@ -65,16 +67,17 @@ class LineItem
             'lineItem' => $lineItem,
             'tag' => $this->tag,
             'layout' => $this->layout,
+            'showRemoveButton' => $this->showRemoveButton,
+            'nestingLevel' => $this->nestingLevel,
+            'currency' => $this->currency,
         ];
 
         if ($this->typeComponent === self::PROMOTION) {
             return;
         }
 
-        $this->typeProps['showRemoveButton'] = $this->showRemoveButton;
         $this->typeProps['showQuantitySelect'] = $this->showQuantitySelect;
         $this->typeProps['showPrice'] = $this->showPrice;
-        $this->typeProps['nestingLevel'] = $this->nestingLevel;
         $this->typeProps['deliveries'] = $this->deliveries;
     }
 

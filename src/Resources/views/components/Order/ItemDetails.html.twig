@@ -6,9 +6,23 @@
 {% set taxFree = order.isTaxFree|default(order.taxStatus is same as(constant('Shopware\\Core\\Checkout\\Cart\\Price\\Struct\\CartPrice::TAX_STATE_FREE'))) %}
 {% set totalLabel = taxFree ? 'account.orderItemNetTotal' : 'account.orderItemTotal' %}
 {% set totalValue = taxFree ? order.amountNet : order.amountTotal %}
+{% set hasDeliveries = order.deliveries|length > 0 %}
+{% set trackingItems = [] %}
+{% for delivery in order.deliveries|default([]) %}
+    {% set trackingUrl = (delivery.shippingMethod.translated.trackingUrl ?? delivery.shippingMethod.trackingUrl ?? '')|trim %}
+    {% set isValidTrackingUrl = trackingUrl|lower starts with 'http://' or trackingUrl|lower starts with 'https://' %}
+    {% for trackingCode in delivery.trackingCodes|default([]) %}
+        {% if trackingCode is not empty %}
+            {% set trackingItems = trackingItems|merge([{
+                code: trackingCode,
+                url: isValidTrackingUrl ? trackingUrl|replace({ '%s': trackingCode|url_encode }) : null,
+            }]) %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['documents', 'items', 'footer', 'comment', 'summary']) %}
+{% do vi_define_attrs(['documents', 'items', 'footer', 'info', 'comment', 'tracking', 'summary']) %}
 
 <div
     {{ attributes }}
@@ -39,17 +53,53 @@
             {{ vi_attrs('footer') }}
             class="{{ vi_class('footer') }}"
         >
-            {% block comment %}
-                {% if order.customerComment %}
-                    <twig:ViewsTheme:Order:SummaryItem
-                        class="{{ vi_class('comment') }}"
-                        {{ ...vi_attrs('comment').defaults({
-                            label: 'checkout.customerCommentHeader'|trans|sw_sanitize,
-                            value: order.customerComment|sw_sanitize|nl2br,
-                        }).all() }}
-                    />
-                {% endif %}
-            {% endblock %}
+            {% if order.customerComment or hasDeliveries %}
+                <div
+                    {{ vi_attrs('info') }}
+                    class="{{ vi_class('info') }}"
+                >
+                    {% block comment %}
+                        {% if order.customerComment %}
+                            <twig:ViewsTheme:Order:SummaryItem
+                                class="{{ vi_class('comment') }}"
+                                {{ ...vi_attrs('comment').defaults({
+                                    label: 'checkout.customerCommentHeader'|trans|sw_sanitize,
+                                    value: order.customerComment|sw_sanitize|nl2br,
+                                }).all() }}
+                            />
+                        {% endif %}
+                    {% endblock %}
+
+                    {% block tracking %}
+                        {% if hasDeliveries %}
+                            <twig:ViewsTheme:Order:SummaryItem
+                                class="{{ vi_class('tracking') }}"
+                                {{ ...vi_attrs('tracking').defaults({
+                                    label: 'account.orderItemTracking'|trans|sw_sanitize,
+                                }).all() }}
+                            >
+                                {% if trackingItems is not empty %}
+                                    {%- for item in trackingItems -%}
+                                        {%- if not loop.first %}, {% endif -%}
+                                        {%- if item.url -%}
+                                            <a
+                                                href="{{ item.url }}"
+                                                target="_blank"
+                                                rel="noopener"
+                                                class="{{ vi_class('trackingLink') }}"
+                                            >{{ item.code }}</a>
+                                        {%- else -%}
+                                            <span class="{{ vi_class('trackingCode') }}">{{ item.code }}</span>
+                                        {%- endif -%}
+                                    {%- endfor -%}
+                                {% else %}
+                                    {{ 'account.orderTrackingNotAvailable'|trans|sw_sanitize }}
+                                {% endif %}
+                            </twig:ViewsTheme:Order:SummaryItem>
+                        {% endif %}
+                    {% endblock %}
+                </div>
+            {% endif %}
 
             <div
                 {{ vi_attrs('summary') }}

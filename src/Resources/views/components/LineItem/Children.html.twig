@@ -1,0 +1,87 @@
+{% props
+    children = [],
+    nestingLevel = 1,
+    showPrice = true,
+    deliveries = null,
+    currency = null,
+    id = 'vi-line-item-children-' ~ random(),
+    headline = 'checkout.lineItemContainerHeadline'|trans|sw_sanitize,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['accordionItem', 'header', 'panel', 'item', 'itemLine']) %}
+
+{% set headerId = id ~ '-header' %}
+{% set panelId = id ~ '-panel' %}
+
+<twig:ViewsTheme:Accordion
+    class="{{ vi_class('root') }}"
+    {{ ...attributes.defaults({
+        collapsible: true,
+        multiple: false,
+        'data-nesting-level': nestingLevel,
+    }).all() }}
+>
+    <twig:block name="items">
+        <twig:ViewsTheme:Accordion:Item
+            class="{{ vi_class('accordionItem') }}"
+            {{ ...vi_attrs('accordionItem').all() }}
+        >
+            <twig:block name="header">
+                <twig:ViewsTheme:Accordion:Header
+                    {{ ...vi_attrs('header').defaults({
+                        id: headerId,
+                        panel: panelId,
+                        cva: {
+                            root: { base: vi_class('header') },
+                        },
+                    }).all() }}
+                >
+                    <twig:block name="content">
+                        {{ headline }}
+                    </twig:block>
+                </twig:ViewsTheme:Accordion:Header>
+            </twig:block>
+
+            <twig:block name="panel">
+                <twig:ViewsTheme:Accordion:Panel
+                    class="{{ vi_class('panel') }}"
+                    content:class="{{ vi_class('list') }}"
+                    {{ ...vi_attrs('panel').defaults({
+                        id: panelId,
+                        header: headerId,
+                    }).all() }}
+                >
+                    <twig:block name="content">
+                        {% for child in children %}
+                            <twig:ViewsTheme:LineItem
+                                class="{{ vi_class('item') }}"
+                                {{ ...vi_attrs('item').defaults({
+                                    lineItem: child,
+                                    deliveries: deliveries,
+                                    showPrice: showPrice,
+                                    showRemoveButton: false,
+                                    showQuantitySelect: false,
+                                    nestingLevel: nestingLevel,
+                                    currency: currency,
+                                    layout: 'stacked',
+                                    tag: 'div',
+                                    'footer:quantity:cva': { label: 'vi-line-item-quantity__label text-muted' },
+                                }).all() }}
+                            />
+                            {% if not loop.last %}
+                                <twig:ViewsTheme:Divider
+                                    class="{{ vi_class('itemLine') }}"
+                                    {{ ...vi_attrs('itemLine').defaults({
+                                        'aria-hidden': 'true',
+                                    }).all() }}
+                                />
+                            {% endif %}
+                        {% endfor %}
+                    </twig:block>
+                </twig:ViewsTheme:Accordion:Panel>
+            </twig:block>
+        </twig:ViewsTheme:Accordion:Item>
+    </twig:block>
+</twig:ViewsTheme:Accordion>

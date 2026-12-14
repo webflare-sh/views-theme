@@ -23,7 +23,7 @@ Does **not** own account edit-order / complete-payment. That page is [`Account:O
 | `LineItems:Table` | Read-only, `lineItems` = `page.order.nestedLineItems`, `cart` = `page.order`, no remove / quantity select |
 | `Checkout:Success:Aside` | `<aside>` (page passes `g-col-1 g-col-xl-3 g-col-xxl-4`). Mounts `Checkout:Additions`, then a `Summary:Box` with `Cart:Summary` for `page.order` |
 | `Checkout:Additions` | Same card chrome as confirm, with `visible` driven by the order and its `title` / `comment` / `delivery_date` blocks overridden |
-| `Checkout:Success:Comment` | Read-only `page.order.customerComment` (no localStorage, no textarea) |
+| `Checkout:Success:Comment` | Read-only `page.order.customerComment` (no sessionStorage, no textarea) |
 | `Checkout:Success:DeliveryDate` | Read-only preferred date from the order custom field ([delivery-date](delivery-date.md)) |
 | Footer | [`Page:Footer:Minimal`](footer.md) via `base_esi_footer` (inline, no ESI) |
 

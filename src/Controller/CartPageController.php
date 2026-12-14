@@ -38,6 +38,8 @@ class CartPageController extends AbstractComponentController
 
         $this->hook(new CheckoutCartPageLoadedHook($page, $context));
 
+        $this->addCartErrors($page->getCart());
+
         return $this->renderComponent('ViewsTheme:Cart:Page', [
             'page' => $page,
         ]);

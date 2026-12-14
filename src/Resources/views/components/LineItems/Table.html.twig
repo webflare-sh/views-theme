@@ -3,6 +3,7 @@
     lineItems = cart.lineItems,
     showRemoveButton = true,
     showQuantitySelect = true,
+    currency = cart.currency.isoCode|default(null),
     cva = {},
 %}
 
@@ -68,6 +69,7 @@
                         deliveries: cart.deliveries,
                         showRemoveButton: showRemoveButton,
                         showQuantitySelect: showQuantitySelect,
+                        currency: currency,
                         layout: 'table',
                         tag: 'div',
                         role: 'row',

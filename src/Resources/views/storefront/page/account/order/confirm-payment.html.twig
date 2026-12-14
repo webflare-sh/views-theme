@@ -3,7 +3,7 @@
 {% block page_checkout_change_payment_form %}
     <twig:ViewsTheme:Payment:Selection
         :page="page"
-        :selectedId="context.paymentMethod.id"
+        :selectedId="page.selectedPaymentMethodId"
         :action="path('frontend.account.edit-order.change-payment-method', { orderId: page.order.id })"
         redirectTo=""
     />

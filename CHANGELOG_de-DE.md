@@ -1,3 +1,24 @@
+# 2.3.0
+
+**Hinweise zum Update**
+- `Order:Reorder` sendet jetzt an die Shopware-Route `frontend.checkout.cart.reorder` (per XHR, `url` = Formular-`action`) statt an `frontend.checkout.line-item.add` und rendert keine versteckten `lineItems[…]`-Felder mehr (der Block `items` wurde entfernt). Child-Themes, die `Order/Reorder.html.twig` überschreiben oder sich auf diese Felder verlassen, müssen angepasst werden. Die Aktion „Erneut bestellen“ wird wie im Shopware-Standard ausgeblendet, wenn kein bestelltes Produkt mehr im Verkaufskanal verfügbar ist (#182)
+
+**Changelog**
+- Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
+- Mengenauswahl und Entfernen-Button bei Warenkorb-Positionen werden jetzt unabhängig voneinander ausgewertet, sodass nicht stapelbare Artikel weiterhin entfernt werden können und nicht entfernbare Artikel ihre Mengenauswahl behalten (#182)
+- Positionspreise in der Bestellübersicht im Kundenkonto werden jetzt in der Währung der jeweiligen Bestellung statt in der aktiven Verkaufskanal-Währung formatiert (#182)
+- Verschachtelte Positionen (wie Bundles oder konfigurierte Produkte) werden jetzt in Warenkorb, Kasse und Bestellübersicht in einem einklappbaren Akkordeon unterhalb der Hauptposition angezeigt (#182)
+- Digitale Produkte mit freigegebenen Downloads zeigen jetzt Download-Links in der Bestellübersicht im Kundenkonto an, und digitale Produkte mit einer maximalen Bestellmenge über 1 behalten im Warenkorb eine bearbeitbare Mengenauswahl (#182)
+- Produktmerkmale an Positionen in Warenkorb, Kasse und Bestellungen formatieren jetzt Attribute (einschließlich Datum und Maßeinheiten), Eigenschaften, Zusatzfelder und Grundpreise wie im Shopware-Standard (#182)
+- Steuerhinweis im Footer des Warenkorb-Drawers behoben: Bei Brutto-Warenkörben wird jetzt der Brutto-Steuerhinweis statt immer des Netto-Hinweises angezeigt (#182)
+- Warenkorb-Fehler, -Warnungen und -Hinweise (z. B. Mindestbestellwert oder nicht verfügbare Versand- und Zahlungsarten) werden jetzt im Warenkorb-Drawer und bei AJAX-Aktualisierungen der Warenkorbseite angezeigt (#182)
+- Der Warenkorb-Drawer berücksichtigt jetzt die Shopware-Einstellung „Offcanvas-Warenkorb nach dem Hinzufügen eines Produkts öffnen“ (`core.cart.openOffcanvasAfterAddToCart`); ist sie deaktiviert, aktualisiert das Hinzufügen eines Produkts nur den Warenkorb-Zähler, ohne den Drawer zu öffnen (#182)
+- Der Kundenkommentar im Checkout wird jetzt im sessionStorage statt im localStorage gespeichert und beim Absenden der Bestellung automatisch geleert, sodass Kommentare früherer Bestellungen nicht mehr in nachfolgende Bestellungen übernommen werden (#182)
+- Zahlungsart-Auswahl und Flash-Meldungen auf der Seite zum Ändern bzw. Abschließen der Bestellzahlung behoben: Es wird jetzt die ausgewählte Zahlungsart der Bestellung statt der Zahlungsart aus dem aktiven Verkaufskanal-Kontext vorausgewählt und übermittelt, und Session-Flash-Meldungen werden oben auf der Seite angezeigt (#182)
+- Optionales Formular zum Hinzufügen von Produkten per Artikelnummer unterhalb der Positionen auf der Warenkorbseite, steuerbar über die neue Einstellung `checkoutAddProductByNumberFormActive` (standardmäßig aus) (#182)
+- Die Bestellübersicht im Kundenkonto zeigt jetzt die Sendungsnummern aller Lieferungen an, verlinkt mit der Tracking-URL der Versandart, sofern diese eine gültige http(s)-URL ist (#182)
+- „Erneut bestellen“ in der Bestellübersicht nutzt jetzt die Shopware-Route für Nachbestellungen, sodass Verfügbarkeit, Varianten und Erweiterungen vom Shopware-Standard behandelt werden (#182)
+
 # 2.2.2
 
 **Changelog**

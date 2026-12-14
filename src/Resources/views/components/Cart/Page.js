@@ -86,6 +86,22 @@ export default class CartPage extends ShopwareComponent {
         this._swap(source, this.el, this.options.headingComponent)
         this._swap(source, this.el, this.options.itemsComponent)
         this._swap(source, this.el, this.options.asideComponent)
+        this._syncClass(source, '[data-cart-page-main]')
+    }
+
+    /**
+     * Keeps server-rendered CVA classes (e.g. the empty variant) on a static wrapper in sync.
+     *
+     * @param {ParentNode} sourceRoot
+     * @param {string} selector
+     */
+    _syncClass(sourceRoot, selector) {
+        const next = sourceRoot.querySelector(selector)
+        const existing = this.el.querySelector(selector)
+
+        if (next && existing) {
+            existing.className = next.className
+        }
     }
 
     /**

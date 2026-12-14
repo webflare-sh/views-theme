@@ -35,33 +35,54 @@ final class LineItemTest extends TestCase
     public function testNotGoodWithNonPositiveTotalIsPromotion(): void
     {
         $lineItem = $this->cart(CartLineItem::CREDIT_LINE_ITEM_TYPE, good: false, totalPrice: 0.0);
-        $component = $this->mount($lineItem, showRemoveButton: false, layout: 'grid', tag: 'div');
+        $component = $this->mount(
+            $lineItem,
+            showRemoveButton: false,
+            layout: 'grid',
+            tag: 'div',
+            nestingLevel: 1,
+            currency: 'USD',
+        );
 
         self::assertSame(LineItem::PROMOTION, $component->typeComponent);
         self::assertSame([
             'lineItem' => $lineItem,
             'tag' => 'div',
             'layout' => 'grid',
+            'showRemoveButton' => false,
+            'nestingLevel' => 1,
+            'currency' => 'USD',
         ], $component->typeProps);
-        self::assertArrayNotHasKey('showRemoveButton', $component->typeProps);
+        self::assertArrayNotHasKey('showQuantitySelect', $component->typeProps);
+        self::assertArrayNotHasKey('showPrice', $component->typeProps);
         self::assertArrayNotHasKey('deliveries', $component->typeProps);
     }
 
-    public function testNotGoodWithPositiveTotalIsGeneric(): void
+    public function testProductForwardsCurrency(): void
+    {
+        $lineItem = $this->cart(CartLineItem::PRODUCT_LINE_ITEM_TYPE, good: true, totalPrice: 15.0);
+        $component = $this->mount($lineItem, nestingLevel: 1, currency: 'GBP');
+
+        self::assertSame(LineItem::PRODUCT, $component->typeComponent);
+        self::assertSame('GBP', $component->typeProps['currency']);
+        self::assertSame(1, $component->typeProps['nestingLevel']);
+    }
+
+    public function testNotGoodWithPositiveTotalIsProduct(): void
     {
         $lineItem = $this->cart(CartLineItem::CUSTOM_LINE_ITEM_TYPE, good: false, totalPrice: 5.0);
         $component = $this->mount($lineItem);
 
-        self::assertSame(LineItem::GENERIC, $component->typeComponent);
+        self::assertSame(LineItem::PRODUCT, $component->typeComponent);
         self::assertSame($this->fullProps($lineItem), $component->typeProps);
     }
 
-    public function testGoodPromotionTypeIsGeneric(): void
+    public function testGoodPromotionTypeIsProduct(): void
     {
         $lineItem = $this->cart(CartLineItem::PROMOTION_LINE_ITEM_TYPE, good: true, totalPrice: -1.0);
         $component = $this->mount($lineItem);
 
-        self::assertSame(LineItem::GENERIC, $component->typeComponent);
+        self::assertSame(LineItem::PRODUCT, $component->typeComponent);
     }
 
     public function testContainer(): void
@@ -69,7 +90,7 @@ final class LineItemTest extends TestCase
         $lineItem = $this->cart(CartLineItem::CONTAINER_LINE_ITEM, good: true, totalPrice: 12.0);
         $component = $this->mount($lineItem);
 
-        self::assertSame(LineItem::CONTAINER, $component->typeComponent);
+        self::assertSame(LineItem::PRODUCT, $component->typeComponent);
         self::assertSame($this->fullProps($lineItem), $component->typeProps);
     }
 
@@ -82,15 +103,16 @@ final class LineItemTest extends TestCase
         self::assertSame($this->promotionProps($lineItem), $component->typeProps);
     }
 
-    public function testUnknownTypeIsGeneric(): void
+    public function testUnknownTypeIsProduct(): void
     {
         $lineItem = $this->cart('plugin-custom', good: true, totalPrice: 3.0);
         $component = $this->mount($lineItem);
 
-        self::assertSame(LineItem::GENERIC, $component->typeComponent);
+        self::assertSame(LineItem::PRODUCT, $component->typeComponent);
         self::assertArrayHasKey('showQuantitySelect', $component->typeProps);
         self::assertArrayHasKey('showPrice', $component->typeProps);
         self::assertArrayHasKey('nestingLevel', $component->typeProps);
+        self::assertArrayHasKey('currency', $component->typeProps);
     }
 
     public function testOrderLineItemUsesGetGood(): void
@@ -121,12 +143,16 @@ final class LineItemTest extends TestCase
         bool $showRemoveButton = true,
         string $layout = 'stacked',
         string $tag = 'li',
+        int $nestingLevel = 0,
+        ?string $currency = null,
     ): LineItem {
         $component = new LineItem();
         $component->lineItem = $lineItem;
         $component->showRemoveButton = $showRemoveButton;
         $component->layout = $layout;
         $component->tag = $tag;
+        $component->nestingLevel = $nestingLevel;
+        $component->currency = $currency;
         $component->deliveries = ['delivery-1'];
         $component->postMount(['class' => 'vi-cart-items__item']);
 
@@ -143,9 +169,10 @@ final class LineItemTest extends TestCase
             'tag' => 'li',
             'layout' => 'stacked',
             'showRemoveButton' => true,
+            'nestingLevel' => 0,
+            'currency' => null,
             'showQuantitySelect' => true,
             'showPrice' => true,
-            'nestingLevel' => 0,
             'deliveries' => ['delivery-1'],
         ];
     }
@@ -159,6 +186,9 @@ final class LineItemTest extends TestCase
             'lineItem' => $lineItem,
             'tag' => 'li',
             'layout' => 'stacked',
+            'showRemoveButton' => true,
+            'nestingLevel' => 0,
+            'currency' => null,
         ];
     }
 

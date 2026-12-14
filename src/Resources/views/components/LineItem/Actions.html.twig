@@ -1,5 +1,7 @@
 {% props
     lineItem,
+    showQuantitySelect = true,
+    showRemoveButton = true,
     redirectTo = 'frontend.checkout.cart.page',
     redirectParameters = null,
     cva = {},
@@ -7,31 +9,50 @@
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['quantityInput', 'remove']) %}
+{% do vi_define_attrs(['quantityInput', 'quantity', 'remove']) %}
+
+{% set canChangeQuantity = showQuantitySelect is same as(true)
+    and lineItem.quantityInformation
+    and lineItem.stackable %}
+{% set canRemove = showRemoveButton is same as(true)
+    and lineItem.removable %}
 
 <div
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
-    {% block quantityInput %}
-        <twig:ViewsTheme:LineItem:QuantityInput
-            class="{{ vi_class('quantityInput') }}"
-            {{ ...vi_attrs('quantityInput').defaults({
-                lineItem: lineItem,
-                redirectTo: redirectTo,
-                redirectParameters: redirectParameters,
-            }).all() }}
-        />
-    {% endblock %}
+    {% if canChangeQuantity %}
+        {% block quantityInput %}
+            <twig:ViewsTheme:LineItem:QuantityInput
+                class="{{ vi_class('quantityInput') }}"
+                {{ ...vi_attrs('quantityInput').defaults({
+                    lineItem: lineItem,
+                    redirectTo: redirectTo,
+                    redirectParameters: redirectParameters,
+                }).all() }}
+            />
+        {% endblock %}
+    {% else %}
+        {% block quantity %}
+            <twig:ViewsTheme:LineItem:Quantity
+                class="{{ vi_class('quantity') }}"
+                {{ ...vi_attrs('quantity').defaults({
+                    lineItem: lineItem,
+                }).all() }}
+            />
+        {% endblock %}
+    {% endif %}
 
-    {% block remove %}
-        <twig:ViewsTheme:LineItem:Remove
-            class="{{ vi_class('remove') }}"
-            {{ ...vi_attrs('remove').defaults({
-                lineItem: lineItem,
-                redirectTo: redirectTo,
-                redirectParameters: redirectParameters,
-            }).all() }}
-        />
-    {% endblock %}
+    {% if canRemove %}
+        {% block remove %}
+            <twig:ViewsTheme:LineItem:Remove
+                class="{{ vi_class('remove') }}"
+                {{ ...vi_attrs('remove').defaults({
+                    lineItem: lineItem,
+                    redirectTo: redirectTo,
+                    redirectParameters: redirectParameters,
+                }).all() }}
+            />
+        {% endblock %}
+    {% endif %}
 </div>

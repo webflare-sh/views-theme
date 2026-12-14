@@ -1,6 +1,6 @@
 {% props
     label,
-    value,
+    value = null,
     cva = {},
 %}
 
@@ -19,7 +19,7 @@
 
     {% block value %}
         <div {{ vi_attrs('value') }} class="{{ vi_class('value') }}">
-            {{ value|raw }}
+            {% block content %}{{ value|raw }}{% endblock %}
         </div>
     {% endblock %}
 </div>

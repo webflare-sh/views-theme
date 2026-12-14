@@ -30,8 +30,8 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 ## Features
 
 - Header `Cart:Drawer:Action` (handbag icon + badge) toggles the cart drawer on click
-- Successful `Cart:Changed` with `action` in `openOnActions` (default `['add']`) calls Action `open()` — fetch + mount if closed; no-op if already open (Body refreshes)
-- Twig/JS: `openOnActions` (default `['add']`); pass `:openOnActions="[]"` to disable auto-open
+- Successful `Cart:Changed` with `action` in `openOnActions` (default `config('core.cart.openOffcanvasAfterAddToCart') ? ['add'] : []`) calls Action `open()` — fetch + mount if closed; no-op if already open (Body refreshes). When `core.cart.openOffcanvasAfterAddToCart` is disabled, only the header badge updates
+- Twig/JS: `openOnActions` defaults to `['add']` when `core.cart.openOffcanvasAfterAddToCart` is enabled and `[]` otherwise; pass `:openOnActions="['add']"` or `:openOnActions="[]"` to override
 - Public API: `open()` / `close()` via `Shopware.callMethod('ViewsTheme:Cart:Drawer:Action', 'open'|'close')`
 - Instant open: the drawer, backdrop and header show on click with a loader in the body. No request runs before the drawer opens; the body loads the cart inside the open drawer ([shell template](../conventions/javascript.md#shell-templates-instant-open))
 - Drawer shell lifecycle (hard rule): **fresh shell + cart fetch on every open**, **remove from DOM when close finishes** — never cache HTML or keep a closed mount (see [JS conventions](../conventions/javascript.md#lazy-loaded-shells-critical))
@@ -102,6 +102,7 @@ Shell stays mounted (open state, focus trap). Only the islands are swapped — B
 |-------|--------|
 | Loader | `CheckoutCartPageLoader` — same DTO as the cart page (not `OffcanvasCartPageLoader`) |
 | App hook | `CheckoutCartPageLoadedHook` (`checkout-cart-page-loaded`) after load, before render |
+| Cart errors | `$this->addCartErrors($page->getCart())` (unfiltered) after the hook so cart errors, warnings, and notices (e.g. minimum order value, blocked shipping/payment methods) appear via `Cart:Flashes` |
 | Symfony event | `CheckoutCartPageLoadedEvent` (dispatched inside the loader) |
 | Render | `AbstractComponentController::renderComponent()` → `ViewsTheme:Cart:Drawer` with prop `page` |
 | SEO/media | Placeholder replace on the response — see [architecture — UX XHR](../architecture.md#ux-xhr-component-responses-critical) |
@@ -114,32 +115,35 @@ See [architecture — data + App hooks](../architecture.md#theme-xhr-controllers
 
 ```text
 LineItem:Product
-├─ Product:Cover
+├─ Product:Cover                         (nestingLevel < 1 only)
 ├─ LineItem:Content
 │  ├─ LineItem:Header → Product:Name + DeliveryDate
 │  └─ LineItem:Body → Product:Variations + Features
-└─ LineItem:Footer → Actions (QuantityInput + Remove) or Quantity, then Price
+├─ LineItem:Footer → Actions (QuantityInput + Remove) or Quantity, then Price
+├─ LineItem:Children                     (Accordion; lineItem.children, nestingLevel + 1)
+└─ downloads                             (order history; accessGranted downloads with media)
 ```
 
 | Component | Role |
 |-----------|------|
-| `LineItem` | Class router. `#[PostMount]` sets `typeComponent` and `typeProps`; Twig calls `component()`. Order: `product` → Product (wins over a discount-like price); not-good with `totalPrice <= 0`, or type `discount` → Promotion; everything else (`container`, generic) → Product. `tag` (`div` from `Cart:Items` and `LineItems:Table`) and `layout` (`stacked` default on drawer and register `Cart:Items`, `table` on [cart page](cart-page.md) and [confirm](checkout-confirm.md) `LineItems:Table`) are in `typeProps`. Caller `cva`, `class`, and nests are merged into the `component()` data (`typeProps|merge(attributes.all())`), not nested under an `attributes` key, so leaf `{% props %}` can bind `cva`. Promotion’s bag is only `lineItem`, `tag`, `layout` |
-| `LineItem:Product` | Thin orchestrator; root tag from `tag` |
+| `LineItem` | Class router. `#[PostMount]` sets `typeComponent` and `typeProps`; Twig calls `component()`. Order: `product` → Product (wins over a discount-like price); not-good with `totalPrice <= 0`, or type `discount` → Promotion; everything else (`container`, generic) → Product. `tag` (`div` from `Cart:Items` and `LineItems:Table`), `layout` (`stacked` default on drawer and register `Cart:Items`, `table` on [cart page](cart-page.md) and [confirm](checkout-confirm.md) `LineItems:Table`), `showRemoveButton`, `nestingLevel`, and `currency` (optional ISO code, default `null`) are in `typeProps` for both leaves; `showQuantitySelect`, `showPrice`, and `deliveries` stay product-only. Caller `cva`, `class`, and nests are merged into the `component()` data (`typeProps\|merge(attributes.all())`), not nested under an `attributes` key, so leaf `{% props %}` can bind `cva` |
+| `LineItem:Product` | Thin orchestrator; root tag from `tag`; hides cover when `nestingLevel >= 1` (`data-nested="true"` collapses the cover grid track); forwards `currency` to `Footer` and `Body` (along with `hasReferencePrice`); renders `LineItem:Children` when `lineItem.children` is non-empty and download links (`frontend.account.order.single.download`, `account.downloadFileButton`) for `accessGranted` entries when `lineItem.downloads` is loaded (order history) |
 | `LineItem:Content` | Right column stack |
 | `LineItem:Header` | Product name, then the delivery window. Name is `d-inline` here (`Product:Name` stays `d-inline-flex` elsewhere). `header:name:class` appends on Header, then that string replaces `Product:Name`’s root |
-| `LineItem:Body` | Variations / features. Props are `options` and `features` only (not the line item). `LineItem:Product` reads them from the payload and mounts Body only when at least one is non-empty, so no empty wrapper is rendered |
-| `LineItem:Footer` | `LineItem:Actions` or `LineItem:Quantity`, then the line total. Never both. Actions when `showQuantitySelect` and `showRemoveButton` are true, `nestingLevel < 1`, and the line item has `quantityInformation`, is `stackable`, and is `removable`. Otherwise the plain number. `stacked` stays that flex row at every width (total `ms-auto`). `table` below `lg` is the same flex row. The stepper and remove stay one group when the footer wraps. From `lg`, the table-layout line item root is `d-lg-contents` and the footer is `display: contents`, so cover, content, qty, and price are cells of `LineItems:Table`. The row rule is a sibling `Divider` on the table (`itemLine`), at every viewport, not after the last row |
-| `LineItem:Price` | Line total (`totalPrice\|currency`); skip delivery-discount scope — not `Product:Price` |
+| `LineItem:Body` | Variations / features. Props are `options`, `features`, `hasReferencePrice`, and `currency` (not the line item). `LineItem:Product` reads them from the payload and mounts Body only when `options` or `features` is non-empty, so no empty wrapper is rendered |
+| `LineItem:Footer` | `LineItem:Actions` or `LineItem:Quantity`, then the line total (forwards `currency` to `LineItem:Price`). Never both. Evaluates quantity editing (`showQuantitySelect`, `nestingLevel < 1`, `quantityInformation`, `stackable`) and removal (`showRemoveButton`, `nestingLevel < 1`, `removable`) independently: mounts `LineItem:Actions` when either is true (passing those flags), otherwise the plain `LineItem:Quantity`. `stacked` stays that flex row at every width (total `ms-auto`). `table` below `lg` is the same flex row. The stepper (or plain quantity) and remove stay one group when the footer wraps. From `lg`, the table-layout line item root is `d-lg-contents` and the footer is `display: contents`, so cover, content, qty, and price are cells of `LineItems:Table`. The row rule is a sibling `Divider` on the table (`itemLine`), at every viewport, not after the last row |
+| `LineItem:Children` | Collapsible `Accordion` (collapsed by default; headline `checkout.lineItemContainerHeadline`; unique `random()`-backed ids so cart page and drawer coexist). Spans `1 / -1` below the parent row (`--vi-line-item-children-column`). Renders each child `LineItem` in `stacked` layout at `nestingLevel + 1` with remove and quantity editing disabled and the quantity label kept visible at every viewport |
+| `LineItem:Price` | Line total (`totalPrice\|currency(currency)`, falling back to sales channel currency when `currency` is `null`); skip delivery-discount scope — not `Product:Price` |
 | `Product:Cover` | Line thumb / placeholder |
 | `Product:Name` | Label + optional PDP link (scalar `name`/`url`) |
 | `Product:Variations` | `payload.options`. Each badge is `group: option` (for example `Color: Oat`). An empty `group` shows the option alone |
-| `LineItem:Features` | `features` prop (from `payload.features`). `LineItem:Body` mounts it only when there are features |
+| `LineItem:Features` | `features`, `hasReferencePrice`, and `currency` props (from `payload.features`). Mirrors the four Shopware core feature types (product attribute with `releaseDate` and `sw_convert_unit` measurement units, property options, supported custom fields, reference price when `hasReferencePrice` is true); skips unknown types or empty labels/values, formats prices with `currency`, uses `\|sw_sanitize`, and omits an empty `<ul>` (`label` / `value` CVA slots). `LineItem:Body` mounts it only when there are features |
 | `LineItem:DeliveryDate` | Delivery window when configured. In the header, under the name, in every layout including `table` below `lg` |
-| `LineItem:Actions` | Flex group. Always renders `QuantityInput` and `Remove` |
-| `LineItem:Quantity` | Plain quantity. No JS. Below `lg` the label is “Quantity” (`viewsTheme.lineItems.quantityLabel`) beside a `fw-semibold` amount; from `lg` only the amount shows |
-| `LineItem:QuantityInput` | Debounced emit `Cart:Update`. Digital rows keep the stepper disabled |
+| `LineItem:Actions` | Flex group (`showQuantitySelect` and `showRemoveButton`, both default `true`). Renders `QuantityInput` when `showQuantitySelect`, `quantityInformation`, and `stackable`, else plain `LineItem:Quantity`; renders `Remove` only when `showRemoveButton` and `removable` |
+| `LineItem:Quantity` | Plain quantity. No JS. Below `lg` the label is “Quantity” (`viewsTheme.lineItems.quantityLabel`) beside a `fw-semibold` amount; from `lg` only the amount shows. Applies the same digital lock condition (`maxPurchase <= 1` or unset `quantityInformation`) as `LineItem:QuantityInput` |
+| `LineItem:QuantityInput` | Debounced emit `Cart:Update`. Digital rows keep the stepper disabled only when `maxPurchase <= 1` (or `quantityInformation` is unset), so digital products with `maxPurchase > 1` stay editable |
 | `LineItem:Remove` | Emit `Cart:Remove` |
-| `LineItem:Promotion` | Slim promotion row; reuses `Content` + `Price` |
+| `LineItem:Promotion` | Slim promotion row; hides its icon when `nestingLevel >= 1` (`data-nested="true"`); reuses `Content`, `Remove` (in `footer` when `showRemoveButton`, `lineItem.removable`, and `nestingLevel < 1`; independent of `Price` so delivery-scope vouchers stay removable; `redirectTo` / `redirectParameters` props match `Actions`), and `Price` (with `currency`) |
 
 Region-nested override keys on `LineItem:Product`:
 
@@ -157,8 +161,11 @@ Region-nested override keys on `LineItem:Product`:
 | `footer:price` | `LineItem:Price` |
 | `footer:actions` | `LineItem:Actions` |
 | `footer:actions:quantityInput` | `LineItem:QuantityInput` (further `quantityInput:*` → `QuantityInput`; ± are `Button` nests; `quantityInput:icon:class` / `decrease:*` / `increase:*`) |
+| `footer:actions:quantity` | `LineItem:Quantity` (plain number inside `Actions` when removable but quantity is not editable) |
 | `footer:actions:remove` | `LineItem:Remove` (`button:*` → remove Button) |
-| `footer:quantity` | `LineItem:Quantity` (plain number) |
+| `footer:quantity` | `LineItem:Quantity` (plain number when neither editable nor removable) |
+| `children` | `LineItem:Children` (`accordionItem:*`, `header:*`, `panel:*`, `item:*`, `itemLine:*`, `list:class`) |
+| `downloads` | Download link list (`<ul>` on `LineItem:Product`, order history only) |
 
 The table row rule is not a Product nest. `LineItems:Table` renders `Divider` after each row (`itemLine`) except the last — [cart page](cart-page.md).
 

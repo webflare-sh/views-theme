@@ -105,7 +105,7 @@ export default class Accordion extends ShopwareComponent {
         const header = event.target.closest(
             `[data-component="${this.options.headerComponent}"]`,
         )
-        if (!header || !this.el.contains(header)) {
+        if (!header || !this._owns(header)) {
             return
         }
 
@@ -117,7 +117,7 @@ export default class Accordion extends ShopwareComponent {
         const header = event.target.closest(
             `[data-component="${this.options.headerComponent}"]`,
         )
-        if (!header || !this.el.contains(header) || event.target !== header) {
+        if (!header || !this._owns(header) || event.target !== header) {
             return
         }
 
@@ -209,6 +209,15 @@ export default class Accordion extends ShopwareComponent {
     }
 
     /**
+     * @param {HTMLElement} el
+     * @returns {boolean}
+     */
+    _owns(el) {
+        const ownerName = this.el.dataset.component || 'ViewsTheme:Accordion'
+        return el.closest(`[data-component="${ownerName}"]`) === this.el
+    }
+
+    /**
      * @returns {HTMLElement[]}
      */
     _headers() {
@@ -216,7 +225,7 @@ export default class Accordion extends ShopwareComponent {
             this.el.querySelectorAll(
                 `[data-component="${this.options.headerComponent}"]`,
             ),
-        )
+        ).filter((el) => this._owns(el))
     }
 
     /**
@@ -227,6 +236,6 @@ export default class Accordion extends ShopwareComponent {
             this.el.querySelectorAll(
                 `[data-component="${this.options.panelComponent}"]`,
             ),
-        )
+        ).filter((el) => this._owns(el))
     }
 }

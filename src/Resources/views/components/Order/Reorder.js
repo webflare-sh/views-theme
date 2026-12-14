@@ -23,6 +23,7 @@ export default class OrderReorder extends ShopwareComponent {
 
         window.Shopware.emit(this.options.addEvent, {
             formData: new FormData(this.el),
+            url: this.el.getAttribute('action'),
             source: this.el,
         })
 

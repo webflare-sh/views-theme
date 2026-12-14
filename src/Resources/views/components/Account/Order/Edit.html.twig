@@ -9,18 +9,25 @@
 {% set allowOrderCancellation = orderState == ORDER_STATE_OPEN and config('core.cart.enableOrderRefunds') %}
 {% set paymentMethodInvalid = true %}
 {% for payment in page.paymentMethods %}
-    {% if payment.id is same as(context.paymentMethod.id) %}
+    {% if payment.id is same as(page.selectedPaymentMethodId) %}
         {% set paymentMethodInvalid = false %}
     {% endif %}
 {% endfor %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['alerts', 'heading', 'body', 'main', 'addresses', 'methods', 'payment', 'shipping', 'items', 'aside']) %}
+{% do vi_define_attrs(['flashes', 'alerts', 'heading', 'body', 'main', 'addresses', 'methods', 'payment', 'shipping', 'items', 'aside']) %}
 
 <div
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
+    {% block flashes %}
+        <twig:ViewsTheme:Cart:Flashes
+            class="{{ vi_class('flashes') }}"
+            {{ ...vi_attrs('flashes').all() }}
+        />
+    {% endblock %}
+
     {% block alerts %}
         <div
             {{ vi_attrs('alerts') }}
@@ -106,7 +113,7 @@
                                         class="{{ vi_class('payment') }}"
                                         {{ ...vi_attrs('payment').defaults({
                                             page: page,
-                                            selectedId: context.paymentMethod.id,
+                                            selectedId: page.selectedPaymentMethodId,
                                             action: path('frontend.account.edit-order.change-payment-method', { orderId: page.order.id }),
                                             redirectTo: '',
                                         }).all() }}

@@ -5,6 +5,7 @@
     showPrice = true,
     nestingLevel = 0,
     deliveries = null,
+    currency = null,
     tag = 'li', # HTML tag name: li | div | …
     layout = 'stacked', # stacked | table
     cva = {},
@@ -12,11 +13,21 @@
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['cover', 'content', 'header', 'body', 'footer']) %}
+{% do vi_define_attrs(['cover', 'content', 'header', 'body', 'footer', 'children', 'downloads']) %}
 
 {% set label = lineItem.label|trans|sw_sanitize %}
 {% set options = lineItem.payload.options ?? [] %}
 {% set features = lineItem.payload.features ?? [] %}
+{% set hasReferencePrice = lineItem.price is defined and lineItem.price and lineItem.price.referencePrice is not null %}
+{% set children = lineItem.children|default([]) %}
+{% set downloads = [] %}
+{% if lineItem.downloads is defined and lineItem.downloads %}
+    {% for download in lineItem.downloads %}
+        {% if download.accessGranted and download.media %}
+            {% set downloads = downloads|merge([download]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
 {% set productLink = lineItem.type is same as('product')
     ? seoUrl('frontend.detail.page', { productId: lineItem.referencedId })
     : null %}
@@ -24,24 +35,27 @@
 <{{ tag|raw }}
     {{ attributes.defaults({
         'data-layout': layout,
+        'data-nested': nestingLevel >= 1 ? 'true' : false,
     }) }}
     class="{{ vi_class('root', { layout: layout }) }}"
 >
     {% block image %}
-        <twig:ViewsTheme:Product:Cover
-            class="{{ vi_class('image', { layout: layout }) }}"
-            image:class="w-100 h-100 object-fit-cover"
-            placeholder:class="d-flex align-items-center justify-content-center w-100 h-100 bg-body-secondary text-body-secondary"
-            {{ ...vi_attrs('cover').defaults({
-                id: lineItem.referencedId,
-                name: label,
-                cover: lineItem.cover ?? null,
-                showLink: productLink is not null,
-                url: productLink,
-                sizes: { default: '100px' },
-                tabindex: productLink is not null ? '-1' : null,
-            }).all() }}
-        />
+        {% if nestingLevel < 1 %}
+            <twig:ViewsTheme:Product:Cover
+                class="{{ vi_class('image', { layout: layout }) }}"
+                image:class="w-100 h-100 object-fit-cover"
+                placeholder:class="d-flex align-items-center justify-content-center w-100 h-100 bg-body-secondary text-body-secondary"
+                {{ ...vi_attrs('cover').defaults({
+                    id: lineItem.referencedId,
+                    name: label,
+                    cover: lineItem.cover ?? null,
+                    showLink: productLink is not null,
+                    url: productLink,
+                    sizes: { default: '100px' },
+                    tabindex: productLink is not null ? '-1' : null,
+                }).all() }}
+            />
+        {% endif %}
     {% endblock %}
 
     {% block content %}
@@ -66,6 +80,8 @@
                     {{ ...vi_attrs('body').defaults({
                         options: options,
                         features: features,
+                        hasReferencePrice: hasReferencePrice,
+                        currency: currency,
                     }).all() }}
                 />
             {% endif %}
@@ -80,8 +96,57 @@
                 showRemoveButton: showRemoveButton,
                 showQuantitySelect: showQuantitySelect,
                 nestingLevel: nestingLevel,
+                currency: currency,
                 layout: layout,
             }).all() }}
         />
+    {% endblock %}
+
+    {% block children %}
+        {% if children is not empty %}
+            <twig:ViewsTheme:LineItem:Children
+                class="{{ vi_class('children') }}"
+                {{ ...vi_attrs('children').defaults({
+                    children: children,
+                    nestingLevel: nestingLevel + 1,
+                    showPrice: showPrice,
+                    deliveries: deliveries,
+                    currency: currency,
+                }).all() }}
+            />
+        {% endif %}
+    {% endblock %}
+
+    {% block downloads %}
+        {% if downloads is not empty %}
+            {% set downloadLabel = 'account.downloadFileButton'|trans|sw_sanitize %}
+            <ul
+                {{ vi_attrs('downloads') }}
+                class="{{ vi_class('downloads') }}"
+            >
+                {% for download in downloads %}
+                    {% set downloadUrl = path('frontend.account.order.single.download', {
+                        orderId: lineItem.orderId,
+                        downloadId: download.id,
+                    }) %}
+                    {% set fileName = download.media.fileExtension
+                        ? download.media.fileName ~ '.' ~ download.media.fileExtension
+                        : download.media.fileName %}
+                    <li class="{{ vi_class('download') }}">
+                        <twig:ViewsTheme:Button
+                            type="link"
+                            :href="downloadUrl"
+                            target="_blank"
+                            color="link"
+                            size="sm"
+                            icon="file-text"
+                            :label="fileName"
+                            :title="downloadLabel|striptags"
+                            :aria-label="downloadLabel|striptags ~ ': ' ~ fileName"
+                        />
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
     {% endblock %}
 </{{ tag|raw }}>

@@ -1,25 +1,113 @@
 {% props
     features = [],
+    hasReferencePrice = false,
+    currency = null,
     cva = {},
 %}
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['item']) %}
+{% do vi_define_attrs(['item', 'label', 'value']) %}
 
-<ul
-    {{ attributes }}
-    class="{{ vi_class('root') }}"
->
+{% set TYPE_PRODUCT_ATTRIBUTE = constant('Shopware\\Core\\Content\\Product\\Aggregate\\ProductFeatureSet\\ProductFeatureSetDefinition::TYPE_PRODUCT_ATTRIBUTE') %}
+{% set TYPE_PRODUCT_PROPERTY = constant('Shopware\\Core\\Content\\Product\\Aggregate\\ProductFeatureSet\\ProductFeatureSetDefinition::TYPE_PRODUCT_PROPERTY') %}
+{% set TYPE_PRODUCT_CUSTOM_FIELD = constant('Shopware\\Core\\Content\\Product\\Aggregate\\ProductFeatureSet\\ProductFeatureSetDefinition::TYPE_PRODUCT_CUSTOM_FIELD') %}
+{% set TYPE_PRODUCT_REFERENCE_PRICE = constant('Shopware\\Core\\Content\\Product\\Aggregate\\ProductFeatureSet\\ProductFeatureSetDefinition::TYPE_PRODUCT_REFERENCE_PRICE') %}
+
+{% set CF_BOOL = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::BOOL') %}
+{% set CF_DATETIME = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::DATETIME') %}
+{% set CF_ENTITY = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::ENTITY') %}
+{% set CF_FLOAT = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::FLOAT') %}
+{% set CF_HTML = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::HTML') %}
+{% set CF_INT = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::INT') %}
+{% set CF_PRICE = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::PRICE') %}
+{% set CF_SELECT = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::SELECT') %}
+{% set CF_TEXT = constant('Shopware\\Core\\System\\CustomField\\CustomFieldTypes::TEXT') %}
+
+{% set supportedCustomFieldTypes = [CF_BOOL, CF_DATETIME, CF_ENTITY, CF_FLOAT, CF_HTML, CF_INT, CF_PRICE, CF_SELECT, CF_TEXT] %}
+{% set resolvedCustomFieldTypes = [CF_ENTITY, CF_PRICE, CF_SELECT] %}
+
+{% set items %}
     {% for feature in features %}
-        <li {{ vi_attrs('item') }} class="{{ vi_class('item') }}">
-            {% if feature.label is defined %}
-                {{ feature.label|trans|sw_sanitize }}
-            {% elseif feature.value is defined %}
-                {{ feature.value }}
-            {% else %}
-                {{ feature }}
+        {% set featureType = feature.type|default(null) %}
+        {% set featureLabel = feature.label|default(null) %}
+        {% set featureValue = feature.value|default(null) %}
+
+        {% if featureType is not empty and featureLabel is not empty and featureValue is not empty %}
+            {% set renderedLabel = '' %}
+            {% set renderedValue = '' %}
+
+            {% if featureType == TYPE_PRODUCT_ATTRIBUTE %}
+                {% set renderedLabel -%}
+                    {{- 'component.product.feature.label.%s'|format(featureLabel)|trans|sw_sanitize -}}
+                {%- endset %}
+                {% set isLength = featureLabel in ['height', 'width', 'length'] %}
+                {% set isWeight = featureLabel == 'weight' %}
+                {% set renderedValue -%}
+                    {%- if featureLabel == 'releaseDate' -%}
+                        {{- featureValue|sw_sanitize|date('Y-m-d') -}}
+                    {%- elseif isLength or isWeight -%}
+                        {{- featureValue|sw_sanitize|sw_convert_unit(isWeight ? 'kg' : 'mm') -}}
+                    {%- else -%}
+                        {{- featureValue|sw_sanitize -}}
+                    {%- endif -%}
+                {%- endset %}
+            {% elseif featureType == TYPE_PRODUCT_PROPERTY and featureValue is iterable %}
+                {% set renderedLabel -%}
+                    {{- '%s:'|format(featureLabel)|sw_sanitize -}}
+                {%- endset %}
+                {% set renderedValue -%}
+                    {{- featureValue|column('name')|join(', ')|sw_sanitize -}}
+                {%- endset %}
+            {% elseif featureType == TYPE_PRODUCT_CUSTOM_FIELD %}
+                {% set customFieldType = featureValue.type|default(null) %}
+                {% set isResolved = customFieldType in resolvedCustomFieldTypes %}
+                {% if customFieldType in supportedCustomFieldTypes and (not isResolved or (featureValue.display is defined and featureValue.display is not null)) %}
+                    {% set renderedLabel -%}
+                        {{- '%s:'|format(featureLabel)|sw_sanitize -}}
+                    {%- endset %}
+                    {% set renderedValue -%}
+                        {%- if customFieldType == CF_BOOL -%}
+                            {{- ((featureValue.content|default(0) > 0)
+                                ? 'component.product.feature.customField.true'
+                                : 'component.product.feature.customField.false')|trans|sw_sanitize -}}
+                        {%- elseif customFieldType == CF_DATETIME -%}
+                            {%- if featureValue.content is not empty -%}
+                                {{- featureValue.content|sw_sanitize|date -}}
+                            {%- endif -%}
+                        {%- elseif customFieldType == CF_PRICE -%}
+                            {{- featureValue.display|currency(currency) -}}
+                        {%- elseif isResolved -%}
+                            {{- (featureValue.display is iterable ? featureValue.display|join(', ') : featureValue.display)|sw_sanitize -}}
+                        {%- else -%}
+                            {{- featureValue.content|sw_sanitize -}}
+                        {%- endif -%}
+                    {%- endset %}
+                {% endif %}
+            {% elseif featureType == TYPE_PRODUCT_REFERENCE_PRICE and hasReferencePrice and featureValue.price is defined %}
+                {% set renderedLabel -%}
+                    {{- 'component.product.feature.label.%s'|format(featureLabel)|trans|sw_sanitize -}}
+                {%- endset %}
+                {% set renderedValue -%}
+                    {{- featureValue.purchaseUnit|sw_sanitize }} {{ featureValue.unitName|sw_sanitize }} ({{ featureValue.price|currency(currency) }} / {{ featureValue.referenceUnit|sw_sanitize }} {{ featureValue.unitName|sw_sanitize }})
+                {%- endset %}
             {% endif %}
-        </li>
+
+            {% if renderedLabel|striptags|trim is not empty and renderedValue|striptags|trim is not empty %}
+                <li {{ vi_attrs('item') }} class="{{ vi_class('item') }}">
+                    <span {{ vi_attrs('label') }} class="{{ vi_class('label') }}">{{ renderedLabel }}</span>
+                    <span {{ vi_attrs('value') }} class="{{ vi_class('value') }}">{{ renderedValue }}</span>
+                </li>
+            {% endif %}
+        {% endif %}
     {% endfor %}
-</ul>
+{% endset %}
+
+{% if items|trim is not empty %}
+    <ul
+        {{ attributes }}
+        class="{{ vi_class('root') }}"
+    >
+        {{ items }}
+    </ul>
+{% endif %}
