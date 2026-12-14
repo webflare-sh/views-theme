@@ -218,6 +218,8 @@ Do **not** use `index.js` / `index.html.twig` naming for components (import-map 
 | Navigation bar | `ViewsTheme:Navigation:Bar` | `Navigation/Bar.js` |
 | Cart mutation owner | `ViewsTheme:Cart` | `Cart.js` |
 | Wishlist owner | `ViewsTheme:Wishlist` | `Wishlist.js` |
+| Wishlist guest page | `ViewsTheme:Wishlist:GuestPage` | `Wishlist/GuestPage.js` |
+| Wishlist merge hint | `ViewsTheme:Wishlist:MergeHint` | `Wishlist/MergeHint.js` |
 | Count pill (wishlist and cart action badges) | `ViewsTheme:Count` | `Count.js` |
 | Product wishlist toggle | `ViewsTheme:Product:Action:Wishlist` | `Product/Action/Wishlist.js` |
 | Cart drawer action | `ViewsTheme:Cart:Drawer:Action` | `Cart/Drawer/Action.js` |

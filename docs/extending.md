@@ -188,7 +188,7 @@ Do not mix `{% block %}` with `<twig:block>` for the same name, and do not captu
 
 New UI belongs under `src/Resources/views/components/`, not under `views/storefront/` — [scope rules](conventions/ux-components.md#scope-rules), [component templates](conventions/components.md).
 
-**Edit** an existing storefront template only when it is already the include that must mount a component. A **thin storefront bridge** is also allowed, in ViewsTheme and in child themes or plugins alike: a new file under `views/storefront/` that only mounts a UX component at an include choke-point, with no markup or logic beyond that mount, and only when core has no theme override yet ([Architecture — thin bridges](architecture.md#twig)). Documented bridges include the product box, buy widget, listing, wishlist, pagination, sorting, breadcrumb, reviews, gallery, carousel, CMS layout, cart page, checkout finish, footer, and cookie permission.
+**Edit** an existing storefront template only when it is already the include that must mount a component. A **thin storefront bridge** is also allowed, in ViewsTheme and in child themes or plugins alike: a new file under `views/storefront/` that only mounts a UX component at an include choke-point, with no markup or logic beyond that mount, and only when core has no theme override yet ([Architecture — thin bridges](architecture.md#twig)). Documented bridges include the product box, buy widget, listing, wishlist page and listing, pagination, sorting, breadcrumb, reviews, gallery, carousel, CMS layout, cart page, checkout finish, footer, and cookie permission.
 
 ViewsTheme's product-card bridge is the usual shape:
 

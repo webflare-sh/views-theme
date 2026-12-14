@@ -9,7 +9,7 @@ Listing / CMS product card UI. Core includes `component/product/card/box.html.tw
 | Storefront bridge | `storefront/component/product/card/box.html.twig` — thin `sw_extends`; maps core `standard`/empty → `default`, mounts `Product:Box` |
 | `Product:Box` | Class-backed card shell: data-attr fields + flags; threads `product` / `referrerCategoryId` — **no** detail URL |
 | `Product:Box:Header` | Class-backed: detail `href` + rating gate; Rating + Name. **Not** PDP `Product:Header` |
-| `Product:Box:Body` | Class-backed: variation gate + description; omits root when both off |
+| `Product:Box:Body` | Class-backed: variation gate, manufacturer, delivery info, and description; omits root when all off |
 | `Product:Box:Footer` | Class-backed: detail `href` + tax-note default; Price + Box:Actions |
 | `Product:Box:Actions` | Class-backed listing shell: Buy **or** Detail (listing rules) |
 | `Product:Actions` | Secondary actions shell (wishlist) for PDP — [Buy container](buy-container.md); **not** listing Buy/Detail |
@@ -80,6 +80,8 @@ Product:Box (class VM — no productUrl)
         │    └─ Product:Name
         ├─ Product:Box:Body
         │    ├─ Product:Variations
+        │    ├─ Product:Manufacturer         (when showManufacturer)
+        │    ├─ core wishlist delivery info  (when showDelivery)
         │    └─ Product:Description
         └─ Product:Box:Footer (href via builder → Actions)
              ├─ Product:Price              (price row only)
@@ -136,10 +138,12 @@ Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:�
 | `product` | required | |
 | `showDescription` | `true` | |
 | `showVariations` | `true` | → `showVariationsBlock` (skipped for display-parent) |
-| `cva` | `{}` | `Body.cva.twig`: `root`, `variations`, `description` |
-| `visible` | derived | Root omitted when neither variations nor description |
+| `showManufacturer` | `false` | → `showManufacturerBlock` (requires non-empty manufacturer name; Box sets `true` when `layout == 'wishlist'`) |
+| `showDelivery` | `false` | → `showDeliveryBlock` (includes core `storefront/component/wishlist/delivery-information.html.twig`; Box sets `true` when `layout == 'wishlist'`) |
+| `cva` | `{}` | `Body.cva.twig`: `root`, `variations`, `manufacturer`, `delivery`, `description` |
+| `visible` | derived | Root omitted when variations, manufacturer, delivery, and description are all off |
 
-Variations render above description when shown. Each badge is `group: option` (for example `Color: Oat`). An empty `group` shows the option alone.
+Variations render above manufacturer, delivery information, and description when shown. Each badge is `group: option` (for example `Color: Oat`). An empty `group` shows the option alone.
 
 ### `Product:Box:Footer` (class-backed)
 
@@ -243,7 +247,7 @@ Root class uses prop `layout` (`layout-default`, `layout-image`, …). Cover ima
 - `Product:Action:Detail` (class-backed) → root-host `Button` (`type="link"`, `color="light"`, label `listing.boxProductDetails`); empty when no `href`. Overrides: `detail:label` / `detail:color` (not `detail:button:*`). Keeps `btn-detail` for core SpeculationRules
 - Detail URLs: `ProductDetailUrlBuilder` (`productId`, optional `search` when child + term, optional `referrerCategoryId`). Primary owners: **Cover**, **Box:Header**, **Box:Footer** (pass `href` down). **Detail** also builds when only `product` is passed (standalone). Optional `href`/`url` override still wins
 - Price math lives in `ProductPriceResolver` → `ProductPriceData` (used by `Product:Price` + `Product:Badges`). Display: resolves `calculatedPrices.last` (rule/tiered) first, then overrides with `calculatedCheapestPrice` when parent listing; “From” prefix when tiered range (`calculatedPrices.count > 1`) or variant spread (`cheapest.hasRange()` or resolved parent price differs from cheapest). Discount badge only when list price on last/base, not range, not from-variants. Tier table + tax are parent-mounted siblings (`Product:Price:Tiered` / `Product:Price:Tax`) — not nested in Price. Unit danger color: CVA `unit` variant `hasListPrice`
-- Wishlist: Cover `append` when `wishlistEnabled`; `appearance="circle"`; `Product:Action:Wishlist` → `ViewsTheme:Wishlist:Toggle` (theme owner); Button + `aria-pressed` (see [wishlist.md](wishlist.md))
+- Wishlist: Cover `append` when `wishlistEnabled`; `appearance="circle"`; `Product:Action:Wishlist` → `ViewsTheme:Wishlist:Toggle` (theme owner); Button + `aria-pressed` (see [wishlist.md](wishlist.md)). When `layout == 'wishlist'`, Box passes `removeCard: true` to the heart (unfavouriting removes the card and reloads the page once no card remains, dropping `p`) and enables `showManufacturer` + `showDelivery` on `Product:Box:Body`
 - Badges: Cover `prepend` (no Box image wrapper). Class `Badges.php` owns discount price math + topseller/new flags; empty root omitted when none visible
 - Cover root gets `product-image-wrapper` from Box for residual listing positioning (wishlist circle)
 - Buy: co-located `Buy.js` → `ViewsTheme:Cart:Add` (theme `Cart` owner); form kept for no-JS. Not core `data-add-to-cart` / OffCanvas. Successful add opens cart drawer via `Cart:Drawer:Action` (`openOnActions` includes `add` by default)
