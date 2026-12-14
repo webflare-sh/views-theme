@@ -91,13 +91,13 @@ final class ComponentData
         bool $prefixedName = true,
         ?string $autocomplete = null,
     ): array {
-        $name = $prefixedName && $prefix !== '' ? $prefix . '[' . $key . ']' : $key;
+        $prefixed = $prefixedName && $prefix !== '';
 
         $field = [
             'id' => $idPrefix . $prefix . $idSuffix,
-            'name' => $name,
+            'name' => $prefixed ? $prefix . '[' . $key . ']' : $key,
             'value' => $value,
-            'violationPath' => $prefix !== '' ? '/' . $prefix . '/' . $key : '/' . $key,
+            'violationPath' => $prefixed ? '/' . $prefix . '/' . $key : '/' . $key,
         ];
 
         if ($autocomplete !== null) {

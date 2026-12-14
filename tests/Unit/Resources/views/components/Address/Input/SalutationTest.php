@@ -52,4 +52,44 @@ final class SalutationTest extends TestCase
             ['value' => 'sal-mrs', 'label' => 'Mrs.', 'selected' => true],
         ], $component->options);
     }
+
+    public function testUnprefixedNameDropsFieldAndViolationPrefixWhileKeepingIdPrefix(): void
+    {
+        $component = $this->createComponent();
+        $component->prefix = 'billingAddress';
+        $component->prefixedName = false;
+        $component->data = ['salutationId' => 'sal-mr'];
+        $component->postMount([]);
+
+        self::assertSame('billingAddresspersonalSalutation', $component->field['id']);
+        self::assertSame('salutationId', $component->field['name']);
+        self::assertSame('/salutationId', $component->field['violationPath']);
+        self::assertSame('sal-mr', $component->field['value']);
+    }
+
+    public function testPrefixedNameDefaultsToTrueForShippingAddress(): void
+    {
+        $component = $this->createComponent();
+        $component->prefix = 'shippingAddress';
+        $component->data = ['salutationId' => 'sal-mrs'];
+        $component->postMount([]);
+
+        self::assertSame('shippingAddresspersonalSalutation', $component->field['id']);
+        self::assertSame('shippingAddress[salutationId]', $component->field['name']);
+        self::assertSame('/shippingAddress/salutationId', $component->field['violationPath']);
+    }
+
+    private function createComponent(): Salutation
+    {
+        $config = $this->createStub(SystemConfigService::class);
+        $config->method('get')->willReturnCallback(
+            static fn (string $key): mixed => $key === 'core.loginRegistration.showSalutation',
+        );
+
+        return new Salutation(
+            $config,
+            new SalesChannelContextAccessor(new RequestStack()),
+            new RequestStack(),
+        );
+    }
 }

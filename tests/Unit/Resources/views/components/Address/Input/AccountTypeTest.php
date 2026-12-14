@@ -147,6 +147,29 @@ final class AccountTypeTest extends TestCase
         self::assertSame(CustomerEntity::ACCOUNT_TYPE_BUSINESS, $component->accountTypeValue);
     }
 
+    public function testUnprefixedNameDropsFieldAndViolationPrefixWhileKeepingIdPrefix(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: true);
+        $component->prefix = 'billingAddress';
+        $component->prefixedName = false;
+        $component->postMount([]);
+
+        self::assertSame('billingAddressaccountType', $component->field['id']);
+        self::assertSame('accountType', $component->field['name']);
+        self::assertSame('/accountType', $component->field['violationPath']);
+    }
+
+    public function testPrefixedNameDefaultsToTrueForShippingAddress(): void
+    {
+        $component = $this->createComponent(showAccountTypeSelection: true);
+        $component->prefix = 'shippingAddress';
+        $component->postMount([]);
+
+        self::assertSame('shippingAddressaccountType', $component->field['id']);
+        self::assertSame('shippingAddress[accountType]', $component->field['name']);
+        self::assertSame('/shippingAddress/accountType', $component->field['violationPath']);
+    }
+
     private function createComponent(bool $showAccountTypeSelection): AccountType
     {
         $config = $this->createStub(SystemConfigService::class);

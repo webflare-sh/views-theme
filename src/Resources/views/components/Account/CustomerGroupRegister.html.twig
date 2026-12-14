@@ -31,7 +31,7 @@
                 formViolations: formViolations,
                 requestedGroupId: page.group.id,
                 onlyCompanyRegistration: page.group.translated.registrationOnlyCompanyRegistration|default(false),
-                cardTitle: false,
+                cardTitle: null,
             }).all() }}
         />
     {% endblock %}

@@ -24,6 +24,8 @@ class AccountType
 
     public string $idPrefix = '';
 
+    public bool $prefixedName = true;
+
     public mixed $accountType = null;
 
     public bool $hideCustomerTypeSelect = false;
@@ -91,7 +93,14 @@ class AccountType
             || (($showAccountTypeConfig || $this->onlyCompanyRegistration || $isBusiness) && $this->showCompanyFields);
 
         $this->options = $this->showAccountType ? $this->buildAccountTypeOptions($resolvedType) : [];
-        $this->field = ComponentData::field($this->idPrefix, $this->prefix, 'accountType', 'accountType', $this->accountTypeValue);
+        $this->field = ComponentData::field(
+            $this->idPrefix,
+            $this->prefix,
+            'accountType',
+            'accountType',
+            $this->accountTypeValue,
+            $this->prefixedName,
+        );
     }
 
     private function resolveAccountType(): string

@@ -27,6 +27,8 @@ class Salutation
 
     public string $idPrefix = '';
 
+    public bool $prefixedName = true;
+
     /**
      * @var array<string, mixed>
      */
@@ -71,6 +73,7 @@ class Salutation
             'personalSalutation',
             'salutationId',
             ComponentData::get($this->data, 'salutationId'),
+            $this->prefixedName,
         );
     }
 

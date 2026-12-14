@@ -7,6 +7,7 @@ namespace Webflare\ViewsTheme\Resources\views\components\Account;
 use Webflare\ViewsTheme\Service\ComponentData;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
+use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -49,6 +50,8 @@ class Register
     public mixed $countries = null;
 
     public mixed $billingAddress = null;
+
+    public mixed $personalData = null;
 
     public mixed $shippingAddress = null;
 
@@ -123,10 +126,37 @@ class Register
         $this->emailConfirmation = ComponentData::scalar(ComponentData::get($this->data, 'emailConfirmation'));
         $this->accountType = ComponentData::get($this->data, 'accountType');
         $this->billingAddress = ComponentData::get($this->data, 'billingAddress') ?? $this->data;
+        $this->personalData = $this->buildPersonalData();
         $this->shippingAddress = ComponentData::get($this->data, 'shippingAddress');
         $this->shippingAccountType = ComponentData::get($this->shippingAddress, 'accountType');
 
         $this->salutations ??= ComponentData::pageSalutations($this->page);
         $this->countries ??= ComponentData::pageCountries($this->page);
+    }
+
+    private function buildPersonalData(): mixed
+    {
+        $topLevel = [];
+        foreach (['salutationId', 'accountType', 'title', 'vatIds', 'birthdayDay', 'birthdayMonth', 'birthdayYear', 'birthday'] as $key) {
+            $value = ComponentData::get($this->data, $key);
+            if ($value === null) {
+                continue;
+            }
+            $topLevel[$key] = $value instanceof ParameterBag ? $value->all() : $value;
+        }
+
+        if ($topLevel === []) {
+            return $this->billingAddress;
+        }
+
+        if ($this->billingAddress instanceof ParameterBag) {
+            return array_merge($this->billingAddress->all(), $topLevel);
+        }
+
+        if (\is_array($this->billingAddress)) {
+            return array_merge($this->billingAddress, $topLevel);
+        }
+
+        return $topLevel;
     }
 }

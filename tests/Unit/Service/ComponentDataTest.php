@@ -79,6 +79,16 @@ final class ComponentDataTest extends TestCase
         self::assertArrayNotHasKey('autocomplete', $field);
     }
 
+    public function testFieldUnprefixedNameKeepsIdPrefixAndDropsNameAndViolationPrefix(): void
+    {
+        $field = ComponentData::field('pre', 'billingAddress', 'personalSalutation', 'salutationId', 'sal-1', false);
+
+        self::assertSame('prebillingAddresspersonalSalutation', $field['id']);
+        self::assertSame('salutationId', $field['name']);
+        self::assertSame('sal-1', $field['value']);
+        self::assertSame('/salutationId', $field['violationPath']);
+    }
+
     public function testPageAccessorsNull(): void
     {
         self::assertNull(ComponentData::pageCountries(null));

@@ -5,6 +5,7 @@
     formViolations = __context.formViolations|default(null),
     prefix = '',
     idPrefix = '',
+    prefixPersonalFields = true,
     accountType = null,
     hideCustomerTypeSelect = false,
     onlyCompanyRegistration = false,
@@ -51,6 +52,7 @@
                         data: data,
                         prefix: prefix,
                         idPrefix: idPrefix,
+                        prefixedName: prefixPersonalFields,
                         accountType: accountType,
                         hideCustomerTypeSelect: hideCustomerTypeSelect,
                         onlyCompanyRegistration: onlyCompanyRegistration,
@@ -85,6 +87,7 @@
                         page: page,
                         prefix: prefix,
                         idPrefix: idPrefix,
+                        prefixedName: prefixPersonalFields,
                         formViolations: formViolations,
                     }).all() }}
                 />
@@ -97,6 +100,7 @@
                         data: data,
                         prefix: prefix,
                         idPrefix: idPrefix,
+                        prefixedName: prefixPersonalFields,
                         formViolations: formViolations,
                     }).all() }}
                 />
