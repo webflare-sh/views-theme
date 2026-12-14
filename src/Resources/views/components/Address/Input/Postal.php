@@ -68,9 +68,13 @@ class Postal
         }
 
         $auto = ComponentData::addressAutocompletePrefix($this->prefix);
+        $zipcode = $this->prefix === 'address'
+            ? (ComponentData::inputData($this->formViolations, 'zipcode') ?? ComponentData::get($this->data, 'zipcode'))
+            : ComponentData::get($this->data, 'zipcode');
+
         $this->fields = [
-            'city' => ComponentData::field($this->idPrefix, $this->prefix, 'AddressCity', 'city', ComponentData::get($this->data, 'city'), true, $auto . 'address-level2'),
-            'zipcode' => ComponentData::field($this->idPrefix, $this->prefix, 'AddressZipcode', 'zipcode', ComponentData::get($this->data, 'zipcode'), true, $auto . 'postal-code'),
+            'city' => ComponentData::field($this->idPrefix, $this->prefix, 'AddressCity', 'city', ComponentData::get($this->data, 'city'), true, $auto . 'address-level2', $this->formViolations),
+            'zipcode' => ComponentData::field($this->idPrefix, $this->prefix, 'AddressZipcode', 'zipcode', $zipcode, true, $auto . 'postal-code', $this->formViolations),
         ];
     }
 }

@@ -46,10 +46,11 @@
                     <twig:ViewsTheme:Account:Form:Personal
                         class="{{ vi_class('personal') }}"
                         {{ ...vi_attrs('personal').defaults({
-                            data: billingAddress,
+                            data: personalData,
                             salutations: salutations,
                             page: page,
                             prefix: 'billingAddress',
+                            prefixPersonalFields: false,
                             heading: 'viewsTheme.account.personalHeading'|trans|sw_sanitize,
                             accountType: accountType,
                             showBirthdayField: showBirthdayField,
@@ -122,6 +123,8 @@
                                     prefix: 'shippingAddress',
                                     accountType: shippingAccountType,
                                     showBirthdayField: false,
+                                    showCompanyFields: true,
+                                    showOptionalCompany: true,
                                     showVat: false,
                                     formViolations: formViolations,
                                 }).all() }}

@@ -7,6 +7,8 @@
         :formViolations="formViolations|default(null)"
         :requestedGroupId="page.group.id"
         :onlyCompanyRegistration="page.group.translated.registrationOnlyCompanyRegistration|default(false)"
-        :cardTitle="page.group.translated.registrationTitle|default(false)"
+        :cardTitle="page.group.translated.registrationTitle|default(null)"
+        :errorRoute="errorRoute|default(null)"
+        :errorParameters="errorParameters|default(null)"
     />
 {% endblock %}

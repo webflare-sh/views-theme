@@ -1,18 +1,5 @@
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs([
-    'title',
-    'fullName',
-    'company',
-    'department',
-    'street',
-    'additionalLine1',
-    'additionalLine2',
-    'zipcode',
-    'city',
-    'countryState',
-    'country',
-    'phone',
-]) %}
+{% do vi_define_attrs(['format']) %}
 
 <div
     {{ attributes }}
@@ -26,76 +13,36 @@
             />
         {% endif %}
 
-        {% block title %}
-            {% if title %}
-                <span {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block fullName %}
-            {% if fullName %}
-                <span {{ vi_attrs('fullName') }} class="{{ vi_class('fullName') }}">{{ fullName }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block company %}
-            {% if company %}
-                <span {{ vi_attrs('company') }} class="{{ vi_class('company') }}">{{ company }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block department %}
-            {% if department %}
-                <span {{ vi_attrs('department') }} class="{{ vi_class('department') }}">{{ department }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block street %}
-            {% if street %}
-                <span {{ vi_attrs('street') }} class="{{ vi_class('street') }}">{{ street }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block additionalLine1 %}
-            {% if additionalLine1 %}
-                <span {{ vi_attrs('additionalLine1') }} class="{{ vi_class('additionalLine1') }}">{{ additionalLine1 }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block additionalLine2 %}
-            {% if additionalLine2 %}
-                <span {{ vi_attrs('additionalLine2') }} class="{{ vi_class('additionalLine2') }}">{{ additionalLine2 }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block zipcode %}
-            {% if zipcode %}
-                <span {{ vi_attrs('zipcode') }} class="{{ vi_class('zipcode') }}">{{ zipcode }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block city %}
-            {% if city %}
-                <span {{ vi_attrs('city') }} class="{{ vi_class('city') }}">{{ city }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block countryState %}
-            {% if countryState %}
-                <span {{ vi_attrs('countryState') }} class="{{ vi_class('countryState') }}">{{ countryState }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block country %}
-            {% if country %}
-                <span {{ vi_attrs('country') }} class="{{ vi_class('country') }}">{{ country }}</span>
-            {% endif %}
-        {% endblock %}
-
-        {% block phone %}
-            {% if phone %}
-                <span {{ vi_attrs('phone') }} class="{{ vi_class('phone') }}">{{ phone }}</span>
-            {% endif %}
-        {% endblock %}
+        {% if address is not null %}
+            <twig:ViewsTheme:Address:Format
+                class="{{ vi_class('format') }}"
+                {{ ...vi_attrs('format').defaults({
+                    address: address,
+                }).all() }}
+            >
+                <twig:block name="salutation">{%- vi_block salutation -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="title">{%- vi_block title -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="firstName">{%- vi_block firstName -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="lastName">{%- vi_block lastName -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="company">{%- vi_block company -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="department">{%- vi_block department -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="street">
+                    {%- vi_block street -%}
+                        {{- segment.value -}}
+                        {%- if segment.additionalLine1 is not empty -%}
+                            <br>{%- vi_block additionalLine1 -%}{{- segment.additionalLine1 -}}{%- endvi_block -%}
+                        {%- endif -%}
+                        {%- if segment.additionalLine2 is not empty -%}
+                            <br>{%- vi_block additionalLine2 -%}{{- segment.additionalLine2 -}}{%- endvi_block -%}
+                        {%- endif -%}
+                    {%- endvi_block -%}
+                </twig:block>
+                <twig:block name="zipcode">{%- vi_block zipcode -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="city">{%- vi_block city -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="countryState">{%- vi_block countryState -%}{{- segment.value -}}<br>{%- endvi_block -%}</twig:block>
+                <twig:block name="country">{%- vi_block country -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+                <twig:block name="phone">{%- vi_block phone -%}{{- segment.value -}}{%- endvi_block -%}</twig:block>
+            </twig:ViewsTheme:Address:Format>
+        {% endif %}
     {% endblock %}
 </div>

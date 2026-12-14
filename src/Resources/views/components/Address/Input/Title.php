@@ -22,6 +22,8 @@ class Title
 
     public string $idPrefix = '';
 
+    public bool $prefixedName = true;
+
     /**
      * @var array<string, mixed>
      */
@@ -59,6 +61,9 @@ class Title
             'personalTitle',
             'title',
             ComponentData::get($this->data, 'title'),
+            $this->prefixedName,
+            null,
+            $this->formViolations,
         );
     }
 }

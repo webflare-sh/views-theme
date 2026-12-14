@@ -13,8 +13,8 @@ Core Address Manager (`data-address-manager`, `address-manager-modal*.html.twig`
 | `Address:Manager:View` | Panel body island (`mode=list` \| `editor`). Inner fetch swaps this root — Modal is not remounted |
 | `Address:Manager:Pane` | Selected address + available `List` for one type. No pane heading. Mounts `Address:Manager:Item:Hero` for the address in use |
 | `Address:Manager:List` | Full-width search (`input[type="search"]`), available rows, empty / no-results `Status`. Client-side text filter. Create lives in the footer |
-| `Address:Manager:Item` | Class-backed view-model (display lines, default flag, shipping block). One `Form:Selection` radio: name, `street, zip city`, trailing “Default” or “use as default”. **No delete, no Dropdown**. Shipping unavailable → radio disabled, warning below the selection. Click (not Edit / Default) → Manager `select(id, type)`, which checks that item’s radio |
-| `Address:Manager:Item:Hero` | Current-address face. Mounts `Item` and overrides `label` (Default badge or use-as-default, then the name), `description` (lines and Edit), and an empty `trailing` |
+| `Address:Manager:Item` | Class-backed view-model (`addressId`, `radioId`, default flag, shipping block). One `Form:Selection` radio: `label` renders [`Address`](address.md) (country-formatted lines via [`Address:Format`](address-format.md); first line `fs-5 fw-semibold text-body` via `:format:cva`), empty `description`, trailing “Default” or “use as default”. **No delete, no Dropdown**. Shipping unavailable → radio disabled, warning below the selection. Click (not Edit / Default) → Manager `select(id, type)`, which checks that item’s radio |
+| `Address:Manager:Item:Hero` | Current-address face. Mounts `Item` and overrides `label` (Default badge or use-as-default + Edit in `status`, then [`Address`](address.md) with `format:class`, `format:line:class`, and `:format:cva` mapping `first` `true` → `name`, `false` → `text-muted`), and empties `description` and `trailing` |
 | `Address:Manager:Create` / `:Edit` / `:Default` / `:Back` / `:Dismiss` | `callMethod` / closest Manager or `Modal.close`. Create follows the active tab |
 | `Address:Editor` | Form SoT: `Account:Form:Personal` + `Address:Form` + `Form:Handler`. Hidden `address[id]` when editing. Nested `hidden` / `fields` / `hint` / `actions` |
 | `Modal` | Centered card dialog: open/close, backdrop, Escape, Tab trap, body lock. Not Drawer / Search overlay / Gallery fullscreen |
@@ -59,7 +59,7 @@ Address:Editor
 
 - Confirm shipping / billing change opens the themed modal on the matching tab. Title is `viewsTheme.account.addressChoose`
 - Tabs sit under the title (underline is the global [Tabs](tabs.md) look). Digital cart (`hideShipping`): billing-only pane, no tabs
-- The current address stays in place. `Item:Hero` fills its `label` (Default badge or use-as-default, then the name), `description` (lines and Edit), and an empty `trailing`. Choosing a row checks that row’s radio, unchecks the previous one, and updates the switch hidden input. Selected fill and border follow the checked radio. Edit is only on the current address
+- The current address stays in place. `Item:Hero` fills its `label` (Default badge or use-as-default + Edit, then the formatted [`Address`](address.md)), with empty `description` and `trailing`. Available `Item` rows also render [`Address`](address.md) in `label`. Choosing a row checks that row’s radio, unchecks the previous one, and updates the switch hidden input. Selected fill and border follow the checked radio. Edit is only on the current address
 - Search filters rows inside `List` (the address in use stays). Empty vs no-results `Status` stay
 - Apply POSTs `/vi/address/switch` → **204** → `location.reload()`
 - Footer **New address** / current-address **Edit** load `/vi/address/editor` (valid save → 204 + reload; violations → **4xx HTML** swap). The response is a full Manager. JS swaps the View island and copies the panel title and footer actions onto the open modal. Editor title is `viewsTheme.account.addressAdd` or `account.addressEditWelcome`. Submit label is `account.addressSaveChange`
@@ -113,9 +113,18 @@ JS selectors: `[data-component="ViewsTheme:Address:…"]`, `input[type="search"]
 | `preventNative` | `false` | `true` in the modal |
 | `showActions` | `true` | `false` in the modal (footer owns buttons) |
 | `showHint` | `true` | `false` in the modal (no “required fields” line) |
+| `accountType` | `null` | Forwarded to `Account:Form:Personal` |
+| `showVat` | `false` | Forwarded to `Account:Form:Personal` |
 | `submitLabel` | `account.addressSaveChange` | Modal uses the same label |
 
 Personal and Form always use the same field-canvas `Grid` (`columns: '1-md:6'`, `gap: 'md'`). Below `md` each row is one column; from `md` the canvas is six tracks. Form slots are full rows (`g-col-md-6`). Zip and city, and country and state, are halves (`g-col-md-3`) inside those rows. Checkout **register** does **not** mount Editor (credentials / shipping toggle stay on `Account:Register`). Account address create/edit mount the same Editor.
+
+### Address form behavior
+
+- **Optional company / department:** `Address:Editor` (prefix `address`) and the separate shipping address in `Account:Register` (prefix `shippingAddress`) pass `showCompanyFields: true` and `showOptionalCompany: true` into `Account:Form:Personal`. When `core.loginRegistration.showAccountTypeSelection` is off (and not `onlyCompanyRegistration`), `Address:Input:AccountType` renders `Address:Input:Company` with `companyRequired: false` in the single company owner above the name.
+- **State preselection:** `Address:Input:Country` passes the saved `countryStateId` (`state.value`) as `initialStateId` in `data-component-options` and selects it once when state options fill (cleared after initial fill and on manual country change). The state select is shown whenever the country displays (`stateDisplayed`) **or** requires (`stateRequired`) a state.
+- **Postal code and VAT ID patterns:** Country `<option>` elements carry `data-zipcode-pattern`, `data-check-zipcode-pattern`, `data-vat-id-pattern`, and `data-check-vat-id-pattern` (using `advancedPostalCodePattern` when `checkAdvancedPostalCodePattern` is on, else `defaultPostalCodePattern`; `checkZipPattern` is on when either postal check flag is enabled). `Address:Input:Country` JS sets or removes the `pattern` attribute via `setPattern()` on load and country change, revalidates already-filled controls after a country switch, and normalises VAT ID input (strips whitespace, uppercases, preserves caret) while a `pattern` attribute is active.
+- **Violation paths and refill:** `ComponentData::field()` resolves `violationPath` via `ComponentData::resolveViolationPath()`: prefixed paths (`/{prefix}/{key}`) win first with fallback to `/{key}` except for `shippingAddress` (never falls back to unprefixed); when `prefixedName` is `false`, `/{key}` wins first with fallback to `/{prefix}/{key}` except `shippingAddress`. `Account:Addressbook:Form` refills `data` from `formViolations.getInputData()` (preserving `id`) after a violation, and `Address:Input:Postal` checks `ComponentData::inputData($formViolations, 'zipcode')` for prefix `address`.
 
 ### Controller
 
@@ -165,6 +174,7 @@ Action owns fetch/mount/unmount; Modal only open/closes. See [JS lazy-loaded she
 ## Related
 
 - [Address](address.md)
+- [Address format](address-format.md)
 - [Account pages](account.md)
 - [Checkout confirm](checkout-confirm.md)
 - [Checkout register](checkout-register.md)

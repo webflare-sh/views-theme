@@ -534,6 +534,17 @@ Public JS: `setSubmitting(boolean)`.
 
 Do **not** mount core `FormHandler` / `FormValidation` / `data-form-handler` / `window.formValidation`.
 
+## Shared JS helpers
+
+`@views-theme/modules/shared/form.js`:
+
+| Helper | Role |
+|--------|------|
+| `setRequired(field, required)` | Toggles `required` and `aria-required` on a form control |
+| `setPattern(field, pattern)` | Sets or removes the HTML `pattern` attribute (used by `Address:Input:Country` for country postal code and VAT ID patterns) |
+| `setFieldEnabled(field, enabled)` | Toggles `disabled` and preserves/restores `required` via `WeakMap` (`Form:Toggle`) |
+| `setInvalidChrome(field, invalid)` | Toggles `is-invalid` and `aria-invalid` (`Form:Handler`, `Address:Input:Country`) |
+
 ## Related
 
 - [UX components](../conventions/ux-components.md)

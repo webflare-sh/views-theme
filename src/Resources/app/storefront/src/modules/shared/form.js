@@ -37,6 +37,21 @@ export function setRequired(field, required) {
 
 /**
  * @param {Element|null|undefined} field
+ * @param {string|null|undefined} pattern
+ */
+export function setPattern(field, pattern) {
+    if (!isFormControl(field)) {
+        return
+    }
+    if (typeof pattern === 'string' && pattern !== '') {
+        field.setAttribute('pattern', pattern)
+    } else {
+        field.removeAttribute('pattern')
+    }
+}
+
+/**
+ * @param {Element|null|undefined} field
  * @param {boolean} enabled
  */
 export function setFieldEnabled(field, enabled) {

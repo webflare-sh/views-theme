@@ -5,7 +5,7 @@
     active = false,
     icon = null, # vi_icon name | null
     label = null,
-    ownerComponent = 'ViewsTheme:Product:Listing',
+    ownerComponent = null,
     cva = {},
 %}
 
@@ -18,7 +18,7 @@
         'data-component-options': {
             page: page,
             listingComponent: ownerComponent,
-            listingSelector: '[data-component="' ~ ownerComponent ~ '"]',
+            listingSelector: ownerComponent ? '[data-component="' ~ ownerComponent ~ '"]' : null,
         }|json_encode,
         'title': label,
         'aria-label': label,

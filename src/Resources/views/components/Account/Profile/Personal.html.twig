@@ -42,6 +42,8 @@
                         showCompanyFields: true,
                         onlyCompanyRegistration: false,
                         showBirthdayField: config('core.loginRegistration.showBirthdayField'),
+                        'company:showDepartment': false,
+                        'company:vatRequired': customer.activeBillingAddress.country.vatIdRequired|default(false),
                     }).all() }}
                 />
 

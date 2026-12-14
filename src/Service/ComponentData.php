@@ -6,6 +6,7 @@ namespace Webflare\ViewsTheme\Service;
 
 use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Storefront\Page\Account\Login\AccountLoginPage;
+use Shopware\Storefront\Page\Account\Profile\AccountProfilePage;
 use Shopware\Storefront\Page\Address\Detail\AddressDetailPage;
 use Shopware\Storefront\Page\Address\Listing\AddressListingPage;
 use Shopware\Storefront\Page\Checkout\Register\CheckoutRegisterPage;
@@ -67,6 +68,53 @@ final class ComponentData
         return $current ?? $request?->attributes->get('formViolations');
     }
 
+    public static function inputData(mixed $formViolations, string $key): mixed
+    {
+        if (!\is_object($formViolations) || !method_exists($formViolations, 'getInputData')) {
+            return null;
+        }
+
+        $inputData = $formViolations->getInputData();
+        if (!\is_array($inputData) || !\array_key_exists($key, $inputData)) {
+            return null;
+        }
+
+        return $inputData[$key];
+    }
+
+    public static function resolveViolationPath(
+        mixed $formViolations,
+        string $prefix,
+        string $key,
+        bool $prefixedName = true,
+    ): string {
+        $unprefixed = '/' . $key;
+        if ($prefix === '') {
+            return $unprefixed;
+        }
+
+        $prefixed = '/' . $prefix . '/' . $key;
+        if (!$prefixedName) {
+            if (self::hasViolations($formViolations, $unprefixed)) {
+                return $unprefixed;
+            }
+            if ($prefix !== 'shippingAddress' && self::hasViolations($formViolations, $prefixed)) {
+                return $prefixed;
+            }
+
+            return $unprefixed;
+        }
+
+        if (self::hasViolations($formViolations, $prefixed)) {
+            return $prefixed;
+        }
+        if ($prefix !== 'shippingAddress' && self::hasViolations($formViolations, $unprefixed)) {
+            return $unprefixed;
+        }
+
+        return $prefixed;
+    }
+
     public static function scalar(mixed $value): ?string
     {
         if (!\is_string($value) && !is_numeric($value)) {
@@ -89,14 +137,15 @@ final class ComponentData
         mixed $value,
         bool $prefixedName = true,
         ?string $autocomplete = null,
+        mixed $formViolations = null,
     ): array {
-        $name = $prefixedName && $prefix !== '' ? $prefix . '[' . $key . ']' : $key;
+        $prefixed = $prefixedName && $prefix !== '';
 
         $field = [
             'id' => $idPrefix . $prefix . $idSuffix,
-            'name' => $name,
+            'name' => $prefixed ? $prefix . '[' . $key . ']' : $key,
             'value' => $value,
-            'violationPath' => $prefix !== '' ? '/' . $prefix . '/' . $key : '/' . $key,
+            'violationPath' => self::resolveViolationPath($formViolations, $prefix, $key, $prefixedName),
         ];
 
         if ($autocomplete !== null) {
@@ -104,6 +153,17 @@ final class ComponentData
         }
 
         return $field;
+    }
+
+    private static function hasViolations(mixed $formViolations, string $path): bool
+    {
+        if (!\is_object($formViolations) || !method_exists($formViolations, 'getViolations')) {
+            return false;
+        }
+
+        $violations = $formViolations->getViolations($path);
+
+        return $violations instanceof \Countable ? $violations->count() > 0 : !empty($violations);
     }
 
     public static function addressAutocompletePrefix(string $prefix): string
@@ -134,6 +194,7 @@ final class ComponentData
         return match (true) {
             $page instanceof CheckoutRegisterPage,
             $page instanceof AccountLoginPage,
+            $page instanceof AccountProfilePage,
             $page instanceof AddressDetailPage,
             $page instanceof AddressListingPage => $page->getSalutations(),
             default => null,

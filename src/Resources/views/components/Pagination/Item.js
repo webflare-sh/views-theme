@@ -26,8 +26,12 @@ export default class PaginationItem extends ShopwareComponent {
             return
         }
 
+        const owner = this.options.listingComponent
+        if (!owner) {
+            return
+        }
+
         const page = Number(this.options.page || 1)
-        const owner = this.options.listingComponent || 'ViewsTheme:Product:Listing'
 
         if (owner === 'ViewsTheme:Review:Panel') {
             if (!document.querySelector(this.options.listingSelector)) {

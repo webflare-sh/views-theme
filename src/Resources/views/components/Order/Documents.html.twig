@@ -24,13 +24,18 @@
             {{ vi_attrs('list') }}
             class="{{ vi_class('list') }}"
         >
-            {% for document in order.documents %}
-                {% set documentMediaFiles = [document.documentMediaFile, document.documentA11yMediaFile] %}
+            {% for document in order.documents|sort((a, b) => b.createdAt <=> a.createdAt) %}
+                {% set isDocumentV2 = document.documentFiles is defined and document.documentFiles is not empty %}
+                {% set documentFiles = isDocumentV2
+                    ? document.documentFiles|filter(file => file.media is not null)
+                    : [document.documentMediaFile, document.documentA11yMediaFile]|filter(media => media is not null) %}
+                {% set filenameSuffix = document.config.filenameSuffix|default('') %}
                 <li
                     {{ vi_attrs('item') }}
                     class="{{ vi_class('item') }}"
                 >
-                    {% for media in documentMediaFiles|filter(media => media is not null) %}
+                    {% for documentFile in documentFiles %}
+                        {% set media = isDocumentV2 ? documentFile.media : documentFile %}
                         <twig:ViewsTheme:Button
                             class="{{ vi_class('link') }}"
                             {{ ...vi_attrs('link').defaults({
@@ -38,18 +43,20 @@
                                 href: path('frontend.account.order.single.document', {
                                     documentId: document.id,
                                     deepLinkCode: document.deepLinkCode,
-                                    fileType: media.fileExtension,
+                                    fileType: isDocumentV2 ? documentFile.documentFormat : media.fileExtension,
                                 }),
                                 target: '_blank',
                                 color: 'link',
                                 size: 'sm',
                                 icon: 'file-text',
-                                label: (document.config.filenamePrefix|default(''))
-                                    ~ (document.config.documentNumber|default(''))
-                                    ~ '_'
-                                    ~ document.createdAt|format_date(pattern='Y-MM-dd')
-                                    ~ '.'
-                                    ~ media.fileExtension,
+                                label: isDocumentV2
+                                    ? media.fileName ~ '.' ~ media.fileExtension
+                                    : (document.config.filenamePrefix|default(''))
+                                        ~ (document.config.documentNumber|default(''))
+                                        ~ (filenameSuffix is not empty ? filenameSuffix ~ '_' : '_')
+                                        ~ document.createdAt|format_date(pattern='Y-MM-dd')
+                                        ~ '.'
+                                        ~ media.fileExtension,
                             }).all() }}
                         />
                     {% endfor %}

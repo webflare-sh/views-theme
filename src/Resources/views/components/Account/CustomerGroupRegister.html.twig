@@ -2,6 +2,8 @@
     page,
     data = null,
     formViolations = __context.formViolations|default(null),
+    errorRoute = null,
+    errorParameters = null,
     cva = {},
 %}
 
@@ -31,7 +33,9 @@
                 formViolations: formViolations,
                 requestedGroupId: page.group.id,
                 onlyCompanyRegistration: page.group.translated.registrationOnlyCompanyRegistration|default(false),
-                cardTitle: false,
+                cardTitle: null,
+                errorRoute: errorRoute,
+                errorParameters: errorParameters,
             }).all() }}
         />
     {% endblock %}

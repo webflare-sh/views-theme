@@ -3,6 +3,9 @@
 **Upgrade notes**
 - `Order:Reorder` now posts to Shopware's `frontend.checkout.cart.reorder` route (via XHR, `url` = form `action`) instead of `frontend.checkout.line-item.add`, and no longer renders hidden `lineItems[…]` inputs (the `items` block was removed). Child themes that override `Order/Reorder.html.twig` or relied on those inputs must be adjusted. The reorder action is now hidden when no ordered product is available in the sales channel anymore, like in core (#182)
 - `Product:Listing:Results` now exposes its `empty` block via `{% vi_block empty %}` instead of `{% block empty %}` so parent components (such as `Wishlist:Listing`) can override it with `<twig:block name="empty">`, and the `Wishlist` owner root is no longer rendered with `hidden` (it now uses `d-contents` so `Wishlist:MergeHint` can display). Child themes overriding `Product/Listing/Results.html.twig` with `{% block empty %}` or relying on `[hidden]` on `.vi-wishlist` must be adjusted (#185)
+- Registration (account, checkout and customer group registration) now posts `salutationId`, `accountType` and `title` top-level instead of `billingAddress[…]`, like core. `Account:Form:Personal` has a new `prefixPersonalFields` prop (default `true`) that `Account:Register` sets to `false` for the billing personal block. Child themes or plugins that read `billingAddress[salutationId]`, `billingAddress[accountType]` or `billingAddress[title]` from the registration request must read the top-level fields (#183)
+- `ViewsTheme:Address` now renders the lines of the new `ViewsTheme:Address:Format` component in the country address format, so the output follows `country.translated.addressFormat` (for the default format, salutation, title, state and phone number are no longer shown). The field blocks keep their names and are forwarded (`salutation`, `title`, `firstName`, `lastName`, `company`, `department`, `street`, `additionalLine1`, `additionalLine2`, `zipcode`, `city`, `countryState`, `country`, `phone`), but the combined `fullName` block, the per-field CVA slots and the per-field nest attributes (`street:class`, …) were removed; style lines through the `format` nest (`format:cva`, `format:line:class`). `Address:Manager:Item` and `Address:Manager:Item:Hero` render `Address` in their `label` and leave `description` empty (#183)
+- `Pagination:Item` now defaults `ownerComponent` to `null` (`Pagination` still passes its own `ownerComponent`, default `ViewsTheme:Product:Listing`). An item without owner keeps the native link navigation. Templates that mount `Pagination:Item` directly for a product listing must pass `ownerComponent` (#183)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -24,6 +27,16 @@
 - Wishlist product cards now display the manufacturer and delivery information, and unfavouriting a product removes its card immediately (reloading the page once the last card is removed) (#185)
 - Fixed the wishlist empty state so the empty-wishlist illustration and message render when no products are saved (#185)
 - Pages using the minimal header (such as checkout and account order pages) now mount the wishlist owner so guest wishlists merge immediately after login, and a dismissible notice informs customers when guest items have been merged into their account wishlist (#185)
+- The profile page now lists all salutations, and shows company fields only when core does (account type selection on, company-only registration or a business customer); the department is no longer shown there and the VAT ID is required when the billing country requires it (#183)
+- Registration and customer group registration now store the selected salutation, account type, company and VAT IDs; invalid VAT IDs are rejected and a failed customer group registration re-renders the customer group form (#183)
+- The account order history pagination now navigates between pages (#183)
+- Editing an address keeps its saved state, and the state field is shown whenever the country displays or requires a state (#183)
+- Guest sessions show only "Create account" and "Close guest session" in the account menu and sidebar, and the profile hides the credential and delete sections for guests (#183)
+- Address book create/edit forms now show server-side violations at the fields and keep the entered values (#183)
+- Postal code and VAT ID patterns of the selected country are applied client-side like core (#183)
+- The address book form and the separate shipping address of the registration offer optional company and department fields when the account type selection is off (#183)
+- New `ViewsTheme:Address:Format` component renders addresses in the country address format without core templates; account, address book, order, checkout and address manager addresses use it (#183)
+- Order documents are listed newest first, support DocumentV2 document files and keep the configured filename suffix (#183)
 
 # 2.2.2
 

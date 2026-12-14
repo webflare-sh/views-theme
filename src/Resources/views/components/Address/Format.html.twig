@@ -1,0 +1,51 @@
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['line']) %}
+
+<div
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    {% for line in lines %}
+        <span {{ vi_attrs('line') }} class="{{ vi_class('line', { first: loop.first }) }}">
+            {%- for segment in line -%}
+                {{- segment.prefix -}}
+                {%- if segment.block == 'salutation' -%}
+                    {%- block salutation -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'title' -%}
+                    {%- block title -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'firstName' -%}
+                    {%- block firstName -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'lastName' -%}
+                    {%- block lastName -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'company' -%}
+                    {%- block company -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'department' -%}
+                    {%- block department -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'street' -%}
+                    {%- block street -%}
+                        {{- segment.value -}}
+                        {%- if segment.additionalLine1 is not empty -%}
+                            <br>{%- block additionalLine1 -%}{{- segment.additionalLine1 -}}{%- endblock -%}
+                        {%- endif -%}
+                        {%- if segment.additionalLine2 is not empty -%}
+                            <br>{%- block additionalLine2 -%}{{- segment.additionalLine2 -}}{%- endblock -%}
+                        {%- endif -%}
+                    {%- endblock -%}
+                {%- elseif segment.block == 'zipcode' -%}
+                    {%- block zipcode -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'city' -%}
+                    {%- block city -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'countryState' -%}
+                    {%- block countryState -%}{{- segment.value -}}<br>{%- endblock -%}
+                {%- elseif segment.block == 'country' -%}
+                    {%- block country -%}{{- segment.value -}}{%- endblock -%}
+                {%- elseif segment.block == 'phone' -%}
+                    {%- block phone -%}{{- segment.value -}}{%- endblock -%}
+                {%- else -%}
+                    {{- segment.value -}}
+                {%- endif -%}
+                {{- segment.suffix -}}
+            {%- endfor -%}
+        </span>
+    {% endfor %}
+</div>

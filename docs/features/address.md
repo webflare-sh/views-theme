@@ -8,7 +8,8 @@ Do **not** use `Address:Item` or `Address:Manager:Item` for checkout recap cards
 
 | Piece | Responsibility |
 |-------|----------------|
-| `Address` | One block per address field, read from the customer or order address entity. No country-format snippet renderer. Default CVA carries the pen typography: `fullName` semibold ink, every other line 14px muted, no line gap. `Checkout:Addresses` layers its own classes on top |
+| `Address` | Class VM; renders optional shipping-unavailable `Alert` and delegates formatted lines to [`Address:Format`](address-format.md) (forwarding field blocks via `{% vi_block %}`). Default typography lives on `Address:Format` (first line semibold ink, remaining lines 14px muted); callers (`Checkout:Addresses`, `Address:Manager:Item`, `Address:Manager:Item:Hero`) customize lines via the `format` nest (`:format:cva`) |
+| `Address:Format` | Country-aware line renderer (translated `addressFormat` with fallback to `CountryDefinition::DEFAULT_ADDRESS_FORMAT`) — [address format](address-format.md) |
 | `Address:List` | Shipping + billing pair as **one** panel (white, 1px linen, `rounded-4`) with a linen divider between the two columns, like `Checkout:Addresses`. Columns: 24px padding, `fs-4` semibold title. Hide shipping, equal-id copy, optional action slots, optional built-in edit link |
 | `Checkout:Addresses` | Class VM for the confirm and success sections: customer `active*` addresses (or, read-only, the addresses it is given) mounted as `Address`, section title `checkout.confirmAddresses`, `Address:Manager:Action` unless `readOnly`. Not `Address:List` |
 | `Checkout:Success:Addresses` | Class VM, extends `Order:Addresses`: order addresses (6.7 vs 6.8 delivery) → read-only `Checkout:Addresses`, no change actions |
@@ -19,7 +20,7 @@ Do **not** use `Address:Item` or `Address:Manager:Item` for checkout recap cards
 ## Composition
 
 ```
-Address                          (class VM; one block per field)
+Address                          (class VM; shipping Alert + Address:Format with forwarded vi_block slots)
 Address:List
 ├─ Grid
 │    ├─ shipping card → Address or equal text  (+ shippingActions nest)
@@ -35,24 +36,22 @@ Address:Item
 └─ Address
 Address:Manager:Item:Hero   (address in use)
 └─ Address:Manager:Item
-     └─ Form:Selection (Hero overrides label, description, and trailing)
+     └─ Form:Selection (Hero overrides label with status + Address; empty description and trailing)
 Address:Manager:Item         (available row)
-└─ Form:Selection
+└─ Form:Selection (label → Address; empty description)
 ```
 
 ## Address
 
-Class view-model. `address` is `CustomerAddressEntity|OrderAddressEntity`. `#[PostMount]` copies each field onto its own string. Empty or missing values are `''`. `fullName` is the salutation display name, then the trimmed first and last name. A salutation key of `not_specified` is left off. Salutation, country, and country state prefer the translated label and fall back to the entity name. The academic title stays its own line. Nothing else is joined into a format row.
+Class view-model. `address` is `CustomerAddressEntity|OrderAddressEntity|null`. `#[PostMount]` sets `showWarning` when `showShippingWarning` is true and the country is missing or `shippingAvailable` is false (and populates the trimmed field properties on the VM).
 
-`showWarning` is set when `showShippingWarning` is true and the country is missing or `shippingAvailable` is false.
-
-Each field is a `{% block %}` on a `span`. Callers replace one with `<twig:block name="street">`. The default span renders only when the string is non-empty. Block order: `title`, `fullName`, `company`, `department`, `street`, `additionalLine1`, `additionalLine2`, `zipcode`, `city`, `countryState`, `country`, `phone`. Salutation is not its own block.
+When `address` is non-null, `Address` delegates formatted line rendering to [`Address:Format`](address-format.md) and forwards all field blocks via `{% vi_block %}`: `salutation`, `title`, `firstName`, `lastName`, `company`, `department`, `street`, `additionalLine1`, `additionalLine2`, `zipcode`, `city`, `countryState`, `country`, `phone`. There is no `fullName` block. Callers replace a field with `<twig:block name="street">` (etc.); `segment.value` (plus `segment.additionalLine1` / `segment.additionalLine2` on `street`) is in scope.
 
 | Prop | Default | Notes |
 |------|---------|--------|
-| `address` | required | `CustomerAddressEntity` or `OrderAddressEntity` |
+| `address` | `null` | `CustomerAddressEntity` or `OrderAddressEntity` |
 | `showShippingWarning` | `false` | When true, `Alert` with `address.countryNoShippingAlert` |
-| `cva` | `{}` | Root `vi-address`; one `vi-address__*` slot per field |
+| `cva` | `{}` | Root `vi-address` + `format` nest (`''`). Style lines via `format:*` (`:format:cva`, `format:class`, `format:line:class`) |
 
 ## Address:List
 
@@ -75,7 +74,7 @@ Nests: `panel`, `shipping`, `billing`, `title`, `body`, `equal`, `edit`. Blocks:
 
 ## Adapters
 
-`Checkout:Addresses` is a class view-model. `#[PostMount]` resolves customer `activeBillingAddress` / `activeShippingAddress` and `page.hideShippingAddress`, and builds the card list. Each card keeps the customer address entity. The template owns the section and the `checkout.confirmAddresses` title, mounts `Address` for the lines (`fullName`, including the salutation, as the name style; other fields as the body style), and puts `Address:Manager:Action` on each column (`tab` shipping/billing, fallback `href` `frontend.account.address.edit.page`). When billing matches shipping, that column passes no address and overrides `Address`’s `content` with the equal copy. Nests: `title`, `panel`, `shipping`, `billing`, `shippingChange`, `billingChange`. See [checkout confirm](checkout-confirm.md) and [address manager](address-manager.md).
+`Checkout:Addresses` is a class view-model. `#[PostMount]` resolves customer `activeBillingAddress` / `activeShippingAddress` and `page.hideShippingAddress`, and builds the card list. Each card keeps the customer address entity. The template owns the section and the `checkout.confirmAddresses` title, mounts `Address` for the lines (passing `:format:cva` to map `line.variants.first` `true` → `vi_class('name')` and `false` → `vi_class('line')`), and puts `Address:Manager:Action` on each column (`tab` shipping/billing, fallback `href` `frontend.account.address.edit.page`). When billing matches shipping, that column passes no address and overrides `Address`’s `content` with the equal copy. Nests: `title`, `panel`, `shipping`, `billing`, `shippingChange`, `billingChange`. See [checkout confirm](checkout-confirm.md) and [address manager](address-manager.md).
 
 `Checkout:Addresses` takes `readOnly`. Then it does not fall back to the customer’s addresses, omits `Address:Manager:Action`, and never shows the shipping warning. It accepts customer or order address entities.
 
@@ -87,10 +86,11 @@ Nests: `panel`, `shipping`, `billing`, `title`, `body`, `equal`, `edit`. Blocks:
 
 ## Files
 
-`components/Address.*` · `components/Address/List.*` · adapters `components/Checkout/Addresses.*` · `components/Order/Addresses.*` · `components/Checkout/Success/Addresses.*` (extends `Order:Addresses`, renders `Checkout:Addresses`)
+`components/Address.*` · `components/Address/Format.*` · `components/Address/List.*` · adapters `components/Checkout/Addresses.*` · `components/Order/Addresses.*` · `components/Checkout/Success/Addresses.*` (extends `Order:Addresses`, renders `Checkout:Addresses`)
 
 ## Related
 
+- [Address format](address-format.md)
 - [Address manager](address-manager.md)
 - [Account pages](account.md)
 - [Checkout confirm](checkout-confirm.md)
