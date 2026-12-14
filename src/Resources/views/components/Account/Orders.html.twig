@@ -66,6 +66,7 @@
                     {{ ...vi_attrs('pagination').defaults({
                         entities: page.orders,
                         preserveQuery: true,
+                        ownerComponent: null,
                     }).all() }}
                 />
             {% endblock %}

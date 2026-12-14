@@ -34,9 +34,9 @@ class Pagination
     public string $pageParameter = 'p';
 
     /**
-     * Owner that receives apply({ p }) — Product:Listing or Review:Panel.
+     * Owner that receives apply({ p }) — Product:Listing, Review:Panel, or null for plain links.
      */
-    public string $ownerComponent = 'ViewsTheme:Product:Listing';
+    public ?string $ownerComponent = 'ViewsTheme:Product:Listing';
 
     /**
      * Legacy suffix (e.g. `&search=…`). Prefer {@see $query}.
