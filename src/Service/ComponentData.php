@@ -6,6 +6,7 @@ namespace Webflare\ViewsTheme\Service;
 
 use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Storefront\Page\Account\Login\AccountLoginPage;
+use Shopware\Storefront\Page\Account\Profile\AccountProfilePage;
 use Shopware\Storefront\Page\Address\Detail\AddressDetailPage;
 use Shopware\Storefront\Page\Address\Listing\AddressListingPage;
 use Shopware\Storefront\Page\Checkout\Register\CheckoutRegisterPage;
@@ -134,6 +135,7 @@ final class ComponentData
         return match (true) {
             $page instanceof CheckoutRegisterPage,
             $page instanceof AccountLoginPage,
+            $page instanceof AccountProfilePage,
             $page instanceof AddressDetailPage,
             $page instanceof AddressListingPage => $page->getSalutations(),
             default => null,

@@ -8,6 +8,9 @@ use Webflare\ViewsTheme\Service\ComponentData;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Validation\DataBag\DataBag;
 use Shopware\Core\System\Country\CountryEntity;
+use Shopware\Core\System\Salutation\SalutationCollection;
+use Shopware\Core\System\Salutation\SalutationEntity;
+use Shopware\Storefront\Page\Account\Profile\AccountProfilePage;
 use Symfony\Component\HttpFoundation\Request;
 
 final class ComponentDataTest extends TestCase
@@ -80,6 +83,19 @@ final class ComponentDataTest extends TestCase
     {
         self::assertNull(ComponentData::pageCountries(null));
         self::assertNull(ComponentData::pageSalutations(new \stdClass()));
+    }
+
+    public function testPageSalutationsReturnsAccountProfilePageSalutations(): void
+    {
+        $salutation = new SalutationEntity();
+        $salutation->setId('sal-1');
+        $salutations = new SalutationCollection([$salutation]);
+
+        $page = new AccountProfilePage();
+        $page->setSalutations($salutations);
+
+        self::assertSame($salutations, ComponentData::pageSalutations($page));
+        self::assertNull(ComponentData::pageCountries($page));
     }
 
     public function testIsEmpty(): void
