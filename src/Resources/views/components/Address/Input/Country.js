@@ -12,10 +12,14 @@ import { setFieldEnabled, setRequired } from '@views-theme/modules/shared/form.j
 export default class AddressInputCountry extends ShopwareComponent {
     static options = {
         countryDataUrl: null,
+        initialStateId: null,
     }
 
     init() {
         this._fetch = { controller: null, seq: 0 }
+        this._initialStateId = typeof this.options.initialStateId === 'string'
+            ? this.options.initialStateId
+            : ''
         this._onCountryChange = this._onCountryChange.bind(this)
         this._select = this._countrySelect()
         const form = this.el.closest('form')
@@ -39,6 +43,7 @@ export default class AddressInputCountry extends ShopwareComponent {
         if (event.target !== this._select) {
             return
         }
+        this._initialStateId = ''
         this._apply(this._select.value, { preserveState: false })
     }
 
@@ -177,11 +182,16 @@ export default class AddressInputCountry extends ShopwareComponent {
             return
         }
 
-        const visible = !!flags.displayState && states.length > 0
-        const selected = preserveState ? select.value : ''
+        const visible = (!!flags.displayState || !!flags.requiredState) && states.length > 0
+        const selected = preserveState ? (select.value || this._initialStateId) : ''
+        this._initialStateId = ''
         const placeholder = select.querySelector('option[value=""]') || this._placeholderOption()
+        const required = visible && !!flags.requiredState
 
+        placeholder.disabled = required
         select.replaceChildren(placeholder)
+
+        let matched = false
         if (visible) {
             states.forEach((state) => {
                 const option = document.createElement('option')
@@ -189,12 +199,14 @@ export default class AddressInputCountry extends ShopwareComponent {
                 option.textContent = state.label
                 if (state.value === selected) {
                     option.selected = true
+                    matched = true
                 }
                 select.append(option)
             })
         }
+        placeholder.selected = !matched
 
-        setRequired(select, visible && !!flags.requiredState)
+        setRequired(select, required)
         this._setHostHidden(select, !visible)
     }
 

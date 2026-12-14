@@ -1,6 +1,8 @@
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['country', 'state']) %}
 
+{% set stateVisible = stateDisplayed or (options|filter(option => option.value == field.value and option.stateRequired|default(false)) is not empty) %}
+
 <twig:ViewsTheme:Grid
     class="{{ vi_class('root') }}"
     {{ ...attributes.defaults({
@@ -9,13 +11,14 @@
         'data-component': 'ViewsTheme:Address:Input:Country',
         'data-component-options': {
             countryDataUrl: path('frontend.country.country.data'),
+            initialStateId: state.value,
         }|json_encode,
     }).all() }}
 >
     <twig:block name="content">
     {% vi_block country %}
         <twig:ViewsTheme:Form:Select
-            class="{{ vi_class('country', { span: stateDisplayed ? 'half' : 'full' }) }}"
+            class="{{ vi_class('country', { span: stateVisible ? 'half' : 'full' }) }}"
             {{ ...vi_attrs('country').defaults({
                 id: field.id,
                 name: field.name,
@@ -61,7 +64,7 @@
                 formViolations: formViolations,
                 autocomplete: state.autocomplete,
                 label: 'address.countryStateLabel'|trans|sw_sanitize,
-                hidden: not stateDisplayed,
+                hidden: not stateVisible,
             }).all() }}
         />
     {% endvi_block %}
