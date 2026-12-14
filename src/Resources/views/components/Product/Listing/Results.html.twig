@@ -55,12 +55,12 @@
                         {% endfor %}
                     {% endvi_block %}
                 {% else %}
-                    {% block empty %}
+                    {% vi_block empty %}
                         <twig:ViewsTheme:Product:Listing:Empty
                             class="{{ vi_class('empty') }}"
                             {{ ...vi_attrs('empty').all() }}
                         />
-                    {% endblock %}
+                    {% endvi_block %}
                 {% endif %}
             </twig:block>
         </twig:ViewsTheme:Grid>
