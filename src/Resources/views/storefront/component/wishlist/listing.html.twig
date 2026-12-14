@@ -1,8 +1,11 @@
 {% sw_extends '@Storefront/storefront/component/wishlist/listing.html.twig' %}
 
 {% block product_listing %}
+    {% set resultsUrl = (context.customer and not context.customer.guest) ? dataUrl|default(null) : null %}
+
     <twig:ViewsTheme:Wishlist:Listing
         :searchResult="searchResult"
+        :resultsUrl="resultsUrl"
         :params="params|default({})"
         :sidebar="sidebar|default(false)"
         :boxLayout="boxLayout|default('wishlist')"
