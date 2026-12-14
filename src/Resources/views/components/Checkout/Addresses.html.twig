@@ -70,18 +70,16 @@
                         <twig:ViewsTheme:Address
                             class="{{ vi_class('lines') }}"
                             :address="card.address"
-                            title:class="{{ vi_class('line') }}"
-                            fullName:class="{{ vi_class('name') }}"
-                            company:class="{{ vi_class('line') }}"
-                            department:class="{{ vi_class('line') }}"
-                            street:class="{{ vi_class('line') }}"
-                            additionalLine1:class="{{ vi_class('line') }}"
-                            additionalLine2:class="{{ vi_class('line') }}"
-                            zipcode:class="{{ vi_class('line') }}"
-                            city:class="{{ vi_class('line') }}"
-                            countryState:class="{{ vi_class('line') }}"
-                            country:class="{{ vi_class('line') }}"
-                            phone:class="{{ vi_class('line') }}"
+                            :format:cva="{
+                                line: {
+                                    variants: {
+                                        first: {
+                                            true: vi_class('name'),
+                                            false: vi_class('line'),
+                                        },
+                                    },
+                                },
+                            }"
                         />
                     {% endif %}
                 </section>

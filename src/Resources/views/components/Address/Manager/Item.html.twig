@@ -17,25 +17,30 @@
         id="{{ radioId }}"
         name="{{ type }}"
         value="{{ addressId }}"
-        label="{{ name }}"
-        description="{{ summary }}"
         :checked="selected"
         :disabled="shippingBlocked"
         :trailing="false"
     >
         <twig:block name="label">
             {% vi_block label %}
-                {% if label is not empty %}
-                    <span class="d-block fs-5 fw-semibold">{{ label }}</span>
+                {% if addressId is not empty %}
+                    <twig:ViewsTheme:Address
+                        :address="address"
+                        :format:cva="{
+                            line: {
+                                variants: {
+                                    first: {
+                                        true: 'fs-5 fw-semibold text-body',
+                                    },
+                                },
+                            },
+                        }"
+                    />
                 {% endif %}
             {% endvi_block %}
         </twig:block>
         <twig:block name="description">
-            {% vi_block description %}
-                {% if description is not empty %}
-                    <span class="d-block fs-6 text-muted" id="{{ id }}-description">{{ description }}</span>
-                {% endif %}
-            {% endvi_block %}
+            {% vi_block description %}{% endvi_block %}
         </twig:block>
         <twig:block name="trailing">
             {% vi_block trailing %}
