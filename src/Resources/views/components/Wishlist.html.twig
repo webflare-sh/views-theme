@@ -8,12 +8,11 @@
 %}
 
 {% do vi_define_cva({
-    root: { base: 'vi-wishlist' },
+    root: { base: 'vi-wishlist d-contents' },
 }|replace_recursive(cva)) %}
 
 <div
     {{ attributes.defaults({
-        hidden: true,
         'data-component': 'ViewsTheme:Wishlist',
         'data-component-options': {
             listPath: listPath,
@@ -26,7 +25,12 @@
             cookieName: 'wishlist-enabled',
             toggleEvent: 'ViewsTheme:Wishlist:Toggle',
             changedEvent: 'ViewsTheme:Wishlist:Changed',
+            mergedEvent: 'ViewsTheme:Wishlist:Merged',
         }|json_encode,
     }) }}
     class="{{ vi_class('root') }}"
-></div>
+>
+    {% if loggedIn %}
+        <twig:ViewsTheme:Wishlist:MergeHint />
+    {% endif %}
+</div>

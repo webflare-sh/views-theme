@@ -210,3 +210,180 @@ describe('Wishlist.pruneGuestIds', () => {
         wishlist.destroy()
     })
 })
+
+describe('Wishlist merge event', () => {
+    let Wishlist
+    let localStorage
+    let emittedQueued
+    let busListeners
+    let requests
+
+    beforeEach(async () => {
+        localStorage = createStorage()
+        emittedQueued = []
+        busListeners = new Map()
+        requests = []
+
+        globalThis.ShopwareComponent = class ShopwareComponent {
+            constructor(el, options = {}) {
+                this.el = el
+                this.options = { ...this.constructor.options, ...options }
+            }
+        }
+        globalThis.document = { cookie: '' }
+        globalThis.window = {
+            salesChannelId: 'sc-1',
+            useDefaultCookieConsent: false,
+            localStorage,
+            Shopware: {
+                on(eventName, fn) {
+                    const list = busListeners.get(eventName) ?? []
+                    list.push(fn)
+                    busListeners.set(eventName, list)
+                },
+                off(eventName, fn) {
+                    const list = busListeners.get(eventName)
+                    if (list) {
+                        busListeners.set(eventName, list.filter((item) => item !== fn))
+                    }
+                },
+                emit() {},
+                emitQueued(eventName, payload) {
+                    emittedQueued.push({ eventName, payload })
+                },
+            },
+        }
+        globalThis.fetch = async (url, init = {}) => {
+            requests.push({ url: String(url), init })
+            if (String(url) === '/wishlist/merge') {
+                return { ok: true, status: 200, json: async () => ({}) }
+            }
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ['p1', 'p2'],
+            }
+        }
+
+        ;({ default: Wishlist } = await import('../../../src/Resources/views/components/Wishlist.js'))
+    })
+
+    afterEach(() => {
+        delete globalThis.ShopwareComponent
+        delete globalThis.document
+        delete globalThis.window
+        delete globalThis.fetch
+    })
+
+    it('emits ViewsTheme:Wishlist:Merged via emitQueued after a successful guest merge and clears local storage', async () => {
+        localStorage._map.set(
+            'wishlist-sc-1',
+            JSON.stringify({
+                p1: '2026-01-01T00:00:00.000Z',
+                p2: '2026-01-02T00:00:00.000Z',
+            }),
+        )
+
+        const wishlist = new Wishlist({}, {
+            loggedIn: true,
+            mergePath: '/wishlist/merge',
+            listPath: '/wishlist/list',
+        })
+        wishlist.init()
+        await flush()
+
+        const mergedEvents = emittedQueued.filter(
+            (entry) => entry.eventName === 'ViewsTheme:Wishlist:Merged',
+        )
+        assert.deepEqual(mergedEvents, [
+            {
+                eventName: 'ViewsTheme:Wishlist:Merged',
+                payload: { count: 2 },
+            },
+        ])
+        assert.deepEqual(localStorage._removals, ['wishlist-sc-1'])
+        assert.equal(requests[0].url, '/wishlist/merge')
+        assert.equal(requests[0].init.method, 'POST')
+        assert.deepEqual(JSON.parse(requests[0].init.body), { productIds: ['p1', 'p2'] })
+
+        wishlist.destroy()
+    })
+
+    it('does not emit ViewsTheme:Wishlist:Merged when logged in with no guest ids', async () => {
+        const wishlist = new Wishlist({}, {
+            loggedIn: true,
+            mergePath: '/wishlist/merge',
+            listPath: '/wishlist/list',
+        })
+        wishlist.init()
+        await flush()
+
+        assert.equal(
+            emittedQueued.some((entry) => entry.eventName === 'ViewsTheme:Wishlist:Merged'),
+            false,
+        )
+        assert.equal(
+            requests.some((request) => request.url === '/wishlist/merge'),
+            false,
+        )
+
+        wishlist.destroy()
+    })
+
+    it('does not emit ViewsTheme:Wishlist:Merged when the merge request fails', async () => {
+        localStorage._map.set(
+            'wishlist-sc-1',
+            JSON.stringify({ p1: '2026-01-01T00:00:00.000Z' }),
+        )
+        globalThis.fetch = async (url, init = {}) => {
+            requests.push({ url: String(url), init })
+            if (String(url) === '/wishlist/merge') {
+                return { ok: false, status: 500, json: async () => ({}) }
+            }
+            return {
+                ok: true,
+                status: 200,
+                json: async () => [],
+            }
+        }
+
+        const wishlist = new Wishlist({}, {
+            loggedIn: true,
+            mergePath: '/wishlist/merge',
+            listPath: '/wishlist/list',
+        })
+        wishlist.init()
+        await flush()
+
+        assert.equal(
+            emittedQueued.some((entry) => entry.eventName === 'ViewsTheme:Wishlist:Merged'),
+            false,
+        )
+        assert.deepEqual(localStorage._removals, [])
+
+        wishlist.destroy()
+    })
+
+    it('does not merge or emit ViewsTheme:Wishlist:Merged when guest', async () => {
+        localStorage._map.set(
+            'wishlist-sc-1',
+            JSON.stringify({ p1: '2026-01-01T00:00:00.000Z' }),
+        )
+
+        const wishlist = new Wishlist({}, {
+            loggedIn: false,
+            mergePath: '/wishlist/merge',
+            listPath: '/wishlist/list',
+        })
+        wishlist.init()
+        await flush()
+
+        assert.equal(requests.length, 0)
+        assert.equal(
+            emittedQueued.some((entry) => entry.eventName === 'ViewsTheme:Wishlist:Merged'),
+            false,
+        )
+
+        wishlist.destroy()
+    })
+})

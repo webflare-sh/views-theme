@@ -16,6 +16,7 @@ export default class Wishlist extends ShopwareComponent {
         cookieName: 'wishlist-enabled',
         toggleEvent: 'ViewsTheme:Wishlist:Toggle',
         changedEvent: 'ViewsTheme:Wishlist:Changed',
+        mergedEvent: 'ViewsTheme:Wishlist:Merged',
         consentRequestEvent: 'ViewsTheme:Cookie:Consent:Request',
     }
 
@@ -205,6 +206,9 @@ export default class Wishlist extends ShopwareComponent {
 
         if (response.ok) {
             this._clearLocal()
+            window.Shopware.emitQueued(this.options.mergedEvent, {
+                count: ids.length,
+            })
         }
     }
 
