@@ -7,6 +7,9 @@
 - Nested line items (such as bundles or custom products) now render inside a collapsible accordion below their parent item in the cart, checkout, and order history (#182)
 - Digital products with granted downloads now display download links in the account order history, and digital products with a maximum purchase quantity above 1 keep their quantity selector unlocked in the cart (#182)
 - Product features in cart, checkout, and order line items now format attributes (including dates and measurement units), properties, custom fields, and reference prices like Shopware core (#182)
+- Fixed the tax status note in the cart drawer footer so gross carts show the gross tax information instead of always showing net tax information (#182)
+- Cart errors, warnings, and notices (such as minimum order values or unavailable shipping and payment methods) are now surfaced in the cart drawer and during cart page AJAX refreshes (#182)
+- The cart drawer now respects Shopware's "Open offcanvas cart after adding a product" setting (`core.cart.openOffcanvasAfterAddToCart`); when disabled, adding a product updates the cart badge without opening the drawer (#182)
 
 # 2.2.2
 

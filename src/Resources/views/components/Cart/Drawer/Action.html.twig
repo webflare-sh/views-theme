@@ -2,7 +2,7 @@
     size = 'md', # md
     drawerUrl = path('frontend.views-theme.cart.drawer'),
     templateId = 'vi-cart-drawer-template',
-    openOnActions = ['add'],
+    openOnActions = config('core.cart.openOffcanvasAfterAddToCart') ? ['add'] : [],
     count = context.extensions.cart.lineItems|default([])|length,
     cva = {},
 %}

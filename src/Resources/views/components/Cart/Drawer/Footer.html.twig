@@ -44,7 +44,7 @@
                 {{ vi_attrs('summaryNote').defaults({}) }}
                 class="{{ vi_class('summaryNote') }}">
                 {{ 'viewsTheme.cart.summaryNote'|trans|sw_sanitize }}
-                {% if summary.price.taxStatus == 'gross' %}
+                {% if cart.price.taxStatus == 'gross' %}
                     {{ 'general.grossTaxInformation'|trans|sw_sanitize }}
                 {% else %}
                     {{ 'general.netTaxInformation'|trans|sw_sanitize }}

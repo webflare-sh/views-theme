@@ -30,8 +30,8 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 ## Features
 
 - Header `Cart:Drawer:Action` (handbag icon + badge) toggles the cart drawer on click
-- Successful `Cart:Changed` with `action` in `openOnActions` (default `['add']`) calls Action `open()` — fetch + mount if closed; no-op if already open (Body refreshes)
-- Twig/JS: `openOnActions` (default `['add']`); pass `:openOnActions="[]"` to disable auto-open
+- Successful `Cart:Changed` with `action` in `openOnActions` (default `config('core.cart.openOffcanvasAfterAddToCart') ? ['add'] : []`) calls Action `open()` — fetch + mount if closed; no-op if already open (Body refreshes). When `core.cart.openOffcanvasAfterAddToCart` is disabled, only the header badge updates
+- Twig/JS: `openOnActions` defaults to `['add']` when `core.cart.openOffcanvasAfterAddToCart` is enabled and `[]` otherwise; pass `:openOnActions="['add']"` or `:openOnActions="[]"` to override
 - Public API: `open()` / `close()` via `Shopware.callMethod('ViewsTheme:Cart:Drawer:Action', 'open'|'close')`
 - Instant open: the drawer, backdrop and header show on click with a loader in the body. No request runs before the drawer opens; the body loads the cart inside the open drawer ([shell template](../conventions/javascript.md#shell-templates-instant-open))
 - Drawer shell lifecycle (hard rule): **fresh shell + cart fetch on every open**, **remove from DOM when close finishes** — never cache HTML or keep a closed mount (see [JS conventions](../conventions/javascript.md#lazy-loaded-shells-critical))
@@ -102,6 +102,7 @@ Shell stays mounted (open state, focus trap). Only the islands are swapped — B
 |-------|--------|
 | Loader | `CheckoutCartPageLoader` — same DTO as the cart page (not `OffcanvasCartPageLoader`) |
 | App hook | `CheckoutCartPageLoadedHook` (`checkout-cart-page-loaded`) after load, before render |
+| Cart errors | `$this->addCartErrors($page->getCart())` (unfiltered) after the hook so cart errors, warnings, and notices (e.g. minimum order value, blocked shipping/payment methods) appear via `Cart:Flashes` |
 | Symfony event | `CheckoutCartPageLoadedEvent` (dispatched inside the loader) |
 | Render | `AbstractComponentController::renderComponent()` → `ViewsTheme:Cart:Drawer` with prop `page` |
 | SEO/media | Placeholder replace on the response — see [architecture — UX XHR](../architecture.md#ux-xhr-component-responses-critical) |

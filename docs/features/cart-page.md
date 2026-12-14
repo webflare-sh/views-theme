@@ -83,6 +83,7 @@ Footer order is the actions group or the number, then the line total. Below `lg`
 |-------|--------|
 | Loader | `CheckoutCartPageLoader` — same DTO as the storefront cart page |
 | App hook | `CheckoutCartPageLoadedHook` (`checkout-cart-page-loaded`) after load, before render |
+| Cart errors | `$this->addCartErrors($page->getCart())` (unfiltered) after the hook so cart errors, warnings, and notices appear via `Cart:Flashes` during XHR refreshes |
 | Render | `AbstractComponentController::renderComponent()` → `ViewsTheme:Cart:Page` with prop `page` |
 
 Used for in-page island refresh. Same data/hooks as [cart drawer](cart-drawer.md).

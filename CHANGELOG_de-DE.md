@@ -7,6 +7,9 @@
 - Verschachtelte Positionen (wie Bundles oder konfigurierte Produkte) werden jetzt in Warenkorb, Kasse und Bestellübersicht in einem einklappbaren Akkordeon unterhalb der Hauptposition angezeigt (#182)
 - Digitale Produkte mit freigegebenen Downloads zeigen jetzt Download-Links in der Bestellübersicht im Kundenkonto an, und digitale Produkte mit einer maximalen Bestellmenge über 1 behalten im Warenkorb eine bearbeitbare Mengenauswahl (#182)
 - Produktmerkmale an Positionen in Warenkorb, Kasse und Bestellungen formatieren jetzt Attribute (einschließlich Datum und Maßeinheiten), Eigenschaften, Zusatzfelder und Grundpreise wie im Shopware-Standard (#182)
+- Steuerhinweis im Footer des Warenkorb-Drawers behoben: Bei Brutto-Warenkörben wird jetzt der Brutto-Steuerhinweis statt immer des Netto-Hinweises angezeigt (#182)
+- Warenkorb-Fehler, -Warnungen und -Hinweise (z. B. Mindestbestellwert oder nicht verfügbare Versand- und Zahlungsarten) werden jetzt im Warenkorb-Drawer und bei AJAX-Aktualisierungen der Warenkorbseite angezeigt (#182)
+- Der Warenkorb-Drawer berücksichtigt jetzt die Shopware-Einstellung „Offcanvas-Warenkorb nach dem Hinzufügen eines Produkts öffnen“ (`core.cart.openOffcanvasAfterAddToCart`); ist sie deaktiviert, aktualisiert das Hinzufügen eines Produkts nur den Warenkorb-Zähler, ohne den Drawer zu öffnen (#182)
 
 # 2.2.2
 
