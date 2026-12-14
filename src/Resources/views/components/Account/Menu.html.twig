@@ -5,7 +5,7 @@
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['footer', 'register']) %}
+{% do vi_define_attrs(['guest', 'convert', 'guestAbort', 'footer', 'register']) %}
 
 <div
     {{ attributes.defaults(context.customer ? {} : {
@@ -14,7 +14,38 @@
     }) }}
     class="{{ vi_class('root') }}"
 >
-    {% if context.customer %}
+    {% if context.customer and context.customer.guest %}
+        {% block guest_actions %}
+            <div
+                {{ vi_attrs('guest') }}
+                class="{{ vi_class('guest') }}"
+            >
+                <twig:ViewsTheme:Button
+                    class="{{ vi_class('convert') }}"
+                    {{ ...vi_attrs('convert').defaults({
+                        type: 'link',
+                        color: 'primary',
+                        href: path('frontend.account.convert.page'),
+                        label: 'checkout.createAccountButton'|trans|sw_sanitize,
+                        title: 'checkout.createAccountButton'|trans|striptags,
+                    }).all() }}
+                />
+                <twig:ViewsTheme:Button
+                    class="{{ vi_class('guestAbort') }}"
+                    {{ ...vi_attrs('guestAbort').defaults({
+                        type: 'link',
+                        color: 'none',
+                        size: 'sm',
+                        justify: 'start',
+                        icon: 'arrow-line-right',
+                        href: path('frontend.account.logout.page'),
+                        label: 'account.guestAbort'|trans|sw_sanitize,
+                        title: 'account.guestAbort'|trans|striptags,
+                    }).all() }}
+                />
+            </div>
+        {% endblock %}
+    {% elseif context.customer %}
         {% block user_actions %}
             <twig:ViewsTheme:Account:Actions 
                 nav:class="p-2"

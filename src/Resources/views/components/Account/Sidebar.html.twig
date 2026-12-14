@@ -3,6 +3,8 @@
     cva = {},
 %}
 
+{% set isGuest = context.customer and context.customer.guest %}
+
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['nav', 'greeting', 'logout']) %}
 
@@ -15,7 +17,7 @@
             class="{{ vi_class('nav') }}"
             {{ ...vi_attrs('nav').defaults({
                 activeRoute: activeRoute,
-                actions: {
+                actions: isGuest ? {} : {
                     home: {
                         route: 'frontend.account.home.page',
                         label: 'account.overviewLink'|trans|striptags,
@@ -42,32 +44,36 @@
         >
             <twig:block name="header">
                 {% block greeting %}
-                    <p
-                        {{ vi_attrs('greeting') }}
-                        class="{{ vi_class('greeting') }}"
-                    >
-                        {{ 'account.greetings'|trans|sw_sanitize }}
-                        {{ context.customer.title }}
-                        {{ context.customer.firstName }}
-                        {{ context.customer.lastName }}
-                    </p>
+                    {% if context.customer %}
+                        <p
+                            {{ vi_attrs('greeting') }}
+                            class="{{ vi_class('greeting') }}"
+                        >
+                            {{ 'account.greetings'|trans|sw_sanitize }}
+                            {{ context.customer.title }}
+                            {{ context.customer.firstName }}
+                            {{ context.customer.lastName }}
+                        </p>
+                    {% endif %}
                 {% endblock %}
             </twig:block>
             <twig:block name="footer">
                 {% block logout %}
-                    <twig:ViewsTheme:Button
-                        class="{{ vi_class('logout') }}"
-                        {{ ...vi_attrs('logout').defaults({
-                            type: 'link',
-                            href: path('frontend.account.logout.page'),
-                            color: 'none',
-                            size: 'sm',
-                            justify: 'start',
-                            icon: 'arrow-line-right',
-                            label: 'account.logout'|trans|sw_sanitize,
-                            title: 'account.logout'|trans|striptags,
-                        }).all() }}
-                    />
+                    {% if context.customer %}
+                        <twig:ViewsTheme:Button
+                            class="{{ vi_class('logout') }}"
+                            {{ ...vi_attrs('logout').defaults({
+                                type: 'link',
+                                href: path('frontend.account.logout.page'),
+                                color: 'none',
+                                size: 'sm',
+                                justify: 'start',
+                                icon: 'arrow-line-right',
+                                label: (isGuest ? 'account.guestAbort' : 'account.logout')|trans|sw_sanitize,
+                                title: (isGuest ? 'account.guestAbort' : 'account.logout')|trans|striptags,
+                            }).all() }}
+                        />
+                    {% endif %}
                 {% endblock %}
             </twig:block>
         </twig:ViewsTheme:Account:Actions>

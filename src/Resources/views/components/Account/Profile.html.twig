@@ -49,94 +49,96 @@
         />
     {% endblock %}
 
-    {% block credentials %}
-        <twig:ViewsTheme:Account:Profile:Credentials
-            class="{{ vi_class('credentials') }}"
-            {{ ...vi_attrs('credentials').defaults({
-                customer: customer,
-            }).all() }}
-        />
-    {% endblock %}
-
-    {% block changes %}
-        <twig:ViewsTheme:Accordion
-            class="{{ vi_class('changes') }}"
-            {{ ...vi_attrs('changes').defaults({
-                active: accordionActive,
-                multiple: false,
-                collapsible: true,
-            }).all() }}
-        >
-            <twig:block name="items">
-                <twig:ViewsTheme:Accordion:Item>
-                    <twig:block name="header">
-                        <twig:ViewsTheme:Accordion:Header
-                            id="{{ emailHeaderId }}"
-                            panel="{{ emailPanelId }}"
-                            :active="showEmail"
-                        >
-                            <twig:block name="content">
-                                {{ 'account.profileChangeEmail'|trans|sw_sanitize }}
-                            </twig:block>
-                        </twig:ViewsTheme:Accordion:Header>
-                    </twig:block>
-                    <twig:block name="panel">
-                        <twig:ViewsTheme:Accordion:Panel
-                            id="{{ emailPanelId }}"
-                            header="{{ emailHeaderId }}"
-                            :active="showEmail"
-                        >
-                            <twig:block name="content">
-                                <twig:ViewsTheme:Account:Profile:Email
-                                    class="{{ vi_class('email') }}"
-                                    {{ ...vi_attrs('email').defaults({
-                                        formViolations: formViolations,
-                                    }).all() }}
-                                />
-                            </twig:block>
-                        </twig:ViewsTheme:Accordion:Panel>
-                    </twig:block>
-                </twig:ViewsTheme:Accordion:Item>
-
-                <twig:ViewsTheme:Accordion:Item>
-                    <twig:block name="header">
-                        <twig:ViewsTheme:Accordion:Header
-                            id="{{ passwordHeaderId }}"
-                            panel="{{ passwordPanelId }}"
-                            :active="showPassword"
-                        >
-                            <twig:block name="content">
-                                {{ 'account.profileChangePassword'|trans|sw_sanitize }}
-                            </twig:block>
-                        </twig:ViewsTheme:Accordion:Header>
-                    </twig:block>
-                    <twig:block name="panel">
-                        <twig:ViewsTheme:Accordion:Panel
-                            id="{{ passwordPanelId }}"
-                            header="{{ passwordHeaderId }}"
-                            :active="showPassword"
-                        >
-                            <twig:block name="content">
-                                <twig:ViewsTheme:Account:Profile:Password
-                                    class="{{ vi_class('password') }}"
-                                    {{ ...vi_attrs('password').defaults({
-                                        formViolations: formViolations,
-                                    }).all() }}
-                                />
-                            </twig:block>
-                        </twig:ViewsTheme:Accordion:Panel>
-                    </twig:block>
-                </twig:ViewsTheme:Accordion:Item>
-            </twig:block>
-        </twig:ViewsTheme:Accordion>
-    {% endblock %}
-
-    {% block delete %}
-        {% if allowDelete %}
-            <twig:ViewsTheme:Account:Profile:Delete
-                class="{{ vi_class('delete') }}"
-                {{ ...vi_attrs('delete').all() }}
+    {% if customer and not customer.guest %}
+        {% block credentials %}
+            <twig:ViewsTheme:Account:Profile:Credentials
+                class="{{ vi_class('credentials') }}"
+                {{ ...vi_attrs('credentials').defaults({
+                    customer: customer,
+                }).all() }}
             />
-        {% endif %}
-    {% endblock %}
+        {% endblock %}
+
+        {% block changes %}
+            <twig:ViewsTheme:Accordion
+                class="{{ vi_class('changes') }}"
+                {{ ...vi_attrs('changes').defaults({
+                    active: accordionActive,
+                    multiple: false,
+                    collapsible: true,
+                }).all() }}
+            >
+                <twig:block name="items">
+                    <twig:ViewsTheme:Accordion:Item>
+                        <twig:block name="header">
+                            <twig:ViewsTheme:Accordion:Header
+                                id="{{ emailHeaderId }}"
+                                panel="{{ emailPanelId }}"
+                                :active="showEmail"
+                            >
+                                <twig:block name="content">
+                                    {{ 'account.profileChangeEmail'|trans|sw_sanitize }}
+                                </twig:block>
+                            </twig:ViewsTheme:Accordion:Header>
+                        </twig:block>
+                        <twig:block name="panel">
+                            <twig:ViewsTheme:Accordion:Panel
+                                id="{{ emailPanelId }}"
+                                header="{{ emailHeaderId }}"
+                                :active="showEmail"
+                            >
+                                <twig:block name="content">
+                                    <twig:ViewsTheme:Account:Profile:Email
+                                        class="{{ vi_class('email') }}"
+                                        {{ ...vi_attrs('email').defaults({
+                                            formViolations: formViolations,
+                                        }).all() }}
+                                    />
+                                </twig:block>
+                            </twig:ViewsTheme:Accordion:Panel>
+                        </twig:block>
+                    </twig:ViewsTheme:Accordion:Item>
+
+                    <twig:ViewsTheme:Accordion:Item>
+                        <twig:block name="header">
+                            <twig:ViewsTheme:Accordion:Header
+                                id="{{ passwordHeaderId }}"
+                                panel="{{ passwordPanelId }}"
+                                :active="showPassword"
+                            >
+                                <twig:block name="content">
+                                    {{ 'account.profileChangePassword'|trans|sw_sanitize }}
+                                </twig:block>
+                            </twig:ViewsTheme:Accordion:Header>
+                        </twig:block>
+                        <twig:block name="panel">
+                            <twig:ViewsTheme:Accordion:Panel
+                                id="{{ passwordPanelId }}"
+                                header="{{ passwordHeaderId }}"
+                                :active="showPassword"
+                            >
+                                <twig:block name="content">
+                                    <twig:ViewsTheme:Account:Profile:Password
+                                        class="{{ vi_class('password') }}"
+                                        {{ ...vi_attrs('password').defaults({
+                                            formViolations: formViolations,
+                                        }).all() }}
+                                    />
+                                </twig:block>
+                            </twig:ViewsTheme:Accordion:Panel>
+                        </twig:block>
+                    </twig:ViewsTheme:Accordion:Item>
+                </twig:block>
+            </twig:ViewsTheme:Accordion>
+        {% endblock %}
+
+        {% block delete %}
+            {% if allowDelete %}
+                <twig:ViewsTheme:Account:Profile:Delete
+                    class="{{ vi_class('delete') }}"
+                    {{ ...vi_attrs('delete').all() }}
+                />
+            {% endif %}
+        {% endblock %}
+    {% endif %}
 </div>
