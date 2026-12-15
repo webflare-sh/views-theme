@@ -2,8 +2,6 @@
 
 Twig function that renders icon markup. Implemented in `src/Twig/ViIcon.php`.
 
-There is also a Twig **macro** at `components/icon/icon.html.twig` (Shopware-style `source()` + `sw_icon_cache`) for template includes. Prefer the path that matches the surrounding code. The macro is separate from CVA (`vi_define_cva` / `vi_class`).
-
 ## Function signature
 
 ```twig
@@ -79,19 +77,12 @@ Renders a `<span>` with icon classes (no SVG body). Stylesheets are built via `n
 
 Theme assets are registered via `theme.json` (`asset`: `app/storefront/src/assets`).
 
-## Component macro
+## Core icons
 
-`@ViewsTheme/components/icon/icon.html.twig`:
-
-```twig
-{% from '@ViewsTheme/components/icon/icon.html.twig' import render %}
-{{ render('cart', { pack: 'default', size: 'sm' }) }}
-```
-
-Supports `pack`, `namespace`, `ariaHidden`, `ariaLabel`, and style tokens (`size`, `color`, `rotation`, `flip`, `class`) appended as `icon-{token}` classes. Uses `themeIconConfig` when present, otherwise `@Storefront` / custom namespace asset paths.
+The theme icon styles (`scss/_icon.scss`: size from `--icon-size`, colour from `--icon-color`, the `--svg` mask) apply only to theme icons: the empty `span.icon` of CSS mode and the `svg.icon` of SVG mode. Core `sw_icon` output (`span.icon > svg`, for example in core CMS elements, the staging banner or the basic captcha) keeps the core icon styles.
 
 ## Related
 
 - [Twig overview](overview.md)
 - [Configuration](../configuration.md) (`theme.json` icons)
-- [Component conventions](../conventions/components.md) (icon template exempt)
+- [Component conventions](../conventions/components.md)
