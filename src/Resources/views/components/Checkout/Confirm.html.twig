@@ -54,7 +54,11 @@
             {{ ...vi_attrs('main').defaults({
                 page: page,
             }).all() }}
-        />
+        >
+            <twig:block name="legal_guarantee_inline">
+                {% vi_block legal_guarantee_inline %}{% endvi_block %}
+            </twig:block>
+        </twig:ViewsTheme:Checkout:Confirm:Main>
     {% endblock %}
 
     {% block aside %}

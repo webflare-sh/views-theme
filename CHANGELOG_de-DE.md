@@ -67,6 +67,11 @@
 - Ein Klick auf die Anzahl der Bewertungen in der Kaufbox öffnet den Bewertungs-Tab und scrollt dorthin (#186)
 - Ein 3D/AR-Viewer für räumliche Medien wird noch nicht unterstützt; solche Medien werden in der Produktgalerie übersprungen (#196)
 - Doku: Produktkarten zeigen standardmäßig keine Beschreibung, die CMS-Box-Einstellung `displayMode` wird nicht unterstützt, und Zoom/Lupe in der Galerie ist bewusst kein Ziel (#186)
+- Der minimale Footer zeigt den Widerrufs-Button wie der Shopware-Core, wenn eine Widerrufsseite gesetzt und die Einstellung für den Widerrufs-Button aktiv ist (#187)
+- Der Datenschutzhinweis ohne die Datenschutz-Checkbox verwendet jetzt den Informationstext des Core (`general.privacyNoticeInformation`) statt des Zustimmungstextes. Das ist eine Textänderung. Aufrufer, die ein Snippet übergeben, behalten es, und der Text mit Checkbox bleibt unverändert (#187)
+- Der gesetzliche Gewährleistungshinweis erscheint auf der Bestellbestätigung und im Datenschutzhinweis der Registrierung wie im Shopware-Core: ein Absatz, der ein Modal öffnet, oder ein Inline-Block, wenn die Inline-Variante aktiv ist (#187)
+- Der Inline-Gewährleistungshinweis steht in der Hauptspalte unter den Positionen, und die Grafik skaliert auf die Spalte und das Modal (#187)
+- Der Link auf die gesetzlichen Gewährleistungsrechte im AGB-Block ist unterstrichen, wie die Widerrufsbelehrung und die allgemeinen Geschäftsbedingungen (#187)
 
 # 2.2.2
 

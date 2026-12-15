@@ -21,6 +21,10 @@ class Minimal
 
     public string $shippingUrl = '#';
 
+    public string $revocationUrl = '#';
+
+    public bool $showRevocation = false;
+
     public string $brand = '<a href="https://webflare.sh" target="_blank" rel="noopener noreferrer" class="link-underline link-offset-1 link-underline-opacity-50 text-body-tertiary fw-semibold">Webflare</a>';
 
     public function __construct(
@@ -40,5 +44,7 @@ class Minimal
 
         $urls = $this->footerCmsUrlResolver->urls($this->footer);
         $this->shippingUrl = $urls['shippingUrl'];
+        $this->revocationUrl = $urls['revocationUrl'];
+        $this->showRevocation = $urls['showRevocation'];
     }
 }

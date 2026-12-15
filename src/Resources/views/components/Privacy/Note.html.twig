@@ -1,9 +1,11 @@
 {% props
     title = 'general.privacyTitle'|trans|sw_sanitize,
-    snippet = 'general.privacyNoticeTextModal',
     privacyUrl = path('frontend.cms.page', { id: config('core.basicInformation.privacyPage') }),
     tosUrl = path('frontend.cms.page', { id: config('core.basicInformation.tosPage') }),
     requireCheckbox = config('core.loginRegistration.requireDataProtectionCheckbox') == 1,
+    snippet = requireCheckbox ? 'general.privacyNoticeTextModal' : 'general.privacyNoticeInformation',
+    requiresTermsOfService = true,
+    modalId = 'legalGuaranteeNoticeModal',
     id = 'acceptedDataProtection',
     name = 'acceptedDataProtection',
     violationPath = '/acceptedDataProtection',
@@ -12,7 +14,11 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['title', 'text', 'control', 'checkbox', 'feedback']) %}
+{% do vi_define_attrs(['title', 'legalGuarantee', 'text', 'control', 'checkbox', 'feedback']) %}
+
+{% set showLegalGuaranteeNotice = requiresTermsOfService
+    and config('core.cart.showLegalGuaranteeNotice')
+    and config('core.loginRegistration.showLegalGuaranteeNotice') %}
 
 {% set isInvalid = formViolations and formViolations.getViolations(violationPath) is not empty %}
 {% set feedbackId = id ~ '-feedback' %}
@@ -32,6 +38,14 @@
         {% if title %}
             <div {{ vi_attrs('title') }} class="{{ vi_class('title') }}">
                 {{ title }}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block legal_guarantee %}
+        {% if showLegalGuaranteeNotice %}
+            <div {{ vi_attrs('legalGuarantee') }} class="{{ vi_class('legalGuarantee') }}">
+                <twig:ViewsTheme:Legal:GuaranteeNotice modalId="{{ modalId }}" />
             </div>
         {% endif %}
     {% endblock %}
@@ -79,6 +93,12 @@
                     } %}
                 {% endif %}
             </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block legal_guarantee_modal %}
+        {% if showLegalGuaranteeNotice %}
+            <twig:ViewsTheme:Legal:GuaranteeNotice:Modal id="{{ modalId }}" />
         {% endif %}
     {% endblock %}
 </div>

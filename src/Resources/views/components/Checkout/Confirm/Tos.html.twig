@@ -9,7 +9,10 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['title', 'revocationNotice', 'tosCheckbox', 'revocationCheckbox']) %}
+{% do vi_define_attrs(['title', 'revocationNotice', 'legalGuarantee', 'tosCheckbox', 'revocationCheckbox']) %}
+
+{% set showLegalGuaranteeNotice = config('core.cart.showLegalGuaranteeNotice') %}
+{% set showLegalGuaranteeNoticeInline = showLegalGuaranteeNotice and config('core.cart.showLegalGuaranteeNoticeInline') %}
 
 {% set linkClass = vi_class('link') %}
 {% set tosNotice = 'checkout.confirmTermsTextModal'|trans({
@@ -38,6 +41,17 @@
             <div {{ vi_attrs('revocationNotice') }} class="{{ vi_class('revocationNotice') }}">
                 {{ revocationNotice|raw }}
             </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block legal_guarantee %}
+        {% if showLegalGuaranteeNotice %}
+            <twig:ViewsTheme:Legal:GuaranteeNotice
+                class="{{ vi_class('legalGuarantee') }}"
+                {{ ...vi_attrs('legalGuarantee').defaults({
+                    inline: showLegalGuaranteeNoticeInline,
+                }).all() }}
+            />
         {% endif %}
     {% endblock %}
 
@@ -70,6 +84,12 @@
                     'input:form': formId,
                 }).all() }}
             />
+        {% endif %}
+    {% endblock %}
+
+    {% block legal_guarantee_modal %}
+        {% if showLegalGuaranteeNotice and not showLegalGuaranteeNoticeInline %}
+            <twig:ViewsTheme:Legal:GuaranteeNotice:Modal />
         {% endif %}
     {% endblock %}
 </div>

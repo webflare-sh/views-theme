@@ -23,6 +23,7 @@ use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\Runtime\EscaperRuntime;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
+use Twig\TokenParser\IncludeTokenParser;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
@@ -31,11 +32,17 @@ use Webflare\ViewsTheme\Twig\ViUtilities;
 abstract class ComponentRenderTestCase extends TestCase
 {
     /**
-     * @param array<string, mixed>        $context
-     * @param array<string, list<string>|string> $anonymousComponents component name => path segments below components/ (or a template name from $templates)
-     * @param array<string, string>               $templates           additional inline templates (stubs)
+     * @param array<string, mixed>                   $context
+     * @param array<string, list<string>|string>     $anonymousComponents Component name => path segments below components/ (or a template name from $templates)
+     * @param array<string, string>                  $templates           Additional inline templates (stubs)
+     * @param array<string, array{
+     *     class: class-string,
+     *     factory: callable(): object,
+     *     template: list<string>|string,
+     *     post_mount?: list<string>
+     * }>                                            $classComponents
      */
-    protected function renderComponent(string $template, array $context, array $anonymousComponents, array $templates = []): string
+    protected function renderComponent(string $template, array $context, array $anonymousComponents, array $templates = [], array $classComponents = []): string
     {
         $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
         $fsLoader = new FilesystemLoader();
@@ -44,7 +51,7 @@ abstract class ComponentRenderTestCase extends TestCase
         $twig = new Environment(new ChainLoader([new ArrayLoader(['entry.html.twig' => $template] + $templates), $fsLoader]));
         $twig->getRuntime(EscaperRuntime::class)->addSafeClass(ComponentAttributes::class, ['html']);
         $twig->setLexer(new ComponentLexer($twig));
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
+        $twig->addFilter(new TwigFilter('trans', fn (string $value, array $parameters = []): string => $this->translate($value, $parameters)));
         $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
         $twig->addFilter(new TwigFilter('currency', static fn (mixed $v): string => number_format((float) $v, 2)));
         $twig->addFunction(new TwigFunction('vi_icon', static fn (string $name): string => ''));
@@ -52,6 +59,12 @@ abstract class ComponentRenderTestCase extends TestCase
         $twig->addFilter(new TwigFilter('replace_recursive', static fn (array $a, array $b): array => array_replace_recursive($a, $b)));
         $twig->addTest(new TwigTest('string', static fn (mixed $v): bool => \is_string($v)));
         $twig->addFunction(new TwigFunction('feature', static fn (string $name): bool => false));
+        $twig->addTokenParser(new class extends IncludeTokenParser {
+            public function getTag(): string
+            {
+                return 'sw_include';
+            }
+        });
 
         $this->extendEnvironment($twig);
 
@@ -65,9 +78,26 @@ abstract class ComponentRenderTestCase extends TestCase
             ];
         }
 
+        $locatorFactories = [];
+        foreach ($classComponents as $name => $spec) {
+            $locatorFactories[$name] = $spec['factory'];
+            $componentTemplate = $spec['template'];
+            $map[$name] = [
+                'key' => $name,
+                'template' => \is_string($componentTemplate)
+                    ? $componentTemplate
+                    : '@ViewsTheme/components/' . implode('/', $componentTemplate) . '.html.twig',
+                'service_id' => $name,
+                'class' => $spec['class'],
+            ];
+            if (isset($spec['post_mount'])) {
+                $map[$name]['post_mount'] = $spec['post_mount'];
+            }
+        }
+
         $factory = new ComponentFactory(
             new ComponentTemplateFinder($twig, ''),
-            new ServiceLocator([]),
+            new ServiceLocator($locatorFactories),
             new PropertyAccessor(),
             new EventDispatcher(),
             $map,
@@ -103,5 +133,13 @@ abstract class ComponentRenderTestCase extends TestCase
      */
     protected function extendEnvironment(Environment $twig): void
     {
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    protected function translate(string $value, array $parameters = []): string
+    {
+        return $value;
     }
 }

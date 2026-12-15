@@ -5,7 +5,13 @@
 {% endblock %}
 
 {% block page_checkout %}
-    <twig:ViewsTheme:Checkout:Confirm :page="page" />
+    <twig:ViewsTheme:Checkout:Confirm :page="page">
+        <twig:block name="legal_guarantee_inline">
+            {% if config('core.cart.showLegalGuaranteeNotice') and config('core.cart.showLegalGuaranteeNoticeInline') %}
+                <twig:ViewsTheme:Legal:GuaranteeNotice:Inline />
+            {% endif %}
+        </twig:block>
+    </twig:ViewsTheme:Checkout:Confirm>
 {% endblock %}
 
 {% block base_esi_footer %}

@@ -1,0 +1,32 @@
+{% props
+    inline = false,
+    modalId = 'legalGuaranteeNoticeModal',
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% set linkClass = vi_class(inline ? 'link' : 'trigger') %}
+{% if inline %}
+    {% set legalGuaranteeNoticeModalTagOpen = '<a href="#legalGuaranteeNoticeInline" class="' ~ linkClass ~ '">' %}
+    {% set legalGuaranteeNoticeModalTagClose = '</a>' %}
+{% else %}
+    {% set legalGuaranteeNoticeOptions = {
+        modalComponentName: 'ViewsTheme:Modal',
+        modalId: modalId,
+    }|json_encode|e('html_attr') %}
+    {% set legalGuaranteeNoticeModalTagOpen = '<button type="button" class="' ~ linkClass ~ '" aria-haspopup="dialog" data-component="ViewsTheme:Modal:Open" data-component-options="' ~ legalGuaranteeNoticeOptions ~ '">' %}
+    {% set legalGuaranteeNoticeModalTagClose = '</button>' %}
+{% endif %}
+
+<p
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    {% block content %}
+        {{- 'checkout.confirmLegalGuaranteeNotice'|trans({
+            '%legalGuaranteeNoticeModalTagOpen%': legalGuaranteeNoticeModalTagOpen,
+            '%legalGuaranteeNoticeModalTagClose%': legalGuaranteeNoticeModalTagClose,
+        })|raw -}}
+    {% endblock %}
+</p>

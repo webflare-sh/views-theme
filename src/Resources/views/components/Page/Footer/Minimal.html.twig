@@ -1,5 +1,5 @@
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['container', 'row', 'shop', 'services', 'bottom']) %}
+{% do vi_define_attrs(['container', 'row', 'shop', 'services', 'revocation', 'bottom']) %}
 
 <footer
     {{ attributes.without('data-component-template') }}
@@ -29,6 +29,17 @@
                                 />
                             {% endblock %}
                         </div>
+                    {% endblock %}
+
+                    {% block revocation %}
+                        {% if showRevocation %}
+                            <twig:ViewsTheme:Page:Footer:Revocation
+                                class="{{ vi_class('revocation') }}"
+                                {{ ...vi_attrs('revocation').defaults({
+                                    url: revocationUrl,
+                                }).all() }}
+                            />
+                        {% endif %}
                     {% endblock %}
 
                     {% block bottom %}

@@ -1,0 +1,40 @@
+{% props
+    id = 'legalGuaranteeNoticeModal',
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['panel', 'link']) %}
+
+{% set title = 'checkout.confirmLegalGuaranteeNoticeLink'|trans|sw_sanitize %}
+
+<twig:ViewsTheme:Modal
+    class="{{ vi_class('root') }}"
+    {{ ...attributes.defaults({
+        id: id,
+        title: title,
+        label: title,
+    }).all() }}
+>
+    <twig:block name="panel">
+        <twig:ViewsTheme:Modal:Panel
+            class="{{ vi_class('panel') }}"
+            {{ ...vi_attrs('panel').defaults({
+                title: title,
+            }).all() }}
+        >
+            <twig:block name="content">
+                <a
+                    {{ vi_attrs('link').defaults({
+                        href: context.languageId|sw_legal_guarantee_notice_link,
+                        target: '_blank',
+                        rel: 'noopener',
+                    }) }}
+                    class="{{ vi_class('link') }}"
+                >
+                    {{ context.languageId|sw_legal_guarantee_notice }}
+                </a>
+            </twig:block>
+        </twig:ViewsTheme:Modal:Panel>
+    </twig:block>
+</twig:ViewsTheme:Modal>
