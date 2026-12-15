@@ -1,14 +1,13 @@
-.icon {
+// Theme icons only: `vi_icon` renders an empty `span.icon` (CSS mode) or an `svg.icon` (SVG mode).
+// Core `sw_icon` output (`span.icon > svg`) keeps the core icon styles.
+span.icon:empty,
+svg.icon {
   width: var(--icon-size, 20px) !important;
   height: var(--icon-size, 20px) !important;
   color: var(--icon-color, currentColor) !important;
-  > svg {
-    position: static !important;
-    inset: auto !important;
-  }
 }
 
-span.icon {
+span.icon:empty {
   display: inline-block;
   background-color: currentColor;
   -webkit-mask-image: var(--svg);
