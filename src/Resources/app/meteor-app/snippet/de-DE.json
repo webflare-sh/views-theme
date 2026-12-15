@@ -138,6 +138,13 @@
               "elMinWidth": "Mindestbreite einer Kategoriekarte (z. B. 220px). Leer lassen für Theme-Standard."
             }
           }
+        },
+        "buyBox": {
+          "config": {
+            "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
+            "labelShowProductHeader": "Produkt-Header anzeigen",
+            "helpTextShowProductHeader": "Zeigt Produktname, Produktnummer und Bewertung oben in der Kaufbox. Schalte es aus, wenn das Layout den Produktnamen bereits zeigt, zum Beispiel in einem Produktüberschrift-Block."
+          }
         }
       },
       "blocks": {

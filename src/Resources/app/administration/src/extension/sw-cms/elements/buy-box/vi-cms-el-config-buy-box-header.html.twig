@@ -1,0 +1,33 @@
+{% block vi_cms_element_buy_box_config_header %}
+<div
+    :style="{
+        padding: '24px',
+        borderRadius: '10px',
+        backgroundColor: 'var(--color-background-tertiary-default)',
+    }"
+>
+    {% block vi_cms_element_buy_box_config_header_notification %}
+        <mt-banner variant="info">
+            {{ $t('viewsTheme.sw-cms.elements.buyBox.config.themeOnlyInfo') }}
+        </mt-banner>
+    {% endblock %}
+
+    <sw-cms-inherit-wrapper
+        field="viewsTheme"
+        :element="element"
+    >
+        <template #default="{ isInherited }">
+            {% block vi_cms_element_buy_box_config_header_show_product_header %}
+                <mt-switch
+                    v-model="element.config.viewsTheme.value.showProductHeader"
+                    :label="$t('viewsTheme.sw-cms.elements.buyBox.config.labelShowProductHeader')"
+                    :help-text="$t('viewsTheme.sw-cms.elements.buyBox.config.helpTextShowProductHeader')"
+                    :disabled="isInherited"
+                    :style="{ margin: '0px' }"
+                    bordered
+                />
+            {% endblock %}
+        </template>
+    </sw-cms-inherit-wrapper>
+</div>
+{% endblock %}
