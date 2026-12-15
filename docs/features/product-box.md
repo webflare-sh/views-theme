@@ -20,7 +20,7 @@ Listing / CMS product card UI. Core includes `component/product/card/box.html.tw
 | `ProductPriceResolver` | Shared price data for Price + Badges |
 | `Product:Badges` | Class-backed shell: product → visibility gates; mounts the generic `Badge` per badge |
 | `Badge` | Generic label leaf (`type` CVA variants) |
-| `Product:Prices` | PDP price stack shell (Tiered + Price + Tax) — used by [BuyContainer](buy-container.md); Box:Footer still mounts leaves directly |
+| `Product:Prices` | PDP price stack shell (Tiered + Price + purchase unit + Tax) — used by [BuyContainer](buy-container.md); Box:Footer still mounts leaves directly |
 | `Product:Price:Tiered` | Tier table — parent-mounted (e.g. `Product:Prices`), not nested in Price |
 | `Product:Price:Tax` | Tax note — parent-mounted (`Product:Prices`, Box:Footer), not nested in Price |
 | `Product:Action:Buy` / `Detail` (class-backed) / `Wishlist` | Buy form (quantity gate + pack unit VM), details link (href VM + root-host Button), wishlist toggle |
@@ -57,7 +57,7 @@ Product slider and cross-selling do **not** go through this bridge: the CMS prod
 {% endblock %}
 ```
 
-Core CMS may still send `layout=standard` and a `displayMode` config. The bridge normalizes layout only; **`displayMode` is not part of the theme Box/Cover API** (image fit is CSS tokens on Cover).
+Core CMS may still send `layout=standard` and a `displayMode` config. The bridge normalizes layout only. **`displayMode` (standard / cover / contain) is not supported**: the theme ignores it, and image fit is set with CSS tokens on Cover. The product description is not shown on cards by default (`showDescription` is `false`), also where core shows it in the "standard" box layout.
 
 This is an intentional **new** `views/storefront/` bridge (same role as header → `Page:Header:Main`). Do not add further storefront product-card files; extend UX under `components/Product/Box*`.
 
@@ -100,7 +100,7 @@ Product:Box (class VM — no productUrl)
 | `product` | required | Sales channel product (`SalesChannelProductEntity`) |
 | `layout` | `default` | Theme values: `default`, `image`, … (CVA `layout-*`). Core `standard`/empty mapped at bridge/listing only |
 | `sizes` | fixed map (`xs`…`xxl`) | Forwarded to Cover |
-| `showDescription` | `true` | Forwarded to Body |
+| `showDescription` | `false` | Forwarded to Body |
 | `showVariations` | `true` | Forwarded to Body |
 | `showPrice` / `showActions` | `true` | Forwarded to Footer |
 | `priceShowPrice` | `true` | Forwarded to Footer → Price |
@@ -136,7 +136,7 @@ Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:�
 | Prop / field | Default | Notes |
 |--------------|---------|--------|
 | `product` | required | |
-| `showDescription` | `true` | |
+| `showDescription` | `true` | `Product:Box` passes `false` by default |
 | `showVariations` | `true` | → `showVariationsBlock` (skipped for display-parent) |
 | `showManufacturer` | `false` | → `showManufacturerBlock` (requires non-empty manufacturer name; Box sets `true` when `layout == 'wishlist'`) |
 | `showDelivery` | `false` | → `showDeliveryBlock` (includes core `storefront/component/wishlist/delivery-information.html.twig`; Box sets `true` when `layout == 'wishlist'`) |

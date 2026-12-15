@@ -30,6 +30,12 @@ Controls the newsletter row at the top of the full footer. Sales-channel aware l
 |------------|------|---------|-------------|
 | `ViewsTheme.config.footerNewsletterActive` | bool | `true` | Shows the newsletter subscribe form (`Page:Footer:Newsletter`) in the footer. When off, the Footer `newsletter` block renders nothing. A value that is not stored yet counts as on. See [Footer](features/footer.md) |
 
+### Product page
+
+| Config key | Type | Default | Description |
+|------------|------|---------|-------------|
+| `ViewsTheme.config.productDetailProductNumberActive` | bool | `true` | Shows the product number in the buy box header (`Product:Header` → `Product:SKU`). A value that is not stored yet counts as on. See [Buy container](features/buy-container.md) |
+
 ### Variants Grid
 
 | Config key | Type | Default | Description |

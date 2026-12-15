@@ -9,31 +9,37 @@ SEO structured data is page-level JSON-LD only (no buy-box microdata).
 | Piece | Responsibility |
 |-------|----------------|
 | Storefront bridge | `storefront/component/buy-widget/buy-widget.html.twig` — thin `sw_extends`; mounts `Product:BuyContainer` |
+| CMS element bridge | `storefront/element/cms-element-buy-box.html.twig` — keeps the core outer `cms-element-buy-box` div; mounts `Cms:BuyBox` |
+| `Cms:BuyBox` | CMS buy box shell: reads the element config (`showProductHeader`, alignment), mounts `Product:BuyContainer`, swaps its content after a variant switch |
 | `Product:BuyContainer` | Class-backed buy shell: gates + composition. Root keeps the magnifier class |
 | `Product:Header` | Manufacturer + name + SKU + Rating (in container when `showHeader`) |
 | `Product:Manufacturer` | Brand name text only. `Product:Header` mounts it only when the product has a manufacturer name |
-| `Product:SKU` | Product number + label. `Product:Header` mounts it only when `showSku` and the product has a number |
-| `Product:Rating` | Rating summary (via Header; self-gated `visible`) |
-| `Product:Prices` | Price stack shell: Tiered + Price + Tax |
-| `Product:Price` / `Price:Tiered` / `Price:Tax` | Leaves (parent-mounted by Prices) |
+| `Product:SKU` | Product number + label. `Product:Header` mounts it only when `showSku` and the product has a number. BuyContainer passes `showSku` from the `productDetailProductNumberActive` plugin option |
+| `Product:Rating` | Rating summary (via Header; self-gated `visible`). The count is a `Product:Rating:Link` to the reviews tab |
+| `Product:Prices` | Price stack shell: Tiered + Price + purchase unit + Tax |
+| `Product:Price` / `Price:Tiered` / `Price:Tax` / `Product:PurchaseUnit` | Leaves (parent-mounted by Prices) |
+| `Product:DeliveryInformation` | Delivery status line (same states and order as core `delivery-information.html.twig`) |
 | `Product:Action:Buy` | Add-to-cart form → cart drawer bus |
-| `Product:Action:Unavailable` | Neutral `Alert` shown in the buy slot when the product is not buyable. Shows the restock hint (truck icon) when one applies, otherwise `viewsTheme.product.unavailable` |
+| `Product:Action:Unavailable` | Neutral `Alert` shown in the buy slot when the product is not buyable. Shows the restock hint (truck icon) when one applies (never for closeout products), otherwise `viewsTheme.product.unavailable` |
 | `Product:Actions` | Secondary actions shell (wishlist, …) |
 | `Product:Action:Wishlist` | Wishlist toggle (via Actions) |
 | `VariantsGrid:Container` | Multi-variant grid when config + extension present |
 | `Product:Configurator` | Variant groups when not using the variants grid. See [Configurator](configurator.md) |
 | `ProductPageSubscriber` | Attaches `page.extensions.viewsTheme.variantsGrid` on PDP |
-| Core delivery | Included until a theme-owned replacement exists |
 
-CMS outer shell (`cms-element-buy-box`, `data-buy-box`) stays **core**. Do not override the element unless the outer wrapper must change.
+The CMS element bridge keeps the core outer classes (`cms-element-buy-box`, `has-vertical-alignment`). Everything inside it is theme-owned.
 
 ## Wire-up
 
 Every core call site that includes `buy-widget.html.twig` picks up the theme shell:
 
-- CMS buy-box element (gallery-buybox block)
-- A configurator change leaves this page for the variant detail URL (`frontend.detail.switch`). The theme does not call `frontend.cms.buybox.switch`
+- CMS buy-box element (gallery-buybox block), through `Cms:BuyBox`
 - Any other buy-widget include
+
+Variant switch:
+
+- Product detail page (`pageType` is `product_detail`, or no `elementId`): the configurator navigates to the variant URL from `frontend.detail.switch`
+- CMS buy box on any other page (for example a landing page): the configurator calls `frontend.cms.buybox.switch`, which renders the buy widget for the new variant. `Cms:BuyBox` swaps its content in place and remounts the components, so the shopper stays on the page. See [Configurator](configurator.md#cms-buy-box-mode)
 
 ```twig
 {# storefront/component/buy-widget/buy-widget.html.twig #}
@@ -69,7 +75,11 @@ class="… product-detail-buy"           {# no elementId #}
 class="… product-detail-buy-{elementId}" {# CMS buy-box #}
 ```
 
-`rootElementClass` is derived on the class component. The magnifier plugin selects `js-magnifier-zoom-image-container`. A configurator change navigates to the variant detail page. The outer CMS element keeps `data-buy-box`.
+`rootElementClass` is derived on the class component. The magnifier plugin selects `js-magnifier-zoom-image-container`.
+
+## CMS buy box option
+
+The core buy box element gets a theme option in the administration: "Show product header" / "Produkt-Header anzeigen", stored as `config.viewsTheme.value.showProductHeader`, default on. When off, the buy box omits `Product:Header`: name, product number, and rating. Existing elements without the value behave as on. Other themes ignore it.
 
 ## Composition
 
@@ -81,12 +91,13 @@ Product:BuyContainer (class VM)
 │    ├─ sku → Product:SKU (when number)
 │    └─ rating → Product:Rating (when visible)
 │         ├─ Review:Rating
-│         └─ label
+│         └─ label → Product:Rating:Link (when reviewsTabId)
 ├─ prices → Product:Prices
 │    ├─ Product:Price:Tiered (when multi-tier)
 │    ├─ Product:Price
+│    ├─ Product:PurchaseUnit (when the product has a purchase unit)
 │    └─ Product:Price:Tax (when showTaxNote)
-├─ delivery → core delivery-information include
+├─ delivery → Product:DeliveryInformation
 ├─ configurator → Product:Configurator (when parent + settings and not variants grid)
 ├─ buy
 │    ├─ VariantsGrid:Container  XOR
@@ -106,16 +117,16 @@ Product:BuyContainer (class VM)
 | `configuratorSettings` | `null` | Grouped property settings for `Product:Configurator` |
 | `totalReviews` | `0` | Forwarded to Header → `Product:Rating` |
 | `elementId` | `null` | CMS element id → root class suffix and configurator id |
-| `pageType` | `null` | Ambient CMS page type (reserved) |
+| `pageType` | `null` | CMS page type. Forwarded to `Product:Configurator`; anything other than `product_detail` with an `elementId` switches variants in CMS mode |
 | `variantsGrid` | `null` | From `page.extensions.viewsTheme.variantsGrid` (bridge) |
-| `showHeader` | `true` | Mount `Product:Header` (incl. rating) — future CMS toggle |
+| `showHeader` | `null` | Mount `Product:Header` (name, product number, rating). `null` resolves from the CMS element config `viewsTheme.showProductHeader` (looked up by `elementId`); no element or no stored value counts as `true` |
 | `showPrice` | `true` | PHP default only — Twig forces XOR from `calculatedPrices` (see below) |
 | `showTieredPrices` | `true` | PHP default only — Twig forces XOR from `calculatedPrices` (see below) |
 | `showTaxNote` | `true` | Forwarded to `Product:Prices` |
 | `showBuyForm` | `true` | Mount `Product:Action:Buy` when not variants grid |
 | `showActions` | `true` | Mount `Product:Actions` |
 | `showReviews` | `true` | Forwarded to Header → `Product:Rating` |
-| `showDelivery` | `true` | Core delivery include |
+| `showDelivery` | `true` | `Product:DeliveryInformation` |
 | `showConfigurator` | `true` | `Product:Configurator` when applicable |
 | `cva` | `{}` | Multi-slot via `BuyContainer.cva.twig` |
 
@@ -124,6 +135,7 @@ Product:BuyContainer (class VM)
 | Field | Source |
 |-------|--------|
 | `rootElementClass` | `product-detail-buy` or `product-detail-buy-{elementId}` |
+| `showProductNumber` | Plugin option `ViewsTheme.config.productDetailProductNumberActive`; unset counts as on. Passed to Header as `showSku` |
 | `productActive` | `product.active` |
 | `useVariantsGrid` | config `variantsGridActive` ∧ `variantsGrid` is a `VariantsGrid` struct (attached only when the product has visible variants) |
 | `showBuyFormBlock` | active ∧ available ∧ `calculatedMaxPurchase > 0` ∧ `showBuyForm` ∧ not variants grid |
@@ -138,7 +150,7 @@ Product:BuyContainer (class VM)
 | `product` | `null` | Passed by `BuyContainer` |
 | `cva` | `{}` | `root`, `alert` |
 
-The message is the restock hint first: `detail.deliveryTimeRestock` (`%count%` and `%restockTime%` = `restockTime`, `%name%` = delivery time name) when `deliveryTime` and `restockTime` are set and `stock < minPurchase`. These are the core conditions for the restock case in `delivery-information.html.twig`. The restock message gets the `truck` icon. Otherwise it falls back to `viewsTheme.product.unavailable` with no icon.
+The message is the restock hint first: `detail.deliveryTimeRestock` (`%count%` and `%restockTime%` = `restockTime`, `%name%` = delivery time name) when `deliveryTime` and `restockTime` are set and `stock < minPurchase`. These are the core conditions for the restock case in `delivery-information.html.twig`; like core, closeout products never show it. The restock message gets the `truck` icon. Otherwise it falls back to `viewsTheme.product.unavailable` with no icon.
 
 Nested overrides: `header:…` (incl. `header:manufacturer:…`, `header:name:…`, `header:sku:…`, `header:rating:…`), `prices:…`, `configurator:…` (see [Configurator](configurator.md)), `buy:…`, `unavailable:…` (forwarded to `Product:Action:Unavailable`; `unavailable:alert:…` reaches the Alert), `actions:…` (incl. `actions:wishlist:…`), and DOM nests (`delivery`, …).
 
@@ -153,7 +165,7 @@ Nested overrides: `header:…` (incl. `header:manufacturer:…`, `header:name:�
 | `showReviews` | `true` | Forwarded to `Product:Rating` |
 | `cva` | `{}` | `Header.cva.twig`: `root`, `manufacturer`, `name`, `sku`, `rating` |
 
-Nests: `manufacturer`, `name` (defaults `showLink: true`, `tag: 'div'`), `sku`, `rating` (`Product:Rating`; self-gated). BuyContainer sets `totalReviews`, `showReviews`, `'name:showLink': false`, `'name:tag': 'h1'`.
+Nests: `manufacturer`, `name` (defaults `showLink: true`, `tag: 'div'`), `sku`, `rating` (`Product:Rating`; self-gated). BuyContainer sets `totalReviews`, `showReviews`, `showSku`, `'name:showLink': false`, `'name:tag': 'h1'`, `'rating:reviewsTabId': 'review-tab-' ~ product.id`.
 
 ### `Product:Manufacturer` (anonymous)
 
@@ -199,9 +211,18 @@ Nest: `wishlist` (PDP defaults: `showText: true`, `size: 'sm'`).
 | `showPrice` | `true` | → `Product:Price` |
 | `showTieredPrices` | `true` | Mount Tiered when `calculatedPrices.count > 1` |
 | `showTaxNote` | `true` | Mount `Product:Price:Tax` |
-| `cva` | `{}` | `Prices.cva.twig`: `root`, `tiered`, `price`, `tax` |
+| `cva` | `{}` | `Prices.cva.twig`: `root`, `tiered`, `price`, `purchaseUnit`, `tax` |
 
-Nests: `tiered`, `price`, `tax`.
+Nests: `tiered`, `price`, `purchaseUnit`, `tax`.
+
+Price output follows core on the PDP and on product cards. The logic lives in `ProductPriceResolver`:
+
+- Tiered prices (graduated prices): one row per tier with the unit price, list price and saving per row
+- List price: "Regular price" label for screen readers, the struck list price, and the saving as `detail.listPricePercentage` (for example "(20% saved)")
+- Regulation price (lowest price in the last 30 days): when the product has one, the theme shows it with its own saving instead of the list price, like core
+- "From" prices (variant or tier ranges) never show a struck list price
+- Purchase unit: `Product:PurchaseUnit` renders `detail.priceUnitName` ("Content:"), the purchase unit, and the reference price
+- List price affixes: the `core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey` settings are rendered around the list price (`Product:Price:Affix`)
 
 ### `Product:Rating` (class-backed)
 
@@ -215,9 +236,25 @@ Mounted by `Product:Header` (not BuyContainer). Root omitted when not `visible`.
 | `size` | `'md'` | Forwarded to `Review:Rating` (`sm`/`md`/`lg`); BuyContainer Header always passes `size: 'sm'` |
 | `visible` | derived | `showReviews` ∧ config ∧ rating ∧ `totalReviews` |
 | `average` | derived | `product.ratingAverage` |
+| `reviewsTabId` | `null` | When set, the count renders as `Product:Rating:Link` ("3 reviews", `detail.reviewLinkText`) |
 | `cva` | `{}` | `Rating.cva.twig`: `root`, `rating`, `label` |
 
-Nests: `rating` (`Review:Rating`), `label`. Override via `header:rating:…`.
+Nests: `rating` (`Review:Rating`), `label`, `link`. Override via `header:rating:…`.
+
+`Product:Rating:Link` is a plain anchor to the reviews pane (`#{reviewsTabId}-pane`). Its small JS opens the reviews tab (`ViewsTheme:Tabs` `select()`) or accordion item (`ViewsTheme:Accordion` `open()`) and scrolls to it. Without JS, or when no tab is found, the anchor works as a normal link.
+
+### `Product:DeliveryInformation` (anonymous)
+
+| Prop | Default | Notes |
+|------|---------|-------|
+| `product` | required | |
+| `cva` | `{}` | `root`, `indicator`, `text` |
+
+Same states and order as core `delivery-information.html.twig`: inactive, pre-order (release date), available (delivery time and shipping-free note), closeout sold out (`detail.soldOut`), restock. The indicator color uses the CVA `status` variant (`success`, `warning`, `danger`, `info`).
+
+### Quantity
+
+`Product:Action:Buy` adds a visually hidden description (`component.product.quantitySelect.legend`) and links it to the quantity input with `aria-describedby`, like the core quantity select.
 
 ## Variants grid
 
@@ -241,8 +278,7 @@ See [Variants grid](variants-grid.md). Data is attached on PDP by `ProductPageSu
 
 ## Future (out of scope)
 
-- CMS buy-box config toggle for `showHeader` (and other show* flags)
-- Theme-owned delivery component
+- CMS buy-box config toggles for the other show* flags
 - `Box:Footer` adopting `Product:Prices`
 - Manufacturer logo / CMS manufacturer-logo element
 
@@ -251,6 +287,13 @@ See [Variants grid](variants-grid.md). Data is attached on PDP by `ProductPageSu
 | Area | Path |
 |------|------|
 | Bridge | `src/Resources/views/storefront/component/buy-widget/buy-widget.html.twig` |
+| CMS element bridge | `src/Resources/views/storefront/element/cms-element-buy-box.html.twig` |
+| CMS buy box | `src/Resources/views/components/Cms/BuyBox.{html.twig,cva.twig,js}` |
+| Admin option | `src/Resources/app/administration/src/extension/sw-cms/elements/buy-box/` |
+| Delivery | `src/Resources/views/components/Product/DeliveryInformation.{html.twig,cva.twig,css}` |
+| Purchase unit | `src/Resources/views/components/Product/PurchaseUnit.{html.twig,cva.twig}` |
+| Rating link | `src/Resources/views/components/Product/Rating/Link.{html.twig,cva.twig,js}` |
+| Price logic | `src/Service/ProductPriceResolver.php` |
 | Shell | `src/Resources/views/components/Product/BuyContainer.{php,html.twig,cva.twig}` |
 | Header | `src/Resources/views/components/Product/Header.{html.twig,cva.twig}` |
 | Manufacturer | `src/Resources/views/components/Product/Manufacturer.{html.twig,cva.twig}` |

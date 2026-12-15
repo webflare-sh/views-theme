@@ -10,6 +10,15 @@
 - `Form:Handler` no longer calls `setSubmitting(true)` or emits `ViewsTheme:Form:Handler:Submit` when a core captcha plugin has already cancelled the submit (reCAPTCHA), ignores the hidden inputs owned by the core captcha plugins in its validity check, and blocks the submit of forms with reCAPTCHA while the cookie consent for it is missing (like core form validation). Listeners of `ViewsTheme:Form:Handler:Submit` on forms with reCAPTCHA no longer receive the cancelled attempt (#184)
 - `Newsletter:Form` now uses the core newsletter privacy wording (`contact.privacyNoticeTextModal` / `contact.privacyNoticeInformation`, no terms of service) and shows the privacy checkbox only when `core.loginRegistration.requireDataProtectionCheckbox` is on, like core; the email field has no placeholder anymore (the `newsletter.placeholderMail` snippet does not exist in core). Callers that pass `privacy:requireCheckbox` or `privacy:snippet` keep their values (#184)
 - `.form-field-feedback` is now also hidden when all of its children are `hidden`, not only when it is empty (#184)
+- Product prices on the product page, product cards and cross-selling now follow core: a list price shows its saving (for example "(20% saved)") and hidden "Sale price" / "Regular price" labels for screen readers, a lowest price (regulation price) replaces the list price as the reference for the saving and the discount badge, and "From" prices no longer show a struck list price. In `Product:Price` the CVA slot `listPrice` no longer strikes the price through; the strike-through moved to the new slot `listPriceValue`. Child themes that style `listPrice` should check their overrides (#186)
+- Product cards now show the tax and shipping note when "Buy in listing" (`core.listing.allowBuyInListing`) is on, like core: `Product:Box` `priceShowTaxNote` now defaults to `null` (from the setting) instead of `false`. Pass `false` to keep it hidden (#186)
+- The buy box now shows the product number by default (new plugin setting `productDetailProductNumberActive`, default on). Turn the setting off to keep the previous look (#186)
+- The review count in the buy box is now a "3 reviews" link that opens the reviews tab (#186)
+- The buy box delivery information is now rendered by the new `Product:DeliveryInformation` component instead of the core `component/delivery-information.html.twig` include. Child themes that extended blocks of that core template for the buy box must override the component instead (#186)
+- The CMS buy box element is now rendered by the new storefront bridge `storefront/element/cms-element-buy-box.html.twig` and the `Cms:BuyBox` component. A variant change in a buy box outside the product page (for example on a landing page) now stays on the page through `frontend.cms.buybox.switch` instead of opening the variant's detail page (#186)
+- `Product:BuyContainer` `showHeader` is now nullable (`null` = CMS buy box setting, otherwise on), and the class has a new constructor dependency (`cms_slot.repository`). Child classes that override the constructor must pass it (#186)
+- The image gallery CMS element now honours its "fullscreen" setting (core default: off). Gallery elements with the setting off lose the fullscreen button the theme showed before; turn the setting on to keep it. All other gallery settings are still ignored (#186)
+- Products without a displayable image (no media, or only 3D media) now show a placeholder in the product gallery, like core, instead of an empty gallery (#186)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -47,6 +56,16 @@
 - Forms with reCAPTCHA now show the core message to accept the technically required cookies and open the cookie bar when that consent is missing, instead of posting an empty token (#184)
 - The basic captcha no longer triggers a browser validation error for its hidden check input (#184)
 - CMS form elements (contact, newsletter, revocation request) now show their field violations and captcha messages, style the privacy and terms links as inline links and mark a failed reCAPTCHA v2 like core (#184)
+- Tiered prices show the list price, saving and lowest price per tier, like core (#186)
+- The purchase unit and reference price ("Content: 0.5 Litre (€19.98 / 1 Litre)") are now shown on the product page and on product cards (#186)
+- The list price affix settings (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) are now rendered around list prices (#186)
+- Sold-out closeout products no longer show the restock hint, like core (#186)
+- The quantity input in the buy box now has the core screen reader description (#186)
+- New option "Show product header" in the administration for the CMS buy box element (default on); when off, the buy box omits the product name, product number and rating (#186)
+- New plugin setting "Show product number on the product page" (`productDetailProductNumberActive`, default on) (#186)
+- Clicking the review count in the buy box opens the reviews tab and scrolls to it (#186)
+- The 3D/AR viewer for spatial media is not supported yet; such media are skipped in the product gallery (#196)
+- Docs: product cards show no description by default, the CMS box setting `displayMode` is not supported, and gallery zoom/magnifier is a deliberate non-goal (#186)
 
 # 2.2.2
 

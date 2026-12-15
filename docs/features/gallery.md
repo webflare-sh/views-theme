@@ -125,6 +125,8 @@ HTTP-cached (`_httpCache`), keyed by the full query (`ids[]`, `active`). Invalid
 
 Detection: `media.getMediaType().getName() === 'VIDEO'` (same as product cover). Null and spatial objects are **filtered out of `medias` at Gallery root** (no empty snap cells); Slide/Thumb keep a defensive `isSpatialObject` guard.
 
+When no media is left (no media at all, or only 3D/spatial media), the Gallery renders the `placeholder` slot (`placeholder` icon in a box with the slide aspect ratio) like the core gallery. Canvas and thumbnails are not mounted. The theme has no 3D/AR viewer yet: that is tracked in its own issue (#196).
+
 | Surface | IMAGE | VIDEO |
 |---------|-------|-------|
 | `Gallery:Slide` | `{% sw_thumbnails %}` → `.vi-gallery-slide__image` | Storefront `utilities/video.html.twig` with native `controls` → `.vi-gallery-slide__video` (no autoplay) |
@@ -205,7 +207,9 @@ Thumb track is `Scroll:Area` (`.vi-gallery-thumbnails__track` + `.vi-scroll-area
 
 | File | Role |
 |------|------|
-| `storefront/element/cms-element-image-gallery.html.twig` | Maps `element.data.sliderItems[].media` → `:medias`; core 1-based `startIndexSlider` → 0-based `:active`; `:fullscreen="true"` |
+| `storefront/element/cms-element-image-gallery.html.twig` | Maps `element.data.sliderItems[].media` → `:medias`; core 1-based `startIndexSlider` → 0-based `:active`; `:fullscreen` from the element setting `fullScreen` (default off, like core) |
+
+The bridge honours only the CMS "fullscreen" setting. All other image gallery settings (navigation arrows and dots position, gallery position, display mode, minimal height, vertical alignment, zoom) are ignored. Zoom and the magnifier are a deliberate non-goal: the theme offers the fullscreen modal instead.
 
 Default PDP layout: `cms-block-gallery-buybox` left slot (unchanged).
 
