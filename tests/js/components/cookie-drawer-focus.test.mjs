@@ -542,6 +542,17 @@ describe('Cookie drawer focus', () => {
         assert.deepEqual(dom.focused.at(-1).options, { preventScroll: true })
 
         const buttons = drawer.querySelectorAll('button')
+        const into = keyEvent('Tab')
+        document.dispatchEvent(into)
+        assert.equal(into.defaultPrevented, true)
+        assert.equal(document.activeElement, buttons[0])
+
+        drawer.focus()
+        const backFromShell = keyEvent('Tab', { shiftKey: true })
+        document.dispatchEvent(backFromShell)
+        assert.equal(backFromShell.defaultPrevented, true)
+        assert.equal(document.activeElement, buttons[buttons.length - 1])
+
         buttons[buttons.length - 1].focus()
         const tab = keyEvent('Tab')
         document.dispatchEvent(tab)
