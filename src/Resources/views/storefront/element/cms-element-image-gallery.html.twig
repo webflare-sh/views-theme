@@ -16,7 +16,7 @@
         <twig:ViewsTheme:Gallery
             :medias="mediaItems"
             :active="active"
-            :fullscreen="true"
+            :fullscreen="element.fieldConfig.elements.fullScreen.value|default(false) is same as(true)"
         />
     </div>
 {% endblock %}
