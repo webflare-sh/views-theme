@@ -2,7 +2,7 @@
     section,
     visibility = section.visibility|default({ mobile: true, tablet: true, desktop: true }),
     backgroundColor = section.backgroundColor,
-    backgroundImage = section.backgroundMedia|sw_encode_media_url,
+    backgroundMedia = section.backgroundMedia,
     gapMobile = section.customFields.viewsTheme.layout.gap.mobile|default(null),
     gapTablet = section.customFields.viewsTheme.layout.gap.tablet|default(null),
     gapDesktop = section.customFields.viewsTheme.layout.gap.desktop|default(null),
@@ -37,12 +37,10 @@
 <div
     {{ attributes.defaults({
         'data-cms-section-id': hasResponsiveStyles ? section.id : false,
-        style: (backgroundColor ? 'background-color: ' ~ backgroundColor ~ ';' : '')
-            ~ (backgroundImage ? 'background-image: url(' ~ backgroundImage ~ ');background-size: ' ~ section.backgroundMediaMode ~ ';' : '')
-            ?: false,
+        style: backgroundColor ? 'background-color: ' ~ backgroundColor ~ ';' : false,
     }) }}
     class="{{ vi_class('root', {
-        image: backgroundImage is not empty,
+        image: backgroundMedia is not empty,
         color: backgroundColor is not empty,
         theme: theme,
         mobile: visibility.mobile,
@@ -63,6 +61,19 @@
             {%- endif %}
         </style>
     {% endif %}
+
+    {% block background %}
+        {% if backgroundMedia %}
+            {% sw_thumbnails 'cms-section-background' with {
+                media: backgroundMedia,
+                autoColumnSizes: false,
+                attributes: {
+                    class: 'cms-section-background media-mode--' ~ section.backgroundMediaMode,
+                    alt: backgroundMedia.translated.alt|default(''),
+                }
+            } %}
+        {% endif %}
+    {% endblock %}
 
     {% block content %}{% endblock %}
 </div>
