@@ -1,0 +1,27 @@
+{% props
+    position = 'before', # before | after
+    cva = {},
+%}
+
+{# List price affix like core: configured snippet key (core.listing.beforeListPriceSnippetKey / afterListPriceSnippetKey) and the deprecated listing.beforeListPrice / listing.afterListPrice snippets (until 6.8). #}
+{% set snippetKey = (config('core.listing.' ~ position ~ 'ListPriceSnippetKey') ?? '')|trim %}
+{% set content = snippetKey ? snippetKey|trans|trim : '' %}
+{% set legacyKey = 'listing.' ~ position ~ 'ListPrice' %}
+{% set legacyContent = feature('v6.8.0.0') ? '' : legacyKey|trans|trim %}
+{% set hasContent = content and content != snippetKey %}
+{% set hasLegacyContent = legacyContent and legacyContent != legacyKey %}
+
+{% do vi_define_cva({
+    root: { base: 'vi-product-price-affix' },
+}|replace_recursive(cva)) %}
+
+{% if hasContent or hasLegacyContent %}
+    <span
+        {{ attributes }}
+        class="{{ vi_class('root') }}"
+    >
+        {%- if hasLegacyContent and position == 'before' %}{{ legacyContent|sw_sanitize }} {% endif -%}
+        {%- if hasContent %}{{ content|sw_sanitize }}{% endif -%}
+        {%- if hasLegacyContent and position == 'after' %} {{ legacyContent|sw_sanitize }}{% endif -%}
+    </span>
+{% endif %}

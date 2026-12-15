@@ -34,6 +34,12 @@ class Price
 
     public bool $hasRegulationPrice = false;
 
+    public ?float $listPricePercentage = null;
+
+    public ?float $regulationPricePercentage = null;
+
+    public bool $displaySalePrice = false;
+
     public function __construct(
         private readonly ProductPriceResolver $productPriceResolver,
     ) {
@@ -57,5 +63,8 @@ class Price
         $this->showFromPrefix = $data->showFromPrefix;
         $this->hasReferencePrice = $data->hasReferencePrice;
         $this->hasRegulationPrice = $data->hasRegulationPrice;
+        $this->listPricePercentage = $data->listPricePercentage;
+        $this->regulationPricePercentage = $data->regulationPricePercentage;
+        $this->displaySalePrice = $data->displaySalePrice;
     }
 }

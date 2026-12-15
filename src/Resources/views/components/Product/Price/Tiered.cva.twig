@@ -4,4 +4,17 @@
     cellQuantity: { base: 'vi-product-prices-tiered__cell vi-product-prices-tiered__cell--quantity' },
     cellPrice: { base: 'vi-product-prices-tiered__cell vi-product-prices-tiered__cell--price' },
     cellReference: { base: 'vi-product-prices-tiered__cell vi-product-prices-tiered__cell--reference' },
+    unit: {
+        base: 'vi-product-prices-tiered__unit',
+        variants: {
+            sale: {
+                true: 'text-danger fw-bold',
+            },
+        },
+    },
+    listPrice: { base: 'vi-product-prices-tiered__list-price ms-1' },
+    listPriceLabel: { base: 'visually-hidden' },
+    listPriceValue: { base: 'text-decoration-line-through' },
+    percentage: { base: 'vi-product-prices-tiered__percentage ms-1' },
+    regulation: { base: 'vi-product-prices-tiered__regulation d-block' },
 }

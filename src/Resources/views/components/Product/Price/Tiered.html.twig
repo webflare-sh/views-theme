@@ -6,7 +6,7 @@
 
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['row', 'cellQuantity', 'cellPrice', 'cellReference']) %}
+{% do vi_define_attrs(['row', 'cellQuantity', 'cellPrice', 'cellReference', 'unit', 'listPrice', 'percentage', 'regulation']) %}
 
 <table
     {{ attributes }}
@@ -24,8 +24,9 @@
 
     {% for price in prices %}
         {% block row %}
-            {% set isListPrice = price.listPrice.percentage > 0 %}
             {% set isRegulationPrice = price.regulationPrice != null %}
+            {% set isListPrice = price.listPrice.percentage > 0 and not isRegulationPrice %}
+            {% set isRegulationPriceSaving = isRegulationPrice and price.regulationPrice.percentage > 0 %}
 
             <tr
                 {{ vi_attrs('row') }}
@@ -50,16 +51,38 @@
                         {{ vi_attrs('cellPrice') }}
                         class="{{ vi_class('cellPrice') }}"
                     >
-                        <span>
-                            {% if price.listprice and isListPrice %}
-                                {{ price.listprice.price|currency }}
-                            {% else %}
-                                {{ price.unitPrice|currency }}
-                            {% endif %}
+                        <span
+                            {{ vi_attrs('unit') }}
+                            class="{{ vi_class('unit', { sale: isListPrice or isRegulationPriceSaving }) }}"
+                        >
+                            {{ price.unitPrice|currency }}
                         </span>
+                        {% if isListPrice %}
+                            <span
+                                {{ vi_attrs('listPrice') }}
+                                class="{{ vi_class('listPrice') }}"
+                            >
+                                <twig:ViewsTheme:Product:Price:Affix position="before" />
+                                <span class="{{ vi_class('listPriceLabel') }}">{{ 'listing.regularPriceLabel'|trans|sw_sanitize }}</span>
+                                <span class="{{ vi_class('listPriceValue') }}">{{ price.listPrice.price|currency }}</span>
+                                <twig:ViewsTheme:Product:Price:Affix position="after" />
+                            </span>
+                            <span
+                                {{ vi_attrs('percentage') }}
+                                class="{{ vi_class('percentage') }}"
+                            >
+                                {{ 'detail.listPricePercentage'|trans({ '%price%': price.listPrice.percentage })|sw_sanitize }}
+                            </span>
+                        {% endif %}
                         {% if isRegulationPrice %}
-                            <span>
+                            <span
+                                {{ vi_attrs('regulation') }}
+                                class="{{ vi_class('regulation') }}"
+                            >
                                 {{ 'general.listPricePreviously'|trans({'%price%': price.regulationPrice.price|currency }) }}
+                                {% if isRegulationPriceSaving %}
+                                    {{ 'detail.listPricePercentage'|trans({ '%price%': price.regulationPrice.percentage })|sw_sanitize }}
+                                {% endif %}
                             </span>
                         {% endif %}
                     </td>

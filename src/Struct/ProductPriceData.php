@@ -19,6 +19,9 @@ final readonly class ProductPriceData
         public bool $hasRegulationPrice,
         public bool $showDiscountBadge,
         public ?float $discountPercent,
+        public ?float $listPricePercentage = null,
+        public ?float $regulationPricePercentage = null,
+        public bool $displaySalePrice = false,
     ) {
     }
 }

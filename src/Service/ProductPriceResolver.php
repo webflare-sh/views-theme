@@ -38,23 +38,38 @@ final class ProductPriceResolver
             $display = $cheapest;
         }
 
-        $displayListPrice = $display->getListPrice();
-        $hasListPrice = $displayListPrice !== null && $displayListPrice->getPercentage() > 0;
+        // Like core: a "From" price never shows a sale price, and a regulation
+        // price replaces the list price as the reference for the saving.
+        $isFromPrice = $hasRange || $displayFromVariants;
+        $hasRegulationPrice = $display->getRegulationPrice()?->getPrice() !== null;
 
-        $sourceListPrice = $real->getListPrice();
-        $sourceHasListPrice = $sourceListPrice !== null && $sourceListPrice->getPercentage() > 0;
-        $showDiscountBadge = $sourceHasListPrice && !$hasRange && !$displayFromVariants;
+        $displayListPrice = $display->getListPrice();
+        $hasListPrice = $displayListPrice !== null
+            && $displayListPrice->getPercentage() > 0
+            && !$hasRegulationPrice
+            && !$isFromPrice;
+
+        $regulationPercentage = $display->getRegulationPrice()?->getPercentage() ?? 0.0;
+        $showRegulationSaving = $hasRegulationPrice && $regulationPercentage > 0 && !$isFromPrice;
+
+        // Badge like core: the regulation price, if any, else the list price.
+        $badgeReference = $real->getRegulationPrice() ?? $real->getListPrice();
+        $badgePercentage = $badgeReference?->getPercentage() ?? 0.0;
+        $showDiscountBadge = $badgePercentage > 0 && !$isFromPrice;
 
         return new ProductPriceData(
             price: $display,
             prices: $prices,
             displayFromVariants: $displayFromVariants,
             hasListPrice: $hasListPrice,
-            showFromPrefix: $hasRange || $displayFromVariants,
+            showFromPrefix: $isFromPrice,
             hasReferencePrice: $display->getReferencePrice() !== null,
-            hasRegulationPrice: $display->getRegulationPrice()?->getPrice() !== null,
+            hasRegulationPrice: $hasRegulationPrice,
             showDiscountBadge: $showDiscountBadge,
-            discountPercent: $showDiscountBadge ? $sourceListPrice->getPercentage() : null,
+            discountPercent: $showDiscountBadge ? $badgePercentage : null,
+            listPricePercentage: $hasListPrice ? $displayListPrice->getPercentage() : null,
+            regulationPricePercentage: $showRegulationSaving ? $regulationPercentage : null,
+            displaySalePrice: $hasListPrice || $showRegulationSaving,
         );
     }
 }
