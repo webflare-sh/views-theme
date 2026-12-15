@@ -1,0 +1,87 @@
+{% props
+    cmsPage = null,
+    imprintPageId = config('core.basicInformation.imprintPage'),
+    privacyPageId = config('core.basicInformation.privacyPage'),
+    illustration = asset('assets/illustration/maintenance_mode.svg', 'theme'),
+    title = 'general.maintenanceModeHeader'|trans,
+    description = 'general.maintenanceModeDescription'|trans,
+    cva = {},
+%}
+
+{# Content and texts of the core maintenance page, with the theme logo. A maintenance CMS page is rendered into the `cms` block. #}
+{% do vi_define_cva(cva) %}
+
+{% do vi_define_attrs(['header', 'headerContainer', 'logo', 'main', 'cms', 'fallback', 'illustration', 'title', 'description', 'footer', 'links', 'link']) %}
+
+<div
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    {% block header %}
+        <header {{ vi_attrs('header') }} class="{{ vi_class('header') }}">
+            <div {{ vi_attrs('headerContainer') }} class="{{ vi_class('headerContainer') }}">
+                <twig:ViewsTheme:Page:Logo
+                    class="{{ vi_class('logo') }}"
+                    {{ ...vi_attrs('logo').all() }}
+                />
+            </div>
+        </header>
+    {% endblock %}
+
+    {% block main %}
+        <main {{ vi_attrs('main') }} class="{{ vi_class('main') }}">
+            {% if cmsPage %}
+                <div {{ vi_attrs('cms') }} class="{{ vi_class('cms') }} {{ cmsPage.cssClass|striptags }}">
+                    {% block cms %}{% endblock %}
+                </div>
+            {% else %}
+                {% block fallback %}
+                    <div {{ vi_attrs('fallback') }} class="{{ vi_class('fallback') }}">
+                        {% if illustration %}
+                            <img
+                                {{ vi_attrs('illustration').defaults({
+                                    src: illustration,
+                                    alt: title|striptags,
+                                }) }}
+                                class="{{ vi_class('illustration') }}"
+                            >
+                        {% endif %}
+
+                        <h1 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h1>
+                        <p {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ description }}</p>
+                    </div>
+                {% endblock %}
+            {% endif %}
+        </main>
+    {% endblock %}
+
+    {% block footer %}
+        <footer {{ vi_attrs('footer') }} class="{{ vi_class('footer') }}">
+            <div {{ vi_attrs('links') }} class="{{ vi_class('links') }}">
+                {% if imprintPageId is not null %}
+                    <a
+                        {{ vi_attrs('link').defaults({
+                            href: seoUrl('frontend.maintenance.singlepage', { id: imprintPageId }),
+                            title: 'general.imprintLink'|trans|sw_sanitize,
+                        }) }}
+                        class="{{ vi_class('link') }}"
+                    >
+                        {{ 'general.imprintLink'|trans|sw_sanitize }}
+                    </a>
+                {% endif %}
+
+                {% if privacyPageId is not null %}
+                    <a
+                        {{ vi_attrs('link').defaults({
+                            href: seoUrl('frontend.maintenance.singlepage', { id: privacyPageId }),
+                            title: 'general.privacyLink'|trans|sw_sanitize,
+                        }) }}
+                        class="{{ vi_class('link') }}"
+                    >
+                        {{ 'general.privacyLink'|trans|sw_sanitize }}
+                    </a>
+                {% endif %}
+            </div>
+        </footer>
+    {% endblock %}
+</div>

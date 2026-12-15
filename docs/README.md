@@ -17,7 +17,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 | [Hard rules](conventions/hard-rules.md) | Agent checklist (links into topic docs) |
 | [Conventions](conventions/ux-components.md) | UX components, CSS, JS |
 | [Twig extensions](twig/overview.md) | `vi_icon`, `vi_define_cva` / `vi_class`, `vi_define_attrs` / `vi_attrs`, `{% vi_block %}` |
-| [Features](features/variants-grid.md) | Variants grid, preferred delivery date, search overlay, navigation drawer/bar, cart drawer, cart page, checkout register, checkout confirm, checkout success, address, address format, address manager, wishlist, account pages, account action, CMS layout, language/currency switch, form input, component showcase, newsletter, captcha, product box, buy container, product configurator, product listing, reviews, tabs, accordion, stepper, pagination, sorting, filters, breadcrumb, gallery, carousel, logo, footer |
+| [Features](features/variants-grid.md) | Variants grid, preferred delivery date, search overlay, navigation drawer/bar, cart drawer, cart page, checkout register, checkout confirm, checkout success, address, address format, address manager, wishlist, account pages, account action, CMS layout, language/currency switch, form input, component showcase, newsletter, captcha, product box, buy container, product configurator, product listing, reviews, tabs, accordion, stepper, pagination, sorting, filters, breadcrumb, gallery, carousel, logo, footer, error pages |
 
 ## Conventions
 
@@ -84,6 +84,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [Carousel](features/carousel.md)
 - [Logo](features/logo.md)
 - [Footer](features/footer.md)
+- [Error pages (404, maintenance)](features/error-pages.md)
 
 ## Undocumented / partial (no dedicated feature page)
 
