@@ -34,6 +34,7 @@ The header override replaces core `layout_header_navigation` content with `Page:
 - Only one flyout open; responses for a trigger the pointer has left are not shown
 - `prefers-reduced-motion` skips open/close motion
 - Below `lg`, Bar is hidden (`d-none d-lg-flex`); Drawer remains the small-viewport entry
+- The `<nav>` id is `main-navigation-menu` (core skip-link target). The core skip link uses `d-none d-lg-block`, so it stays hidden on small viewports together with the bar
 
 ## How it works
 
@@ -41,7 +42,7 @@ The header override replaces core `layout_header_navigation` content with `Page:
 
 1. Header override passes `header.navigation` into `Page:Header:Main`
 2. Main renders `Navigation:Bar` with the tree
-3. Bar renders top-level items only (`navigation.tree`), directly inside the `<nav>` root (root CVA carries the flex row: `flex-wrap align-items-center gap-1`)
+3. Bar renders top-level items only (`navigation.tree`), directly inside the `<nav id="main-navigation-menu">` root (root CVA carries the flex row: `flex-wrap align-items-center gap-1`). Activating the core skip link moves to that nav; the next Tab stop is the first item
 4. Items with children expose `data-flyout-trigger`, `data-flyout-url`, `data-navigation-id`, and ARIA attrs
 5. Active styling from `window.activeNavigationId` / `window.activeNavigationPathIdList` → `data-active` on the trigger control
 6. Dual CSS anchors: Bar `--vi-navigation-bar` (flyout top / hover path); Header:Main `--vi-header-main` (flyout left/right width)

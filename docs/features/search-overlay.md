@@ -6,7 +6,7 @@ All UI lives under UX components (`components/Search/*`). The overlay shell ship
 
 ## Features
 
-- Header `Search:Action` toggles `Search:Overlay` on click. Composes `ViewsTheme:Button` (`color="none"`, `icon="magnifying-glass"`)
+- Header `Search:Action` toggles `Search:Overlay` on click. Composes `ViewsTheme:Button` (`color="none"`, `icon="magnifying-glass"`). The button id is `header-main-search-input`: there is no header search field, so the core skip link focuses this trigger. The core skip link uses `d-none d-sm-block` and stays hidden on the smallest viewports
 - Public API: `open({ term }?)` / `close()` via `Shopware.callMethod('ViewsTheme:Search:Action', 'open'|'close')`. Optional `term` sets preserved query; if overlay already open, re-applies via Overlay `open({ term })` without remount
 - Instant open: the overlay is static, so it opens with **no request** ([shell template](../conventions/javascript.md#shell-templates-instant-open))
 - Overlay shell lifecycle (hard rule): **fresh clone on every open**, **remove from DOM when close finishes** — never cache HTML or keep a closed mount (see [JS conventions](../conventions/javascript.md#lazy-loaded-shells-critical))

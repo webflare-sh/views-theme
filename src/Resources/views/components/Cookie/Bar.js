@@ -68,15 +68,17 @@ export default class CookieBar extends ShopwareComponent {
         this._setPadding(0)
     }
 
-    show() {
-        const wasVisible = this._visible
-
+    /**
+     * @param {Event} [event] `showCookieBar` when opened from a link, form or external hook
+     */
+    show(event) {
         this._visible = true
         this.el.dataset.visible = 'true'
         this._syncPadding()
 
-        // Newly shown consent region: move focus there so keyboard / screen reader users notice it.
-        if (!wasVisible && !this._isPrivacyPage()) {
+        // Core sets autoFocus: false, so a page load must not take the first Tab stop
+        // from the skip links. A later showCookieBar still moves focus here.
+        if (event?.type === 'showCookieBar' && !this._isPrivacyPage()) {
             window.focusHandler?.setFocus(this.el, { preventScroll: true })
         }
     }

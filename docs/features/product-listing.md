@@ -7,7 +7,7 @@ Theme-owned product grid: owner JS, Results island, Pagination, Sorting, Filters
 | Piece | Responsibility |
 |-------|----------------|
 | Storefront bridge | `storefront/component/product/listing.html.twig` → `Product:Listing` + theme `/vi/listing/…` URLs |
-| `Product:Listing` | Class VM + **owner JS**: fetch, history, control registry, island swap |
+| `Product:Listing` | Class VM + **owner JS**: fetch, history, control registry, island swap. Root id `product-listing` (core skip-link target; the core link is `d-none d-lg-block`) |
 | `Product:Listing:Results` | XHR-swappable island (actions, items, empty, pagination) |
 | `Product:Listing:Actions` | Top bar: Pagination + Sorting |
 | `Product:Listing:Empty` | Empty results shell (default Alert; overridable `content`) |

@@ -8,7 +8,7 @@ Everything is gated by `core.basicInformation.useDefaultCookieConsent` (`window.
 
 | Piece | Responsibility |
 |-------|----------------|
-| `Cookie:Bar` (anonymous + JS) | Fixed bottom bar: privacy text, **Configure**, **Only technically required** (`deny`), **Accept all** (when `acceptAllCookies`). Mounted on every page while consent is enabled, so it is also the single coordinator: shows while `cookie-preference` is unset, re-asks when the config hash changed or this language has no consent yet, and opens the manager / a consent request through **its own** nested Action (`openManager()`; core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Moves focus to itself when it appears (not on the privacy page — core parity). Pads `body` by its own height while visible |
+| `Cookie:Bar` (anonymous + JS) | Fixed bottom bar: privacy text, **Configure**, **Only technically required** (`deny`), **Accept all** (when `acceptAllCookies`). Mounted on every page while consent is enabled, so it is also the single coordinator: shows while `cookie-preference` is unset, re-asks when the config hash changed or this language has no consent yet, and opens the manager / a consent request through **its own** nested Action (`openManager()`; core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Does **not** take focus when it appears on page load (core template `autoFocus: false`). A `showCookieBar` event still moves focus to the bar, except on the privacy page. Pads `body` by its own height while visible |
 | `Cookie:Manager:Action` (JS) | Lazy shell opener (see [Lazy shells](../conventions/javascript.md#lazy-loaded-shells-critical)). Fetches `frontend.views-theme.cookie.manager` — or `…cookie.consent` for a request — into `#vi-cookie-drawer`, unmounts on close, restores focus to the trigger. Renders a `Button` (`label`, `color`), so it can also be dropped into a footer as a "Cookie settings" button. Multi-instance: only the Action that mounted a drawer handles its Open/Close (`eventEl(payload) === own drawer`); it never adopts `#vi-cookie-drawer` by selector. Before mounting it closes a foreign drawer through its owner (Drawer Close event) and swaps its own drawer in place (a replaced manager still emits `…Manager:Close`) |
 | `Cookie:Manager` (class-backed + JS) | The drawer (`Drawer` shell, side `start`) and its form. The class turns core `CookieGroupCollection` into `CookieGroupView` / `CookieEntryView` structs (hidden entries dropped, ids, empty names/descriptions normalised) and resolves `acceptAll` / `privacyPageId` from system config. JS submits: **Save** = `selected`, **Accept all** = `all` |
 | `Cookie:Manager:Group` (JS) | One group: an `Accordion:Item` with the group switch beside the expand toggle (`aria-label` = `general.expand` + group name, so it is not a second control named like the switch), entries in the panel. A group that is a cookie itself renders as a single switch. Preselects cookies that are set; keeps the group switch checked / indeterminate in sync. The group switch is a plain checkbox (no `role="switch"`) so indeterminate is announced as "mixed"; per-cookie inputs keep `role="switch"`. Group / entry names go through `sw_sanitize` (`Form:Switch` prints `label\|raw`). The group root draws the divider (the `Accordion:Item` border is dropped) |
@@ -20,8 +20,11 @@ Class-backed only where there is real view-model work (`Manager`). The bar, cons
 
 ```
 page load ──► Cookie:Bar (data-visible=false)
-                ├─ no cookie-preference ──► show, pad body, focus bar
-                └─ checkConfigurationHash() ──► 'reset' | 'language' ──► show
+                ├─ no cookie-preference ──► show, pad body (no focus)
+                └─ checkConfigurationHash() ──► 'reset' | 'language' ──► show (no focus)
+
+showCookieBar on document ──► show, focus bar (not on the privacy page)
+hideCookieBar on document ──► hide
 
 Bar: deny ──► submitConsent('required') ─┐
 Bar: accept ► submitConsent('all')       ├─► set/remove cookies ─► CookieConfiguration_Update ─► hide
@@ -68,7 +71,13 @@ Consent logic lives in `@views-theme/modules/cookie/` (`cookie/*` imports only `
 
 ### Not kept
 
-Core `CookieConfiguration` / `CookiePermission` never mount, so their PluginManager APIs do not exist: `PluginManager.getPluginInstances('CookieConfiguration')[0].openOffCanvas()` / `acceptAllCookies()` and friends. Replacements: a link to `frontend.cookie.offcanvas`, a `Cookie:Manager:Action` button, `Shopware.emit('ViewsTheme:Cookie:Manager:Request')`, or the `CookieConfiguration/requestConsent` event. Accept in the consent request only sets the feature cookie (no `CookieConfiguration_Update`) — same as core.
+`[data-cookie-permission]` is **not** rendered, on purpose. The core `CookiePermission` and `CookieConfiguration` plugins mount only on that attribute; emitting it would start them on top of this bar. Their PluginManager APIs do not exist: `PluginManager.getPluginInstances('CookieConfiguration')[0].openOffCanvas()` / `acceptAllCookies()` and friends.
+
+Replacements for opening the UI: a link to `frontend.cookie.offcanvas` (plain left click opens the manager and restores focus to that link on close), a `Cookie:Manager:Action` button, `Shopware.emit('ViewsTheme:Cookie:Manager:Request')`, or the `CookieConfiguration/requestConsent` event. Accept in the consent request only sets the feature cookie (no `CookieConfiguration_Update`) — same as core.
+
+`showCookieBar` and `hideCookieBar` on `document` are the events external code uses instead of the core plugin. `showCookieBar` shows the bar and moves focus to it (skipped on the privacy page, so that page stays readable). `hideCookieBar` hides it. Neither event runs on page load. Page load shows the bar without taking focus, matching core `autoFocus: false`.
+
+Cookie groups still come from the core cookie route (`frontend.cookie.groups`, and `CookieRoute` in `CookieController`). A `CookieProviderInterface` decorator — and `CookieGroupCollectEvent` — therefore still reaches the theme bar and the manager. The interface is the legacy registration API (removed in Shopware 6.8 in favour of the collect event); the theme does not replace it.
 
 ## Layout bridge
 
@@ -99,6 +108,7 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
+- `tests/js/components/cookie-bar.test.mjs` — page load shows the bar without focusing it; `showCookieBar` focuses it; the privacy page does not take focus
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 
 `npm test` runs the JS tests with the Node test runner (no dependencies, no build). `tests/js/setup.mjs` resolves `@views-theme/modules/*`; `tests/js/helpers/dom.mjs` fakes `document.cookie`, `document.$emitter`, `window.location` and `fetch`.

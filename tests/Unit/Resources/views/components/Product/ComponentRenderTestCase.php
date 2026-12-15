@@ -89,6 +89,8 @@ abstract class ComponentRenderTestCase extends TestCase
                     : '@ViewsTheme/components/' . implode('/', $componentTemplate) . '.html.twig',
                 'service_id' => $name,
                 'class' => $spec['class'],
+                'expose_public_props' => true,
+                'attributes_var' => 'attributes',
             ];
             if (isset($spec['post_mount'])) {
                 $map[$name]['post_mount'] = $spec['post_mount'];
