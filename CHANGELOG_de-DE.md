@@ -72,6 +72,10 @@
 - Der gesetzliche Gewährleistungshinweis erscheint auf der Bestellbestätigung und im Datenschutzhinweis der Registrierung wie im Shopware-Core: ein Absatz, der ein Modal öffnet, oder ein Inline-Block, wenn die Inline-Variante aktiv ist (#187)
 - Der Inline-Gewährleistungshinweis steht in der Hauptspalte unter den Positionen, und die Grafik skaliert auf die Spalte und das Modal (#187)
 - Der Link auf die gesetzlichen Gewährleistungsrechte im AGB-Block ist unterstrichen, wie die Widerrufsbelehrung und die allgemeinen Geschäftsbedingungen (#187)
+- Sprunglinks zu Suche, Hauptnavigation und Produktlisting führen jetzt auf den Such-Button in der Kopfzeile, die Hauptnavigation und das Produktlisting (#201)
+- Der reine Symbol-Link „Details“ auf Produktkarten hat jetzt einen zugänglichen Namen (`listing.boxProductDetails`) (#201)
+- E-Mail- und Passwortfeld im Anmeldeformular der Kopfzeile behalten ihre Beschriftungen für Screenreader (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
+- Der Cookie-Hinweis übernimmt beim Laden der Seite nicht mehr den Fokus, sodass der erste Tabstopp der Sprunglink ist. Ein späteres Öffnen (`showCookieBar`) setzt den Fokus weiterhin in den Hinweis (#201)
 
 # 2.2.2
 

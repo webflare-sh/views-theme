@@ -209,6 +209,7 @@ Co-located `Buy.js` → `ViewsTheme:Cart:Add`. Overrides: `button:label`, `quant
 | `type` | `link` |
 | `href` | VM `href` |
 | `label` | `listing.boxProductDetails` |
+| `aria-label` | same snippet when the caller passes `label: false`; omitted when the label is visible |
 | `color` | `light` |
 
 Caller overrides: `detail:label`, `detail:color`, `detail:title`, … (not `detail:button:*`). Root class keeps core **`btn-detail`** so SpeculationRules can prefetch (`.btn-detail` in core `selectorProducts`).
@@ -243,8 +244,8 @@ Root class uses prop `layout` (`layout-default`, `layout-image`, …). Cover ima
 
 ## Behaviour notes
 
-- Listing buy mounts `Product:Action:Buy` via nest+defaults (`showQuantity: false`, `'button:label': false`; hidden min purchase only). Caller overrides: `buy:button:label` / `buy:quantityInput:*` (not parallel props like `buyLabel`)
-- `Product:Action:Detail` (class-backed) → root-host `Button` (`type="link"`, `color="light"`, label `listing.boxProductDetails`); empty when no `href`. Overrides: `detail:label` / `detail:color` (not `detail:button:*`). Keeps `btn-detail` for core SpeculationRules
+- Listing buy mounts `Product:Action:Buy` via nest+defaults (`showQuantity: false`, `'button:label': false`; hidden min purchase only). The button keeps `title` from `listing.boxAddProduct`. Caller overrides: `buy:button:label` / `buy:quantityInput:*` (not parallel props like `buyLabel`)
+- `Product:Action:Detail` (class-backed) → root-host `Button` (`type="link"`, `color="light"`, label `listing.boxProductDetails`); empty when no `href`. Listing cards pass `label: false` (icon only, icon `aria-hidden`); Detail then sets `aria-label` from the same snippet. Overrides: `detail:label` / `detail:color` (not `detail:button:*`). Keeps `btn-detail` for core SpeculationRules
 - Detail URLs: `ProductDetailUrlBuilder` (`productId`, optional `search` when child + term, optional `referrerCategoryId`). Primary owners: **Cover**, **Box:Header**, **Box:Footer** (pass `href` down). **Detail** also builds when only `product` is passed (standalone). Optional `href`/`url` override still wins
 - Price math lives in `ProductPriceResolver` → `ProductPriceData` (used by `Product:Price` + `Product:Badges`). Display: resolves `calculatedPrices.last` (rule/tiered) first, then overrides with `calculatedCheapestPrice` when parent listing; “From” prefix when tiered range (`calculatedPrices.count > 1`) or variant spread (`cheapest.hasRange()` or resolved parent price differs from cheapest). Discount badge only when list price on last/base, not range, not from-variants. Tier table + tax are parent-mounted siblings (`Product:Price:Tiered` / `Product:Price:Tax`) — not nested in Price. Unit danger color: CVA `unit` variant `hasListPrice`
 - Wishlist: Cover `append` when `wishlistEnabled`; `appearance="circle"`; `Product:Action:Wishlist` → `ViewsTheme:Wishlist:Toggle` (theme owner); Button + `aria-pressed` (see [wishlist.md](wishlist.md)). When `layout == 'wishlist'`, Box passes `removeCard: true` to the heart (unfavouriting removes the card and reloads the page once no card remains, dropping `p`) and enables `showManufacturer` + `showDelivery` on `Product:Box:Body`

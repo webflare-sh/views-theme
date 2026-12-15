@@ -100,18 +100,18 @@ See [Navigation drawer](navigation-drawer.md) and [UX components — Attributes]
 
 Defaults live in Login (type, id, name, label, placeholder, autocomplete, error, validationRules). Field root classes come from CVA slots `username` / `password` via `class="{{ vi_class('username') }}"` / `vi_class('password')` (not defaults). Field `id`s are unique per instance (`vi-login-{n}-mail` / `-password`) so header menu + login page can coexist. Caller `username:class` / `password:class` merge via CVA; deeper nests pass through (e.g. `username:input:class`).
 
+The header menu keeps the core labels (`account.loginMailLabel`, `account.loginPasswordLabel`) and hides them visually, so the fields stay compact and still have a name:
+
 ```twig
 <twig:ViewsTheme:Account:Login
     class="p-4 border-bottom"
     :description="false"
-    :username:label="false"
-    username:placeholder="{{ 'account.loginMailLabel'|trans|sw_sanitize }}"
-    :password:label="false"
-    password:placeholder="{{ 'account.loginPasswordLabel'|trans|sw_sanitize }}"
+    username:label:class="visually-hidden"
+    password:label:class="visually-hidden"
 />
 ```
 
-Use `:username:label="false"` (dynamic) to hide the label — not the string `"false"`.
+`:username:label="false"` (dynamic, not the string `"false"`) omits the `<label>`. Do that only together with an `aria-label`. The header menu does not.
 
 See [UX components — Attributes](../conventions/ux-components.md#attributes) for DOM vs child-component patterns.
 

@@ -53,11 +53,11 @@
         {% endblock %}
     {% else %}
         {% block login %}
-            <twig:ViewsTheme:Account:Login 
+            <twig:ViewsTheme:Account:Login
                 class="p-4 border-bottom"
                 :description="false"
-                :username:label="false"
-                :password:label="false" />
+                username:label:class="visually-hidden"
+                password:label:class="visually-hidden" />
         {% endblock %}
 
         {% block footer %}

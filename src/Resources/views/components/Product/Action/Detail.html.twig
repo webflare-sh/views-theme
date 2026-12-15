@@ -1,16 +1,21 @@
 {% if visible %}
     {% do vi_define_cva(cva) %}
 
+    {% set detailLabel = 'listing.boxProductDetails'|trans|sw_sanitize %}
+    {# Icon-only callers pass label: false; the icon is aria-hidden, so the core snippet stays the name. #}
+    {% set detailAriaLabel = (attributes.all()['label'] ?? null) is same as(false) ? detailLabel|striptags : false %}
+
     {% block content %}
         <twig:ViewsTheme:Button
             class="{{ vi_class('root') }}"
             {{ ...attributes.defaults({
                 type: 'link',
                 href: href,
-                label: 'listing.boxProductDetails'|trans|sw_sanitize,
+                label: detailLabel,
                 title: null,
                 icon: 'handbag',
                 color: 'light',
+                'aria-label': detailAriaLabel,
             }).all() }}
         />
     {% endblock %}

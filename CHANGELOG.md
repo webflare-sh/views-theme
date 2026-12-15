@@ -82,6 +82,10 @@
 - The legal guarantee notice is shown on the order confirmation page and in the registration privacy note, like Shopware core: a paragraph that opens a modal, or an inline block when the inline variant is on (#187)
 - The inline legal guarantee notice is shown in the main column below the line items, and the notice graphic scales to that column and to the modal (#187)
 - The legal guarantee link in the terms block is underlined, like the cancellation policy and the general terms and conditions (#187)
+- Skip links to search, main navigation and the product listing now land on the desktop search button, the main navigation and the product listing (#201)
+- The icon-only product details link on product cards now has an accessible name (`listing.boxProductDetails`) (#201)
+- The email and password fields in the header login keep their labels for screen readers (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
+- The cookie bar no longer takes focus when it appears on page load, so the first Tab stop is the skip link. Opening the bar later (`showCookieBar`) still moves focus to it (#201)
 
 # 2.2.2
 
