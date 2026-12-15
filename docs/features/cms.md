@@ -130,6 +130,10 @@ A block with no output is not rendered at all: `Cms:Block` renders its body firs
 
 The theme keeps the semantic hooks that core SCSS and plugins rely on: `cms-sections`, `cms-section`, `cms-section-{type}`, `cms-section-default`, `cms-section-sidebar` (+ `-sidebar-content`, `-main-content`, `-mobile-{wrap|hidden}`), `cms-block`, `cms-block-{type}`, `cms-block-container`, `cms-block-container-row`, `boxed`, `full-width`, `bg-image`, `bg-color`, `hidden-*`, `product-detail-media`, `product-detail-buy`. Gone: `row`, `cms-row`, `col-*`, `has--sidebar`.
 
+## Form elements
+
+The CMS form element (contact, newsletter, revocation request) still renders the core element templates with the core form plugins (`FormHandler`, `FormCmsHandler`, captcha plugins). The theme does not load the Storefront skin, so `_form.scss` adds the few core rules these templates need, scoped to `.cms-element-form`: visible `.form-field-feedback .invalid-feedback` (field violations, captcha and reCAPTCHA consent messages), `.btn-link-inline` (privacy and terms links) and the reCAPTCHA v2 `iframe.has-error` state.
+
 ## Limitations
 
 - **Plugin / app blocks** that still emit `<div class="col-md-N">` inside the block row are not laid out as columns. Port them to `Cms:Element`.
