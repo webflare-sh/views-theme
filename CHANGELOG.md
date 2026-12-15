@@ -19,6 +19,11 @@
 - `Product:BuyContainer` `showHeader` is now nullable (`null` = CMS buy box setting, otherwise on), and the class has a new constructor dependency (`cms_slot.repository`). Child classes that override the constructor must pass it (#186)
 - The image gallery CMS element now honours its "fullscreen" setting (core default: off). Gallery elements with the setting off lose the fullscreen button the theme showed before; turn the setting on to keep it. All other gallery settings are still ignored (#186)
 - Products without a displayable image (no media, or only 3D media) now show a placeholder in the product gallery, like core, instead of an empty gallery (#186)
+- The theme icon styles (`--icon-size` / `--icon-color` sizing and the `--svg` mask) now apply only to theme icons (`span.icon:empty` from `vi_icon` CSS mode, `svg.icon` from SVG mode). Core `sw_icon` icons (`span.icon > svg`) keep the core styles and size (22px). The unused `components/icon/icon.html.twig` macro was removed. Custom markup that relied on the theme `.icon` rule for non-empty spans must style itself (#188)
+- `Cms:Section` renders background media like core as `img.cms-section-background.media-mode--{mode}` (thumbnails via `sw_thumbnails`) instead of an inline `background-image` / `background-size` style; the `backgroundImage` prop was replaced by `backgroundMedia` (media entity). Child themes that passed `backgroundImage` or styled the inline background must be adjusted (#188)
+- Product videos in `Gallery:Slide` and `Product:Cover` are rendered by the new `Media:Video` component instead of the core `utilities/video.html.twig` include (same attributes; the `<video>` now carries the class `vi-media-video`). Child themes that extended blocks of that core template must override the component instead (#188)
+- The wishlist delivery information on product cards is rendered by the new `Wishlist:DeliveryInformation` component instead of the core `component/wishlist/delivery-information.html.twig` include. Child themes that extended blocks of that core template must override the component instead (#188)
+- The 404 page (`storefront/page/error/error-404.html.twig`, block `base_content`) and the maintenance page (`storefront/page/error/error-maintenance.html.twig`, block `error_maintenance_body_inner`) now render the new `Page:NotFound` and `Page:Maintenance` components. Child themes that override inner core blocks of these pages (for example `not_found_error_content`, `error_maintenance_header`, `error_maintenance_main`, `error_maintenance_footer`) must override the components instead (#188)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -67,6 +72,11 @@
 - Clicking the review count in the buy box opens the reviews tab and scrolls to it (#186)
 - The 3D/AR viewer for spatial media is not supported yet; such media are skipped in the product gallery (#196)
 - Docs: product cards show no description by default, the CMS box setting `displayMode` is not supported, and gallery zoom/magnifier is a deliberate non-goal (#186)
+- Core icons (CMS image slider arrows, staging banner, basic captcha refresh button in CMS forms, noscript notice) no longer render as filled squares (#188)
+- Invalid form fields show the feedback icon in the danger colour again instead of black (#188)
+- The 404 and maintenance pages show the core illustrations again, the maintenance page shows the theme logo, and both pages are theme-owned components with the core texts (#188)
+- CMS section background images load responsive thumbnails like core instead of the original file (#188)
+- Gallery videos without a media title use the product name as their title, like core (#188)
 
 # 2.2.2
 

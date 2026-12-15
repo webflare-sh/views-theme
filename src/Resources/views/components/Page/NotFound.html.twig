@@ -1,0 +1,52 @@
+{% props
+    illustration = asset('assets/illustration/404_error.svg', 'theme'),
+    title = 'general.404ErrorPageHeader'|trans|sw_sanitize,
+    description = 'general.404ErrorDescription'|trans|sw_sanitize,
+    returnLabel = 'general.404ErrorReturn'|trans|striptags,
+    returnHref = path('frontend.home.page'),
+    cva = {},
+%}
+
+{# Content and texts of the core 404 page. #}
+{% do vi_define_cva(cva) %}
+
+{% do vi_define_attrs(['container', 'illustration', 'title', 'description', 'actions', 'button']) %}
+
+<div
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    <div {{ vi_attrs('container') }} class="{{ vi_class('container') }}">
+        {% block illustration %}
+            {% if illustration %}
+                <img
+                    {{ vi_attrs('illustration').defaults({
+                        src: illustration,
+                        alt: title|striptags,
+                    }) }}
+                    class="{{ vi_class('illustration') }}"
+                >
+            {% endif %}
+        {% endblock %}
+
+        {% block title %}
+            <h1 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title|raw }}</h1>
+        {% endblock %}
+
+        {% block description %}
+            <p {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ description|raw }}</p>
+        {% endblock %}
+
+        {% block actions %}
+            <div {{ vi_attrs('actions') }} class="{{ vi_class('actions') }}">
+                <twig:ViewsTheme:Button
+                    {{ ...vi_attrs('button').defaults({
+                        type: 'link',
+                        href: returnHref,
+                        label: returnLabel,
+                    }).all() }}
+                />
+            </div>
+        {% endblock %}
+    </div>
+</div>

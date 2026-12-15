@@ -5,6 +5,7 @@
     rewind = true,
     controlsOnHover = true,
     fullscreen = false,
+    fallbackTitle = '',
     cva = {},
 %}
 
@@ -48,6 +49,7 @@
                         :media="media"
                         :index="loop.index0"
                         :priority="loop.first"
+                        :fallbackTitle="fallbackTitle"
                         {{ ...vi_attrs('slide').all() }}
                     />
                 </twig:ViewsTheme:Carousel:Item>
@@ -75,6 +77,7 @@
             <div {{ vi_attrs('fullscreen') }} class="{{ vi_class('fullscreen') }}">
                 <twig:ViewsTheme:Gallery:Action:Fullscreen
                     :ids="mediaIds"
+                    :fallbackTitle="fallbackTitle"
                 />
             </div>
         {% endblock %}

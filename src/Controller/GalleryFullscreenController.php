@@ -63,6 +63,7 @@ class GalleryFullscreenController extends AbstractComponentController
         return $this->renderComponent('ViewsTheme:Gallery:Fullscreen', [
             'medias' => $medias,
             'active' => $active,
+            'fallbackTitle' => trim($request->query->getString('fallbackTitle')),
         ]);
     }
 

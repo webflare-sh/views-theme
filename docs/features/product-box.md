@@ -139,7 +139,7 @@ Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:�
 | `showDescription` | `true` | `Product:Box` passes `false` by default |
 | `showVariations` | `true` | → `showVariationsBlock` (skipped for display-parent) |
 | `showManufacturer` | `false` | → `showManufacturerBlock` (requires non-empty manufacturer name; Box sets `true` when `layout == 'wishlist'`) |
-| `showDelivery` | `false` | → `showDeliveryBlock` (includes core `storefront/component/wishlist/delivery-information.html.twig`; Box sets `true` when `layout == 'wishlist'`) |
+| `showDelivery` | `false` | → `showDeliveryBlock` (renders `Wishlist:DeliveryInformation`; Box sets `true` when `layout == 'wishlist'`) |
 | `cva` | `{}` | `Body.cva.twig`: `root`, `variations`, `manufacturer`, `delivery`, `description` |
 | `visible` | derived | Root omitted when variations, manufacturer, delivery, and description are all off |
 

@@ -12,7 +12,7 @@ PDP / CMS media gallery (images + video). Scroll-snap canvas synced with a thumb
 | `Gallery:Canvas` | Thin shell, **no JS** (no `data-component`): composes [`Carousel`](carousel.md) (`controls=false`, `gap=none`, track not focusable) with one `Carousel:Item` per slide; prev/next, fullscreen action, dots; controls-on-hover gate (CSS) |
 | `Carousel` | Scroll-snap track, `goTo(index)`, programmatic-scroll gate, settle → `ViewsTheme:Carousel:Change`, resize re-pin (`behavior: 'instant'`), reduced motion. See [carousel.md](carousel.md#js-behaviour) |
 | `Carousel:Item` | Snap cell + slide a11y (`role=group`, `aria-roledescription=slide`, "N of M") |
-| `Gallery:Slide` | One media slide identity (`index` for video pause); image via `sw_thumbnails`, video via Storefront `utilities/video.html.twig`. No role / label (the wrapping `Carousel:Item` has them) |
+| `Gallery:Slide` | One media slide identity (`index` for video pause); image via `sw_thumbnails`, video via `Media:Video`. No role / label (the wrapping `Carousel:Item` has them) |
 | `Gallery:Control` | Prev/next → nearest Gallery owner (`closest` + instance), never global `callMethod` |
 | `Gallery:Dots` / `Gallery:Dot` | Dot nav; same index / `aria-current` pattern as thumbs |
 | `Gallery:Action:Fullscreen` | Lazy shell owner (multi-instance): fetch/mount/unmount `Gallery:Fullscreen`; open with media `ids` + current index; on close restore **own** parent index. Only the Action that mounted handles Open/Close (`payload.el === this._overlayEl`); never adopt foreign shells via global selector; unmount owned el only |
@@ -129,7 +129,7 @@ When no media is left (no media at all, or only 3D/spatial media), the Gallery r
 
 | Surface | IMAGE | VIDEO |
 |---------|-------|-------|
-| `Gallery:Slide` | `{% sw_thumbnails %}` → `.vi-gallery-slide__image` | Storefront `utilities/video.html.twig` with native `controls` → `.vi-gallery-slide__video` (no autoplay) |
+| `Gallery:Slide` | `{% sw_thumbnails %}` → `.vi-gallery-slide__image` | `Media:Video` (core video attributes: cover image as poster, `preload`, `#t=0.001`) with native `controls` → `.vi-gallery-slide__video` (no autoplay); `title` = media title, falling back to the product name like core |
 | `Gallery:Thumb` | `{% sw_thumbnails %}` → `.vi-gallery-thumb__image` | **Poster only** — never `<video>` in the strip |
 
 ### Video thumbs (poster only)

@@ -6,6 +6,7 @@
     fullscreen = false,
     mode = 'default', # default | fullscreen
     thumbnailAlign = 'start', # start | center
+    fallbackTitle = '',
     cva = {},
 %}
 
@@ -76,6 +77,7 @@
                     rewind: rewind,
                     controlsOnHover: controlsOnHover,
                     fullscreen: fullscreen,
+                    fallbackTitle: fallbackTitle,
                 }).all() }}
             />
         {% endif %}

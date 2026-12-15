@@ -1,0 +1,24 @@
+{
+    root: { base: 'vi-wishlist-delivery-information product-wishlist-delivery-information' },
+    line: {
+        base: 'vi-wishlist-delivery-information__line delivery-information',
+        variants: {
+            state: {
+                preorder: 'delivery-preorder',
+                available: 'delivery-available',
+                soldout: 'delivery-soldout',
+                restock: 'delivery-restock',
+            },
+        },
+    },
+    indicator: {
+        base: 'vi-wishlist-delivery-information__indicator delivery-status-indicator',
+        variants: {
+            status: {
+                success: 'bg-success',
+                warning: 'bg-warning',
+                danger: 'bg-danger',
+            },
+        },
+    },
+}

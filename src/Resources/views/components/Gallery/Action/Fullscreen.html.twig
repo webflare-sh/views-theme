@@ -1,6 +1,7 @@
 {% props
     ids = [],
     overlayUrl = path('frontend.views-theme.gallery.fullscreen'),
+    fallbackTitle = '',
     cva = {},
 %}
 
@@ -17,6 +18,7 @@
         'data-component-options': {
             overlayUrl: overlayUrl,
             ids: ids,
+            fallbackTitle: fallbackTitle,
         }|json_encode,
     }).all() }}
 >

@@ -34,6 +34,7 @@ All default mounts are `<twig:ViewsTheme:Page:Logo />` with no path props:
 | Storefront header | `Page:Header:Main` ([navigation bar](navigation-bar.md)) |
 | Checkout / account chrome | `Page:Header:Minimal` ([checkout confirm](checkout-confirm.md), [checkout register](checkout-register.md), [checkout success](checkout-success.md), [account](account.md)) |
 | Footer company headline | `Page:Footer:Column:Company` ([footer](footer.md)) |
+| Maintenance page header | `Page:Maintenance` ([error pages](error-pages.md)) |
 
 ## Out of scope
 

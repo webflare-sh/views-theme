@@ -19,7 +19,7 @@ page/content/detail.html.twig             → Cms:Sections      Grid, one column
 | Component | Role |
 |-----------|------|
 | `Cms:Sections` | Page-level stack. `Grid` `columns="1"` + `.cms-sections` |
-| `Cms:Section` | One section's wrapper. Props `section`. Emits `.cms-section pos-{position} cms-section-{type} {cssClass}`, `bg-image` / `bg-color`, `hidden-mobile\|tablet\|desktop`, inline background color / image. Body = `content` block |
+| `Cms:Section` | One section's wrapper. Props `section`. Emits `.cms-section pos-{position} cms-section-{type} {cssClass}`, `bg-image` / `bg-color`, `hidden-mobile\|tablet\|desktop`, inline background color, background media as `img.cms-section-background.media-mode--{mode}` via `sw_thumbnails` (like core and `Cms:Block`). Body = `content` block |
 | `Cms:Section:Default` | `Grid` `columns="1"`. `sizing` (`container` \| `boxed` \| `full-width`, from `section.sizingMode`) |
 | `Cms:Section:Sidebar` | `Grid` `columns="1-lg:12"`, `gap="lg"`. Blocks `sidebar` (`g-col-lg-4 g-col-xl-3`) and `main` (`g-col-lg-8 g-col-xl-9`). `mobileBehavior` `wrap` (default) \| `hidden` (`d-none d-lg-block` on the sidebar) |
 | `Cms:Block` | One block's chrome (`.cms-block cms-block-{type} pos-{position}`, background color / media, margins as padding on `.cms-block-container`, visibility) around a `Grid` (`gap="lg"`). `columns` is `1-md:12`; in a sidebar section it is `1-md:12-lg:1` so cells stack beside the narrow column |

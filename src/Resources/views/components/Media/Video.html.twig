@@ -1,0 +1,43 @@
+{% props
+    media = null,
+    cva = {},
+%}
+
+{# Same attribute rules as the core video utility: media title, cover image as poster (preload none), autoplay muted inline, preload metadata, empty values dropped. #}
+{% do vi_define_cva(cva) %}
+
+{% if media %}
+    {% set videoAttributes = attributes.all() %}
+    {% set videoCoverMedia = media.extensions.videoCoverMedia ?? null %}
+
+    {% if videoAttributes.title is not defined and media.translated.title is defined %}
+        {% set videoAttributes = videoAttributes|merge({ title: media.translated.title }) %}
+    {% endif %}
+
+    {% if videoCoverMedia and (videoAttributes.poster is not defined or videoAttributes.poster == '') %}
+        {% set videoAttributes = videoAttributes|merge({
+            poster: videoCoverMedia|sw_encode_media_url,
+            preload: 'none',
+        }) %}
+    {% endif %}
+
+    {% if videoAttributes.autoplay is defined and videoAttributes.autoplay is same as(true) %}
+        {% set videoAttributes = videoAttributes|merge({
+            muted: true,
+            playsinline: true,
+        }) %}
+    {% endif %}
+
+    {% if videoAttributes.preload is not defined %}
+        {% set videoAttributes = videoAttributes|merge({ preload: 'metadata' }) %}
+    {% endif %}
+
+    <video
+        class="{{ vi_class('root') }}"
+        {%- for key, value in videoAttributes|filter(value => value != '') %}
+            {{ key }}{% if value is not same as(true) %}="{{ value }}"{% endif %}
+        {%- endfor %}
+    >
+        <source src="{{ media|sw_encode_media_url }}#t=0.001" type="{{ media.mimeType }}">
+    </video>
+{% endif %}

@@ -1,6 +1,7 @@
 {% props
     medias = [],
     active = 0,
+    fallbackTitle = '',
     cva = {},
 %}
 
@@ -42,6 +43,7 @@
                         fullscreen: false,
                         controlsOnHover: false,
                         thumbnailAlign: 'center',
+                        fallbackTitle: fallbackTitle,
                     }).all() }}
                 />
             {% endblock %}

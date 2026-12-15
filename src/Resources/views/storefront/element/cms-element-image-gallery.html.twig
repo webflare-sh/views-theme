@@ -16,6 +16,7 @@
         <twig:ViewsTheme:Gallery
             :medias="mediaItems"
             :active="active"
+            :fallbackTitle="page.product.translated.name|default('')"
             :fullscreen="element.fieldConfig.elements.fullScreen.value|default(false) is same as(true)"
         />
     </div>
