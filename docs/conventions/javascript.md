@@ -29,7 +29,7 @@ Storefront app root **must** have `package.json` with `vite` + the local modules
 views/components/**/*.js          # ShopwareComponent entries (data-component)
         │ import '@views-theme/modules/…'
 app/storefront/src/modules/
-  shared/     http · dom · component · object-option · history · form · focus-trap · signal · scroll
+  shared/     http · dom · component · object-option · history · form · focus-trap · drawer-focus · signal · scroll
   listing/    Product:Listing domain only
   review/     Review:Panel domain only
   configurator/  Product:Configurator sessions only
@@ -74,6 +74,7 @@ app/storefront/src/modules/
 | `shared/history.js` | Configurable `createHistoryController` (inject keys + encode) |
 | `shared/form.js` | `setRequired` / `setFieldEnabled` / `setInvalidChrome` (WeakMap; Handler / Toggle / Address:Input:Country) |
 | `shared/focus-trap.js` | `trapFocus(event, root)` — cycles Tab inside `root`. When focus is on `root` itself (a dialog shell), Tab moves to the first control and Shift+Tab to the last. Modal, Drawer, Search Overlay, Gallery Fullscreen |
+| `shared/drawer-focus.js` | `saveDialogFocus` / `focusDialog` / `restoreDialogFocus` — core offcanvas `saveFocusState` / `setFocus` / `resumeFocusState` for a dialog shell (`tabindex="-1"`, else the first focusable control). `preventScroll` on move and restore. Optional fallback when the opener is no longer connected. Cookie drawer and cart drawer |
 | `shared/scroll.js` | Pure horizontal scrollport math on the logical (RTL-safe) offset: `scrollEdges` (overflow / start / end), `pageTarget` (item-aligned prev/next step), `nearestIndex` (snapped item) — Carousel, Scroll:Area |
 | `listing/*` | Listing owner internals — [product-listing.md](../features/product-listing.md) |
 | `listing/store.js` | **only** listing import allowed from filters / Pagination / Sorting |
@@ -449,6 +450,7 @@ Lazy-loaded end-side cart drawer. **Cart** owns mutations; **Body** owns in-open
 | Remove | `data-component="ViewsTheme:LineItem:Remove"` |
 
 - Action lifecycle (critical): **clone the [shell template](#shell-templates-instant-open) + mount + open on every open** (no request before open); on `ViewsTheme:Drawer:Close` **unmount** drawer root — see [Lazy-loaded shells](#lazy-loaded-shells-critical)
+- Focus: on open, `saveDialogFocus` remembers the header cart button or the focused add-to-cart control, then `focusDialog` moves focus into the dialog (`tabindex="-1"`). On close, `restoreDialogFocus` returns it (`preventScroll`); a re-rendered opener falls back to the header cart button. See [Cart drawer](../features/cart-drawer.md)
 - Body first fill: the shell's Body renders pending (`pending: true`, `ViewsTheme:Spinner`, `aria-busy`), fetches the drawer HTML on `init()`, then replaces its children with the response body's children (server order) and swaps the Heading. A failed fill drops the loader and shows the alert; the next `Cart:Changed` retries
 - Intents: `ViewsTheme:Cart:Add|Remove|Update|Promote|Configure` → Cart HTTP (serial queue, per-lineItemId coalesce) → `ViewsTheme:Cart:Changed`
 - Theme owns header drawer open + in-drawer mutations; `Product:Action:Buy` → `Cart:Add` → badge + Action `open()` when `openOnActions` includes `add` (default when `core.cart.openOffcanvasAfterAddToCart` is enabled). Public `callMethod(…, 'open'|'close')`. Variants grid also → `Cart:Add` (with `url` = its own add route)

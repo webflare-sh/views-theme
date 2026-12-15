@@ -87,6 +87,8 @@
 - The email and password fields in the header login keep their labels for screen readers (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
 - The cookie bar no longer takes focus when it appears on page load, so the first Tab stop is the skip link. Opening the bar later (`showCookieBar`) still moves focus to it (#201)
 - Opening the cookie settings drawer moves focus into the drawer. Tab and Shift+Tab stay inside it, including when focus is on the dialog. Closing it, including with Escape, returns focus to the control that opened it: the button in the cookie bar, a cookie-settings link, or the control that sent `ViewsTheme:Cookie:Manager:Request` (#205)
+- Opening the cart drawer moves focus into the drawer, from the header cart button and after adding a product. Tab and Shift+Tab stay inside it. Closing it, including with Escape or the close button, returns focus to the control that opened it. If that control was re-rendered and is gone, focus returns to the header cart button (#207)
+- The header menu button and the filter button only update `aria-expanded` and take focus when their own drawer closes. Opening or closing the cart drawer no longer marks those buttons expanded or moves focus to them (#207)
 
 # 2.2.2
 

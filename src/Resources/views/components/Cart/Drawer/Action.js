@@ -4,6 +4,10 @@ import {
     unmountEl,
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
+import { focusDialog, restoreDialogFocus, saveDialogFocus } from '@views-theme/modules/shared/drawer-focus.js'
+
+/** Same role as core offcanvas `saveFocusState` / `resumeFocusState` (`'offcanvas'`). */
+const FOCUS_KEY = 'vi-cart-drawer'
 
 /**
  * @extends {ShopwareComponent}
@@ -22,6 +26,7 @@ export default class CartDrawerAction extends ShopwareComponent {
 
     init() {
         this._drawerEl = null
+        this._trigger = null
         this._loading = false
         this._onClick = this._onClick.bind(this)
         this._onDrawerOpen = this._onDrawerOpen.bind(this)
@@ -96,6 +101,8 @@ export default class CartDrawerAction extends ShopwareComponent {
 
     async _mountAndOpenDrawer() {
         this._loading = true
+        this._captureTrigger()
+        saveDialogFocus(FOCUS_KEY, this._trigger)
         this.el.setAttribute('aria-busy', 'true')
 
         try {
@@ -109,6 +116,7 @@ export default class CartDrawerAction extends ShopwareComponent {
             }
 
             drawer.open()
+            focusDialog(this._drawerEl)
         } catch (error) {
             console.error('CartDrawerAction: Failed to open cart drawer', error)
         } finally {
@@ -126,7 +134,7 @@ export default class CartDrawerAction extends ShopwareComponent {
     }
 
     _onDrawerOpen(drawerEl) {
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 
@@ -134,12 +142,36 @@ export default class CartDrawerAction extends ShopwareComponent {
     }
 
     _onDrawerClose(drawerEl) {
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 
+        const trigger = this._trigger
+
         this.el.setAttribute('aria-expanded', 'false')
         this._unmountDrawer()
+        this._trigger = null
+        restoreDialogFocus(FOCUS_KEY, trigger, this.el)
+    }
+
+    /**
+     * The header button is the opener when focus is on it, and the fallback when the
+     * real opener (an add-to-cart button) was re-rendered and is no longer active.
+     */
+    _captureTrigger() {
+        if (this._trigger?.isConnected) {
+            return
+        }
+
+        const active = document.activeElement
+        const opener = active
+            && active !== document.body
+            && active !== document.documentElement
+            && active.isConnected
+            ? active
+            : null
+
+        this._trigger = !opener || this.el.contains(opener) ? this.el : opener
     }
 
     _unmountDrawer() {

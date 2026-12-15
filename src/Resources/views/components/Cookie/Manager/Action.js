@@ -8,6 +8,7 @@ import {
     unmountEl,
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
+import { focusDialog, restoreDialogFocus, saveDialogFocus } from '@views-theme/modules/shared/drawer-focus.js'
 import { urlWithParams } from '@views-theme/modules/shared/http.js'
 
 /** Same role as core offcanvas `saveFocusState` / `resumeFocusState` (`'offcanvas'`). */
@@ -117,7 +118,7 @@ export default class CookieManagerAction extends ShopwareComponent {
 
             this._releaseDrawers()
             // A drawer we just closed has already restored its own opener.
-            this._saveTrigger()
+            saveDialogFocus(FOCUS_KEY, this._trigger)
             this._view = view
             this._drawerEl = replaceMount(this.options.drawerSelector, html)
             await mountComponents(this._drawerEl)
@@ -133,7 +134,7 @@ export default class CookieManagerAction extends ShopwareComponent {
             }
 
             drawer.open()
-            this._focusDrawer()
+            focusDialog(this._drawerEl)
         } catch (error) {
             if (error?.name === 'AbortError') {
                 return
@@ -212,7 +213,7 @@ export default class CookieManagerAction extends ShopwareComponent {
             window.Shopware.emit(this.options.closeEvent)
         }
 
-        this._restoreFocus(trigger)
+        restoreDialogFocus(FOCUS_KEY, trigger)
     }
 
     /**
@@ -225,48 +226,6 @@ export default class CookieManagerAction extends ShopwareComponent {
         }
 
         this._trigger = document.activeElement
-    }
-
-    _saveTrigger() {
-        window.focusHandler?.saveFocusState?.(FOCUS_KEY, this._trigger)
-    }
-
-    /**
-     * Core focuses the offcanvas (`tabindex="-1"`). Otherwise the first control inside.
-     */
-    _focusDrawer() {
-        const root = this._drawerEl
-        if (!root) {
-            return
-        }
-
-        const handler = window.focusHandler
-        const target = root.getAttribute?.('tabindex') != null
-            ? root
-            : (handler?.getFirstFocusableElement?.(root) || root)
-
-        if (handler?.setFocus) {
-            handler.setFocus(target, { preventScroll: true })
-            return
-        }
-
-        target.focus?.({ preventScroll: true })
-    }
-
-    /**
-     * @param {Element|null|undefined} trigger
-     */
-    _restoreFocus(trigger) {
-        if (!trigger?.isConnected) {
-            return
-        }
-
-        if (window.focusHandler?.resumeFocusState) {
-            window.focusHandler.resumeFocusState(FOCUS_KEY, { preventScroll: true })
-            return
-        }
-
-        trigger.focus?.({ preventScroll: true })
     }
 
     /**

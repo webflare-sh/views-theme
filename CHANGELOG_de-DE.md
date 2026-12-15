@@ -77,6 +77,8 @@
 - E-Mail- und Passwortfeld im Anmeldeformular der Kopfzeile behalten ihre Beschriftungen für Screenreader (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
 - Der Cookie-Hinweis übernimmt beim Laden der Seite nicht mehr den Fokus, sodass der erste Tabstopp der Sprunglink ist. Ein späteres Öffnen (`showCookieBar`) setzt den Fokus weiterhin in den Hinweis (#201)
 - Beim Öffnen der Cookie-Einstellungen wandert der Fokus in die Schublade. Tab und Shift+Tab bleiben darin, auch wenn der Fokus auf dem Dialog selbst liegt. Beim Schließen, auch mit Escape, kehrt der Fokus zu dem Element zurück, das sie geöffnet hat: der Button im Cookie-Hinweis, ein Link auf die Cookie-Einstellungen oder das Element, das `ViewsTheme:Cookie:Manager:Request` gesendet hat (#205)
+- Beim Öffnen des Warenkorb-Drawers wandert der Fokus in die Schublade, über den Warenkorb-Button in der Kopfzeile und nach dem Hinzufügen eines Produkts. Tab und Shift+Tab bleiben darin. Beim Schließen, auch mit Escape oder dem Schließen-Button, kehrt der Fokus zu dem Element zurück, das den Drawer geöffnet hat. Wurde dieses Element neu gerendert und ist nicht mehr vorhanden, kehrt der Fokus zum Warenkorb-Button in der Kopfzeile zurück (#207)
+- Der Menü-Button in der Kopfzeile und der Filter-Button setzen `aria-expanded` und übernehmen den Fokus nur noch, wenn ihre eigene Schublade schließt. Öffnen oder Schließen des Warenkorb-Drawers markiert diese Buttons nicht mehr als geöffnet und verschiebt den Fokus nicht mehr auf sie (#207)
 
 # 2.2.2
 

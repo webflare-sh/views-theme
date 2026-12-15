@@ -148,7 +148,7 @@ export default class FilterDrawerAction extends ShopwareComponent {
      */
     _onDrawerOpen(payload) {
         const drawerEl = eventEl(payload) ?? payload
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 
@@ -161,7 +161,7 @@ export default class FilterDrawerAction extends ShopwareComponent {
      */
     _onDrawerClose(payload) {
         const drawerEl = eventEl(payload) ?? payload
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 
