@@ -20,7 +20,7 @@ SEO structured data is page-level JSON-LD only (no buy-box microdata).
 | `Product:Price` / `Price:Tiered` / `Price:Tax` / `Product:PurchaseUnit` | Leaves (parent-mounted by Prices) |
 | `Product:DeliveryInformation` | Delivery status line (same states and order as core `delivery-information.html.twig`) |
 | `Product:Action:Buy` | Add-to-cart form → cart drawer bus |
-| `Product:Action:Unavailable` | Neutral `Alert` shown in the buy slot when the product is not buyable. Shows the restock hint (truck icon) when one applies (never for closeout products), otherwise `viewsTheme.product.unavailable` |
+| `Product:Action:Unavailable` | Buy slot content when the product is not buyable. Shows the restock hint (truck icon) when one applies (never for closeout products); otherwise it renders nothing, like core |
 | `Product:Actions` | Secondary actions shell (wishlist, …) |
 | `Product:Action:Wishlist` | Wishlist toggle (via Actions) |
 | `VariantsGrid:Container` | Multi-variant grid when config + extension present |
@@ -150,7 +150,7 @@ Product:BuyContainer (class VM)
 | `product` | `null` | Passed by `BuyContainer` |
 | `cva` | `{}` | `root`, `alert` |
 
-The message is the restock hint first: `detail.deliveryTimeRestock` (`%count%` and `%restockTime%` = `restockTime`, `%name%` = delivery time name) when `deliveryTime` and `restockTime` are set and `stock < minPurchase`. These are the core conditions for the restock case in `delivery-information.html.twig`; like core, closeout products never show it. The restock message gets the `truck` icon. Otherwise it falls back to `viewsTheme.product.unavailable` with no icon.
+The message is the restock hint first: `detail.deliveryTimeRestock` (`%count%` and `%restockTime%` = `restockTime`, `%name%` = delivery time name) when `deliveryTime` and `restockTime` are set and `stock < minPurchase`. These are the core conditions for the restock case in `delivery-information.html.twig`; like core, closeout products never show it. The restock message gets the `truck` icon. Otherwise the component renders nothing: like core, the buy slot stays empty, and sold-out closeout products show only `detail.soldOut` ("No longer available") from `Product:DeliveryInformation`.
 
 Nested overrides: `header:…` (incl. `header:manufacturer:…`, `header:name:…`, `header:sku:…`, `header:rating:…`), `prices:…`, `configurator:…` (see [Configurator](configurator.md)), `buy:…`, `unavailable:…` (forwarded to `Product:Action:Unavailable`; `unavailable:alert:…` reaches the Alert), `actions:…` (incl. `actions:wishlist:…`), and DOM nests (`delivery`, …).
 
