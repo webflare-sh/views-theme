@@ -21,6 +21,8 @@ class Configurator
 
     public ?string $elementId = null;
 
+    public ?string $pageType = null;
+
     /**
      * @var array<string, mixed>
      */
@@ -38,6 +40,11 @@ class Configurator
     public array $selected = [];
 
     public ?string $switchUrl = null;
+
+    /**
+     * CMS buy box element id outside product pages: the variant switch replaces that buy box in place.
+     */
+    public ?string $buyBoxElementId = null;
 
     /**
      * @var list<PropertyGroupEntity>
@@ -75,8 +82,10 @@ class Configurator
         $this->configuratorId = $elementId ?? $parentId;
         $this->selected = $this->selectedOptions($groupEntities, $this->product->getOptionIds() ?? []);
         $this->groups = $groupEntities;
+        // Like core: a CMS buy box outside product pages switches in place.
+        $this->buyBoxElementId = $elementId !== null && $this->pageType !== 'product_detail' ? $elementId : null;
         $this->switchUrl = $this->urlGenerator->generate(
-            'frontend.detail.switch',
+            $this->buyBoxElementId !== null ? 'frontend.cms.buybox.switch' : 'frontend.detail.switch',
             ['productId' => $parentId],
         );
     }

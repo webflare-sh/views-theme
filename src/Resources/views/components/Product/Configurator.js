@@ -1,5 +1,5 @@
 import { attach, commit, detach, getSnapshot } from '@views-theme/modules/configurator/store.js'
-import { fetchJson, urlWithParams } from '@views-theme/modules/shared/http.js'
+import { fetchJson, fetchText, urlWithParams } from '@views-theme/modules/shared/http.js'
 
 const FOCUS_KEY = 'variant-switch'
 
@@ -11,6 +11,8 @@ export default class ProductConfigurator extends ShopwareComponent {
         configuratorId: null,
         switchUrl: null,
         selected: {},
+        elementId: null,
+        replaceEvent: 'ViewsTheme:Cms:BuyBox:Replace',
     }
 
     init() {
@@ -64,7 +66,38 @@ export default class ProductConfigurator extends ShopwareComponent {
             options: JSON.stringify(snapshot.options || {}),
         }
 
+        if (this.options.elementId) {
+            void this._switchBuyBox(snapshot.focusId, { ...params, elementId: this.options.elementId })
+            return
+        }
+
         void this._switchPage(snapshot.focusId, params)
+    }
+
+    /**
+     * CMS buy box: load the variant buy box and let the owning `Cms:BuyBox` replace itself.
+     *
+     * @param {string|null} focusId
+     * @param {Record<string, string>} params
+     */
+    async _switchBuyBox(focusId, params) {
+        this._showLoader()
+
+        try {
+            const html = await fetchText(urlWithParams(this.options.switchUrl, params))
+            window.Shopware.emit(this.options.replaceEvent, {
+                elementId: this.options.elementId,
+                html,
+                focusId,
+            })
+        } catch {
+            // Clear the wait state below.
+        }
+
+        this._removeLoader()
+        if (this.el?.isConnected) {
+            this._fail()
+        }
     }
 
     /**
