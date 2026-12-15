@@ -42,6 +42,17 @@ export function isPreferenceSet() {
 }
 
 /**
+ * With Shopware's default cookie consent, the reCAPTCHA plugins only load once the technically
+ * required cookies are accepted (`cookie-preference=1`). A custom consent solution manages its
+ * own cookies, so nothing is missing then.
+ *
+ * @returns {boolean}
+ */
+export function isRecaptchaConsentMissing() {
+    return Boolean(window.useDefaultCookieConsent) && getCookie(PREFERENCE_COOKIE) !== '1'
+}
+
+/**
  * @param {{ cookie: string, required: boolean }[]} cookies
  * @returns {ConsentState}
  */

@@ -1,4 +1,5 @@
-import { isFormControl, setInvalidChrome } from '@views-theme/modules/shared/form.js'
+import { isCaptchaControl, isFormControl, setInvalidChrome } from '@views-theme/modules/shared/form.js'
+import { isRecaptchaConsentMissing } from '@views-theme/modules/cookie/consent.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -13,7 +14,9 @@ export default class FormHandler extends ShopwareComponent {
         this.el.noValidate = true
         this._onSubmit = this._onSubmit.bind(this)
         this._onInput = this._onInput.bind(this)
+        this._onRemoveLoader = this._onRemoveLoader.bind(this)
         this.el.addEventListener('submit', this._onSubmit)
+        this.el.addEventListener('removeLoader', this._onRemoveLoader)
         this.el.addEventListener('input', this._onInput)
         this.el.addEventListener('change', this._onInput)
         this._associated = this._fields().filter((field) => !this.el.contains(field))
@@ -26,6 +29,7 @@ export default class FormHandler extends ShopwareComponent {
 
     destroy() {
         this.el.removeEventListener('submit', this._onSubmit)
+        this.el.removeEventListener('removeLoader', this._onRemoveLoader)
         this.el.removeEventListener('input', this._onInput)
         this.el.removeEventListener('change', this._onInput)
         this._associated?.forEach((field) => {
@@ -62,10 +66,23 @@ export default class FormHandler extends ShopwareComponent {
 
         this._syncConfirmValidity()
 
-        if (!this.el.checkValidity()) {
+        // Hidden inputs owned by the core captcha plugins (basic captcha check, reCAPTCHA token)
+        // are filled by those plugins after their own check, so they never block here.
+        if (this._fields().some((field) => isFormControl(field) && !isCaptchaControl(field) && !field.checkValidity())) {
             event.preventDefault()
             this._syncInvalidChrome()
             this.el.reportValidity()
+            return
+        }
+
+        if (!this._checkRecaptchaConsent()) {
+            event.preventDefault()
+            return
+        }
+
+        // A core captcha plugin cancelled the submit in the capture phase and submits the form
+        // itself once its token is ready, so the buttons stay usable.
+        if (event.defaultPrevented) {
             return
         }
 
@@ -75,6 +92,39 @@ export default class FormHandler extends ShopwareComponent {
         if (this.options.preventNative) {
             event.preventDefault()
         }
+    }
+
+    /**
+     * Core contract: the basic captcha dispatches `removeLoader` on the form when its check fails.
+     */
+    _onRemoveLoader() {
+        this.setSubmitting(false)
+    }
+
+    /**
+     * Same gate as core form validation: with the default cookie consent the reCAPTCHA plugins
+     * only load after the technically required cookies are accepted, so no token can exist yet.
+     * Shows the consent message and the cookie bar.
+     *
+     * @returns {boolean} false when the submit must be blocked
+     */
+    _checkRecaptchaConsent() {
+        const fields = this._fields().filter((field) => field.getAttribute('data-validation') === 'grecaptcha')
+        const missing = fields.length > 0 && isRecaptchaConsentMissing()
+
+        fields.forEach((field) => {
+            const message = field.closest('[data-google-re-captcha-v2], [data-google-re-captcha-v3]')
+                ?.querySelector('[data-captcha-consent-message]')
+            if (message) {
+                message.hidden = !missing
+            }
+        })
+
+        if (missing) {
+            document.dispatchEvent(new CustomEvent('showCookieBar'))
+        }
+
+        return !missing
     }
 
     /**
@@ -119,7 +169,7 @@ export default class FormHandler extends ShopwareComponent {
 
     _syncInvalidChrome() {
         this._fields().forEach((field) => {
-            if (isFormControl(field)) {
+            if (isFormControl(field) && !isCaptchaControl(field)) {
                 setInvalidChrome(field, !field.checkValidity())
             }
         })

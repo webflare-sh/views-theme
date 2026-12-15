@@ -6,7 +6,7 @@
   row-gap: var(--vi-form-gap, 6px);
 }
 
-.form-field-feedback:not(:has(*)) {
+.form-field-feedback:not(:has(> :not([hidden]))) {
   display: none;
 }
 
@@ -91,3 +91,4 @@
   float: none;
   margin: 0;
 }
+

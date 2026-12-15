@@ -26,6 +26,9 @@ These hooks are part of the core API, so they are hard-coded in the templates �
 | hidden `formId` input | `Captcha:Basic` — the server matches it against the session |
 | `data-google-re-captcha-v2` / `-v3` + `-options` | root |
 | `.grecaptcha-v2-input` / `.grecaptcha-v2-container` / `.grecaptcha_v3-input`, `data-validation="grecaptcha"`, `data-validate-hidden` | child elements |
+| `[data-captcha-consent-message]` (`hidden` by default, `error.VIOLATION::RECAPTCHA_COOKIE_REQUIRED`) | inside the reCAPTCHA `feedback` slot; `Form:Handler` shows it when the cookie consent for reCAPTCHA is missing |
+
+`Form:Handler` cooperates with these plugins (hidden captcha inputs, cancelled submits, `removeLoader`, consent gate): see [Form:Handler](form-input.md#formhandler). Theme forms keep their field error text visually hidden by design; the consent message is the exception, since it is the only hint what to do.
 
 Unknown keys (captchas added by plugins) map to `Captcha:Legacy`, which includes `storefront/component/captcha/{type}.html.twig` via `sw_include … ignore missing` with `formId`, so third-party captchas keep working. Adding a theme-owned type is one `match` arm in `Captcha::entry()` plus a child component.
 
@@ -35,7 +38,7 @@ Unknown keys (captchas added by plugins) map to `Captcha:Legacy`, which includes
 |--------|-------|
 | `Account:Register` | `captcha` nest (`vi_attrs('captcha')`); the Register CVA gives it the section padding |
 | `Account:Convert` | `<twig:ViewsTheme:Captcha />` |
-| `Newsletter:Form` | `:formId="id"` — the JSON POST override keys off `[data-basic-captcha]` / `[data-google-re-captcha-*]`, see [newsletter](newsletter.md#captcha) |
+| `Newsletter:Form` | `:formId="id"` (footer newsletter row) — the JSON POST override keys off `[data-basic-captcha]` / `[data-google-re-captcha-*]`, see [newsletter](newsletter.md#captcha) |
 
 ## Related
 
