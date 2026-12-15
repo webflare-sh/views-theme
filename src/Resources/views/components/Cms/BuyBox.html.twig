@@ -1,0 +1,44 @@
+{% props
+    element = null,
+    pageType = null,
+    variantsGrid = null,
+    cva = {},
+%}
+
+{% set product = element ? element.data.product|default(null) : null %}
+{% set alignment = element ? element.fieldConfig.elements.alignment.value|default(null) : null %}
+{% set viewsThemeConfig = element and element.config.viewsTheme.value is defined
+    ? element.config.viewsTheme.value
+    : {} %}
+{# Elements saved before the option existed have no value and keep the header. #}
+{% set showHeader = viewsThemeConfig.showProductHeader is not defined or viewsThemeConfig.showProductHeader is not same as(false) %}
+
+{% do vi_define_cva(cva) %}
+
+{% do vi_define_attrs(['container']) %}
+
+{% if product %}
+    <div
+        {{ attributes.defaults({
+            'data-component': 'ViewsTheme:Cms:BuyBox',
+            'data-component-options': {
+                elementId: element.id,
+            }|json_encode,
+        }) }}
+        class="{{ vi_class('root', { alignment: alignment ?: 'none' }) }}"
+    >
+        {% block container %}
+            <twig:ViewsTheme:Product:BuyContainer
+                {{ ...vi_attrs('container').defaults({
+                    product: product,
+                    configuratorSettings: element.data.configuratorSettings|default(null),
+                    totalReviews: element.data.totalReviews|default(0),
+                    elementId: element.id,
+                    pageType: pageType,
+                    variantsGrid: variantsGrid,
+                    showHeader: showHeader,
+                }).all() }}
+            />
+        {% endblock %}
+    </div>
+{% endif %}

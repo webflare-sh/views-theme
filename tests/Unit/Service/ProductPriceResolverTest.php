@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Cart\Price\Struct\CalculatedPrice;
 use Shopware\Core\Checkout\Cart\Price\Struct\ListPrice;
 use Shopware\Core\Checkout\Cart\Price\Struct\PriceCollection;
+use Shopware\Core\Checkout\Cart\Price\Struct\RegulationPrice;
 use Shopware\Core\Checkout\Cart\Tax\Struct\CalculatedTaxCollection;
 use Shopware\Core\Checkout\Cart\Tax\Struct\TaxRuleCollection;
 use Shopware\Core\Content\Product\DataAbstractionLayer\CheapestPrice\CalculatedCheapestPrice;
@@ -101,7 +102,64 @@ final class ProductPriceResolverTest extends TestCase
         self::assertSame(14.00, $data->price->getUnitPrice());
         self::assertFalse($data->displayFromVariants);
         self::assertTrue($data->showFromPrefix);
+        self::assertFalse($data->hasListPrice);
+        self::assertNull($data->listPricePercentage);
+        self::assertFalse($data->displaySalePrice);
+        self::assertFalse($data->showDiscountBadge);
+    }
+
+    public function testSinglePriceWithListPriceExposesSavingPercentage(): void
+    {
+        $product = $this->product(
+            base: $this->price(75.00, 100.00),
+            calculatedPrices: [],
+            cheapest: $this->cheapestPrice(75.00, hasRange: false, listPrice: 100.00),
+            displayParent: false,
+        );
+
+        $data = (new ProductPriceResolver())->resolve($product);
+
         self::assertTrue($data->hasListPrice);
+        self::assertSame(25.0, $data->listPricePercentage);
+        self::assertNull($data->regulationPricePercentage);
+        self::assertTrue($data->displaySalePrice);
+    }
+
+    public function testRegulationPriceReplacesListPrice(): void
+    {
+        $product = $this->product(
+            base: $this->price(70.00, 100.00, 85.00),
+            calculatedPrices: [],
+            cheapest: $this->cheapestPrice(70.00, hasRange: false, listPrice: 100.00),
+            displayParent: false,
+        );
+
+        $data = (new ProductPriceResolver())->resolve($product);
+
+        self::assertFalse($data->hasListPrice);
+        self::assertNull($data->listPricePercentage);
+        self::assertTrue($data->hasRegulationPrice);
+        self::assertSame(17.65, $data->regulationPricePercentage);
+        self::assertTrue($data->displaySalePrice);
+        self::assertTrue($data->showDiscountBadge);
+        self::assertSame(17.65, $data->discountPercent);
+    }
+
+    public function testRegulationPriceWithoutSavingIsNoSalePrice(): void
+    {
+        $product = $this->product(
+            base: $this->price(90.00, 100.00, 85.00),
+            calculatedPrices: [],
+            cheapest: $this->cheapestPrice(90.00, hasRange: false, listPrice: 100.00),
+            displayParent: false,
+        );
+
+        $data = (new ProductPriceResolver())->resolve($product);
+
+        self::assertTrue($data->hasRegulationPrice);
+        self::assertNull($data->regulationPricePercentage);
+        self::assertFalse($data->hasListPrice);
+        self::assertFalse($data->displaySalePrice);
         self::assertFalse($data->showDiscountBadge);
     }
 
@@ -145,7 +203,7 @@ final class ProductPriceResolverTest extends TestCase
         return $product;
     }
 
-    private function price(float $unitPrice, ?float $listPrice = null): CalculatedPrice
+    private function price(float $unitPrice, ?float $listPrice = null, ?float $regulationPrice = null): CalculatedPrice
     {
         return new CalculatedPrice(
             $unitPrice,
@@ -153,6 +211,7 @@ final class ProductPriceResolverTest extends TestCase
             new CalculatedTaxCollection(),
             new TaxRuleCollection(),
             listPrice: $listPrice !== null ? ListPrice::createFromUnitPrice($unitPrice, $listPrice) : null,
+            regulationPrice: $regulationPrice !== null ? new RegulationPrice($regulationPrice, $regulationPrice - $unitPrice, round(($regulationPrice - $unitPrice) / $regulationPrice * 100, 2)) : null,
         );
     }
 

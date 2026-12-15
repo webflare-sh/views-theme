@@ -1,6 +1,6 @@
 {% do vi_define_cva(cva) %}
 
-{% do vi_define_attrs(['prefix', 'unit', 'listPrice', 'reference', 'average']) %}
+{% do vi_define_attrs(['label', 'prefix', 'unit', 'listPrice', 'percentage', 'reference', 'average', 'averagePercentage']) %}
 
 {% block price %}
     {% if showPrice and price %}
@@ -8,6 +8,15 @@
             {{ attributes }}
             class="{{ vi_class('root') }}"
         >
+            {% block label %}
+                <span
+                    {{ vi_attrs('label') }}
+                    class="{{ vi_class('label') }}"
+                >
+                    {{ (displaySalePrice ? 'listing.listPriceLabel' : 'listing.regularPriceLabel')|trans|sw_sanitize }}
+                </span>
+            {% endblock %}
+
             {% block prefix %}
                 {% if showFromPrefix %}
                     <span
@@ -22,7 +31,7 @@
             {% block unit %}
                 <span
                     {{ vi_attrs('unit') }}
-                    class="{{ vi_class('unit', { hasListPrice: hasListPrice }) }}"
+                    class="{{ vi_class('unit', { hasListPrice: displaySalePrice }) }}"
                 >
                     {{ price.unitPrice|currency }}
                 </span>
@@ -34,22 +43,31 @@
                         {{ vi_attrs('listPrice') }}
                         class="{{ vi_class('listPrice') }}"
                     >
-                        {{ price.listPrice.price|currency }}
+                        <twig:ViewsTheme:Product:Price:Affix position="before" />
+                        <span class="{{ vi_class('listPriceLabel') }}">{{ 'listing.regularPriceLabel'|trans|sw_sanitize }}</span>
+                        <span class="{{ vi_class('listPriceValue') }}">{{ price.listPrice.price|currency }}</span>
+                        <twig:ViewsTheme:Product:Price:Affix position="after" />
                     </span>
+
+                    {% block percentage %}
+                        <span
+                            {{ vi_attrs('percentage') }}
+                            class="{{ vi_class('percentage') }}"
+                        >
+                            {{ 'detail.listPricePercentage'|trans({ '%price%': listPricePercentage })|sw_sanitize }}
+                        </span>
+                    {% endblock %}
                 {% endif %}
             {% endblock %}
 
             {% block reference %}
-                {% if hasReferencePrice %}
-                    <span
-                        {{ vi_attrs('reference') }}
-                        class="{{ vi_class('reference') }}"
-                    >
-                        {{ price.referencePrice.price|currency }} /
-                        {{ price.referencePrice.referenceUnit }}&nbsp;
-                        {{ price.referencePrice.unitName }}
-                    </span>
-                {% endif %}
+                <twig:ViewsTheme:Product:PurchaseUnit
+                    class="{{ vi_class('reference') }}"
+                    {{ ...vi_attrs('reference').defaults({
+                        product: product,
+                        referencePrice: price.referencePrice,
+                    }).all() }}
+                />
             {% endblock %}
 
             {% block average %}
@@ -59,6 +77,16 @@
                         class="{{ vi_class('average') }}"
                     >
                         {{ 'general.listPricePreviously'|trans({'%price%': price.regulationPrice.price|currency }) }}
+                        {% block averagePercentage %}
+                            {% if regulationPricePercentage %}
+                                <span
+                                    {{ vi_attrs('averagePercentage') }}
+                                    class="{{ vi_class('averagePercentage') }}"
+                                >
+                                    {{ 'detail.listPricePercentage'|trans({ '%price%': regulationPricePercentage })|sw_sanitize }}
+                                </span>
+                            {% endif %}
+                        {% endblock %}
                     </span>
                 {% endif %}
             {% endblock %}

@@ -30,10 +30,13 @@
                     product: product,
                     totalReviews: totalReviews,
                     showReviews: showReviews,
+                    showSku: showProductNumber,
                     'name:showLink': false,
                     'name:tag': 'h1',
                     'manufacturer:class': 'text-body-tertiary fw-semibold',
                     'rating:class': 'mt-2',
+                    'sku:class': 'fs-6 mt-2',
+                    'rating:reviewsTabId': 'review-tab-' ~ product.id,
                 }).all() }}
             />
         {% endif %}
@@ -55,9 +58,12 @@
 
     {% block delivery %}
         {% if showDelivery %}
-            <div {{ vi_attrs('delivery') }} class="{{ vi_class('delivery') }}">
-                {% sw_include '@Storefront/storefront/component/delivery-information.html.twig' %}
-            </div>
+            <twig:ViewsTheme:Product:DeliveryInformation
+                class="{{ vi_class('delivery') }}"
+                {{ ...vi_attrs('delivery').defaults({
+                    product: product,
+                }).all() }}
+            />
         {% endif %}
     {% endblock %}
 
@@ -69,6 +75,7 @@
                     product: product,
                     configuratorSettings: configuratorSettings,
                     elementId: elementId,
+                    pageType: pageType,
                 }).all() }}
             />
         {% endif %}

@@ -1,0 +1,4 @@
+.vi-product-delivery-information__indicator {
+    width: var(--vi-product-delivery-information-indicator-size, 8px);
+    height: var(--vi-product-delivery-information-indicator-size, 8px);
+}

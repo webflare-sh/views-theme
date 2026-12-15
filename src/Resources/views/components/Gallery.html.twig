@@ -22,7 +22,7 @@
 {% set thumbsAlign = thumbnailAlign == 'center' ? 'center' : 'start' %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['thumbnails', 'canvas']) %}
+{% do vi_define_attrs(['thumbnails', 'canvas', 'placeholder']) %}
 
 <div
     {{ attributes.defaults({
@@ -39,6 +39,19 @@
     }) }}
     class="{{ vi_class('root', { mode: galleryMode }) }}"
 >
+    {% if count == 0 %}
+        {# No media, or only spatial (3D) media, which the theme does not render: show the placeholder like core. #}
+        {% block placeholder %}
+            <div
+                {{ vi_attrs('placeholder') }}
+                class="{{ vi_class('placeholder') }}"
+                aria-hidden="true"
+            >
+                {{ vi_icon('placeholder', { class: vi_class('placeholderIcon') }) }}
+            </div>
+        {% endblock %}
+    {% endif %}
+
     {% if multi %}
         {% block thumbnails %}
             <twig:ViewsTheme:Gallery:Thumbnails
@@ -53,16 +66,18 @@
     {% endif %}
 
     {% block canvas %}
-        <twig:ViewsTheme:Gallery:Canvas
-            class="{{ vi_class('canvas') }}"
-            {{ ...vi_attrs('canvas').defaults({
-                medias: medias,
-                active: activeIndex,
-                multi: multi,
-                rewind: rewind,
-                controlsOnHover: controlsOnHover,
-                fullscreen: fullscreen,
-            }).all() }}
-        />
+        {% if count > 0 %}
+            <twig:ViewsTheme:Gallery:Canvas
+                class="{{ vi_class('canvas') }}"
+                {{ ...vi_attrs('canvas').defaults({
+                    medias: medias,
+                    active: activeIndex,
+                    multi: multi,
+                    rewind: rewind,
+                    controlsOnHover: controlsOnHover,
+                    fullscreen: fullscreen,
+                }).all() }}
+            />
+        {% endif %}
     {% endblock %}
 </div>

@@ -50,6 +50,18 @@
     </card>
 
     <card>
+        <title>Product page</title>
+        <title lang="de-DE">Produktseite</title>
+
+        <input-field type="bool">
+            <name>productDetailProductNumberActive</name>
+            <label>Show product number on the product page</label>
+            <label lang="de-DE">Produktnummer auf der Produktseite anzeigen</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
         <title>Variants Grid</title>
         <title lang="de-DE">Varianten Raster</title>
 

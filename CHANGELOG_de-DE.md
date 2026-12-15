@@ -10,6 +10,15 @@
 - `Form:Handler` ruft `setSubmitting(true)` nicht mehr auf und sendet `ViewsTheme:Form:Handler:Submit` nicht mehr, wenn ein Core-Captcha-Plugin das Absenden bereits abgebrochen hat (reCAPTCHA), ignoriert die versteckten Felder der Core-Captcha-Plugins bei der Gültigkeitsprüfung und blockiert das Absenden von Formularen mit reCAPTCHA, solange die Cookie-Zustimmung dafür fehlt (wie die Core-Formularvalidierung). Listener von `ViewsTheme:Form:Handler:Submit` erhalten bei Formularen mit reCAPTCHA den abgebrochenen Versuch nicht mehr (#184)
 - `Newsletter:Form` verwendet jetzt den Datenschutztext des Core-Newsletters (`contact.privacyNoticeTextModal` / `contact.privacyNoticeInformation`, ohne AGB) und zeigt die Datenschutz-Checkbox wie im Core nur, wenn `core.loginRegistration.requireDataProtectionCheckbox` aktiv ist; das E-Mail-Feld hat keinen Platzhalter mehr (das Snippet `newsletter.placeholderMail` gibt es im Core nicht). Aufrufer, die `privacy:requireCheckbox` oder `privacy:snippet` übergeben, behalten ihre Werte (#184)
 - `.form-field-feedback` wird jetzt auch ausgeblendet, wenn alle Kindelemente `hidden` sind, nicht nur wenn es leer ist (#184)
+- Produktpreise auf der Produktseite, in Produktkarten und im Cross-Selling folgen jetzt dem Core: ein Listenpreis zeigt seine Ersparnis (zum Beispiel „(20% gespart)“) und versteckte Labels „Angebotspreis“ / „Regulärer Preis“ für Screenreader, ein niedrigster Preis (Regulation Price) ersetzt den Listenpreis als Referenz für die Ersparnis und das Rabatt-Badge, und „ab“-Preise zeigen keinen durchgestrichenen Listenpreis mehr. In `Product:Price` streicht der CVA-Slot `listPrice` den Preis nicht mehr durch; das Durchstreichen liegt jetzt im neuen Slot `listPriceValue`. Child-Themes, die `listPrice` stylen, sollten ihre Overrides prüfen (#186)
+- Produktkarten zeigen jetzt den Steuer- und Versandhinweis, wenn „Kaufen im Listing“ (`core.listing.allowBuyInListing`) aktiv ist, wie der Core: `Product:Box` `priceShowTaxNote` ist jetzt standardmäßig `null` (aus der Einstellung) statt `false`. Mit `false` bleibt er ausgeblendet (#186)
+- Die Kaufbox zeigt jetzt standardmäßig die Produktnummer (neue Plugin-Einstellung `productDetailProductNumberActive`, standardmäßig an). Schalte die Einstellung aus, um das bisherige Aussehen zu behalten (#186)
+- Die Anzahl der Bewertungen in der Kaufbox ist jetzt ein Link „3 Bewertungen“, der den Bewertungs-Tab öffnet (#186)
+- Die Lieferinformation in der Kaufbox rendert jetzt die neue Komponente `Product:DeliveryInformation` statt des Core-Includes `component/delivery-information.html.twig`. Child-Themes, die Blöcke dieses Core-Templates für die Kaufbox erweitert haben, müssen stattdessen die Komponente überschreiben (#186)
+- Das CMS-Kaufbox-Element rendert jetzt die neue Storefront-Bridge `storefront/element/cms-element-buy-box.html.twig` mit der Komponente `Cms:BuyBox`. Ein Variantenwechsel in einer Kaufbox außerhalb der Produktseite (zum Beispiel auf einer Landingpage) bleibt jetzt über `frontend.cms.buybox.switch` auf der Seite, statt die Detailseite der Variante zu öffnen (#186)
+- `Product:BuyContainer` `showHeader` ist jetzt nullable (`null` = Einstellung der CMS-Kaufbox, sonst an), und die Klasse hat eine neue Konstruktor-Abhängigkeit (`cms_slot.repository`). Kindklassen, die den Konstruktor überschreiben, müssen sie übergeben (#186)
+- Das CMS-Element Bildergalerie beachtet jetzt seine Einstellung „Vollbild“ (Core-Standard: aus). Galerie-Elemente mit ausgeschalteter Einstellung verlieren den Vollbild-Button, den das Theme bisher zeigte; schalte die Einstellung an, um ihn zu behalten. Alle anderen Galerie-Einstellungen werden weiterhin ignoriert (#186)
+- Produkte ohne darstellbares Bild (keine Medien oder nur 3D-Medien) zeigen in der Produktgalerie jetzt wie der Core einen Platzhalter statt einer leeren Galerie (#186)
 
 **Changelog**
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
@@ -47,6 +56,17 @@
 - Formulare mit reCAPTCHA zeigen jetzt die Core-Meldung zum Akzeptieren der technisch erforderlichen Cookies und öffnen den Cookie-Hinweis, wenn diese Zustimmung fehlt, statt ein leeres Token zu senden (#184)
 - Das Basic-Captcha löst keinen Browser-Validierungsfehler mehr für sein verstecktes Prüffeld aus (#184)
 - CMS-Formularelemente (Kontakt, Newsletter, Widerrufsantrag) zeigen jetzt ihre Feldfehler und Captcha-Meldungen an, stellen Datenschutz- und AGB-Links als Inline-Links dar und markieren ein fehlgeschlagenes reCAPTCHA v2 wie der Core (#184)
+- Staffelpreise zeigen pro Staffel Listenpreis, Ersparnis und niedrigsten Preis wie der Core (#186)
+- Verkaufseinheit und Grundpreis („Inhalt: 0,5 Liter (19,98 € / 1 Liter)“) werden jetzt auf der Produktseite und in Produktkarten angezeigt (#186)
+- Die Einstellungen für Listenpreis-Zusätze (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) werden jetzt um Listenpreise herum ausgegeben (#186)
+- Ausverkaufte Abverkaufsprodukte zeigen wie der Core nur „Nicht mehr verfügbar“: Der Hinweis auf Wiederverfügbarkeit und der Theme-Hinweis „Dieses Produkt ist derzeit nicht verfügbar.“ erscheinen nicht mehr in der Kaufbox (#186)
+- Staffelpreis-Zeilen fügen kein verstecktes Screenreader-Label „Regulärer Preis:“ mehr hinzu, wie die Staffeltabelle des Core (#186)
+- Das Mengenfeld in der Kaufbox hat jetzt die Core-Beschreibung für Screenreader (#186)
+- Neue Option „Produkt-Header anzeigen“ in der Administration für das CMS-Kaufbox-Element (standardmäßig an); ausgeschaltet lässt die Kaufbox Produktname, Produktnummer und Bewertung weg (#186)
+- Neue Plugin-Einstellung „Produktnummer auf der Produktseite anzeigen“ (`productDetailProductNumberActive`, standardmäßig an) (#186)
+- Ein Klick auf die Anzahl der Bewertungen in der Kaufbox öffnet den Bewertungs-Tab und scrollt dorthin (#186)
+- Ein 3D/AR-Viewer für räumliche Medien wird noch nicht unterstützt; solche Medien werden in der Produktgalerie übersprungen (#196)
+- Doku: Produktkarten zeigen standardmäßig keine Beschreibung, die CMS-Box-Einstellung `displayMode` wird nicht unterstützt, und Zoom/Lupe in der Galerie ist bewusst kein Ziel (#186)
 
 # 2.2.2
 

@@ -1,0 +1,22 @@
+{% props
+    target,
+    totalReviews = 0,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+<a
+    {{ attributes.defaults({
+        href: '#' ~ target ~ '-pane',
+        'aria-controls': target ~ '-pane',
+        'data-component': 'ViewsTheme:Product:Rating:Link',
+        'data-component-options': {
+            target: target,
+        }|json_encode,
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    {{ totalReviews }}
+    {{ 'detail.reviewLinkText'|trans({ '%count%': totalReviews })|sw_sanitize }}
+</a>

@@ -1,0 +1,49 @@
+{% props
+    product = null,
+    referencePrice = null,
+    purchaseUnit = referencePrice ? referencePrice.purchaseUnit : (product ? product.purchaseUnit : null),
+    unitName = referencePrice ? referencePrice.unitName : (product and product.unit ? product.unit.translated.name : null),
+    label = 'detail.priceUnitName'|trans|sw_sanitize,
+    showReference = true,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% do vi_define_attrs(['label', 'content', 'reference']) %}
+
+{% if purchaseUnit and unitName %}
+    <div
+        {{ attributes }}
+        class="{{ vi_class('root') }}"
+    >
+        {% block label %}
+            <span
+                {{ vi_attrs('label') }}
+                class="{{ vi_class('label') }}"
+            >
+                {{ label }}
+            </span>
+        {% endblock %}
+
+        {% block content %}
+            <span
+                {{ vi_attrs('content') }}
+                class="{{ vi_class('content') }}"
+            >
+                {{ purchaseUnit }} {{ unitName }}
+            </span>
+        {% endblock %}
+
+        {% block reference %}
+            {% if showReference and referencePrice %}
+                <span
+                    {{ vi_attrs('reference') }}
+                    class="{{ vi_class('reference') }}"
+                >
+                    ({{ referencePrice.price|currency }} / {{ referencePrice.referenceUnit }} {{ referencePrice.unitName }})
+                </span>
+            {% endif %}
+        {% endblock %}
+    </div>
+{% endif %}

@@ -22,6 +22,11 @@ class Rating
     public string $size = 'md';
 
     /**
+     * Id of the reviews tab (`review-tab-{productId}`). When set, the review count links to it.
+     */
+    public ?string $reviewsTabId = null;
+
+    /**
      * @var array<string, mixed>
      */
     public array $cva = [];

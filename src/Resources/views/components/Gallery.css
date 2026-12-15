@@ -54,3 +54,9 @@
     }
   }
 }
+
+.vi-gallery__placeholder {
+  grid-area: canvas;
+  aspect-ratio: var(--vi-media-ar, var(--vi-image-ar, 4 / 3));
+  --icon-size: var(--vi-gallery-placeholder-icon-size, 96px);
+}

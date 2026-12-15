@@ -55,6 +55,7 @@ Color and media controls are 60px with 2px padding (`Option.css`). The color fil
 | `product` | required | `SalesChannelProductEntity` |
 | `configuratorSettings` | `null` | `PropertyGroupCollection` |
 | `elementId` | `null` | CMS element id. Unique control ids and `configuratorId` when several buy boxes share a page |
+| `pageType` | `null` | CMS page type from the buy box. Selects the switch mode (see below) |
 | `cva` | `{}` | `Configurator.cva.twig`: `root`, `title`, `group` |
 
 ### Derived
@@ -64,7 +65,8 @@ Color and media controls are 60px with 2px padding (`Option.css`). The color fil
 | `visible` | Parent id and at least one group |
 | `configuratorId` | `elementId`, otherwise `parentId` |
 | `selected` | `groupId => optionId` for the current variant. Store seed |
-| `switchUrl` | `frontend.detail.switch` |
+| `buyBoxElementId` | `elementId` when `pageType` is not `product_detail`, otherwise `null` |
+| `switchUrl` | `frontend.cms.buybox.switch` (for the product) when `buyBoxElementId` is set, otherwise `frontend.detail.switch` |
 | `groups` | `list<PropertyGroupEntity>` |
 
 Nests: `title` (attrs on the title `<div>`), `group` (class plus forwarded attrs on `Product:Configurator:Group`).
@@ -112,7 +114,17 @@ The executor does not query radios or selects. Group does not query its controls
 
 On attach, Configurator commits the PHP `selected` map. A change merges that group, sets `switched` to the group id (Shopware `switched` / `switchedGroup`), and calls `switch()`.
 
-Every page, including a CMS buy box, calls `GET frontend.detail.switch`. The JSON response is `{ url, productId }`. The theme saves focus (`variant-switch`, `[id="…"]`), shows the page loader, and `location.replace(url)`. Query: `switched` = group id, `options` = JSON object of group id → option id. The theme does not call `frontend.cms.buybox.switch` or publish `updateBuyWidget`.
+Product detail page: `GET frontend.detail.switch`. The JSON response is `{ url, productId }`. The theme saves focus (`variant-switch`, `[id="…"]`), shows the page loader, and `location.replace(url)`. Query: `switched` = group id, `options` = JSON object of group id → option id.
+
+### CMS buy box mode
+
+A buy box on any other CMS page (for example a landing page) has `buyBoxElementId` set. The switch then stays on the page, like core:
+
+1. Configurator calls `GET frontend.cms.buybox.switch` with `elementId`, `options` and `switched`. The response is the HTML of the buy widget for the new variant
+2. Configurator emits `ViewsTheme:Cms:BuyBox:Replace` with `{ elementId, html, focusId }`
+3. The `Cms:BuyBox` with the same `elementId` replaces its content, remounts the components (`mountComponents`), and restores focus
+
+The theme does not publish the core `updateBuyWidget` event. A failed request clears `busy` and the loader.
 
 A failed request clears `busy` and `aria-busy`. A second change while `busy` is ignored.
 

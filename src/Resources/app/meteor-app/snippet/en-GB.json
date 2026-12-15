@@ -138,6 +138,13 @@
               "elMinWidth": "Minimum width of a single category card (e.g. 220px). Leave empty to use the theme default."
             }
           }
+        },
+        "buyBox": {
+          "config": {
+            "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
+            "labelShowProductHeader": "Show product header",
+            "helpTextShowProductHeader": "Shows the product name, product number and rating at the top of the buy box. Turn it off when the layout already shows the product name, for example in a product heading block."
+          }
         }
       },
       "blocks": {

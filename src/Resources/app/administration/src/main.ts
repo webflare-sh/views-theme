@@ -2,6 +2,7 @@ import './cms/blocks';
 import './extension/sw-cms/sidebar';
 import './extension/sw-cms/elements/product-listing';
 import './extension/sw-cms/elements/product-description-reviews';
+import './extension/sw-cms/elements/buy-box';
 
 interface ViewsThemeCmsConfig {
     viewsTheme?: {
@@ -51,6 +52,16 @@ if (descriptionReviews?.defaultConfig) {
         source: 'static',
         value: {
             appearance: 'tabs',
+        },
+    };
+}
+
+const buyBox = Service('cmsService').getCmsElementConfigByName('buy-box');
+if (buyBox?.defaultConfig) {
+    (buyBox.defaultConfig as ViewsThemeCmsConfig).viewsTheme = {
+        source: 'static',
+        value: {
+            showProductHeader: true,
         },
     };
 }
