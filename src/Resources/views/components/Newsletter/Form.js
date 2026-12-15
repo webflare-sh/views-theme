@@ -26,6 +26,9 @@ export default class NewsletterForm extends ShopwareComponent {
         this.form = this.el.querySelector('form')
         this._posting = false
         if (this.form) {
+            // Scoped to this form instance: the core captcha plugins finish with a native
+            // `form.submit()` (no submit event, no theme hook), which would navigate to the
+            // JSON-only route. Restored in `destroy()`.
             this.form.submit = () => {
                 this._post()
             }
@@ -94,6 +97,9 @@ export default class NewsletterForm extends ShopwareComponent {
             // Non-JSON gateway or network failure. The form stays filled.
         } finally {
             this._posting = false
+            // Core captcha contract (FormCmsHandler): a sent token is consumed, so the
+            // reCAPTCHA plugins reset their widget and token on this event.
+            this.form.dispatchEvent(new CustomEvent('onFormResponse'))
             if (handler?.el && document.contains(handler.el)) {
                 handler.setSubmitting(false)
             }
