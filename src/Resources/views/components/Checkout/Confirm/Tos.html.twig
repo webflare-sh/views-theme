@@ -9,7 +9,7 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['title', 'revocationNotice', 'legalGuarantee', 'tosCheckbox', 'legalGuaranteeInline', 'revocationCheckbox']) %}
+{% do vi_define_attrs(['title', 'revocationNotice', 'legalGuarantee', 'tosCheckbox', 'revocationCheckbox']) %}
 
 {% set showLegalGuaranteeNotice = config('core.cart.showLegalGuaranteeNotice') %}
 {% set showLegalGuaranteeNoticeInline = showLegalGuaranteeNotice and config('core.cart.showLegalGuaranteeNoticeInline') %}
@@ -68,15 +68,6 @@
                 'input:form': formId,
             }).all() }}
         />
-    {% endblock %}
-
-    {% block legal_guarantee_inline %}
-        {% if showLegalGuaranteeNoticeInline %}
-            <twig:ViewsTheme:Legal:GuaranteeNotice:Inline
-                class="{{ vi_class('legalGuaranteeInline') }}"
-                {{ ...vi_attrs('legalGuaranteeInline').all() }}
-            />
-        {% endif %}
     {% endblock %}
 
     {% block revocation_control %}

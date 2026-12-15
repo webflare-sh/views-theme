@@ -17,13 +17,13 @@ final class GuaranteeNoticeTest extends ComponentRenderTestCase
             [],
             [
                 'ViewsTheme:Legal:GuaranteeNotice' => ['Legal', 'GuaranteeNotice'],
-                'ViewsTheme:Modal:Open' => ['Modal', 'Open'],
-                'ViewsTheme:Button' => ['Button'],
             ],
         );
 
         self::assertStringContainsString('Please note', $html);
-        self::assertStringContainsString('your legal guarantee rights', $html);
+        self::assertStringContainsString('your legal guarantee rights</button>.', $html);
+        self::assertStringNotContainsString('rights </button>', $html);
+        self::assertStringNotContainsString('rights</button> .', $html);
         self::assertStringContainsString('data-component="ViewsTheme:Modal:Open"', $html);
         self::assertStringContainsString('legalGuaranteeNoticeModal', $html);
         self::assertStringContainsString('aria-haspopup="dialog"', $html);
@@ -42,7 +42,7 @@ final class GuaranteeNoticeTest extends ComponentRenderTestCase
         );
 
         self::assertStringContainsString('Please note', $html);
-        self::assertMatchesRegularExpression('/<a[^>]*href="#legalGuaranteeNoticeInline"[^>]*>your legal guarantee rights<\/a>/', $html);
+        self::assertMatchesRegularExpression('/<a[^>]*href="#legalGuaranteeNoticeInline"[^>]*>your legal guarantee rights<\/a>\./', $html);
         self::assertStringNotContainsString('data-component="ViewsTheme:Modal:Open"', $html);
     }
 

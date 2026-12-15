@@ -48,10 +48,40 @@ final class TosTest extends ComponentRenderTestCase
         $html = $this->renderTos();
 
         self::assertStringContainsString('href="#legalGuaranteeNoticeInline"', $html);
-        self::assertStringContainsString('id="legalGuaranteeNoticeInline"', $html);
-        self::assertStringContainsString('role="region"', $html);
+        self::assertStringContainsString('your legal guarantee rights</a>.', $html);
+        self::assertStringNotContainsString('id="legalGuaranteeNoticeInline"', $html);
         self::assertStringNotContainsString('id="legalGuaranteeNoticeModal"', $html);
         self::assertStringNotContainsString('data-component="ViewsTheme:Modal:Open"', $html);
+    }
+
+    public function testInlineBlockIsMountedBelowTheLineItems(): void
+    {
+        $confirm = (string) file_get_contents(\dirname(__DIR__, 7) . '/src/Resources/views/storefront/page/checkout/confirm/index.html.twig');
+        $tos = (string) file_get_contents(\dirname(__DIR__, 7) . '/src/Resources/views/components/Checkout/Confirm/Tos.html.twig');
+
+        self::assertStringContainsString('<twig:ViewsTheme:Legal:GuaranteeNotice:Inline />', $confirm);
+        self::assertStringNotContainsString('Legal:GuaranteeNotice:Inline', $tos);
+
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Checkout:Confirm :page="page"><twig:block name="legal_guarantee_inline">INLINE-MARKER</twig:block></twig:ViewsTheme:Checkout:Confirm>',
+            ['page' => ['cart' => null]],
+            [
+                'ViewsTheme:Checkout:Confirm' => ['Checkout', 'Confirm'],
+                'ViewsTheme:Checkout:Confirm:Main' => ['Checkout', 'Confirm', 'Main'],
+                'ViewsTheme:Cart:Flashes' => 'stub/empty.html.twig',
+                'ViewsTheme:Checkout:Confirm:Title' => 'stub/empty.html.twig',
+                'ViewsTheme:Checkout:Aside' => 'stub/empty.html.twig',
+                'ViewsTheme:Checkout:Addresses' => 'stub/empty.html.twig',
+                'ViewsTheme:Checkout:Methods' => 'stub/empty.html.twig',
+                'ViewsTheme:LineItems:Table' => 'stub/items.html.twig',
+            ],
+            [
+                'stub/empty.html.twig' => '',
+                'stub/items.html.twig' => '<div class="items-marker"></div>',
+            ],
+        );
+
+        self::assertMatchesRegularExpression('/items-marker.*INLINE-MARKER/s', $html);
     }
 
     protected function extendEnvironment(Environment $twig): void

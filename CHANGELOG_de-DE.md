@@ -70,6 +70,7 @@
 - Der minimale Footer zeigt den Widerrufs-Button wie der Shopware-Core, wenn eine Widerrufsseite gesetzt und die Einstellung für den Widerrufs-Button aktiv ist (#187)
 - Der Datenschutzhinweis ohne die Datenschutz-Checkbox verwendet jetzt den Informationstext des Core (`general.privacyNoticeInformation`) statt des Zustimmungstextes. Das ist eine Textänderung. Aufrufer, die ein Snippet übergeben, behalten es, und der Text mit Checkbox bleibt unverändert (#187)
 - Der gesetzliche Gewährleistungshinweis erscheint auf der Bestellbestätigung und im Datenschutzhinweis der Registrierung wie im Shopware-Core: ein Absatz, der ein Modal öffnet, oder ein Inline-Block, wenn die Inline-Variante aktiv ist (#187)
+- Der Inline-Gewährleistungshinweis steht in der Hauptspalte unter den Positionen, und die Grafik skaliert auf die Spalte und das Modal (#187)
 
 # 2.2.2
 

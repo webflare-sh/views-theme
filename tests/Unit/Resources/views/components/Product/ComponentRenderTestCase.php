@@ -19,11 +19,11 @@ use Symfony\UX\TwigComponent\Twig\ComponentLexer;
 use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
-use Twig\TokenParser\IncludeTokenParser;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\Runtime\EscaperRuntime;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
+use Twig\TokenParser\IncludeTokenParser;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
@@ -32,10 +32,15 @@ use Webflare\ViewsTheme\Twig\ViUtilities;
 abstract class ComponentRenderTestCase extends TestCase
 {
     /**
-     * @param array<string, mixed>                         $context
-     * @param array<string, list<string>|string>              $anonymousComponents component name => path segments below components/ (or a template name from $templates)
-     * @param array<string, string>                            $templates           additional inline templates (stubs)
-     * @param array<string, array{class: class-string, factory: callable(): object, template: list<string>|string, post_mount?: list<string>}> $classComponents
+     * @param array<string, mixed>                   $context
+     * @param array<string, list<string>|string>     $anonymousComponents Component name => path segments below components/ (or a template name from $templates)
+     * @param array<string, string>                  $templates           Additional inline templates (stubs)
+     * @param array<string, array{
+     *     class: class-string,
+     *     factory: callable(): object,
+     *     template: list<string>|string,
+     *     post_mount?: list<string>
+     * }>                                            $classComponents
      */
     protected function renderComponent(string $template, array $context, array $anonymousComponents, array $templates = [], array $classComponents = []): string
     {
