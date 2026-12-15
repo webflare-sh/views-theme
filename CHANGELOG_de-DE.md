@@ -68,6 +68,7 @@
 - Ein 3D/AR-Viewer für räumliche Medien wird noch nicht unterstützt; solche Medien werden in der Produktgalerie übersprungen (#196)
 - Doku: Produktkarten zeigen standardmäßig keine Beschreibung, die CMS-Box-Einstellung `displayMode` wird nicht unterstützt, und Zoom/Lupe in der Galerie ist bewusst kein Ziel (#186)
 - Der minimale Footer zeigt den Widerrufs-Button wie der Shopware-Core, wenn eine Widerrufsseite gesetzt und die Einstellung für den Widerrufs-Button aktiv ist (#187)
+- Der Datenschutzhinweis ohne die Datenschutz-Checkbox verwendet jetzt den Informationstext des Core (`general.privacyNoticeInformation`) statt des Zustimmungstextes. Das ist eine Textänderung. Aufrufer, die ein Snippet übergeben, behalten es, und der Text mit Checkbox bleibt unverändert (#187)
 
 # 2.2.2
 

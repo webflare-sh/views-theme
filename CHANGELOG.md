@@ -78,6 +78,7 @@
 - CMS section background images load responsive thumbnails like core instead of the original file (#188)
 - Gallery videos without a media title use the product name as their title, like core (#188)
 - The minimal footer shows the revocation button, like Shopware core, when a revocation page is set and the revocation button setting is on (#187)
+- The privacy note without the data-protection checkbox now uses the core information wording (`general.privacyNoticeInformation`) instead of the agreement wording. This is a text change. Callers that pass a snippet keep it, and the checkbox wording is unchanged (#187)
 
 # 2.2.2
 

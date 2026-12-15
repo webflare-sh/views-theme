@@ -19,6 +19,7 @@ use Symfony\UX\TwigComponent\Twig\ComponentLexer;
 use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+use Twig\TokenParser\IncludeTokenParser;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\Runtime\EscaperRuntime;
@@ -53,6 +54,12 @@ abstract class ComponentRenderTestCase extends TestCase
         $twig->addFilter(new TwigFilter('replace_recursive', static fn (array $a, array $b): array => array_replace_recursive($a, $b)));
         $twig->addTest(new TwigTest('string', static fn (mixed $v): bool => \is_string($v)));
         $twig->addFunction(new TwigFunction('feature', static fn (string $name): bool => false));
+        $twig->addTokenParser(new class extends IncludeTokenParser {
+            public function getTag(): string
+            {
+                return 'sw_include';
+            }
+        });
 
         $this->extendEnvironment($twig);
 

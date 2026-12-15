@@ -1,9 +1,9 @@
 {% props
     title = 'general.privacyTitle'|trans|sw_sanitize,
-    snippet = 'general.privacyNoticeTextModal',
     privacyUrl = path('frontend.cms.page', { id: config('core.basicInformation.privacyPage') }),
     tosUrl = path('frontend.cms.page', { id: config('core.basicInformation.tosPage') }),
     requireCheckbox = config('core.loginRegistration.requireDataProtectionCheckbox') == 1,
+    snippet = requireCheckbox ? 'general.privacyNoticeTextModal' : 'general.privacyNoticeInformation',
     id = 'acceptedDataProtection',
     name = 'acceptedDataProtection',
     violationPath = '/acceptedDataProtection',
