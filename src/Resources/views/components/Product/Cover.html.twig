@@ -27,10 +27,7 @@
                 {% endif %}
 
                 {% block video %}
-                    {% sw_include '@Storefront/storefront/utilities/video.html.twig' with {
-                        media: cover,
-                        attributes: mediaAttrs,
-                    } %}
+                    <twig:ViewsTheme:Media:Video :media="cover" {{ ...mediaAttrs }} />
                 {% endblock %}
             {% else %}
                 {% set mediaAttrs = mediaAttrs|merge({

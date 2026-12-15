@@ -20,14 +20,12 @@
         {% if media and media.isSpatialObject() == false %}
             {% if media.getMediaType().getName() === 'VIDEO' %}
                 {% block video %}
-                    {% sw_include '@Storefront/storefront/utilities/video.html.twig' with {
-                        media: media,
-                        attributes: {
-                            class: vi_class('video'),
-                            controls: true,
-                            title: media.translated.title|default(''),
-                        },
-                    } %}
+                    <twig:ViewsTheme:Media:Video
+                        :media="media"
+                        class="{{ vi_class('video') }}"
+                        controls
+                        title="{{ media.translated.title|default('') }}"
+                    />
                 {% endblock %}
             {% else %}
                 {% set imageAttrs = {
