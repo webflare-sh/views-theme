@@ -129,7 +129,7 @@ When no media is left (no media at all, or only 3D/spatial media), the Gallery r
 
 | Surface | IMAGE | VIDEO |
 |---------|-------|-------|
-| `Gallery:Slide` | `{% sw_thumbnails %}` → `.vi-gallery-slide__image` | `Media:Video` (core video attributes: cover image as poster, `preload`, `#t=0.001`) with native `controls` → `.vi-gallery-slide__video` (no autoplay) |
+| `Gallery:Slide` | `{% sw_thumbnails %}` → `.vi-gallery-slide__image` | `Media:Video` (core video attributes: cover image as poster, `preload`, `#t=0.001`) with native `controls` → `.vi-gallery-slide__video` (no autoplay); `title` = media title, falling back to the product name like core |
 | `Gallery:Thumb` | `{% sw_thumbnails %}` → `.vi-gallery-thumb__image` | **Poster only** — never `<video>` in the strip |
 
 ### Video thumbs (poster only)

@@ -15,6 +15,7 @@ export default class GalleryActionFullscreen extends ShopwareComponent {
     static options = {
         overlayUrl: null,
         ids: [],
+        fallbackTitle: '',
         galleryComponent: 'ViewsTheme:Gallery',
         overlayComponentName: 'ViewsTheme:Gallery:Fullscreen',
         overlaySelector: '[data-component="ViewsTheme:Gallery:Fullscreen"]',
@@ -106,6 +107,9 @@ export default class GalleryActionFullscreen extends ShopwareComponent {
                 url.searchParams.append('ids[]', String(id))
             }
             url.searchParams.set('active', String(this._galleryIndex()))
+            if (this.options.fallbackTitle) {
+                url.searchParams.set('fallbackTitle', String(this.options.fallbackTitle))
+            }
 
             const html = await fetchText(url.toString(), { signal: request.signal })
             if (!request.isCurrent()) {

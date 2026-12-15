@@ -2,6 +2,7 @@
     media = null,
     index = 0,
     priority = false,
+    fallbackTitle = '',
     cva = {},
 %}
 
@@ -24,7 +25,7 @@
                         :media="media"
                         class="{{ vi_class('video') }}"
                         controls
-                        title="{{ media.translated.title|default('') }}"
+                        title="{{ media.translated.title ?: fallbackTitle }}"
                     />
                 {% endblock %}
             {% else %}
