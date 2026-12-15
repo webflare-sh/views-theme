@@ -22,6 +22,14 @@ Theme-owned contact data for the footer company column. The theme does **not** r
 
 See [Footer](features/footer.md#contact-data).
 
+### Footer
+
+Controls the newsletter row at the top of the full footer. Sales-channel aware like the other plugin config values.
+
+| Config key | Type | Default | Description |
+|------------|------|---------|-------------|
+| `ViewsTheme.config.footerNewsletterActive` | bool | `true` | Shows the newsletter subscribe form (`Page:Footer:Newsletter`) in the footer. When off, the Footer `newsletter` block renders nothing. A value that is not stored yet counts as on. See [Footer](features/footer.md) |
+
 ### Variants Grid
 
 | Config key | Type | Default | Description |

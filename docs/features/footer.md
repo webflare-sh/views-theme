@@ -2,7 +2,7 @@
 
 Theme-owned page footer. Complete chrome is ESI (`frontend.footer`); checkout and edit-order mount a **Minimal** variant inline — the same split as [`Page:Header:Main`](../conventions/ux-components.md) / [`Page:Header:Minimal`](checkout-success.md).
 
-Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). No `theme.json` footer fields. The full footer starts with a newsletter row (`Page:Footer:Newsletter`, Footer block `newsletter`) that mounts the public subscribe form [`Newsletter:Form`](newsletter.md). Child themes remove or replace the row by overriding the `newsletter` block. The minimal footer has no newsletter row.
+Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). No `theme.json` footer fields. The full footer starts with a newsletter row (`Page:Footer:Newsletter`, Footer block `newsletter`) that mounts the public subscribe form [`Newsletter:Form`](newsletter.md). The row is shown while the plugin config `ViewsTheme.config.footerNewsletterActive` ("Show newsletter subscribe form in the footer", default on, sales-channel aware) is on; when it is off, the `newsletter` block renders nothing, without an empty wrapper or border. Child themes can still remove or replace the row by overriding the `newsletter` block. The minimal footer has no newsletter row.
 
 ## Ownership
 

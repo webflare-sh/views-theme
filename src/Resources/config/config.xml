@@ -38,6 +38,18 @@
     </card>
 
     <card>
+        <title>Footer</title>
+        <title lang="de-DE">Footer</title>
+
+        <input-field type="bool">
+            <name>footerNewsletterActive</name>
+            <label>Show newsletter subscribe form in the footer</label>
+            <label lang="de-DE">Newsletter-Anmeldeformular im Footer anzeigen</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
         <title>Variants Grid</title>
         <title lang="de-DE">Varianten Raster</title>
 

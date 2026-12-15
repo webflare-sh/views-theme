@@ -7,10 +7,14 @@
 >
     {% block content %}
         {% block newsletter %}
+            {# Not stored until the config is saved; null keeps the config.xml default (on). #}
+            {% set footerNewsletterActive = config('ViewsTheme.config.footerNewsletterActive') %}
+            {% if footerNewsletterActive is null or footerNewsletterActive %}
             <twig:ViewsTheme:Page:Footer:Newsletter
                 class="{{ vi_class('newsletter') }}"
                 {{ ...vi_attrs('newsletter') }}
             />
+            {% endif %}
         {% endblock %}
 
         {% block logos %}

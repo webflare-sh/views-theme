@@ -1,6 +1,6 @@
 # Newsletter
 
-Public subscribe form for guests and logged-in customers. The [footer](footer.md) mounts it in its newsletter row (`Page:Footer:Newsletter`); compose `<twig:ViewsTheme:Newsletter:Form>` elsewhere where it is needed. The CMS newsletter element stays the core include.
+Public subscribe form for guests and logged-in customers. The [footer](footer.md) mounts it in its newsletter row (`Page:Footer:Newsletter`), which the plugin config `ViewsTheme.config.footerNewsletterActive` turns on or off (default on); compose `<twig:ViewsTheme:Newsletter:Form>` elsewhere where it is needed. The CMS newsletter element stays the core include.
 
 Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.account.newsletter`). This form does not replace that switch.
 
