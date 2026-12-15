@@ -20,6 +20,19 @@ export function isFormControl(field) {
 }
 
 /**
+ * Hidden inputs owned by the core captcha plugins (`data-validate-hidden` inside a captcha
+ * root): the basic captcha check input and the reCAPTCHA token inputs.
+ *
+ * @param {Element|null|undefined} field
+ * @returns {boolean}
+ */
+export function isCaptchaControl(field) {
+    return isFormControl(field)
+        && field.hasAttribute('data-validate-hidden')
+        && Boolean(field.closest('[data-basic-captcha], [data-google-re-captcha-v2], [data-google-re-captcha-v3]'))
+}
+
+/**
  * @param {Element|null|undefined} field
  * @param {boolean} required
  */

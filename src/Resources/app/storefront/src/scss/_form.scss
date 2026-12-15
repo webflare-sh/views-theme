@@ -6,7 +6,7 @@
   row-gap: var(--vi-form-gap, 6px);
 }
 
-.form-field-feedback:not(:has(*)) {
+.form-field-feedback:not(:has(> :not([hidden]))) {
   display: none;
 }
 
@@ -90,4 +90,37 @@
 .form-check-input {
   float: none;
   margin: 0;
+}
+
+// CMS form elements (contact, newsletter, revocation request) still render the core element
+// templates. These rules come from the Storefront skin, which the theme does not load.
+.cms-element-form {
+  .form-field-feedback .invalid-feedback {
+    display: block;
+  }
+
+  .btn-link-inline {
+    --#{$prefix}btn-color: #{$btn-link-color};
+    --#{$prefix}btn-hover-color: #{$btn-link-hover-color};
+    --#{$prefix}btn-font-weight: #{$font-weight-normal};
+    --#{$prefix}btn-font-size: inherit;
+    --#{$prefix}btn-focus-box-shadow: #{$input-btn-focus-box-shadow};
+    --#{$prefix}btn-line-height: #{$line-height-base};
+    --#{$prefix}btn-padding-y: 0;
+    --#{$prefix}btn-padding-x: 0;
+    --#{$prefix}btn-border-width: 0;
+    text-decoration: $link-decoration;
+    vertical-align: baseline;
+    text-align: left;
+    white-space: normal;
+
+    &:hover {
+      text-decoration: $link-hover-decoration;
+    }
+  }
+
+  .grecaptcha-v2-container iframe.has-error {
+    border: 1px solid $red;
+    border-radius: 3px;
+  }
 }

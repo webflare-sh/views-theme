@@ -7,6 +7,7 @@ import {
     PREFERENCE_COOKIE,
     UPDATE_EVENT,
     checkConfigurationHash,
+    isRecaptchaConsentMissing,
     isPreferenceSet,
     snapshotState,
     submitConsent,
@@ -220,6 +221,21 @@ describe('cookie/consent', () => {
             await submitConsent(GROUPS_URL, 'selected', { selected: [] })
 
             assert.equal(await checkConfigurationHash(GROUPS_URL), null)
+        })
+    })
+
+    describe('isRecaptchaConsentMissing', () => {
+        it('is missing with the default cookie consent until the required cookies are accepted', () => {
+            window.useDefaultCookieConsent = true
+            assert.equal(isRecaptchaConsentMissing(), true)
+
+            dom.jar.set(PREFERENCE_COOKIE, '1')
+            assert.equal(isRecaptchaConsentMissing(), false)
+        })
+
+        it('is never missing with a custom consent solution', () => {
+            window.useDefaultCookieConsent = false
+            assert.equal(isRecaptchaConsentMissing(), false)
         })
     })
 })

@@ -525,6 +525,13 @@ Class component. Label + 3× `Form:Select` (day / month / year). Root `g-col-1 g
 
 Is the `<form>`. Constraint Validation + `confirmFor` match + Bootstrap `is-invalid` / `aria-invalid` chrome (`setInvalidChrome`). Includes **associated** controls (`form="id"` outside the `<form>`): live chrome, `checkValidity`, and submit loading. On valid submit: `setSubmitting(true)` (`disabled` + `aria-busy` on `button[type=submit]`), emit `ViewsTheme:Form:Handler:Submit`. Invalid (or `preventNative`) calls `preventDefault`. The native path does **not** call `HTMLFormElement.prototype.submit()` — the same `submit` event continues so core captcha plugins (capture listeners that attach a token, then `form.submit()`) can run. `preventNative` callers (`Review:Form`) must call `setSubmitting(false)` when the async save finishes (or is replaced).
 
+Captcha contract (core captcha plugins, see [captcha](captcha.md#contract-with-the-core-plugins)):
+
+- Hidden inputs the captcha plugins validate themselves (`data-validate-hidden` inside a captcha root: the basic captcha check input, the reCAPTCHA token inputs) never make the form invalid here and get no invalid chrome. Helper: `isCaptchaControl(field)`.
+- When a reCAPTCHA plugin already cancelled the submit (capture phase, `event.defaultPrevented`), the handler neither locks the buttons nor emits `Submit`; the plugin submits the form itself once its token is ready.
+- The core basic captcha dispatches `removeLoader` on the form when its check fails; the handler then calls `setSubmitting(false)`.
+- reCAPTCHA consent gate (same as core form validation): with the default cookie consent (`window.useDefaultCookieConsent`) and no `cookie-preference=1`, a form with a `data-validation="grecaptcha"` input is blocked, the captcha's `[data-captcha-consent-message]` is shown and `showCookieBar` is dispatched on `document` (handled by [`Cookie:Bar`](cookie.md)). Helper: `isRecaptchaConsentMissing()` in `@views-theme/modules/cookie/consent.js`.
+
 | Prop | Default | Notes |
 |------|---------|--------|
 | `action` / `method` | `null` / `'post'` | Form attrs |

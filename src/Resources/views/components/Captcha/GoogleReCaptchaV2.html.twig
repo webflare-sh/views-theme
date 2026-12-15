@@ -10,7 +10,7 @@
 {% set requestParameter = constant('Shopware\\Storefront\\Framework\\Captcha\\GoogleReCaptchaV2::CAPTCHA_REQUEST_PARAMETER') %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['input', 'container', 'protection', 'feedback']) %}
+{% do vi_define_attrs(['input', 'container', 'protection', 'feedback', 'consent']) %}
 
 <div
     {{ attributes.defaults({
@@ -57,6 +57,18 @@
         <div
             {{ vi_attrs('feedback').defaults({ id: feedbackId }) }}
             class="{{ vi_class('feedback') }}"
-        ></div>
+        >
+            {% block consent %}
+                <div
+                    {{ vi_attrs('consent').defaults({
+                        'data-captcha-consent-message': true,
+                        hidden: true,
+                    }) }}
+                    class="{{ vi_class('consent') }}"
+                >
+                    {{ 'error.VIOLATION::RECAPTCHA_COOKIE_REQUIRED'|trans|sw_sanitize }}
+                </div>
+            {% endblock %}
+        </div>
     {% endblock %}
 </div>

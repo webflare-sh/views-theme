@@ -7,6 +7,7 @@
 {% set subscribe = constant('Shopware\\Storefront\\Controller\\FormController::SUBSCRIBE') %}
 {% set emailId = id ~ '-email' %}
 {% set privacyId = id ~ '-privacy' %}
+{% set requirePrivacyCheckbox = config('core.loginRegistration.requireDataProtectionCheckbox') == 1 %}
 
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['messages', 'form', 'email', 'privacy', 'submit']) %}
@@ -36,7 +37,6 @@
             }).all() }}
         >
             <twig:block name="content">
-                {{ sw_csrf('frontend.form.newsletter.register.handle') }}
                 <input type="hidden" name="option" value="{{ subscribe }}">
 
                 {% vi_block email %}
@@ -47,7 +47,6 @@
                             name: 'email',
                             type: 'email',
                             label: 'newsletter.labelMail'|trans|sw_sanitize,
-                            placeholder: 'newsletter.placeholderMail'|trans|striptags,
                             autocomplete: 'email',
                             validationRules: 'required',
                         }).all() }}
@@ -74,6 +73,8 @@
                             class="{{ vi_class('privacy') }}"
                             {{ ...vi_attrs('privacy').defaults({
                                 id: privacyId,
+                                requireCheckbox: requirePrivacyCheckbox,
+                                snippet: requirePrivacyCheckbox ? 'contact.privacyNoticeTextModal' : 'contact.privacyNoticeInformation',
                             }).all() }}
                         />
                     {% endif %}
