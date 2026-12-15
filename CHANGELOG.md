@@ -86,6 +86,7 @@
 - The icon-only product details link on product cards now has an accessible name (`listing.boxProductDetails`) (#201)
 - The email and password fields in the header login keep their labels for screen readers (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
 - The cookie bar no longer takes focus when it appears on page load, so the first Tab stop is the skip link. Opening the bar later (`showCookieBar`) still moves focus to it (#201)
+- Opening the cookie settings drawer moves focus into the drawer. Tab and Shift+Tab stay inside it, including when focus is on the dialog. Closing it, including with Escape, returns focus to the control that opened it: the button in the cookie bar, a cookie-settings link, or the control that sent `ViewsTheme:Cookie:Manager:Request` (#205)
 
 # 2.2.2
 

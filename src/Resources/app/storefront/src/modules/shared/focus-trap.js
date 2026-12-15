@@ -27,15 +27,17 @@ export function trapFocus(event, root) {
     const last = focusables[focusables.length - 1]
     const active = document.activeElement
 
+    // The dialog shell (tabindex="-1") contains itself, so it is not "outside",
+    // and it is not in the focusable list. Tab from it must still stay inside.
     if (event.shiftKey) {
-        if (active === first || !root.contains(active)) {
+        if (active === first || active === root || !root.contains(active)) {
             event.preventDefault()
             fh.setFocus(last, { focusVisible: true })
         }
         return
     }
 
-    if (active === last || !root.contains(active)) {
+    if (active === last || active === root || !root.contains(active)) {
         event.preventDefault()
         fh.setFocus(first, { focusVisible: true })
     }

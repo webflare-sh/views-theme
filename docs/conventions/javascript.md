@@ -73,7 +73,7 @@ app/storefront/src/modules/
 | `shared/object-option.js` | `objectOption` / `collectControlValues` (URL-SoT owners) |
 | `shared/history.js` | Configurable `createHistoryController` (inject keys + encode) |
 | `shared/form.js` | `setRequired` / `setFieldEnabled` / `setInvalidChrome` (WeakMap; Handler / Toggle / Address:Input:Country) |
-| `shared/focus-trap.js` | `trapFocus(event, root)` — Modal, Drawer, Search Overlay, Gallery Fullscreen |
+| `shared/focus-trap.js` | `trapFocus(event, root)` — cycles Tab inside `root`. When focus is on `root` itself (a dialog shell), Tab moves to the first control and Shift+Tab to the last. Modal, Drawer, Search Overlay, Gallery Fullscreen |
 | `shared/scroll.js` | Pure horizontal scrollport math on the logical (RTL-safe) offset: `scrollEdges` (overflow / start / end), `pageTarget` (item-aligned prev/next step), `nearestIndex` (snapped item) — Carousel, Scroll:Area |
 | `listing/*` | Listing owner internals — [product-listing.md](../features/product-listing.md) |
 | `listing/store.js` | **only** listing import allowed from filters / Pagination / Sorting |
