@@ -1,5 +1,5 @@
-{% do vi_define_cva(cva, ['root', 'tiered', 'price', 'tax']) %}
-{% do vi_define_attrs(['tiered', 'price', 'tax']) %}
+{% do vi_define_cva(cva, ['root', 'tiered', 'purchaseUnit', 'price', 'tax']) %}
+{% do vi_define_attrs(['tiered', 'purchaseUnit', 'price', 'tax']) %}
 
 <div
     {{ attributes }}
@@ -14,6 +14,15 @@
                     prices: product.calculatedPrices,
                 }).all() }}
             />
+
+            {% block purchaseUnit %}
+                <twig:ViewsTheme:Product:PurchaseUnit
+                    class="{{ vi_class('purchaseUnit') }}"
+                    {{ ...vi_attrs('purchaseUnit').defaults({
+                        product: product,
+                    }).all() }}
+                />
+            {% endblock %}
         {% endif %}
     {% endblock %}
 
