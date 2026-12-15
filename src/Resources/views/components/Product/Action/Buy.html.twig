@@ -2,8 +2,9 @@
     root: { base: 'vi-product-action-buy d-flex flex-row flex-wrap gap-2' },
     button: { base: 'vi-product-action-buy__button col' },
     quantityInput: { base: 'col-auto' },
+    quantityDescription: { base: 'visually-hidden' },
 }|replace_recursive(cva)) %}
-{% do vi_define_attrs(['button', 'quantityInput']) %}
+{% do vi_define_attrs(['button', 'quantityInput', 'quantityDescription']) %}
 
 <form
     {{ attributes.defaults({
@@ -26,6 +27,13 @@
 
     {% block quantity %}
         {% if showQuantityField %}
+            {% set quantityDescriptionId = formId ~ '-quantity-description' %}
+            <span
+                {{ vi_attrs('quantityDescription').defaults({ id: quantityDescriptionId }) }}
+                class="{{ vi_class('quantityDescription') }}"
+            >
+                {{ 'component.product.quantitySelect.legend'|trans|striptags }}
+            </span>
             <twig:ViewsTheme:QuantityInput
                 class="{{ vi_class('quantityInput') }}"
                 {{ ...vi_attrs('quantityInput').defaults({
@@ -35,6 +43,7 @@
                     maxQuantity: product.calculatedMaxPurchase,
                     purchaseSteps: product.purchaseSteps,
                     unit: productUnit,
+                    'input:aria-describedby': quantityDescriptionId,
                 }).all() }}
             />
         {% endif %}

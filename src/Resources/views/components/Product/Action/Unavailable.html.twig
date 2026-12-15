@@ -6,6 +6,7 @@
 {% set showRestock = product
     and product.deliveryTime
     and product.restockTime
+    and not product.isCloseout
     and product.stock < product.minPurchase
 %}
 
