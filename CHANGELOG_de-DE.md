@@ -76,6 +76,7 @@
 - Der reine Symbol-Link „Details“ auf Produktkarten hat jetzt einen zugänglichen Namen (`listing.boxProductDetails`) (#201)
 - E-Mail- und Passwortfeld im Anmeldeformular der Kopfzeile behalten ihre Beschriftungen für Screenreader (`account.loginMailLabel`, `account.loginPasswordLabel`) (#201)
 - Der Cookie-Hinweis übernimmt beim Laden der Seite nicht mehr den Fokus, sodass der erste Tabstopp der Sprunglink ist. Ein späteres Öffnen (`showCookieBar`) setzt den Fokus weiterhin in den Hinweis (#201)
+- Beim Öffnen der Cookie-Einstellungen wandert der Fokus in die Schublade. Beim Schließen, auch mit Escape, kehrt der Fokus zu dem Element zurück, das sie geöffnet hat: der Button im Cookie-Hinweis, ein Link auf die Cookie-Einstellungen oder das Element, das `ViewsTheme:Cookie:Manager:Request` gesendet hat (#205)
 
 # 2.2.2
 
