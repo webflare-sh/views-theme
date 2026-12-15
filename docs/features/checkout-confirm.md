@@ -23,7 +23,7 @@ Does **not** own account edit-order / complete-payment. That page is [`Account:O
 | `Checkout:Methods` | Section + one shared card around payment and shipping. Title `checkout.confirmMethods` |
 | `Payment:Selection` / `Shipping:Selection` | Columns inside that card: icon + label, then `Form:Selection` radios inside `Checkout:Method:Form`. Shipping is a class view-model and renders only for a physical line item. Payment `framed` defaults to true for edit-order |
 | `Checkout:Method:Form` | POST `frontend.checkout.configure`; native change → submit |
-| `Checkout:Confirm:Tos` | Required `tos` (+ `revocation` when `page.showRevocation`). Modal links like `Privacy:Note` |
+| `Checkout:Confirm:Tos` | Required `tos` (+ `revocation` when `page.showRevocation`). Legal guarantee notice (paragraph, inline block, modal) when the core cart settings are on. Modal links like `Privacy:Note` |
 | `Checkout:Additions` | Pen “Before you order” box around comment and delivery date. Card chrome lives here |
 | `Checkout:Confirm:Comment` | Inside Additions. `Form:Textarea` + comment-only sessionStorage persist |
 | `Checkout:DeliveryDateSelection` | Inside Additions, next to the comment. Subscribers unchanged ([delivery-date](delivery-date.md)) |
@@ -67,7 +67,7 @@ page/checkout/confirm/index.html.twig
 │         └─ Checkout:Summary                    (root = Summary:Box: accent + padded body)
 │              ├─ Cart:Summary                       (row CVA from its components; `grand_total` block renders `Divider` + `GrandTotal`)
 │              ├─ Checkout:ArrivalDate             (first delivery deliveryDate; omit if none or switch off)
-│              ├─ Checkout:Confirm:Tos               (tos + revocation)
+│              ├─ Checkout:Confirm:Tos               (guarantee notice, tos, inline notice, revocation)
 │              ├─ Form:Handler#confirmOrderForm → hash + Button submit (`blockResubmit`)
 │              └─ secure note                       (`checkout.confirmSecureNote`)
 └─ base_esi_footer → Page:Footer:Minimal :footer="footer"
@@ -187,7 +187,7 @@ Description is every method’s plain text (tags stripped), truncated at 75 char
 
 ## Checkout:Confirm:Tos
 
-Both controls are `Form:Checkbox`. Do **not** implement 6.8 `showTosCheckbox` auto-confirm copy.
+Both controls are `Form:Checkbox`. Do **not** implement 6.8 `showTosCheckbox` auto-confirm copy (`checkout.autoConfirmTermsText` / `checkout.autoConfirmTermsTextWithGuarantee`). The terms checkbox stays. The guarantee wording that replaces the checkbox needs that missing setting and is a follow-up.
 
 | Prop | Default | Notes |
 |------|---------|--------|
@@ -199,7 +199,17 @@ Both controls are `Form:Checkbox`. Do **not** implement 6.8 `showTosCheckbox` au
 
 The revocation notice (`checkout.confirmRevocationNoticeModal`, `revocation_notice` block) renders only when `ViewsTheme.config.checkoutRevocationNoticeActive` is on (default on). The switch does not touch the `revocation` checkbox; that stays gated by `page.showRevocation` (digital products).
 
-Snippets: `checkout.confirmTermsHeader`, `checkout.confirmTermsTextModal`, `checkout.confirmRevocationNoticeModal`. Modal tags match `Privacy:Note` (`<a data-ajax-modal>`).
+The legal guarantee notice follows core cart settings and core snippets. No new plugin config.
+
+| Setting | Effect |
+|---------|--------|
+| `core.cart.showLegalGuaranteeNotice` off | No guarantee paragraph, inline block, or modal |
+| on, `core.cart.showLegalGuaranteeNoticeInline` off | `Legal:GuaranteeNotice` after the revocation notice and before the terms checkbox. The sentence is `checkout.confirmLegalGuaranteeNotice`. The link is `Modal:Open` (`data-component="ViewsTheme:Modal:Open"`) for `legalGuaranteeNoticeModal` |
+| both on | The same paragraph links to `#legalGuaranteeNoticeInline`. `Legal:GuaranteeNotice:Inline` follows the terms checkbox (`id="legalGuaranteeNoticeInline"`, `role="region"`, `tabindex="-1"`, `aria-label` = `checkout.confirmLegalGuaranteeNoticeLink`). The modal is not mounted |
+
+`Legal:GuaranteeNotice:Modal` is `ViewsTheme:Modal` (`id` `legalGuaranteeNoticeModal`, title `checkout.confirmLegalGuaranteeNoticeLink`). The body is a link (`target="_blank"`, `rel="noopener"`) to `context.languageId|sw_legal_guarantee_notice_link` with the content of `context.languageId|sw_legal_guarantee_notice`. Those Twig filters are public. Confirm and registration do not render on the same page, so both use this id, like core.
+
+Snippets: `checkout.confirmTermsHeader`, `checkout.confirmTermsTextModal`, `checkout.confirmRevocationNoticeModal`, `checkout.confirmLegalGuaranteeNotice`, `checkout.confirmLegalGuaranteeNoticeLink`. Terms and revocation modal tags match `Privacy:Note` (`<a data-ajax-modal>`).
 
 ## Checkout:Additions
 
@@ -236,7 +246,7 @@ Storage key: `views-theme:checkout:comment:{customerId}` in `sessionStorage` (sc
 
 ## Files
 
-`components/Checkout/Confirm.*` · `components/Checkout/Confirm/{Main,Title,Tos,Comment}.*` · `components/Checkout/{Addresses,Aside,Summary,Additions}.*` · `components/Page/Title.*` · `src/Struct/PageTitleMeta.php` · `components/Checkout/Methods.*` · `components/Payment/Selection.*` · `components/Shipping/Selection.*` · `components/Checkout/Method/Form.*` · `storefront/page/checkout/confirm/index.html.twig` · `storefront/page/account/order/index.html.twig`
+`components/Checkout/Confirm.*` · `components/Checkout/Confirm/{Main,Title,Tos,Comment}.*` · `components/Legal/GuaranteeNotice.*` · `components/Legal/GuaranteeNotice/{Inline,Modal}.*` · `components/Checkout/{Addresses,Aside,Summary,Additions}.*` · `components/Page/Title.*` · `src/Struct/PageTitleMeta.php` · `components/Checkout/Methods.*` · `components/Payment/Selection.*` · `components/Shipping/Selection.*` · `components/Checkout/Method/Form.*` · `storefront/page/checkout/confirm/index.html.twig` · `storefront/page/account/order/index.html.twig`
 
 ## Out of scope
 

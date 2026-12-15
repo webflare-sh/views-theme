@@ -1,0 +1,32 @@
+{% props
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['link']) %}
+
+{% set label = 'checkout.confirmLegalGuaranteeNoticeLink'|trans|striptags %}
+
+<div
+    {{ attributes.defaults({
+        id: 'legalGuaranteeNoticeInline',
+        role: 'region',
+        tabindex: '-1',
+        'aria-label': label,
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    {% block link %}
+        <a
+            {{ vi_attrs('link').defaults({
+                href: context.languageId|sw_legal_guarantee_notice_link,
+                target: '_blank',
+                rel: 'noopener',
+                'aria-label': label,
+            }) }}
+            class="{{ vi_class('link') }}"
+        >
+            {{ context.languageId|sw_legal_guarantee_notice }}
+        </a>
+    {% endblock %}
+</div>

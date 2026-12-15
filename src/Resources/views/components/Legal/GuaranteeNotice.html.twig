@@ -1,0 +1,43 @@
+{% props
+    inline = false,
+    modalId = 'legalGuaranteeNoticeModal',
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% set openMarker = '[[vi-legal-guarantee-open]]' %}
+{% set closeMarker = '[[vi-legal-guarantee-close]]' %}
+{% set notice = 'checkout.confirmLegalGuaranteeNotice'|trans({
+    '%legalGuaranteeNoticeModalTagOpen%': openMarker,
+    '%legalGuaranteeNoticeModalTagClose%': closeMarker,
+}) %}
+
+<p
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>
+    {% block content %}
+        {% if openMarker in notice and closeMarker in notice %}
+            {% set head = notice|split(openMarker) %}
+            {% set tail = head[1]|split(closeMarker) %}
+            {{ head[0] }}
+            {% if inline %}
+                <a href="#legalGuaranteeNoticeInline" class="{{ vi_class('link') }}">{{ tail[0] }}</a>
+            {% else %}
+                <twig:ViewsTheme:Modal:Open
+                    class="{{ vi_class('trigger') }}"
+                    modalId="{{ modalId }}"
+                    label="{{ tail[0] }}"
+                    color="none"
+                    size="sm"
+                    :link="true"
+                    aria-haspopup="dialog"
+                />
+            {% endif %}
+            {{ tail[1] }}
+        {% else %}
+            {{ notice }}
+        {% endif %}
+    {% endblock %}
+</p>

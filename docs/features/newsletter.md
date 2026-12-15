@@ -13,7 +13,7 @@ Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.acc
 | `Newsletter:Form:Messages:Sample` | Hidden `<template>` per alert type, cloned by Messages |
 | `Form:Handler` | Constraint validation + submit loading (`preventNative`) |
 | `Form:Input:Group` | Email field; submit `Button` in `append` |
-| `Privacy:Note` | Privacy notice with the core newsletter wording (no terms of service, like the core CMS newsletter form): `contact.privacyNoticeTextModal` with a checkbox, `contact.privacyNoticeInformation` without. The checkbox follows `core.loginRegistration.requireDataProtectionCheckbox`, like core. Unique id. Rendered only when `privacyNote` is true (default) |
+| `Privacy:Note` | Privacy notice with the core newsletter wording (no terms of service, like the core CMS newsletter form): `contact.privacyNoticeTextModal` with a checkbox, `contact.privacyNoticeInformation` without. Passes `requiresTermsOfService: false`, so the legal guarantee notice stays off. The checkbox follows `core.loginRegistration.requireDataProtectionCheckbox`, like core. Unique id. Rendered only when `privacyNote` is true (default) |
 | `Captcha` | Theme-owned captcha wrapper — [captcha.md](captcha.md) |
 
 Do **not** mount core `data-form-cms-handler` / `data-form-ajax-submit` / `FormCmsHandler`.
