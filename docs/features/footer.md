@@ -2,7 +2,7 @@
 
 Theme-owned page footer. Complete chrome is ESI (`frontend.footer`); checkout and edit-order mount a **Minimal** variant inline — the same split as [`Page:Header:Main`](../conventions/ux-components.md) / [`Page:Header:Minimal`](checkout-success.md).
 
-Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). No `theme.json` footer fields. No newsletter block. Public subscribe is [`Newsletter:Form`](newsletter.md), not mounted here.
+Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). No `theme.json` footer fields. The full footer starts with a newsletter row (`Page:Footer:Newsletter`, Footer block `newsletter`) that mounts the public subscribe form [`Newsletter:Form`](newsletter.md). Child themes remove or replace the row by overriding the `newsletter` block. The minimal footer has no newsletter row.
 
 ## Ownership
 
@@ -10,7 +10,8 @@ Content comes from the core `FooterPagelet` (footer category tree, service menu,
 |-------|----------------|
 | ESI bridge | `storefront/layout/footer.html.twig` → `<footer class="footer-main">` + inner include |
 | Inner bridge | `storefront/layout/footer/footer.html.twig` → `Page:Footer` |
-| `Page:Footer` | Class VM. Complete footer: company, nav, logos, bottom; owns `paymentLogos` / `shippingLogos` |
+| `Page:Footer` | Class VM. Complete footer: newsletter row, logos, company, nav, bottom; owns `paymentLogos` / `shippingLogos` |
+| `Page:Footer:Newsletter` | Anonymous. Full-width row above the logos and columns (`border-bottom`). Grid inside `container`: one column below `lg`, two from `lg` (intro beside the form). Intro: `footer.newsletterHeadline` title + `footer.newsletter` text. Form: [`Newsletter:Form`](newsletter.md). Blocks: `content`; `{% vi_block %}` `intro`, `title`, `text`, `form`. Nests: `container`, `intro`, `title`, `text`, `form` (forwarded to `Newsletter:Form`) |
 | `Page:Footer:Main` | Anonymous. Root div (`vi-footer-main-wrapper py-8`) → `{% block content %}` → inner `container` div (slot `wrapper`, `vi-footer-main__container container`) → `columns` block → Grid with `Column:Company` + `Column:Navigation`. Props `footer`, `contactUrl`, `revocationUrl`, `showRevocation` come from Footer. Blocks: `content`, `columns`; `{% vi_block %}` `company` / `navigation` into the Grid. Nests: `wrapper`, `columns`, `company`, `navigation`, `column` (forwarded to each Column) |
 | `Page:Footer:Minimal` | Class VM. Checkout chrome: shop copyright, `Services`, then `Bottom` (VAT + theme credit). No revocation CTA |
 | `Page:Footer:Bottom` | VAT notice and theme credit; empty `prepend` block (Footer fills with `Services`) (`brand` prop → snippet `%brand%`). Mounted by Footer and Minimal |
@@ -34,6 +35,7 @@ Cart page keeps the **full** ESI footer (same as full header).
 layout/footer.html.twig                    (ESI frontend.footer)
 └─ footer → layout/footer/footer.html.twig
      └─ Page:Footer
+          ├─ Page:Footer:Newsletter              block `newsletter`; intro + Newsletter:Form (1 column, 2 from lg)
           ├─ Page:Footer:Column:Logos            only if a logo list is non-empty; root is the wrapper `vi-footer__logos-wrapper` (`py-6 border-bottom`) around the `container` + flex `list` (role=list)
           │    ├─ Page:Footer:Column             payment (if paymentLogos)
           │    └─ Page:Footer:Column             shipping (if shippingLogos)
@@ -66,7 +68,7 @@ Footer skips the Navigation mount when `footer.navigation.tree` is empty. Skip `
 
 Do **not** wrap columns in the generic `Accordion` — the desktop headline can be a category link. Outer Footer Grid has no `role=list`; list semantics live on Navigation’s grid root and Logos’ flex list + their Column `role=listitem` (hosts pass it; Column does not default it).
 
-Footer nests: `main` (use `main:company:…`, `main:navigation:…`, `main:columns:…` to reach inside), `logos`, `bottom` (forwards to `Page:Footer:Bottom`), `services`. Main’s `column` nest and Logos’ `column` nest forward to each `Page:Footer:Column`. Company nest `revocation` forwards to `Page:Footer:Revocation`. Logos sit above the Main content; `Page:Footer:Column:Logos` root is the wrapper band and its `list` slot is the `container` grid row. Column contributes `g-col-1`; Company adds `g-col-lg-3`.
+Footer nests: `newsletter` (forwards to `Page:Footer:Newsletter`, e.g. `newsletter:form:privacyNote`), `main` (use `main:company:…`, `main:navigation:…`, `main:columns:…` to reach inside), `logos`, `bottom` (forwards to `Page:Footer:Bottom`), `services`. Main’s `column` nest and Logos’ `column` nest forward to each `Page:Footer:Column`. Company nest `revocation` forwards to `Page:Footer:Revocation`. Logos sit above the Main content; `Page:Footer:Column:Logos` root is the wrapper band and its `list` slot is the `container` grid row. Column contributes `g-col-1`; Company adds `g-col-lg-3`.
 
 ## Class components
 

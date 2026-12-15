@@ -1,11 +1,18 @@
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['main', 'logos', 'bottom', 'services']) %}
+{% do vi_define_attrs(['newsletter', 'main', 'logos', 'bottom', 'services']) %}
 
 <div
     {{ attributes.without('data-component-template') }}
     class="{{ vi_class('root') }}"
 >
     {% block content %}
+        {% block newsletter %}
+            <twig:ViewsTheme:Page:Footer:Newsletter
+                class="{{ vi_class('newsletter') }}"
+                {{ ...vi_attrs('newsletter') }}
+            />
+        {% endblock %}
+
         {% block logos %}
             {% if paymentLogos|length > 0 or shippingLogos|length > 0 %}
                 <twig:ViewsTheme:Page:Footer:Column:Logos
