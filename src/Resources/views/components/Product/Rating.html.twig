@@ -1,5 +1,5 @@
 {% do vi_define_cva(cva, ['root', 'rating', 'label']) %}
-{% do vi_define_attrs(['rating', 'label']) %}
+{% do vi_define_attrs(['rating', 'label', 'link']) %}
 
 {% if visible %}
     <div
@@ -18,7 +18,18 @@
 
         {% block label %}
             <div {{ vi_attrs('label') }} class="{{ vi_class('label', { size: size }) }}">
-                ({{totalReviews}})
+                {% if reviewsTabId %}
+                    {% block link %}
+                        <twig:ViewsTheme:Product:Rating:Link
+                            {{ ...vi_attrs('link').defaults({
+                                target: reviewsTabId,
+                                totalReviews: totalReviews,
+                            }).all() }}
+                        />
+                    {% endblock %}
+                {% else %}
+                    ({{totalReviews}})
+                {% endif %}
             </div>
         {% endblock %}
     </div>
