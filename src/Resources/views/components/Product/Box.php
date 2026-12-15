@@ -42,7 +42,7 @@ class Box
 
     public bool $priceShowPrice = true;
 
-    public mixed $priceShowTaxNote = false;
+    public mixed $priceShowTaxNote = null;
 
     public ?string $referrerCategoryId = null;
 
