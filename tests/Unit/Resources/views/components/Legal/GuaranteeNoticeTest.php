@@ -25,6 +25,10 @@ final class GuaranteeNoticeTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('rights </button>', $html);
         self::assertStringNotContainsString('rights</button> .', $html);
         self::assertStringContainsString('data-component="ViewsTheme:Modal:Open"', $html);
+        self::assertStringContainsString('type="button"', $html);
+        self::assertStringContainsString('text-underline', $html);
+        self::assertStringContainsString('link-underline-opacity-25', $html);
+        self::assertStringNotContainsString('text-decoration-none', $html);
         self::assertStringContainsString('legalGuaranteeNoticeModal', $html);
         self::assertStringContainsString('aria-haspopup="dialog"', $html);
         self::assertStringNotContainsString('href="#legalGuaranteeNoticeInline"', $html);

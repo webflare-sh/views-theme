@@ -81,6 +81,7 @@
 - The privacy note without the data-protection checkbox now uses the core information wording (`general.privacyNoticeInformation`) instead of the agreement wording. This is a text change. Callers that pass a snippet keep it, and the checkbox wording is unchanged (#187)
 - The legal guarantee notice is shown on the order confirmation page and in the registration privacy note, like Shopware core: a paragraph that opens a modal, or an inline block when the inline variant is on (#187)
 - The inline legal guarantee notice is shown in the main column below the line items, and the notice graphic scales to that column and to the modal (#187)
+- The legal guarantee link in the terms block is underlined, like the cancellation policy and the general terms and conditions (#187)
 
 # 2.2.2
 
