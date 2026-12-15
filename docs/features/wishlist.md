@@ -19,7 +19,7 @@ Theme-owned wishlist: product toggle, header/nav badge, guest localStorage and l
 - Header: `Wishlist:Action` via `Page:Header:Actions` nest `wishlist` (default `label: false`; classes on CVA slot `wishlist`)
 - Nav drawer title (`Navigation:Drawer:Header`): `Wishlist:Action` with drawer-scoped `badgeId` / `liveId`. Chrome is Header CVA (`wishlist`, `wishlistLabel`); override via Header `:cva` / `wishlist:class`, or forward `Wishlist:Action` CVA with `wishlist:cva`
 - Wishlist page bridge: `storefront/page/wishlist/index.html.twig` renders core `wishlist-pagelet.html.twig` for logged-in customers and mounts `Wishlist:GuestPage` for guests
-- Listing box: `Product:Action:Wishlist` on Cover `append`, `appearance="circle"`; `layout="wishlist"` enables `removeCard: true` on the heart and `showManufacturer` / `showDelivery` on `Product:Box:Body`
+- Listing box: `Product:Action:Wishlist` on Cover `append`, `appearance="circle"`; `layout="wishlist"` enables `removeCard: true` on the heart and `showManufacturer` / `showDelivery` on `Product:Box:Body`; the delivery line is `Wishlist:DeliveryInformation` (same states, order and `wishlist.*` texts as the core wishlist delivery information: pre-order, available, closeout sold out, restock; no inactive state and no shipping-free line, unlike `Product:DeliveryInformation`)
 - PDP: `BuyContainer` → `Product:Actions` → `Product:Action:Wishlist` (`showText`, `size: sm`)
 
 ## Events

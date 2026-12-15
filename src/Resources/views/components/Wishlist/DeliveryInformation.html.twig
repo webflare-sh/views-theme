@@ -1,0 +1,69 @@
+{% props
+    product = null,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% do vi_define_attrs(['line', 'indicator']) %}
+
+{# Same states, order and texts as the core wishlist delivery information: pre-order, available, sold out (closeout), restock. #}
+{% set state = null %}
+{% set status = null %}
+{% set availability = null %}
+{% set text = null %}
+
+{% if product %}
+    {% if product.active and product.stock >= product.minPurchase and product.deliveryTime and product.releaseDate and product.releaseDate|date('U') > 'now'|date('U') %}
+        {% set state = 'preorder' %}
+        {% set status = 'warning' %}
+        {% set availability = 'PreOrder' %}
+        {% set text = 'wishlist.deliveryShipping'|trans|sw_sanitize ~ ' ' ~ product.releaseDate|format_date('long', locale=app.request.locale) %}
+    {% elseif product.active and product.stock >= product.minPurchase and product.deliveryTime %}
+        {% set state = 'available' %}
+        {% set status = 'success' %}
+        {% set availability = 'InStock' %}
+        {% set text = 'wishlist.deliveryTimeAvailable'|trans({
+            '%name%': product.deliveryTime.translated.name,
+        })|sw_sanitize %}
+    {% elseif product.isCloseout and product.stock < product.minPurchase %}
+        {% set state = 'soldout' %}
+        {% set status = 'danger' %}
+        {% set availability = 'LimitedAvailability' %}
+        {% set text = 'wishlist.currentlyNotAvailable'|trans|sw_sanitize %}
+    {% elseif product.stock < product.minPurchase and product.deliveryTime and product.restockTime %}
+        {% set state = 'restock' %}
+        {% set status = 'warning' %}
+        {% set availability = 'LimitedAvailability' %}
+        {% set text = 'wishlist.deliveryTimeRestock'|trans({
+            '%count%': product.restockTime,
+            '%restockTime%': product.restockTime,
+            '%name%': product.deliveryTime.translated.name,
+        })|sw_sanitize %}
+    {% endif %}
+{% endif %}
+
+{% if product %}
+    <div
+        {{ attributes }}
+        class="{{ vi_class('root') }}"
+    >
+        {% block status %}
+            {% if state %}
+                {% if not feature('JSON_LD_DATA') %}
+                    <link itemprop="availability" href="https://schema.org/{{ availability }}">
+                {% endif %}
+                <p
+                    {{ vi_attrs('line') }}
+                    class="{{ vi_class('line', { state: state }) }}"
+                >
+                    <span
+                        {{ vi_attrs('indicator') }}
+                        class="{{ vi_class('indicator', { status: status }) }}"
+                    ></span>
+                    {{ text }}
+                </p>
+            {% endif %}
+        {% endblock %}
+    </div>
+{% endif %}

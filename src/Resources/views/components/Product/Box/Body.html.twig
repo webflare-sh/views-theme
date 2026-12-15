@@ -36,7 +36,7 @@
                     {{ vi_attrs('delivery') }}
                     class="{{ vi_class('delivery') }}"
                 >
-                    {% sw_include '@Storefront/storefront/component/wishlist/delivery-information.html.twig' %}
+                    <twig:ViewsTheme:Wishlist:DeliveryInformation :product="product" />
                 </div>
             {% endif %}
         {% endblock %}
