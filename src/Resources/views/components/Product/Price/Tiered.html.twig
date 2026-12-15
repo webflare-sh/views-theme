@@ -63,7 +63,6 @@
                                 class="{{ vi_class('listPrice') }}"
                             >
                                 <twig:ViewsTheme:Product:Price:Affix position="before" />
-                                <span class="{{ vi_class('listPriceLabel') }}">{{ 'listing.regularPriceLabel'|trans|sw_sanitize }}</span>
                                 <span class="{{ vi_class('listPriceValue') }}">{{ price.listPrice.price|currency }}</span>
                                 <twig:ViewsTheme:Product:Price:Affix position="after" />
                             </span>
