@@ -67,6 +67,7 @@
 - Ein Klick auf die Anzahl der Bewertungen in der Kaufbox öffnet den Bewertungs-Tab und scrollt dorthin (#186)
 - Ein 3D/AR-Viewer für räumliche Medien wird noch nicht unterstützt; solche Medien werden in der Produktgalerie übersprungen (#196)
 - Doku: Produktkarten zeigen standardmäßig keine Beschreibung, die CMS-Box-Einstellung `displayMode` wird nicht unterstützt, und Zoom/Lupe in der Galerie ist bewusst kein Ziel (#186)
+- Der minimale Footer zeigt den Widerrufs-Button wie der Shopware-Core, wenn eine Widerrufsseite gesetzt und die Einstellung für den Widerrufs-Button aktiv ist (#187)
 
 # 2.2.2
 

@@ -13,14 +13,14 @@ Content comes from the core `FooterPagelet` (footer category tree, service menu,
 | `Page:Footer` | Class VM. Complete footer: newsletter row, logos, company, nav, bottom; owns `paymentLogos` / `shippingLogos` |
 | `Page:Footer:Newsletter` | Anonymous. Full-width row above the logos and columns (`border-bottom`). Grid inside `container`: one column below `lg`, two from `lg` (intro beside the form). Intro: `footer.newsletterHeadline` title + `footer.newsletter` text. Form: [`Newsletter:Form`](newsletter.md). Blocks: `content`; `{% vi_block %}` `intro`, `title`, `text`, `form`. Nests: `container`, `intro`, `title`, `text`, `form` (forwarded to `Newsletter:Form`) |
 | `Page:Footer:Main` | Anonymous. Root div (`vi-footer-main-wrapper py-8`) → `{% block content %}` → inner `container` div (slot `wrapper`, `vi-footer-main__container container`) → `columns` block → Grid with `Column:Company` + `Column:Navigation`. Props `footer`, `contactUrl`, `revocationUrl`, `showRevocation` come from Footer. Blocks: `content`, `columns`; `{% vi_block %}` `company` / `navigation` into the Grid. Nests: `wrapper`, `columns`, `company`, `navigation`, `column` (forwarded to each Column) |
-| `Page:Footer:Minimal` | Class VM. Checkout chrome: shop copyright, `Services`, then `Bottom` (VAT + theme credit). No revocation CTA |
+| `Page:Footer:Minimal` | Class VM. Checkout chrome: shop copyright, `Services`, revocation CTA when `showRevocation`, then `Bottom` (VAT + theme credit) |
 | `Page:Footer:Bottom` | VAT notice and theme credit; empty `prepend` block (Footer fills with `Services`) (`brand` prop → snippet `%brand%`). Mounted by Footer and Minimal |
 | `Page:Footer:Column` | Headline + body; `g-col-1` on the footer grid. Optional collapse via `collapsible` (default `false`); `collapseUntil` (`sm`–`xxl`, default `md`) |
 | `Page:Footer:Column:Company` | Root-host of Column; headline is the theme logo ([`Page:Logo`](logo.md), width `--vi-footer-company-logo-w`, default `120px`); contact block built from shop backend data (see [Contact data](#contact-data)) + revocation; always-open; `g-col-lg-3` (with Column’s `g-col-1`) |
 | `Page:Footer:Column:Navigation` | Own grid `div` (`role=list`, `d-grid`, `g-col-1 g-col-md-6`; `Column/Navigation.css` sets `grid-template-columns: repeat(auto-fit, min(100%, var(--vi-footer-navigation-basis, 100%)))`, fixed-width tracks pushed to the end with `justify-content-md-end`; `_theme.scss` assigns `--vi-footer-navigation-basis: 200px` from `md`); tree loop of N Columns; `collapsible` when a root has children. Root headline links (size `md`, `fw-semibold`) and child links (size `sm`) are `Button` (`type: link`, `link: true`, `color: dark`); folders stay plain text. Nests: `headlineLink`, `link` |
 | `Page:Footer:Column:Logos` | Root is the wrapper band (`vi-footer__logos-wrapper py-6 border-bottom`, carries `data-component-*` and caller `class`); inside it the `list` slot is the flex host (`role=list`, `d-flex flex-wrap gap-4 container`; the inner logo `items` rows are flex too) mounted by Footer **above** the main content (Footer slot `logos`: `vi-footer__logos`, lands on the wrapper root), not a Grid cell; payment + shipping Columns, headline (`title` slot via `title:class`) is `fs-6`; each Column's root `base` is replaced through `cva` (`column` slot) so its headline-to-logos gap is `gap-2` instead of Column's `gap-4`, and the Column is `flex-md-row` from `md` (headline beside the logos). Blocks: `content` (directly under the root, wraps the `list`), `prepend` / `append` (plain list HTML), `payment` / `shipping` (whole Column), and `{% vi_block %}` slots forwarded into each Column host: `paymentHeadline`, `paymentContent`, `shippingHeadline`, `shippingContent` |
 | `Page:Footer:Services` | Service-menu list. Renders nothing when `serviceMenu` is empty. Each link is `Button` (`type: link`, `link: true`, `color: dark`, `size: sm`). Callers add list chrome (`gap-6` on Minimal, `justify-content-center gap-3` on Footer) |
-| `Page:Footer:Revocation` | `footer.serviceRevocationRequestTextPage`. `Page:Footer:Column:Company` mounts it only when `showRevocation` |
+| `Page:Footer:Revocation` | `footer.serviceRevocationRequestTextPage`. `Page:Footer:Column:Company` and `Page:Footer:Minimal` mount it only when `showRevocation` |
 | `FooterCmsUrlResolver` | Contact / revocation / shipping CMS URLs from service menu or nav `seoUrl`, else `frontend.cms.page.full` |
 
 Footer’s ground and top rule are CVA utilities on the root (`bg-light border-top`); there is no `Footer.css`.
@@ -55,12 +55,13 @@ checkout / edit-order  base_esi_footer     (inline, no ESI)
           ├─ row
           │    ├─ shop copyright (`viewsTheme.shopCopyright`, `%year%` `%shop%`)
           │    └─ Page:Footer:Services (`gap-6`)
+          ├─ Page:Footer:Revocation (`text-center`, when `showRevocation`)
           └─ Page:Footer:Bottom (`shippingUrl`, `brand`; full-width, not centered)
                ├─ VAT notice (`footer.includeVatTextPage` / `excludeVatTextPage`)
                └─ theme credit (`viewsTheme.copyright`, `%brand%`)
 ```
 
-Minimal matches the checkout pen footer, with the shop name in place of the pen’s sample brand and real service-menu labels. Ivory ground (`bg-light`), linen top rule (`border-top`). Below `xl`: shop copyright, then the service links, then the VAT line, then the theme credit; vertical padding `18px` / `22px`; link gap `24px` (`gap-6`); stack gap `12px` (`gap-3`). From `xl`: the row is one line, shop copyright at the start and service links at the end (`justify-content-xl-between`), VAT on the next full-width line, theme credit on the line after that; vertical padding `22px`. The bar is full-bleed. Horizontal inset is Minimal’s `.container`, the same inset as the minimal header. Service links are `Page:Footer:Services` in both footers: `Button` (`type: link`, `link: true`, `color: dark`, `size: sm`). Minimal passes `gap-6`; Footer passes `justify-content-center gap-3`. `Page:Footer:Bottom` is the VAT notice and the theme credit, mounted by Footer and Minimal. Its empty `prepend` block sits before the VAT line; Footer puts `Services` there, so Footer’s bottom bar is Bottom itself, not a plain wrapper `div`. Minimal forwards `:brand`. `Page:Footer:Revocation` is not mounted on Minimal. Register, confirm, finish, and edit-order share this footer, so they all drop that CTA and keep the service links. Revocation stays on the confirm summary agreements and on the full footer’s company column.
+Minimal matches the checkout pen footer, with the shop name in place of the pen’s sample brand and real service-menu labels. Ivory ground (`bg-light`), linen top rule (`border-top`). Below `xl`: shop copyright, then the service links, then the VAT line, then the theme credit; vertical padding `18px` / `22px`; link gap `24px` (`gap-6`); stack gap `12px` (`gap-3`). From `xl`: the row is one line, shop copyright at the start and service links at the end (`justify-content-xl-between`), VAT on the next full-width line, theme credit on the line after that; vertical padding `22px`. The bar is full-bleed. Horizontal inset is Minimal’s `.container`, the same inset as the minimal header. Service links are `Page:Footer:Services` in both footers: `Button` (`type: link`, `link: true`, `color: dark`, `size: sm`). Minimal passes `gap-6`; Footer passes `justify-content-center gap-3`. `Page:Footer:Bottom` is the VAT notice and the theme credit, mounted by Footer and Minimal. Its empty `prepend` block sits before the VAT line; Footer puts `Services` there, so Footer’s bottom bar is Bottom itself, not a plain wrapper `div`. Minimal forwards `:brand`. `Page:Footer:Revocation` is mounted on Minimal, centered, above the VAT line, when `showRevocation` is on (a revocation page is set and `core.basicInformation.showRevocationButton` is on) — the same gate as the company column. The container’s `gap-6` spaces that line; it does not add the company column’s `mt-4`. Register, confirm, finish, and edit-order share this footer. Revocation also stays on the confirm summary agreements and on the full footer’s company column.
 
 Company Column stays always-open (`collapsible` default `false`). Navigation opts in per root when it has child links: toggle via `aria-expanded` (`Column.js`); columns start collapsed. Collapse applies **below** `collapseUntil` (default `md`); from that breakpoint up content stays open, the caret is `d-{collapseUntil}-none`, and `inert` stays off even if `aria-expanded` is false. Pass `collapsible=false` on Navigation (nest `navigation:collapsible`) to opt all columns out. Override the breakpoint with `navigation:collapseUntil` (`sm` | `md` | `lg` | `xl` | `xxl`). Logos Columns stay always-open.
 
@@ -75,7 +76,7 @@ Footer nests: `newsletter` (forwards to `Page:Footer:Newsletter`, e.g. `newslett
 `Footer` and `Minimal` are [class UX components](../conventions/ux-components.md#class-components-php-backed):
 
 - `Footer.php` — `#[PostMount]` reads `FooterCmsUrlResolver::urls()` (contact, revocation, shipping) and builds `paymentLogos` / `shippingLogos` (methods with media; `{ media, alt, title }`)
-- `Minimal.php` — `#[PostMount]` reads `shippingUrl` for Bottom’s VAT notice. `brand` is forwarded to Bottom
+- `Minimal.php` — `#[PostMount]` reads `shippingUrl`, `revocationUrl` and `showRevocation` from `FooterCmsUrlResolver::urls()`. `brand` is forwarded to Bottom
 - Templates compose only. `Column:Logos` is anonymous and always renders when mounted (inner Columns only when that list is non-empty).
 
 Must stay registered via the components `**/*.php` service prototype (autowire + autoconfigure).
@@ -84,10 +85,10 @@ Must stay registered via the components `**/*.php` service prototype (autowire +
 |-------|--------|
 | `footer` | `FooterPagelet` (ESI + checkout controllers already load it) |
 | `contactUrl` | Footer only — contact CMS page |
-| `revocationUrl` | Footer only — revocation CMS page (company). Minimal does not mount `Page:Footer:Revocation` |
+| `revocationUrl` | Revocation CMS page. Footer passes it to the company column; Minimal passes it to `Page:Footer:Revocation` |
 | `shippingUrl` | Shipping/payment info CMS page (VAT snippet). Passed into Bottom |
 | `brand` | Theme-credit link (`%brand%`). Minimal forwards it to Bottom; Bottom’s own default is the same Webflare `<a>` (`https://webflare.sh`) |
-| `showRevocation` | Footer only — `core.basicInformation.showRevocationButton` and a revocation page id |
+| `showRevocation` | `core.basicInformation.showRevocationButton` and a revocation page id. Footer and Minimal |
 | `paymentLogos` | Footer only — payment methods with media (`media`, `alt`, `title`) |
 | `shippingLogos` | Footer only — shipping methods with media (`media`, `alt`, `title`) |
 
@@ -119,7 +120,7 @@ Reuse core `footer.*` keys for shop content. No Shopware copyright icon. Minimal
 | Key | Where |
 |-----|--------|
 | `viewsTheme.footer.contactForm` | Contact-form link label (`href` = `contactUrl`) |
-| `footer.serviceRevocationRequestTextPage` | Company revocation CTA (`%url%`). Not the minimal footer |
+| `footer.serviceRevocationRequestTextPage` | Revocation CTA (`%url%`) in the company column and the minimal footer |
 | `footer.includeVatTextPage` / `footer.excludeVatTextPage` | VAT (`%url%`, `%star%`) |
 | `checkout.paymentMethod` / `checkout.shippingMethod` | Logos Column headlines |
 | `viewsTheme.shopCopyright` | Minimal shop claim (`%year%`, `%shop%`) |

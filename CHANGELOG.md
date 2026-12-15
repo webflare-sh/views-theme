@@ -77,6 +77,7 @@
 - The 404 and maintenance pages show the core illustrations again, the maintenance page shows the theme logo, and both pages are theme-owned components with the core texts (#188)
 - CMS section background images load responsive thumbnails like core instead of the original file (#188)
 - Gallery videos without a media title use the product name as their title, like core (#188)
+- The minimal footer shows the revocation button, like Shopware core, when a revocation page is set and the revocation button setting is on (#187)
 
 # 2.2.2
 
