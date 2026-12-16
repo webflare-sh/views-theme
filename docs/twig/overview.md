@@ -10,6 +10,7 @@ ViewsTheme registers Twig helpers under the `vi_` prefix.
 | [`{% vi_block %}`](vi-block.md) | tag | Forward a caller `<twig:block>` into a nested `<twig:…>` host (override or default body) |
 | `vi_merge_deep` | filter | Deep array merge via `array_merge_recursive` (**unused** in templates; scalar conflicts become arrays — prefer `replace_recursive` for class maps if needed) |
 | `vi_path` | function | Storefront path for a public route, or null when that route is not registered |
+| `vi_garan_label_link` | function | Your Europe URL from `sw_garan_label_link`, or null when that filter is not registered |
 
 Aliases: `vi_cva` / `vi_cva_from_file` → `vi_define_cva`.
 

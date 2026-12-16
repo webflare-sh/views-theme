@@ -106,7 +106,7 @@ Product:BuyContainer (class VM)
 │    └─ Product:Action:Unavailable  (active but not buyable)
 ├─ actions → Product:Actions (when showActions)
 │    └─ Product:Action:Wishlist (when wishlistEnabled)
-└─ garan → Product:GaranLabel (when the product has a guarantee)
+└─ garan → Product:GaranLabel (inline show/hide when the product has a guarantee)
 ```
 
 ## Props
