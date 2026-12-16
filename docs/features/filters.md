@@ -223,7 +223,7 @@ Identity hooks: only `data-component="ViewsTheme:…"`. Drawer `id` (`#vi-filter
 1. Click Action → always `GET` drawer URL + **current** `location.search` (full catalog; no reduce)
 2. Mount root on `document.body` → `mountComponents` (Drawer + nested Panel / facets) → `open()`
 3. `Listing.syncControls()` then `await syncAvailability()` (hydrate + reduced aggs)
-4. On `ViewsTheme:Drawer:Close` → unmount root → `syncControls` + `syncAvailability` → focus Action
+4. On `ViewsTheme:Drawer:Close` for **this** drawer root → unmount root → `syncControls` + `syncAvailability` → focus Action. A close from another drawer (cart, navigation) is ignored
 
 See [JS lazy-loaded shells](../conventions/javascript.md#lazy-loaded-shells-critical).
 

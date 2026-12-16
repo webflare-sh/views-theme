@@ -132,7 +132,7 @@ export default class NavigationDrawerAction extends ShopwareComponent {
     }
 
     _onDrawerOpen(drawerEl) {
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 
@@ -140,7 +140,7 @@ export default class NavigationDrawerAction extends ShopwareComponent {
     }
 
     _onDrawerClose(drawerEl) {
-        if (drawerEl && this._drawerEl && drawerEl !== this._drawerEl) {
+        if (!this._drawerEl || drawerEl !== this._drawerEl) {
             return
         }
 

@@ -66,7 +66,7 @@ Wire-up: `Page:Header:Actions` (desktop) and `Navigation:Drawer:Header` title (m
 4. Response root is `ViewsTheme:Drawer` (`#vi-navigation-drawer`); any leftover mount is removed, then the new root is appended to `document.body`
 5. Drawer + Panel + Menu + Drill children initialize; Action calls Drawer `open()` (logs if instance never mounts)
 6. Drawer emits `ViewsTheme:Drawer:Open` via `Shopware.emitQueued`; Action sets `aria-expanded`
-7. On `ViewsTheme:Drawer:Close`: Action sets `aria-expanded`, returns focus, **removes** the drawer root (next open is a full fetch + mount)
+7. On `ViewsTheme:Drawer:Close` for **this** drawer root: Action sets `aria-expanded`, returns focus, **removes** the drawer root (next open is a full fetch + mount). A close from another drawer (cart, filter) is ignored
 
 ### Menu item interaction
 

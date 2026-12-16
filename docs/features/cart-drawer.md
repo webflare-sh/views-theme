@@ -8,7 +8,7 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 
 | Piece | Responsibility |
 |-------|----------------|
-| `Cart:Drawer:Action` | Clones the drawer shell `<template>` (rendered next to the Button) and opens it at once; toggle open/close; auto-open on configured `Cart:Changed` actions. Public `open()` / `close()` (`callMethod`). Composes `Button` + badge |
+| `Cart:Drawer:Action` | Clones the drawer shell `<template>` (rendered next to the Button) and opens it at once; toggle open/close; auto-open on configured `Cart:Changed` actions. Public `open()` / `close()` (`callMethod`). On open, saves the focused opener (`focusHandler.saveFocusState`) and moves focus into the dialog (`setFocus`). On close, returns focus to that opener (`resumeFocusState`, `preventScroll`). If the opener is no longer in the document, focuses the header cart button. Composes `Button` + badge |
 
 | `Cart` | Always-mounted mutation owner: listens for cart intents, POSTs core checkout routes, emits `Cart:Changed` |
 | `Cart:Drawer` | Thin composition — **no** JS. Overrides Drawer `panel` / header; body is `Cart:Drawer:Body`. Without `page` it renders the data-free shell (heading without count, pending Body) |
@@ -34,6 +34,7 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 - Twig/JS: `openOnActions` defaults to `['add']` when `core.cart.openOffcanvasAfterAddToCart` is enabled and `[]` otherwise; pass `:openOnActions="['add']"` or `:openOnActions="[]"` to override
 - Public API: `open()` / `close()` via `Shopware.callMethod('ViewsTheme:Cart:Drawer:Action', 'open'|'close')`
 - Instant open: the drawer, backdrop and header show on click with a loader in the body. No request runs before the drawer opens; the body loads the cart inside the open drawer ([shell template](../conventions/javascript.md#shell-templates-instant-open))
+- Opening moves focus into the drawer. The dialog shell has `tabindex="-1"`, the same way the core offcanvas does, and `focusHandler.setFocus` focuses it (or the first focusable control when the shell has no tabindex). Tab and Shift+Tab stay inside, including when focus is on the dialog shell ([shared focus trap](../conventions/javascript.md)). Closing (Escape, close button or backdrop) returns focus to the control that opened it: the header cart button, or the add-to-cart button that still had focus (product detail, product box, quick add). If that control was re-rendered and is gone, focus returns to the header cart button. `preventScroll` keeps the page from jumping
 - Drawer shell lifecycle (hard rule): **fresh shell + cart fetch on every open**, **remove from DOM when close finishes** — never cache HTML or keep a closed mount (see [JS conventions](../conventions/javascript.md#lazy-loaded-shells-critical))
 - Generic `ViewsTheme:Drawer` primitive owns open/close, backdrop, Escape, focus trap, body scroll lock (`side="end"`)
 - Line items via shared `LineItem:*` UX components; quantity and remove use AJAX + events
@@ -49,11 +50,11 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 
 1. `Cart:Drawer:Action` renders the Button plus a sibling `<template id="vi-cart-drawer-template">` holding `Cart:Drawer` **without** `page`: the drawer chrome, the heading without a count, and a pending `Cart:Drawer:Body` (spinner, `aria-busy`, alert; **no** `Cart:Flashes`, which would consume the session flash bag of the page). Action reads `templateId` / `openOnActions` from `data-component-options`
 2. **Click:** if Drawer open → `close()`; else `open()`
-3. **`open()`** (click, `callMethod`, or auto from `Cart:Changed`): if already open → no-op; else `mountTemplate()` clones the template onto `document.body` (any leftover mount removed first), `mountComponents()`, then Drawer `open()` (logs if the instance never mounts). No request runs before this
+3. **`open()`** (click, `callMethod`, or auto from `Cart:Changed`): if already open → no-op; else the focused opener is saved (`focusHandler.saveFocusState`, key `vi-cart-drawer`) — the header cart button when focus is on it or already lost, otherwise the control that still has focus (the add-to-cart button). Then `mountTemplate()` clones the template onto `document.body` (any leftover mount removed first), `mountComponents()`, Drawer `open()` (logs if the instance never mounts), and `focusHandler.setFocus` moves focus into the dialog. No request runs before this
 4. The pending Body fetches `frontend.views-theme.cart.drawer` from `init()` (`AbortController`; aborted when the drawer unmounts)
 5. **First fill:** Body replaces its children with the children of the response's `Cart:Drawer:Body` (Flashes, alert, Items, Shipping, Footer, in server order), swaps `Cart:Drawer:Heading`, and drops `aria-busy`. On failure it drops the loader and shows the alert; the next `Cart:Changed` retries the fill
 6. Drawer emits `ViewsTheme:Drawer:Open` via `Shopware.emitQueued`; Action sets `aria-expanded`
-7. On `ViewsTheme:Drawer:Close`: Action sets `aria-expanded`, **removes** the drawer root (no focus restore — avoids scroll jump)
+7. On `ViewsTheme:Drawer:Close` (Escape, close button, backdrop): Action sets `aria-expanded`, **removes** the drawer root, then `focusHandler.resumeFocusState` returns focus to the saved opener (`preventScroll`). If that element is no longer connected, `setFocus` focuses the header cart button instead
 8. Action `destroy()` unmounts any open shell (Body `destroy()` aborts its fetch)
 9. **Auto-open:** on `Cart:Changed` with `ok` and `action` ∈ `openOnActions` → `open()` (Body still owns in-open refresh)
 
