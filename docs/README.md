@@ -66,6 +66,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [Cookie consent](features/cookie.md)
 - [Product box](features/product-box.md)
 - [Buy container](features/buy-container.md)
+- [GARAN label](features/garan-label.md)
 - [Product configurator](features/configurator.md)
 - [Product listing](features/product-listing.md)
 - [Product reviews](features/review.md)

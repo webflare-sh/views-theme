@@ -174,6 +174,7 @@ final class LineItemTest extends TestCase
             'showQuantitySelect' => true,
             'showPrice' => true,
             'deliveries' => ['delivery-1'],
+            'displayMode' => $lineItem instanceof OrderLineItemEntity ? 'order' : 'default',
         ];
     }
 

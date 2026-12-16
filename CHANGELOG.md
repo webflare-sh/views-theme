@@ -91,6 +91,7 @@
 - Opening the cart drawer moves focus into the drawer, from the header cart button and after adding a product. Tab and Shift+Tab stay inside it. Closing it, including with Escape or the close button, returns focus to the control that opened it. If that control was re-rendered and is gone, focus returns to the header cart button (#207)
 - The header menu button and the filter button only update `aria-expanded` and take focus when their own drawer closes. Opening or closing the cart drawer no longer marks those buttons expanded or moves focus to them (#207)
 - Pages without a product image now share the shop logo (`sw-logo-desktop`, then `page-logo`) as `og:image` and `twitter:image`. Structured data is JSON-LD only: the incomplete Product microdata on the product page was removed. Enable it with `bin/console feature:enable JSON_LD_DATA` and a cache clear. The JSON-LD Organization logo still uses `sw-logo-desktop` only (#202)
+- Products with a manufacturer guarantee now show the EU GARAN label on the product page, in the cart, the cart drawer, checkout confirm, the order finish page and the account order, like Shopware core. A product without a guarantee shows nothing (#200)
 
 # 2.2.2
 

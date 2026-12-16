@@ -1,0 +1,16 @@
+.vi-product-garan-label__graphic {
+    max-width: var(--vi-product-garan-label-max-w, 240px);
+}
+
+.vi-product-garan-label__graphic svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.vi-product-garan-label__body svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: var(--vi-product-garan-label-full-max-w, 280px);
+}

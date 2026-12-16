@@ -81,6 +81,7 @@
 - Beim Öffnen des Warenkorb-Drawers wandert der Fokus in die Schublade, über den Warenkorb-Button in der Kopfzeile und nach dem Hinzufügen eines Produkts. Tab und Shift+Tab bleiben darin. Beim Schließen, auch mit Escape oder dem Schließen-Button, kehrt der Fokus zu dem Element zurück, das den Drawer geöffnet hat. Wurde dieses Element neu gerendert und ist nicht mehr vorhanden, kehrt der Fokus zum Warenkorb-Button in der Kopfzeile zurück (#207)
 - Der Menü-Button in der Kopfzeile und der Filter-Button setzen `aria-expanded` und übernehmen den Fokus nur noch, wenn ihre eigene Schublade schließt. Öffnen oder Schließen des Warenkorb-Drawers markiert diese Buttons nicht mehr als geöffnet und verschiebt den Fokus nicht mehr auf sie (#207)
 - Seiten ohne Produktbild teilen jetzt das Shop-Logo (`sw-logo-desktop`, sonst `page-logo`) als `og:image` und `twitter:image`. Strukturierte Daten laufen nur über JSON-LD: die unvollständigen Product-Mikrodaten auf der Produktseite wurden entfernt. Aktivieren mit `bin/console feature:enable JSON_LD_DATA` und anschließendem `bin/console cache:clear`. Das JSON-LD-Logo der Organization nutzt weiterhin nur `sw-logo-desktop` (#202)
+- Produkte mit einer Herstellergarantie zeigen das EU-GARAN-Kennzeichen jetzt auf der Produktseite, im Warenkorb, im Warenkorb-Drawer, auf der Bestellübersicht, auf der Bestellabschlussseite und in der Bestellung im Kundenkonto, wie der Shopware-Core. Ein Produkt ohne Garantie zeigt nichts (#200)
 
 # 2.2.2
 

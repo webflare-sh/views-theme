@@ -102,7 +102,7 @@ The `description` block on `Page:Title` is empty. `Checkout:Confirm:Title` fills
 
 Section titles (`checkout.confirmAddresses` on `Checkout:Addresses`, `checkout.confirmItems` on `Checkout:Confirm:Main`, and `checkout.confirmMethods` on `Checkout:Methods`) are 20px / 600. The returns note (`checkout.confirmReturns`, `arrow-counter-clockwise` at 14px) sits beside `LineItems:Table`, not inside it.
 
-Below `lg`, each confirm row is the stacked line item inside `LineItems:Table`: 80px cover (`rounded-2`), name, delivery window, then `Product:Variations` badges, then the quantity (“Quantity” plus the amount) and the line total. From `lg` that row is the Product / Qty / Price column grid and the quantity is the amount only. Arrival stays on the title and on `Checkout:ArrivalDate`.
+Below `lg`, each confirm row is the stacked line item inside `LineItems:Table`: 80px cover (`rounded-2`), name, delivery window, then `Product:Variations` badges, then the quantity (“Quantity” plus the amount) and the line total. From `lg` that row is the Product / Qty / Price column grid and the quantity is the amount only. Arrival stays on the title and on `Checkout:ArrivalDate`. A product row with a guarantee also shows the [GARAN label](garan-label.md).
 
 ## Checkout:Confirm:Main
 
