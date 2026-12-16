@@ -1,7 +1,21 @@
 {
-    root: { base: 'vi-product-garan-label d-flex flex-column align-items-start gap-2' },
-    graphic: { base: 'vi-product-garan-label__graphic d-block' },
-    trigger: { base: 'vi-product-garan-label__trigger p-0 text-decoration-none' },
-    terms: { base: 'vi-product-garan-label__terms' },
+    root: { base: 'vi-product-garan-label d-flex flex-column align-items-start' },
+    preview: { base: 'vi-product-garan-label__preview mb-3' },
+    graphic: { base: 'vi-product-garan-label__graphic p-0' },
+    full: { base: 'vi-product-garan-label__full mb-3' },
+    fullLink: { base: 'vi-product-garan-label__full-link d-block' },
+    toggle: { base: 'vi-product-garan-label__toggle d-inline-flex align-items-center gap-2 p-0 mb-3' },
+    text: { base: 'vi-product-garan-label__text text-decoration-underline' },
+    icon: {
+        base: 'vi-product-garan-label__icon',
+        variants: {
+            state: {
+                show: 'vi-product-garan-label__icon-show',
+                hide: 'vi-product-garan-label__icon-hide',
+            },
+        },
+    },
+    terms: { base: 'vi-product-garan-label__terms d-inline-flex p-0 mb-3' },
+    trigger: { base: 'vi-product-garan-label__trigger d-inline-flex p-0' },
     body: { base: 'vi-product-garan-label__body' },
 }

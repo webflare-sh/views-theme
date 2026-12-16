@@ -14,34 +14,31 @@ use Twig\TwigFunction;
 
 final class GaranLabelTest extends ComponentRenderTestCase
 {
-    public function testProductWithGuaranteeRendersLabelTermAndModalTrigger(): void
+    public function testProductWithGuaranteeRendersInlineToggle(): void
     {
         $html = $this->render(
             '<twig:ViewsTheme:Product:GaranLabel :product="product" />',
-            ['product' => $this->product(confirmed: true, months: 36)],
+            ['product' => $this->guaranteedProduct()],
         );
 
         self::assertStringContainsString('vi-product-garan-label', $html);
+        self::assertStringContainsString('class="garan-nested"', $html);
         self::assertStringContainsString('>3<', $html);
         self::assertStringContainsString('detail.garanLabelShowLink', $html);
-        self::assertStringContainsString('detail.garanLabelTitle', $html);
-        self::assertStringContainsString('data-component="ViewsTheme:Modal:Open"', $html);
-        self::assertStringContainsString('aria-haspopup="dialog"', $html);
-        self::assertStringContainsString('data-component="ViewsTheme:Modal"', $html);
-        self::assertStringContainsString('frontend.product.garan-label\\/product-1', $html);
-    }
-
-    public function testProductWithGuaranteeRendersNothingWhenRouteIsMissing(): void
-    {
-        $product = $this->product(confirmed: true, months: 36);
-        $product->setId('no-route');
-
-        $html = $this->render(
-            '<twig:ViewsTheme:Product:GaranLabel :product="product" />',
-            ['product' => $product],
-        );
-
-        self::assertSame('', trim($html));
+        self::assertStringContainsString('detail.garanLabelHideLink', $html);
+        self::assertStringContainsString('aria-expanded="false"', $html);
+        self::assertMatchesRegularExpression('/aria-controls="(vi-garan-label-[^"]+-full)"/', $html);
+        self::assertStringContainsString('class="garan-full"', $html);
+        self::assertStringContainsString('>Acme<', $html);
+        self::assertStringContainsString('>M-1<', $html);
+        self::assertStringContainsString('href="/your-europe/language-1"', $html);
+        self::assertStringContainsString('detail.garanLabelYourEuropeLink', $html);
+        self::assertStringContainsString('detail.garanTermsLink', $html);
+        self::assertStringContainsString('https://example.test/terms', $html);
+        self::assertStringContainsString('&quot;inline&quot;', $html);
+        self::assertStringNotContainsString('data-component="ViewsTheme:Modal"', $html);
+        self::assertStringNotContainsString('frontend.product.garan-label', $html);
+        self::assertMatchesRegularExpression('/id="vi-garan-label-[^"]+-full"[^>]*hidden/', $html);
     }
 
     public function testProductWithoutGuaranteeRendersNothing(): void
@@ -75,8 +72,11 @@ final class GaranLabelTest extends ComponentRenderTestCase
         self::assertStringContainsString('data-component="ViewsTheme:Modal:Open"', $html);
         self::assertStringContainsString('aria-haspopup="dialog"', $html);
         self::assertStringContainsString('detail.garanLabelTitle', $html);
+        self::assertStringNotContainsString('aria-label="true"', $html);
+        self::assertStringNotContainsString('&amp;quot;', $html);
         self::assertStringNotContainsString('detail.garanLabelShowLink', $html);
-        self::assertStringContainsString('frontend.product.garan-label\\/product-1', $html);
+        self::assertStringContainsString('frontend.product.garan-label', $html);
+        self::assertStringContainsString('&#x2F;product-1', $html);
     }
 
     public function testLineItemWithoutGuaranteeRendersNothing(): void
@@ -113,7 +113,8 @@ final class GaranLabelTest extends ComponentRenderTestCase
         );
 
         self::assertStringContainsString('>3<', $html);
-        self::assertStringContainsString('frontend.product.garan-label\\/product-from-order', $html);
+        self::assertStringContainsString('frontend.product.garan-label', $html);
+        self::assertStringContainsString('product-from-order', $html);
         self::assertStringNotContainsString('referenced-1', $html);
     }
 
@@ -135,11 +136,51 @@ final class GaranLabelTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('nested-from-lookup', $html);
     }
 
+    public function testProductLineItemPrintsGuaranteeLabel(): void
+    {
+        $lineItem = new LineItem('line-1', LineItem::PRODUCT_LINE_ITEM_TYPE, 'product-1', 1);
+        $lineItem->setLabel('Widget');
+        $lineItem->setRemovable(false);
+        $lineItem->setPayload([
+            'garanLabel' => [
+                'guaranteeMonths' => 36,
+                'brand' => 'Acme',
+                'modelIdentifier' => 'M-1',
+            ],
+        ]);
+
+        $html = $this->renderLineItem($lineItem);
+
+        self::assertStringContainsString('vi-product-garan-label', $html);
+        self::assertStringContainsString('>3<', $html);
+        self::assertStringContainsString('data-component="ViewsTheme:Modal:Open"', $html);
+        self::assertStringContainsString('frontend.product.garan-label', $html);
+        self::assertStringContainsString('&#x2F;product-1', $html);
+    }
+
+    public function testProductLineItemWithoutGuaranteePrintsNoLabel(): void
+    {
+        $lineItem = new LineItem('line-1', LineItem::PRODUCT_LINE_ITEM_TYPE, 'product-1', 1);
+        $lineItem->setLabel('Widget');
+        $lineItem->setRemovable(false);
+        $lineItem->setPayload(['productNumber' => 'SW10001']);
+
+        $html = $this->renderLineItem($lineItem);
+
+        self::assertStringContainsString('Widget', $html);
+        self::assertStringNotContainsString('vi-product-garan-label', $html);
+    }
+
     protected function extendEnvironment(Environment $twig): void
     {
         $context = new \stdClass();
         $context->context = new \stdClass();
+        $context->languageId = 'language-1';
         $twig->addGlobal('context', $context);
+
+        $twig->addFunction(new TwigFunction('vi_garan_label_link', static fn (?string $languageId): ?string => $languageId ? '/your-europe/' . $languageId : null));
+        $twig->addFunction(new TwigFunction('seoUrl', static fn (string $route, array $params = []): string => '/' . $route . '/' . ($params['productId'] ?? '')));
+        $twig->addFunction(new TwigFunction('path', static fn (string $route, array $params = []): string => '/' . $route));
 
         $twig->addFilter(new TwigFilter('sw_garan_label_duration', static function (?int $months): ?string {
             if ($months === null || $months <= 24 || $months % 6 !== 0) {
@@ -170,7 +211,6 @@ final class GaranLabelTest extends ComponentRenderTestCase
     {
         return $this->renderComponent($template, $context, [
             'ViewsTheme:Product:GaranLabel' => ['Product', 'GaranLabel'],
-            'ViewsTheme:Product:GaranLabel:Body' => ['Product', 'GaranLabel', 'Body'],
             'ViewsTheme:Button' => ['Button'],
             'ViewsTheme:Modal' => ['Modal'],
             'ViewsTheme:Modal:Panel' => ['Modal', 'Panel'],
@@ -179,7 +219,58 @@ final class GaranLabelTest extends ComponentRenderTestCase
             'ViewsTheme:Close' => ['Close'],
         ], [
             '@Framework/garan/nested-label.svg.twig' => '<svg class="garan-nested"><tspan>{{ guarantee }}</tspan></svg>',
+            '@Framework/garan/label.svg.twig' => '<svg class="garan-full"><tspan>{{ manufacturer }}</tspan><tspan>{{ productNumber }}</tspan><tspan>{{ guarantee }}</tspan></svg>',
         ]);
+    }
+
+    private function renderLineItem(LineItem $lineItem): string
+    {
+        return $this->renderComponent(
+            '<twig:ViewsTheme:LineItem:Product :lineItem="lineItem" :showPrice="false" />',
+            ['lineItem' => $lineItem],
+            [
+                'ViewsTheme:LineItem:Product' => ['LineItem', 'Product'],
+                'ViewsTheme:LineItem:Content' => ['LineItem', 'Content'],
+                'ViewsTheme:LineItem:Header' => ['LineItem', 'Header'],
+                'ViewsTheme:LineItem:Footer' => ['LineItem', 'Footer'],
+                'ViewsTheme:LineItem:Quantity' => ['LineItem', 'Quantity'],
+                'ViewsTheme:LineItem:Price' => ['LineItem', 'Price'],
+                'ViewsTheme:Product:Cover' => 'cover-stub.html.twig',
+                'ViewsTheme:Product:Name' => ['Product', 'Name'],
+                'ViewsTheme:Product:GaranLabel' => ['Product', 'GaranLabel'],
+                'ViewsTheme:Button' => ['Button'],
+                'ViewsTheme:Modal' => ['Modal'],
+                'ViewsTheme:Modal:Panel' => ['Modal', 'Panel'],
+                'ViewsTheme:Modal:Header' => ['Modal', 'Header'],
+                'ViewsTheme:Backdrop' => ['Backdrop'],
+                'ViewsTheme:Close' => ['Close'],
+            ],
+            [
+                'cover-stub.html.twig' => '<div class="cover-stub"></div>',
+                '@Framework/garan/nested-label.svg.twig' => '<svg class="garan-nested"><tspan>{{ guarantee }}</tspan></svg>',
+                '@Framework/garan/label.svg.twig' => '<svg class="garan-full"><tspan>{{ manufacturer }}</tspan><tspan>{{ productNumber }}</tspan><tspan>{{ guarantee }}</tspan></svg>',
+            ],
+        );
+    }
+
+    private function guaranteedProduct(): \stdClass
+    {
+        $translated = new \stdClass();
+        $translated->name = 'Acme';
+
+        $manufacturer = new \stdClass();
+        $manufacturer->name = 'Acme';
+        $manufacturer->translated = $translated;
+
+        $product = new \stdClass();
+        $product->id = 'product-1';
+        $product->guaranteeConfirmed = true;
+        $product->guaranteeMonths = 36;
+        $product->manufacturerNumber = 'M-1';
+        $product->manufacturer = $manufacturer;
+        $product->guaranteeTermsUrl = 'https://example.test/terms';
+
+        return $product;
     }
 
     private function product(bool $confirmed, int $months): SalesChannelProductEntity

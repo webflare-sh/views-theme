@@ -87,14 +87,12 @@
                 />
             {% endif %}
 
-            {% block garan %}
-                {% if lineItem.type is same as(constant('Shopware\\Core\\Checkout\\Cart\\LineItem\\LineItem::PRODUCT_LINE_ITEM_TYPE')) and lineItem.referencedId %}
-                    <twig:ViewsTheme:Product:GaranLabel
-                        :lineItem="lineItem"
-                        :displayMode="displayMode"
-                    />
-                {% endif %}
-            {% endblock %}
+            {% if lineItem.type is same as(constant('Shopware\\Core\\Checkout\\Cart\\LineItem\\LineItem::PRODUCT_LINE_ITEM_TYPE')) and lineItem.referencedId %}
+                <twig:ViewsTheme:Product:GaranLabel
+                    :lineItem="lineItem"
+                    :displayMode="displayMode"
+                />
+            {% endif %}
         </twig:ViewsTheme:LineItem:Content>
     {% endblock %}
 

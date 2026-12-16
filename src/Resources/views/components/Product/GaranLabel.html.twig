@@ -1,47 +1,47 @@
+{# EU GARAN label. Product page expands the full label inline. Line items open the route modal. #}
 {% props
     product = null,
     lineItem = null,
-    displayMode = 'default', # default | order
-    modalId = 'vi-garan-label-' ~ random(),
+    displayMode = 'default',
     cva = {},
 %}
 
 {% do vi_define_cva(cva) %}
 
-{% set nestedLabel = null %}
+{% set garanGuarantee = null %}
+{% set garanManufacturer = null %}
+{% set garanModelIdentifier = null %}
 {% set productId = null %}
+{% set nestedLabel = null %}
 {% set termsUrl = null %}
-{% set showTriggerText = false %}
 
 {% if product %}
-    {% set duration = product.guaranteeMonths|sw_garan_label_duration %}
-    {% set manufacturerName = product.manufacturer ? (product.manufacturer.translated.name ?? product.manufacturer.name ?? null) : null %}
-    {% set modelIdentifier = product.manufacturerNumber|default(null) %}
-
-    {% if product.guaranteeConfirmed and duration and manufacturerName and modelIdentifier %}
-        {% set productId = product.id %}
-        {% set showTriggerText = true %}
+    {% set garanManufacturer = product.manufacturer.translated.name ?? product.manufacturer.name ?? null %}
+    {% set garanModelIdentifier = product.manufacturerNumber ?? null %}
+    {% set garanGuarantee = product.guaranteeMonths|sw_garan_label_duration %}
+    {% set productId = product.id ?? null %}
+    {% if product.guaranteeConfirmed and garanGuarantee and garanManufacturer and garanModelIdentifier %}
         {% set nestedLabel %}
             {% sw_include '@Framework/garan/nested-label.svg.twig' with {
-                guarantee: duration
+                guarantee: garanGuarantee,
             } only %}
         {% endset %}
-
         {% if product.guaranteeTermsUrl is defined and product.guaranteeTermsUrl %}
             {% set termsUrl = product.guaranteeTermsUrl %}
-        {% elseif product.guaranteeTermsMedia is defined and product.guaranteeTermsMedia and product.guaranteeTermsMedia.url is defined and product.guaranteeTermsMedia.url %}
+        {% elseif product.guaranteeTermsMedia is defined and product.guaranteeTermsMedia.url is defined %}
             {% set termsUrl = product.guaranteeTermsMedia.url %}
         {% endif %}
     {% endif %}
 {% elseif lineItem %}
-    {% set productId = displayMode is same as('order') ? lineItem.productId|default(null) : lineItem.referencedId %}
-
+    {% set productId = displayMode is same as('order') ? lineItem.productId : lineItem.referencedId %}
     {% if lineItem.payload.garanLabel is defined %}
-        {% set duration = (lineItem.payload.garanLabel.guaranteeMonths ?? null)|sw_garan_label_duration %}
-        {% if duration %}
+        {% set garanGuarantee = (lineItem.payload.garanLabel.guaranteeMonths ?? null)|sw_garan_label_duration %}
+        {% set garanManufacturer = lineItem.payload.garanLabel.brand ?? null %}
+        {% set garanModelIdentifier = lineItem.payload.garanLabel.modelIdentifier ?? null %}
+        {% if garanGuarantee %}
             {% set nestedLabel %}
                 {% sw_include '@Framework/garan/nested-label.svg.twig' with {
-                    guarantee: duration
+                    guarantee: garanGuarantee,
                 } only %}
             {% endset %}
         {% endif %}
@@ -50,72 +50,152 @@
     {% endif %}
 {% endif %}
 
-{% set modalUrl = null %}
-{% if nestedLabel|trim and productId %}
-    {% set modalUrl = vi_path('frontend.product.garan-label', { productId: productId }) %}
-{% endif %}
+{% set labelId = 'vi-garan-label-' ~ random() %}
+{% set title = 'detail.garanLabelTitle'|trans|sw_sanitize %}
 
-{% if modalUrl %}
-    {% set modalTitle = 'detail.garanLabelTitle'|trans|sw_sanitize %}
-    {% set triggerLabel = showTriggerText ? ('detail.garanLabelShowLink'|trans|sw_sanitize) : null %}
-
+{% if product and nestedLabel|trim %}
+    {% set fullId = labelId ~ '-full' %}
+    {% set previewId = labelId ~ '-preview' %}
+    {% set previewButtonId = labelId ~ '-preview-button' %}
+    {% set toggleId = labelId ~ '-toggle' %}
+    {% set textId = labelId ~ '-text' %}
+    {% set showText = 'detail.garanLabelShowLink'|trans|sw_sanitize %}
+    {% set hideText = 'detail.garanLabelHideLink'|trans|sw_sanitize %}
     <div
-        {{ attributes.defaults({
-            'data-component': 'ViewsTheme:Product:GaranLabel',
-            'data-component-options': {
-                url: modalUrl,
-            }|json_encode,
-        }) }}
         class="{{ vi_class('root') }}"
+        data-component="ViewsTheme:Product:GaranLabel"
+        data-component-options="{{ {
+            mode: 'inline',
+            previewId: previewId,
+            previewButtonId: previewButtonId,
+            fullId: fullId,
+            toggleId: toggleId,
+            textId: textId,
+            showText: showText|striptags,
+            hideText: hideText|striptags,
+        }|json_encode|e('html_attr') }}"
     >
-        {% block trigger %}
+        <div id="{{ previewId }}" class="{{ vi_class('preview') }}">
             <twig:ViewsTheme:Button
                 type="button"
-                :color="showTriggerText ? 'link' : 'none'"
+                color="none"
+                id="{{ previewButtonId }}"
+                class="{{ vi_class('graphic') }}"
+                :title="title|striptags"
+                aria-label="{{ title|striptags }}"
+            >
+                <twig:block name="prepend">
+                    {{ nestedLabel|raw }}
+                </twig:block>
+            </twig:ViewsTheme:Button>
+        </div>
+
+        {% set fullLabel %}
+            {% sw_include '@Framework/garan/label.svg.twig' with {
+                manufacturer: garanManufacturer,
+                productNumber: garanModelIdentifier,
+                guarantee: garanGuarantee,
+            } only %}
+        {% endset %}
+        {% set europeUrl = vi_garan_label_link(context.languageId|default(null)) %}
+        <div id="{{ fullId }}" class="{{ vi_class('full') }}" hidden>
+            {% if europeUrl %}
+                <a
+                    class="{{ vi_class('fullLink') }}"
+                    href="{{ europeUrl }}"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    {{ fullLabel|raw }}
+                    <span class="visually-hidden">
+                        {{ 'detail.garanLabelYourEuropeLink'|trans|sw_sanitize }}
+                    </span>
+                </a>
+            {% else %}
+                {{ fullLabel|raw }}
+            {% endif %}
+        </div>
+
+        <twig:ViewsTheme:Button
+            type="button"
+            color="link"
+            id="{{ toggleId }}"
+            class="{{ vi_class('toggle') }}"
+            aria-expanded="false"
+            aria-controls="{{ fullId }}"
+            :title="showText|striptags"
+        >
+            <twig:block name="label">
+                <span id="{{ textId }}" class="{{ vi_class('text') }}">{{ showText }}</span>
+            </twig:block>
+            <twig:block name="append">
+                <span class="{{ vi_class('icon', { state: 'show' }) }}" aria-hidden="true">
+                    {{ vi_icon('caret-down') }}
+                </span>
+                <span class="{{ vi_class('icon', { state: 'hide' }) }}" aria-hidden="true">
+                    {{ vi_icon('caret-up') }}
+                </span>
+            </twig:block>
+        </twig:ViewsTheme:Button>
+
+        {% if termsUrl %}
+            <twig:ViewsTheme:Button
+                type="link"
+                :href="termsUrl"
+                color="link"
+                target="_blank"
+                rel="noopener"
+                class="{{ vi_class('terms') }}"
+                label="{{ 'detail.garanTermsLink'|trans|sw_sanitize }}"
+            />
+        {% endif %}
+    </div>
+{% elseif lineItem and nestedLabel|trim and productId %}
+    {% set modalUrl = vi_path('frontend.product.garan-label', { productId: productId }) %}
+    {% if modalUrl %}
+        {% set modalId = labelId %}
+        {% set bodyId = labelId ~ '-body' %}
+        <div
+            class="{{ vi_class('root') }}"
+            data-component="ViewsTheme:Product:GaranLabel"
+            data-component-options="{{ {
+                mode: 'modal',
+                url: modalUrl,
+                modalId: modalId,
+                bodyId: bodyId,
+                focusKey: modalId,
+            }|json_encode|e('html_attr') }}"
+        >
+            <twig:ViewsTheme:Button
+                type="button"
+                color="none"
                 class="{{ vi_class('trigger') }}"
                 data-component="ViewsTheme:Modal:Open"
                 data-component-options="{{ { modalId: modalId }|json_encode }}"
+                :title="title|striptags"
                 aria-haspopup="dialog"
-                :aria-label="showTriggerText ? false : (modalTitle|striptags)"
-                :label="triggerLabel"
+                aria-label="{{ title|striptags }}"
             >
                 <twig:block name="prepend">
-                    <span class="{{ vi_class('graphic') }}">
-                        {{ nestedLabel|raw }}
-                    </span>
+                    {{ nestedLabel|raw }}
                 </twig:block>
             </twig:ViewsTheme:Button>
-        {% endblock %}
 
-        {% block terms %}
-            {% if termsUrl %}
-                <twig:ViewsTheme:Button
-                    type="link"
-                    color="link"
-                    class="{{ vi_class('terms') }}"
-                    :href="termsUrl"
-                    target="_blank"
-                    rel="noopener"
-                    :label="'detail.garanTermsLink'|trans|sw_sanitize"
-                />
-            {% endif %}
-        {% endblock %}
-
-        {% block modal %}
             <twig:ViewsTheme:Modal
                 :id="modalId"
-                :title="modalTitle"
-                :label="modalTitle|striptags"
+                :title="title"
+                :label="title"
+                tabindex="-1"
             >
                 <twig:block name="panel">
-                    <twig:ViewsTheme:Modal:Panel :title="modalTitle">
+                    <twig:ViewsTheme:Modal:Panel :title="title">
                         <twig:block name="content">
-                            <twig:ViewsTheme:Product:GaranLabel:Body class="{{ vi_class('body') }}" />
+                            <div id="{{ bodyId }}" class="{{ vi_class('body') }}" aria-busy="false"></div>
                         </twig:block>
                         <twig:block name="footer"></twig:block>
                     </twig:ViewsTheme:Modal:Panel>
                 </twig:block>
             </twig:ViewsTheme:Modal>
-        {% endblock %}
-    </div>
+        </div>
+    {% endif %}
 {% endif %}
