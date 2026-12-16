@@ -22,7 +22,6 @@ export default class ProductGaranLabel extends ShopwareComponent {
         url: '',
         modalId: '',
         bodyId: '',
-        focusKey: '',
         previewId: '',
         previewButtonId: '',
         fullId: '',
@@ -71,7 +70,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
         }
 
         this._trigger = opener
-        saveDialogFocus(this._focusKey(), opener)
+        saveDialogFocus(this.options.modalId, opener)
     }
 
     _onInlineClick(event) {
@@ -118,7 +117,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
             const active = document.activeElement
             if (active && this.el.contains(active)) {
                 this._trigger = active
-                saveDialogFocus(this._focusKey(), active)
+                saveDialogFocus(this.options.modalId, active)
             }
         }
 
@@ -134,7 +133,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
 
         const trigger = this._trigger
         this._trigger = null
-        restoreDialogFocus(this._focusKey(), trigger, trigger)
+        restoreDialogFocus(this.options.modalId, trigger, trigger)
         abortRequest(this._fetch)
         this._fetch.controller = null
         this._clearBody()
@@ -194,7 +193,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
     }
 
     _byId(id) {
-        if (!id || !/^[\w-]+$/.test(id)) {
+        if (!id) {
             return null
         }
 
@@ -203,9 +202,5 @@ export default class ProductGaranLabel extends ShopwareComponent {
 
     _within(root, node) {
         return Boolean(node) && (root === node || root.contains(node))
-    }
-
-    _focusKey() {
-        return this.options.focusKey || this.options.modalId
     }
 }

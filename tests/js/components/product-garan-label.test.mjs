@@ -321,7 +321,6 @@ describe('Product:GaranLabel', { concurrency: 1 }, () => {
             url,
             modalId: 'garan-1',
             bodyId: 'garan-1-body',
-            focusKey: 'garan-1',
         })
         component.init()
 

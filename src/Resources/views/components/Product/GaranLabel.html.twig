@@ -52,6 +52,7 @@
 
 {% set labelId = 'vi-garan-label-' ~ random() %}
 {% set title = 'detail.garanLabelTitle'|trans|sw_sanitize %}
+{% set garanLabelUrl = productId ? vi_path('frontend.product.garan-label', { productId: productId }) : null %}
 
 {% if product and nestedLabel|trim %}
     {% set fullId = labelId ~ '-full' %}
@@ -97,12 +98,11 @@
                 guarantee: garanGuarantee,
             } only %}
         {% endset %}
-        {% set europeUrl = vi_garan_label_link(context.languageId|default(null)) %}
         <div id="{{ fullId }}" class="{{ vi_class('full') }}" hidden>
-            {% if europeUrl %}
+            {% if garanLabelUrl %}
                 <a
                     class="{{ vi_class('fullLink') }}"
-                    href="{{ europeUrl }}"
+                    href="{{ context.languageId|sw_garan_label_link }}"
                     target="_blank"
                     rel="noopener"
                 >
@@ -150,20 +150,17 @@
             />
         {% endif %}
     </div>
-{% elseif lineItem and nestedLabel|trim and productId %}
-    {% set modalUrl = vi_path('frontend.product.garan-label', { productId: productId }) %}
-    {% if modalUrl %}
-        {% set modalId = labelId %}
-        {% set bodyId = labelId ~ '-body' %}
+{% elseif lineItem and nestedLabel|trim and garanLabelUrl %}
+    {% set modalId = labelId %}
+    {% set bodyId = labelId ~ '-body' %}
         <div
             class="{{ vi_class('root') }}"
             data-component="ViewsTheme:Product:GaranLabel"
             data-component-options="{{ {
                 mode: 'modal',
-                url: modalUrl,
+                url: garanLabelUrl,
                 modalId: modalId,
                 bodyId: bodyId,
-                focusKey: modalId,
             }|json_encode|e('html_attr') }}"
         >
             <twig:ViewsTheme:Button
@@ -197,5 +194,4 @@
                 </twig:block>
             </twig:ViewsTheme:Modal>
         </div>
-    {% endif %}
 {% endif %}

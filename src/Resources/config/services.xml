@@ -38,9 +38,6 @@
             <argument type="service" id="router"/>
             <tag name="twig.extension"/>
         </service>
-        <service id="Webflare\ViewsTheme\Twig\ViGaranLabelLink">
-            <tag name="twig.extension"/>
-        </service>
 
         <service id="Webflare\ViewsTheme\Subscriber\ThemeConfigSubscriber">
             <argument type="service" id="Webflare\ViewsTheme\Service\ThemeParametersResolver"/>

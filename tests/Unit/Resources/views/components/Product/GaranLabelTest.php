@@ -41,6 +41,23 @@ final class GaranLabelTest extends ComponentRenderTestCase
         self::assertMatchesRegularExpression('/id="vi-garan-label-[^"]+-full"[^>]*hidden/', $html);
     }
 
+    public function testProductWithGuaranteeRendersFullLabelWithoutYourEuropeLinkWhenRouteIsMissing(): void
+    {
+        $product = $this->guaranteedProduct();
+        $product->id = 'no-route';
+
+        $html = $this->render(
+            '<twig:ViewsTheme:Product:GaranLabel :product="product" />',
+            ['product' => $product],
+        );
+
+        self::assertStringContainsString('class="garan-full"', $html);
+        self::assertStringContainsString('detail.garanLabelShowLink', $html);
+        self::assertStringNotContainsString('/your-europe/', $html);
+        self::assertStringNotContainsString('detail.garanLabelYourEuropeLink', $html);
+        self::assertStringNotContainsString('data-component="ViewsTheme:Modal"', $html);
+    }
+
     public function testProductWithoutGuaranteeRendersNothing(): void
     {
         $html = $this->render(
@@ -178,7 +195,7 @@ final class GaranLabelTest extends ComponentRenderTestCase
         $context->languageId = 'language-1';
         $twig->addGlobal('context', $context);
 
-        $twig->addFunction(new TwigFunction('vi_garan_label_link', static fn (?string $languageId): ?string => $languageId ? '/your-europe/' . $languageId : null));
+        $twig->addFilter(new TwigFilter('sw_garan_label_link', static fn (?string $languageId): string => '/your-europe/' . $languageId));
         $twig->addFunction(new TwigFunction('seoUrl', static fn (string $route, array $params = []): string => '/' . $route . '/' . ($params['productId'] ?? '')));
         $twig->addFunction(new TwigFunction('path', static fn (string $route, array $params = []): string => '/' . $route));
 
