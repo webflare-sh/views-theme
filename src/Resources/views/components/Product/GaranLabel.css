@@ -1,11 +1,17 @@
 .vi-product-garan-label__graphic svg,
-.vi-product-garan-label__full svg {
+.vi-product-garan-label__full svg,
+.vi-product-garan-label__trigger svg {
     display: block;
     width: 100%;
     height: auto;
 }
 
 .vi-product-garan-label__graphic {
+    max-width: var(--vi-product-garan-label-max-w, 200px);
+}
+
+.vi-product-garan-label__trigger {
+    width: 100%;
     max-width: var(--vi-product-garan-label-max-w, 200px);
 }
 
