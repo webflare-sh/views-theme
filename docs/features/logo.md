@@ -36,22 +36,24 @@ All default mounts are `<twig:ViewsTheme:Page:Logo />` with no path props:
 | Footer company headline | `Page:Footer:Column:Company` ([footer](footer.md)) |
 | Maintenance page header | `Page:Maintenance` ([error pages](error-pages.md)) |
 
-## Out of scope
+## Social images and icons
 
-Favicon, share image, and Open Graph / Twitter / JSON-LD logos stay on the inherited Storefront fields. ViewsTheme’s `storefront/layout/meta.html.twig` does not override those core blocks:
+Favicon and apple-touch icon stay on the inherited Storefront fields. Open Graph, Twitter and the JSON-LD Organization logo: [SEO and meta](seo.md).
 
 | Field | Where |
 |-------|--------|
 | `sw-logo-favicon` | Core `layout/meta.html.twig` `<link rel="icon">` |
 | `sw-logo-share` | Core apple-touch-icon when set |
-| `sw-logo-desktop` | Core Open Graph / Twitter / JSON-LD organisation image |
+| `sw-logo-desktop`, then `page-logo` | `og:image` and `twitter:image` on non-product pages |
+| `sw-logo-desktop` only | JSON-LD Organization `logo` |
 
 ## Files
 
-`components/Page/Logo.*` · `public/img/views-logo.svg` · `theme.json` (`page-logo`, `logo-width-*`) · `storefront/layout/meta.html.twig` (header logo width only)
+`components/Page/Logo.*` · `public/img/views-logo.svg` · `theme.json` (`page-logo`, `logo-width-*`) · `storefront/layout/meta.html.twig` (header logo width, social images)
 
 ## Related
 
+- [SEO and meta](seo.md)
 - [Configuration](../configuration.md#theme-fields-admin)
 - [Navigation bar](navigation-bar.md)
 - [Footer](footer.md)
