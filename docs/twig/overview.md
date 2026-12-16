@@ -9,7 +9,6 @@ ViewsTheme registers Twig helpers under the `vi_` prefix.
 | [`vi_define_attrs` / `vi_attrs`](vi-attrs.md) | function | Bind/resolve nest attribute bags (no `{% set attrs %}`) |
 | [`{% vi_block %}`](vi-block.md) | tag | Forward a caller `<twig:block>` into a nested `<twig:…>` host (override or default body) |
 | `vi_merge_deep` | filter | Deep array merge via `array_merge_recursive` (**unused** in templates; scalar conflicts become arrays — prefer `replace_recursive` for class maps if needed) |
-| `vi_path` | function | Storefront path for a public route, or null when that route is not registered |
 
 Aliases: `vi_cva` / `vi_cva_from_file` → `vi_define_cva`.
 
@@ -27,7 +26,6 @@ Aliases: `vi_cva` / `vi_cva_from_file` → `vi_define_cva`.
 | `Webflare\ViewsTheme\Twig\ViUtilities` | `src/Twig/ViUtilities.php` |
 | `Webflare\ViewsTheme\Twig\ViBlockTokenParser` / `ViBlockNode` | `src/Twig/ViBlockTokenParser.php` / `ViBlockNode.php` |
 | `Webflare\ViewsTheme\Twig\ViCvaSlot` | `src/Twig/ViCvaSlot.php` |
-| `Webflare\ViewsTheme\Twig\ViPath` | `src/Twig/ViPath.php` |
 
 ## Conventions
 

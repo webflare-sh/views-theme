@@ -20,7 +20,7 @@ The product must be guarantee-confirmed, `guaranteeMonths|sw_garan_label_duratio
 
 The page does not open a modal. The nested graphic (`@Framework/garan/nested-label.svg.twig`) is a button. Under it, a second button uses `detail.garanLabelShowLink` ("Show GARAN label"). Either control expands the full label in place (`@Framework/garan/label.svg.twig`) and the text becomes `detail.garanLabelHideLink`. The toggle sets `aria-expanded` and `aria-controls`. Clicking the graphic moves focus to the text button. The text sits under the graphic, including on mobile.
 
-`vi_path('frontend.product.garan-label')` is the check for Shopware 6.7.16+. When it returns a path, the full label links to Your Europe with `sw_garan_label_link`, and a line item opens the modal from that path. Otherwise the full label is shown without that link, and a line item shows nothing.
+The full label links to Your Europe with `context.languageId|sw_garan_label_link`.
 
 A guarantee terms URL (`guaranteeTermsUrl`, or `guaranteeTermsMedia.url` when that field exists) is a link, `detail.garanTermsLink`.
 
@@ -32,7 +32,6 @@ A guarantee terms URL (`guaranteeTermsUrl`, or `guaranteeTermsMedia.url` when th
 | Payload has no `garanLabel`, and the line is not an order | `referencedId\|sw_garan_label_nested` until feature `v6.8.0.0`, same fallback as core |
 | Order line item (`displayMode` `order`) without a stored label | Nothing. No product lookup |
 | Payload stores `garanLabel: null`, or the months do not format | Nothing |
-| `vi_path('frontend.product.garan-label')` returns null | Nothing. The row still renders |
 
 `LineItem` sets `displayMode` to `order` for an order line item and `default` for a cart line item. Order rows use `productId` for the modal URL. Cart rows use `referencedId`.
 
@@ -40,7 +39,7 @@ The line-item trigger is the graphic only. Its accessible name is `detail.garanL
 
 ## Line-item modal
 
-Opening the trigger loads `vi_path('frontend.product.garan-label', { productId })` into the modal body. That route is Shopware 6.7.16 or newer. The response is core pseudo-modal markup: the title element is removed because the modal header already uses `detail.garanLabelTitle`. The rest (the full label and the Your Europe link) is the body.
+Opening the trigger loads `path('frontend.product.garan-label', { productId })` into the modal body. The response is core pseudo-modal markup: the title element is removed because the modal header already uses `detail.garanLabelTitle`. The rest (the full label and the Your Europe link) is the body.
 
 The modal root has `tabindex="-1"`. When it opens, focus moves into the dialog. Closing it, including with Escape or the close button, returns focus to the trigger. Each open fetches again. Closing clears the body. The markup is not kept for the next open.
 
@@ -51,4 +50,3 @@ The modal root has `tabindex="-1"`. When it opens, focus moves into the dialog. 
 | Label | `src/Resources/views/components/Product/GaranLabel.{html.twig,cva.twig,css,js}` |
 | Buy box | `src/Resources/views/components/Product/BuyContainer.html.twig` |
 | Line item | `src/Resources/views/components/LineItem/Product.html.twig`, `src/Resources/views/components/LineItem.php` |
-| Route helper | `src/Twig/ViPath.php` (`vi_path`) |

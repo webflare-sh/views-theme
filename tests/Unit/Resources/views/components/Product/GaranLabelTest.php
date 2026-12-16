@@ -41,23 +41,6 @@ final class GaranLabelTest extends ComponentRenderTestCase
         self::assertMatchesRegularExpression('/id="vi-garan-label-[^"]+-full"[^>]*hidden/', $html);
     }
 
-    public function testProductWithGuaranteeRendersFullLabelWithoutYourEuropeLinkWhenRouteIsMissing(): void
-    {
-        $product = $this->guaranteedProduct();
-        $product->id = 'no-route';
-
-        $html = $this->render(
-            '<twig:ViewsTheme:Product:GaranLabel :product="product" />',
-            ['product' => $product],
-        );
-
-        self::assertStringContainsString('class="garan-full"', $html);
-        self::assertStringContainsString('detail.garanLabelShowLink', $html);
-        self::assertStringNotContainsString('/your-europe/', $html);
-        self::assertStringNotContainsString('detail.garanLabelYourEuropeLink', $html);
-        self::assertStringNotContainsString('data-component="ViewsTheme:Modal"', $html);
-    }
-
     public function testProductWithoutGuaranteeRendersNothing(): void
     {
         $html = $this->render(
@@ -197,7 +180,11 @@ final class GaranLabelTest extends ComponentRenderTestCase
 
         $twig->addFilter(new TwigFilter('sw_garan_label_link', static fn (?string $languageId): string => '/your-europe/' . $languageId));
         $twig->addFunction(new TwigFunction('seoUrl', static fn (string $route, array $params = []): string => '/' . $route . '/' . ($params['productId'] ?? '')));
-        $twig->addFunction(new TwigFunction('path', static fn (string $route, array $params = []): string => '/' . $route));
+        $twig->addFunction(new TwigFunction('path', static function (string $route, array $params = []): string {
+            $productId = $params['productId'] ?? '';
+
+            return '/' . $route . ($productId !== '' ? '/' . $productId : '');
+        }));
 
         $twig->addFilter(new TwigFilter('sw_garan_label_duration', static function (?int $months): ?string {
             if ($months === null || $months <= 24 || $months % 6 !== 0) {
@@ -210,14 +197,6 @@ final class GaranLabelTest extends ComponentRenderTestCase
         }));
         $twig->addFilter(new TwigFilter('sw_garan_label_nested', static function (?string $productId): ?string {
             return $productId === 'order-lookup' ? '<svg class="nested-from-lookup"></svg>' : null;
-        }));
-        $twig->addFunction(new TwigFunction('vi_path', static function (string $route, array $params = []): ?string {
-            $productId = $params['productId'] ?? '';
-            if ($productId === 'no-route') {
-                return null;
-            }
-
-            return '/' . $route . '/' . $productId;
         }));
     }
 

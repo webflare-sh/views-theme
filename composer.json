@@ -11,8 +11,8 @@
     }
   ],
   "require": {
-    "shopware/core": "^6.7.14",
-    "shopware/storefront": "^6.7.14",
+    "shopware/core": "^6.7.16",
+    "shopware/storefront": "^6.7.16",
     "twig/html-extra": "^3.12"
   },
   "replace": {

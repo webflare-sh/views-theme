@@ -9,7 +9,7 @@
 
 Shopware 6.7 storefront theme (`webflare/views-theme`) with high-fidelity ecommerce UI (Twig/SCSS/JS). Desktop (1280px+) and mobile (375px).
 
-Requires **Shopware ≥ 6.7.14** (Core & Storefront; UX Twig components, Meteor Admin App).
+Requires **Shopware ≥ 6.7.16** (Core & Storefront; UX Twig components, Meteor Admin App).
 
 ## Cloud Agent shop
 

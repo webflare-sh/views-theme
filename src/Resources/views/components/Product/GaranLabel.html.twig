@@ -52,7 +52,6 @@
 
 {% set labelId = 'vi-garan-label-' ~ random() %}
 {% set title = 'detail.garanLabelTitle'|trans|sw_sanitize %}
-{% set garanLabelUrl = productId ? vi_path('frontend.product.garan-label', { productId: productId }) : null %}
 
 {% if product and nestedLabel|trim %}
     {% set fullId = labelId ~ '-full' %}
@@ -99,21 +98,17 @@
             } only %}
         {% endset %}
         <div id="{{ fullId }}" class="{{ vi_class('full') }}" hidden>
-            {% if garanLabelUrl %}
-                <a
-                    class="{{ vi_class('fullLink') }}"
-                    href="{{ context.languageId|sw_garan_label_link }}"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    {{ fullLabel|raw }}
-                    <span class="visually-hidden">
-                        {{ 'detail.garanLabelYourEuropeLink'|trans|sw_sanitize }}
-                    </span>
-                </a>
-            {% else %}
+            <a
+                class="{{ vi_class('fullLink') }}"
+                href="{{ context.languageId|sw_garan_label_link }}"
+                target="_blank"
+                rel="noopener"
+            >
                 {{ fullLabel|raw }}
-            {% endif %}
+                <span class="visually-hidden">
+                    {{ 'detail.garanLabelYourEuropeLink'|trans|sw_sanitize }}
+                </span>
+            </a>
         </div>
 
         <twig:ViewsTheme:Button
@@ -150,48 +145,49 @@
             />
         {% endif %}
     </div>
-{% elseif lineItem and nestedLabel|trim and garanLabelUrl %}
+{% elseif lineItem and nestedLabel|trim %}
     {% set modalId = labelId %}
     {% set bodyId = labelId ~ '-body' %}
-        <div
-            class="{{ vi_class('root') }}"
-            data-component="ViewsTheme:Product:GaranLabel"
-            data-component-options="{{ {
-                mode: 'modal',
-                url: garanLabelUrl,
-                modalId: modalId,
-                bodyId: bodyId,
-            }|json_encode|e('html_attr') }}"
+    {% set garanLabelUrl = path('frontend.product.garan-label', { productId: productId }) %}
+    <div
+        class="{{ vi_class('root') }}"
+        data-component="ViewsTheme:Product:GaranLabel"
+        data-component-options="{{ {
+            mode: 'modal',
+            url: garanLabelUrl,
+            modalId: modalId,
+            bodyId: bodyId,
+        }|json_encode|e('html_attr') }}"
+    >
+        <twig:ViewsTheme:Button
+            type="button"
+            color="none"
+            class="{{ vi_class('trigger') }}"
+            data-component="ViewsTheme:Modal:Open"
+            data-component-options="{{ { modalId: modalId }|json_encode }}"
+            :title="title|striptags"
+            aria-haspopup="dialog"
+            aria-label="{{ title|striptags }}"
         >
-            <twig:ViewsTheme:Button
-                type="button"
-                color="none"
-                class="{{ vi_class('trigger') }}"
-                data-component="ViewsTheme:Modal:Open"
-                data-component-options="{{ { modalId: modalId }|json_encode }}"
-                :title="title|striptags"
-                aria-haspopup="dialog"
-                aria-label="{{ title|striptags }}"
-            >
-                <twig:block name="prepend">
-                    {{ nestedLabel|raw }}
-                </twig:block>
-            </twig:ViewsTheme:Button>
+            <twig:block name="prepend">
+                {{ nestedLabel|raw }}
+            </twig:block>
+        </twig:ViewsTheme:Button>
 
-            <twig:ViewsTheme:Modal
-                :id="modalId"
-                :title="title"
-                :label="title"
-                tabindex="-1"
-            >
-                <twig:block name="panel">
-                    <twig:ViewsTheme:Modal:Panel :title="title">
-                        <twig:block name="content">
-                            <div id="{{ bodyId }}" class="{{ vi_class('body') }}" aria-busy="false"></div>
-                        </twig:block>
-                        <twig:block name="footer"></twig:block>
-                    </twig:ViewsTheme:Modal:Panel>
-                </twig:block>
-            </twig:ViewsTheme:Modal>
-        </div>
+        <twig:ViewsTheme:Modal
+            :id="modalId"
+            :title="title"
+            :label="title"
+            tabindex="-1"
+        >
+            <twig:block name="panel">
+                <twig:ViewsTheme:Modal:Panel :title="title">
+                    <twig:block name="content">
+                        <div id="{{ bodyId }}" class="{{ vi_class('body') }}" aria-busy="false"></div>
+                    </twig:block>
+                    <twig:block name="footer"></twig:block>
+                </twig:ViewsTheme:Modal:Panel>
+            </twig:block>
+        </twig:ViewsTheme:Modal>
+    </div>
 {% endif %}
