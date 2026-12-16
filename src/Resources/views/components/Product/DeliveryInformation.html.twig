@@ -10,32 +10,26 @@
 {# Same precedence as the core delivery information: inactive, pre-order, available, sold out (closeout), restock. #}
 {% set status = null %}
 {% set text = null %}
-{% set availability = null %}
 
 {% if product %}
     {% set isDigitalProduct = product.type == constant('Shopware\\Core\\Content\\Product\\ProductDefinition::TYPE_DIGITAL') %}
 
     {% if not product.active %}
         {% set status = 'danger' %}
-        {% set availability = 'LimitedAvailability' %}
         {% set text = 'general.deliveryNotAvailable'|trans|sw_sanitize %}
     {% elseif product.releaseDate and product.releaseDate|date('U') > 'now'|date('U') %}
         {% set status = 'warning' %}
-        {% set availability = 'PreOrder' %}
         {% set text = 'general.deliveryShipping'|trans|sw_sanitize ~ ' ' ~ product.releaseDate|format_date('long', locale=app.request.locale) %}
     {% elseif (product.stock >= product.minPurchase or (isDigitalProduct and not product.isCloseout)) and product.deliveryTime %}
         {% set status = 'success' %}
-        {% set availability = 'InStock' %}
         {% set text = 'detail.deliveryTimeAvailable'|trans({
             '%name%': product.deliveryTime.translation('name'),
         })|sw_sanitize %}
     {% elseif product.isCloseout and product.stock < product.minPurchase %}
         {% set status = 'danger' %}
-        {% set availability = 'OutOfStock' %}
         {% set text = 'detail.soldOut'|trans|sw_sanitize %}
     {% elseif product.stock < product.minPurchase and product.deliveryTime and product.restockTime %}
         {% set status = 'warning' %}
-        {% set availability = 'LimitedAvailability' %}
         {% set text = 'detail.deliveryTimeRestock'|trans({
             '%count%': product.restockTime,
             '%restockTime%': product.restockTime,
@@ -67,9 +61,6 @@
 
         {% block status %}
             {% if status %}
-                {% if not feature('JSON_LD_DATA') %}
-                    <link itemprop="availability" href="https://schema.org/{{ availability }}">
-                {% endif %}
                 <p
                     {{ vi_attrs('line') }}
                     class="{{ vi_class('line') }}"

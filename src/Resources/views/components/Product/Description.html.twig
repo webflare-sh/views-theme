@@ -10,9 +10,7 @@
 }|replace_recursive(cva)) %}
 
 <div
-    {{ attributes.defaults({
-        itemprop: 'description',
-    }) }}
+    {{ attributes }}
     class="{{ vi_class('root') }}"
 >
     {% if outputTags is same as(true) %}

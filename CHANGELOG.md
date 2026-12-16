@@ -24,6 +24,7 @@
 - Product videos in `Gallery:Slide` and `Product:Cover` are rendered by the new `Media:Video` component instead of the core `utilities/video.html.twig` include (same attributes; the `<video>` now carries the class `vi-media-video`). Child themes that extended blocks of that core template must override the component instead (#188)
 - The wishlist delivery information on product cards is rendered by the new `Wishlist:DeliveryInformation` component instead of the core `component/wishlist/delivery-information.html.twig` include. Child themes that extended blocks of that core template must override the component instead (#188)
 - The 404 page (`storefront/page/error/error-404.html.twig`, block `base_content`) and the maintenance page (`storefront/page/error/error-maintenance.html.twig`, block `error_maintenance_body_inner`) now render the new `Page:NotFound` and `Page:Maintenance` components. Child themes that override inner core blocks of these pages (for example `not_found_error_content`, `error_maintenance_header`, `error_maintenance_main`, `error_maintenance_footer`) must override the components instead (#188)
+- Open Graph and Twitter images on pages without a product image now use `sw-logo-desktop` and fall back to `page-logo`. Product pages still use the product image. The product page no longer emits Product microdata (`itemscope` Product, `itemprop="description"` on `Product:Description`, availability `itemprop` on `Product:DeliveryInformation`). Enable JSON-LD with `bin/console feature:enable JSON_LD_DATA` and then `bin/console cache:clear`. The JSON-LD Organization `logo` is still only `sw-logo-desktop` (#202)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -89,6 +90,7 @@
 - Opening the cookie settings drawer moves focus into the drawer. Tab and Shift+Tab stay inside it, including when focus is on the dialog. Closing it, including with Escape, returns focus to the control that opened it: the button in the cookie bar, a cookie-settings link, or the control that sent `ViewsTheme:Cookie:Manager:Request` (#205)
 - Opening the cart drawer moves focus into the drawer, from the header cart button and after adding a product. Tab and Shift+Tab stay inside it. Closing it, including with Escape or the close button, returns focus to the control that opened it. If that control was re-rendered and is gone, focus returns to the header cart button (#207)
 - The header menu button and the filter button only update `aria-expanded` and take focus when their own drawer closes. Opening or closing the cart drawer no longer marks those buttons expanded or moves focus to them (#207)
+- Pages without a product image now share the shop logo (`sw-logo-desktop`, then `page-logo`) as `og:image` and `twitter:image`. Structured data is JSON-LD only: the incomplete Product microdata on the product page was removed. Enable it with `bin/console feature:enable JSON_LD_DATA` and a cache clear. The JSON-LD Organization logo still uses `sw-logo-desktop` only (#202)
 
 # 2.2.2
 

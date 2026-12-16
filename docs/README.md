@@ -83,6 +83,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [Gallery](features/gallery.md)
 - [Carousel](features/carousel.md)
 - [Logo](features/logo.md)
+- [SEO and meta](features/seo.md)
 - [Footer](features/footer.md)
 - [Error pages (404, maintenance)](features/error-pages.md)
 
@@ -92,7 +93,7 @@ Families that exist in code but are only covered lightly (or not at all) under `
 
 - **QuantityInput** — shared qty stepper (Buy, LineItem, VariantsGrid)
 - **Account / Order** — owned under [account pages](features/account.md) (display primitives: [address](features/address.md); register/address forms: [checkout-register](features/checkout-register.md); confirm picker + editor: [address manager](features/address-manager.md); header login: [account-action](features/account-action.md))
-- **Page layout** — `meta.html.twig` + `CartContextSubscriber` / `cartCount` (logo: [logo](features/logo.md); footer: [footer](features/footer.md))
+- **Page layout** — `meta.html.twig` + `CartContextSubscriber` / `cartCount` (logo: [logo](features/logo.md); social images and JSON-LD: [SEO and meta](features/seo.md); footer: [footer](features/footer.md))
 - **Primitives** — Button, Alert, Badge, Progress, Blockquote, Divider, Spinner (conventions + call sites; Spinner: [shell templates](conventions/javascript.md#shell-templates-instant-open))
 
 ## Related

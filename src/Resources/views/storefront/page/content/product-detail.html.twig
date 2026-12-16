@@ -1,0 +1,8 @@
+{% sw_extends '@Storefront/storefront/page/content/product-detail.html.twig' %}
+
+{% block cms_content %}
+    {% set cmsPageClasses = ('cms-page ' ~ page.cmsPage.cssClass|striptags)|trim %}
+    <div class="{{ cmsPageClasses }}">
+        {{ sw_block('page_content_blocks') }}
+    </div>
+{% endblock %}

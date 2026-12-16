@@ -2,7 +2,7 @@
 
 Theme-owned PDP / CMS buy-box UI. Core includes `component/buy-widget/buy-widget.html.twig`; the theme bridge mounts UX `Product:BuyContainer`.
 
-SEO structured data is page-level JSON-LD only (no buy-box microdata).
+SEO structured data is page-level JSON-LD only (no buy-box microdata). See [SEO and meta](seo.md).
 
 ## Ownership
 
@@ -250,7 +250,7 @@ Nests: `rating` (`Review:Rating`), `label`, `link`. Override via `header:rating:
 | `product` | required | |
 | `cva` | `{}` | `root`, `indicator`, `text` |
 
-Same states and order as core `delivery-information.html.twig`: inactive, pre-order (release date), available (delivery time and shipping-free note), closeout sold out (`detail.soldOut`), restock. The indicator color uses the CVA `status` variant (`success`, `warning`, `danger`, `info`).
+Same states and order as core `delivery-information.html.twig`: inactive, pre-order (release date), available (delivery time and shipping-free note), closeout sold out (`detail.soldOut`), restock. The indicator color uses the CVA `status` variant (`success`, `warning`, `danger`, `info`). No availability microdata.
 
 ### Quantity
 

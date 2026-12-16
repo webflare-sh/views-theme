@@ -19,6 +19,7 @@
 - `Product:BuyContainer` `showHeader` ist jetzt nullable (`null` = Einstellung der CMS-Kaufbox, sonst an), und die Klasse hat eine neue Konstruktor-Abhängigkeit (`cms_slot.repository`). Kindklassen, die den Konstruktor überschreiben, müssen sie übergeben (#186)
 - Das CMS-Element Bildergalerie beachtet jetzt seine Einstellung „Vollbild“ (Core-Standard: aus). Galerie-Elemente mit ausgeschalteter Einstellung verlieren den Vollbild-Button, den das Theme bisher zeigte; schalte die Einstellung an, um ihn zu behalten. Alle anderen Galerie-Einstellungen werden weiterhin ignoriert (#186)
 - Produkte ohne darstellbares Bild (keine Medien oder nur 3D-Medien) zeigen in der Produktgalerie jetzt wie der Core einen Platzhalter statt einer leeren Galerie (#186)
+- Open-Graph- und Twitter-Bilder auf Seiten ohne Produktbild nutzen jetzt `sw-logo-desktop` und sonst `page-logo`. Produktseiten behalten das Produktbild. Die Produktseite gibt keine Product-Mikrodaten mehr aus (`itemscope` Product, `itemprop="description"` an `Product:Description`, Verfügbarkeits-`itemprop` an `Product:DeliveryInformation`). JSON-LD aktivieren mit `bin/console feature:enable JSON_LD_DATA` und danach `bin/console cache:clear`. Das JSON-LD-Logo der Organization bleibt ausschließlich `sw-logo-desktop` (#202)
 
 **Changelog**
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
@@ -79,6 +80,7 @@
 - Beim Öffnen der Cookie-Einstellungen wandert der Fokus in die Schublade. Tab und Shift+Tab bleiben darin, auch wenn der Fokus auf dem Dialog selbst liegt. Beim Schließen, auch mit Escape, kehrt der Fokus zu dem Element zurück, das sie geöffnet hat: der Button im Cookie-Hinweis, ein Link auf die Cookie-Einstellungen oder das Element, das `ViewsTheme:Cookie:Manager:Request` gesendet hat (#205)
 - Beim Öffnen des Warenkorb-Drawers wandert der Fokus in die Schublade, über den Warenkorb-Button in der Kopfzeile und nach dem Hinzufügen eines Produkts. Tab und Shift+Tab bleiben darin. Beim Schließen, auch mit Escape oder dem Schließen-Button, kehrt der Fokus zu dem Element zurück, das den Drawer geöffnet hat. Wurde dieses Element neu gerendert und ist nicht mehr vorhanden, kehrt der Fokus zum Warenkorb-Button in der Kopfzeile zurück (#207)
 - Der Menü-Button in der Kopfzeile und der Filter-Button setzen `aria-expanded` und übernehmen den Fokus nur noch, wenn ihre eigene Schublade schließt. Öffnen oder Schließen des Warenkorb-Drawers markiert diese Buttons nicht mehr als geöffnet und verschiebt den Fokus nicht mehr auf sie (#207)
+- Seiten ohne Produktbild teilen jetzt das Shop-Logo (`sw-logo-desktop`, sonst `page-logo`) als `og:image` und `twitter:image`. Strukturierte Daten laufen nur über JSON-LD: die unvollständigen Product-Mikrodaten auf der Produktseite wurden entfernt. Aktivieren mit `bin/console feature:enable JSON_LD_DATA` und anschließendem `bin/console cache:clear`. Das JSON-LD-Logo der Organization nutzt weiterhin nur `sw-logo-desktop` (#202)
 
 # 2.2.2
 
