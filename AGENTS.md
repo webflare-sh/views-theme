@@ -9,7 +9,7 @@
 
 Shopware 6.7 storefront theme (`webflare/views-theme`) with high-fidelity ecommerce UI (Twig/SCSS/JS). Desktop (1280px+) and mobile (375px).
 
-Requires **Shopware ≥ 6.7.14** (Core & Storefront; UX Twig components, Meteor Admin App).
+Requires **Shopware ≥ 6.7.16** (Core & Storefront; UX Twig components, Meteor Admin App).
 
 ## Cloud Agent shop
 
@@ -84,6 +84,7 @@ Full index: [docs/README.md](docs/README.md).
 | Captcha | [docs/features/captcha.md](docs/features/captcha.md) |
 | Product box | [docs/features/product-box.md](docs/features/product-box.md) |
 | Buy container / PDP buy-box | [docs/features/buy-container.md](docs/features/buy-container.md) |
+| GARAN label | [docs/features/garan-label.md](docs/features/garan-label.md) |
 | Product configurator | [docs/features/configurator.md](docs/features/configurator.md) |
 | Product listing | [docs/features/product-listing.md](docs/features/product-listing.md) |
 | Product reviews | [docs/features/review.md](docs/features/review.md) |

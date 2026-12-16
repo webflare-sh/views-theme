@@ -19,7 +19,7 @@ Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX comp
 | `Cart:Options` | Shipping pre-calc + promotion form. The page and the drawer empty the `shipping` block (shipping lives in `Cart:Shipping`), so both render the promotion form only. Both callers (`Cart:Page:Aside`, `Cart:Drawer:Footer`) skip `Cart:Options` when `ViewsTheme.config.checkoutPromotionFormActive` is off — the component itself does not read the config |
 | `Cart:Actions` | Checkout only (`cart` nest emptied) |
 | `Cart:AddProductForm` | Optional add-by-product-number form below the table inside `main` (nest `addProduct`). Native POST (no JS; the core route is not XHR-enabled) to `frontend.checkout.product.add-by-number` with `redirectTo=frontend.checkout.cart.page`, input `number` (`checkout.addProductLabel` visually hidden, `checkout.addProductPlaceholder`) and a `plus` submit `Button` in the `Form:Input:Group` append slot. Rendered only when `ViewsTheme.config.checkoutAddProductByNumberFormActive` is on (default off); the component does not read the config. Errors (unknown number) come back as session flashes in `Cart:Flashes`. Lives outside the swapped islands |
-| `LineItem` | `layout="table"` row inside `LineItems:Table`. Cart page shows the actions group whenever quantity can be changed or the line item can be removed, and shows remove on removable promotion rows |
+| `LineItem` | `layout="table"` row inside `LineItems:Table`. Cart page shows the actions group whenever quantity can be changed or the line item can be removed, and shows remove on removable promotion rows. A product line item with a guarantee also shows [`Product:GaranLabel`](garan-label.md) |
 | `Cart` | HTTP owner (header); page does **not** reload |
 
 ## Composition

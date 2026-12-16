@@ -79,6 +79,7 @@ class LineItem
         $this->typeProps['showQuantitySelect'] = $this->showQuantitySelect;
         $this->typeProps['showPrice'] = $this->showPrice;
         $this->typeProps['deliveries'] = $this->deliveries;
+        $this->typeProps['displayMode'] = $lineItem instanceof OrderLineItemEntity ? 'order' : 'default';
     }
 
     private function isDiscount(CartLineItem|OrderLineItemEntity $lineItem): bool

@@ -22,6 +22,7 @@ SEO structured data is page-level JSON-LD only (no buy-box microdata). See [SEO 
 | `Product:Action:Buy` | Add-to-cart form → cart drawer bus |
 | `Product:Action:Unavailable` | Buy slot content when the product is not buyable. Shows the restock hint (truck icon) when one applies (never for closeout products); otherwise it renders nothing, like core |
 | `Product:Actions` | Secondary actions shell (wishlist, …) |
+| `Product:GaranLabel` | EU GARAN guarantee label when the product has one. See [GARAN label](garan-label.md) |
 | `Product:Action:Wishlist` | Wishlist toggle (via Actions) |
 | `VariantsGrid:Container` | Multi-variant grid when config + extension present |
 | `Product:Configurator` | Variant groups when not using the variants grid. See [Configurator](configurator.md) |
@@ -103,8 +104,9 @@ Product:BuyContainer (class VM)
 │    ├─ VariantsGrid:Container  XOR
 │    ├─ Product:Action:Buy  XOR
 │    └─ Product:Action:Unavailable  (active but not buyable)
-└─ actions → Product:Actions (when showActions)
-     └─ Product:Action:Wishlist (when wishlistEnabled)
+├─ actions → Product:Actions (when showActions)
+│    └─ Product:Action:Wishlist (when wishlistEnabled)
+└─ garan → Product:GaranLabel (inline show/hide when the product has a guarantee)
 ```
 
 ## Props
@@ -303,5 +305,6 @@ See [Variants grid](variants-grid.md). Data is attached on PDP by `ProductPageSu
 | Secondary actions | `src/Resources/views/components/Product/Actions.*` |
 | Configurator | `src/Resources/views/components/Product/Configurator.*` — [Configurator](configurator.md) |
 | Buy action | `src/Resources/views/components/Product/Action/Buy.*` |
+| GARAN label | `src/Resources/views/components/Product/GaranLabel.*` — [GARAN label](garan-label.md) |
 | Unavailable notice | `src/Resources/views/components/Product/Action/Unavailable.{html.twig,cva.twig}` |
 | Variants data | `src/Subscriber/ProductPageSubscriber.php` |

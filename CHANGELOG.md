@@ -1,6 +1,7 @@
 # 2.3.0
 
 **Upgrade notes**
+- **Minimum Shopware version:** ViewsTheme now requires Shopware `>= 6.7.16` (`shopware/core` and `shopware/storefront` `^6.7.16`), required for the GARAN guarantee label route and the `sw_garan_label_link` filter (#200)
 - `Order:Reorder` now posts to Shopware's `frontend.checkout.cart.reorder` route (via XHR, `url` = form `action`) instead of `frontend.checkout.line-item.add`, and no longer renders hidden `lineItems[…]` inputs (the `items` block was removed). Child themes that override `Order/Reorder.html.twig` or relied on those inputs must be adjusted. The reorder action is now hidden when no ordered product is available in the sales channel anymore, like in core (#182)
 - `Product:Listing:Results` now exposes its `empty` block via `{% vi_block empty %}` instead of `{% block empty %}` so parent components (such as `Wishlist:Listing`) can override it with `<twig:block name="empty">`, and the `Wishlist` owner root is no longer rendered with `hidden` (it now uses `d-contents` so `Wishlist:MergeHint` can display). Child themes overriding `Product/Listing/Results.html.twig` with `{% block empty %}` or relying on `[hidden]` on `.vi-wishlist` must be adjusted (#185)
 - Registration (account, checkout and customer group registration) now posts `salutationId`, `accountType` and `title` top-level instead of `billingAddress[…]`, like core. `Account:Form:Personal` has a new `prefixPersonalFields` prop (default `true`) that `Account:Register` sets to `false` for the billing personal block. Child themes or plugins that read `billingAddress[salutationId]`, `billingAddress[accountType]` or `billingAddress[title]` from the registration request must read the top-level fields (#183)
@@ -91,6 +92,7 @@
 - Opening the cart drawer moves focus into the drawer, from the header cart button and after adding a product. Tab and Shift+Tab stay inside it. Closing it, including with Escape or the close button, returns focus to the control that opened it. If that control was re-rendered and is gone, focus returns to the header cart button (#207)
 - The header menu button and the filter button only update `aria-expanded` and take focus when their own drawer closes. Opening or closing the cart drawer no longer marks those buttons expanded or moves focus to them (#207)
 - Pages without a product image now share the shop logo (`sw-logo-desktop`, then `page-logo`) as `og:image` and `twitter:image`. Structured data is JSON-LD only: the incomplete Product microdata on the product page was removed. Enable it with `bin/console feature:enable JSON_LD_DATA` and a cache clear. The JSON-LD Organization logo still uses `sw-logo-desktop` only (#202)
+- Products with a manufacturer guarantee now show the EU GARAN label on the product page and on product line items (cart, cart drawer, checkout register, confirm, order finish, and the account order). On the product page the label expands inline. On line items it opens a modal loaded from the storefront route. A product without a guarantee shows nothing (#200)
 
 # 2.2.2
 

@@ -6,6 +6,7 @@
     nestingLevel = 0,
     deliveries = null,
     currency = null,
+    displayMode = 'default', # default | order
     tag = 'li', # HTML tag name: li | div | …
     layout = 'stacked', # stacked | table
     cva = {},
@@ -83,6 +84,13 @@
                         hasReferencePrice: hasReferencePrice,
                         currency: currency,
                     }).all() }}
+                />
+            {% endif %}
+
+            {% if lineItem.type is same as(constant('Shopware\\Core\\Checkout\\Cart\\LineItem\\LineItem::PRODUCT_LINE_ITEM_TYPE')) and lineItem.referencedId %}
+                <twig:ViewsTheme:Product:GaranLabel
+                    :lineItem="lineItem"
+                    :displayMode="displayMode"
                 />
             {% endif %}
         </twig:ViewsTheme:LineItem:Content>

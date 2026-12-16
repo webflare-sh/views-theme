@@ -3,8 +3,7 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# The minimum Shopware release pins dependencies Composer otherwise refuses to
-# install (shopware/core 6.7.11.0 requires dompdf/dompdf 3.1.4). shopware-cli
+# Composer reports published advisories for Shopware packages. shopware-cli
 # --no-audit is the same switch for project create.
 export COMPOSER_NO_SECURITY_BLOCKING=1
 
