@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Resources\views\components\Product;
 
-use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
-use Shopware\Core\Framework\Context;
-use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
-use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
 use Webflare\ViewsTheme\Struct\VariantsGrid;
@@ -31,11 +26,7 @@ class BuyContainer
 
     public mixed $variantsGrid = null;
 
-    /**
-     * `null` resolves the CMS buy box option "Show product header" (`viewsTheme.showProductHeader`)
-     * of the slot `elementId`, used when the buy box is re-rendered after a variant switch.
-     */
-    public ?bool $showHeader = null;
+    public bool $showHeader = true;
 
     public bool $showPrice = true;
 
@@ -75,7 +66,6 @@ class BuyContainer
     public function __construct(
         private readonly SalesChannelContextAccessor $salesChannelContextAccessor,
         private readonly SystemConfigService $systemConfigService,
-        private readonly EntityRepository $cmsSlotRepository,
     ) {}
 
     /**
@@ -95,8 +85,6 @@ class BuyContainer
             'ViewsTheme.config.productDetailProductNumberActive',
             $salesChannelId,
         ) !== false;
-
-        $this->showHeader ??= $this->resolveShowHeader();
 
         $this->rootElementClass = 'product-detail-buy';
         if ($this->elementId !== null && $this->elementId !== '') {
@@ -125,34 +113,5 @@ class BuyContainer
             && $this->product->getParentId() !== null
             && \is_countable($this->configuratorSettings)
             && \count($this->configuratorSettings) > 0;
-    }
-
-    private function resolveShowHeader(): bool
-    {
-        if ($this->elementId === null || !Uuid::isValid($this->elementId)) {
-            return true;
-        }
-
-        $context = $this->salesChannelContextAccessor->get()?->getContext() ?? Context::createDefaultContext();
-        $slot = $this->cmsSlotRepository->search(new Criteria([$this->elementId]), $context)->first();
-        if (!$slot instanceof CmsSlotEntity) {
-            return true;
-        }
-
-        $config = $slot->getTranslation('config') ?? $slot->getConfig() ?? [];
-
-        return self::showHeaderFromConfig(\is_array($config) ? $config : []);
-    }
-
-    /**
-     * Elements saved before the option existed have no value and keep the header.
-     *
-     * @param array<string, mixed> $config
-     */
-    public static function showHeaderFromConfig(array $config): bool
-    {
-        $value = $config['viewsTheme']['value']['showProductHeader'] ?? null;
-
-        return $value !== false;
     }
 }

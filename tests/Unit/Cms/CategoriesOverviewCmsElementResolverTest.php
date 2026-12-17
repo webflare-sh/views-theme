@@ -102,12 +102,7 @@ final class CategoriesOverviewCmsElementResolverTest extends TestCase
             ]);
 
         $cacheTagCollector = $this->createMock(CacheTagCollector::class);
-        $collectedTags = [];
-        $cacheTagCollector->expects(self::exactly(2))
-            ->method('addTag')
-            ->willReturnCallback(static function (string ...$tags) use (&$collectedTags): void {
-                array_push($collectedTags, ...$tags);
-            });
+        $cacheTagCollector->expects(self::once())->method('addTag')->with(NavigationRoute::ALL_TAG);
 
         $slot = $this->createSlot([$firstId, $inactiveId, $secondId, $missingId]);
         $result = new ElementDataCollection();
@@ -143,11 +138,6 @@ final class CategoriesOverviewCmsElementResolverTest extends TestCase
         self::assertNull($items[1]->getMedia());
         self::assertSame('/fallback-two/', $items[1]->getUrl());
         self::assertTrue($items[1]->isLinkNewTab());
-
-        self::assertSame(
-            [NavigationRoute::buildName($firstId), NavigationRoute::buildName($secondId)],
-            $collectedTags,
-        );
     }
 
     public function testEnrichSetsEmptyStructWhenNoCategoriesConfigured(): void

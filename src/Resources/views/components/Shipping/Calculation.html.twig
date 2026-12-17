@@ -11,8 +11,8 @@
     class="{{ vi_class('root') }}"
 >
     {% block panel %}
-        {% set PHYSICAL_STATE = constant('Shopware\\Core\\Content\\Product\\State::IS_PHYSICAL') %}
-        {% if page.cart.lineItems.hasLineItemWithState(PHYSICAL_STATE) %}
+        {% set PHYSICAL_TYPE = constant('Shopware\\Core\\Content\\Product\\ProductDefinition::TYPE_PHYSICAL') %}
+        {% if page.cart.lineItems.hasLineItemWithProductType(PHYSICAL_TYPE) %}
             {% block selection %}
                 <twig:ViewsTheme:Shipping:Calculation:Selection
                     class="{{ vi_class('selection') }}"

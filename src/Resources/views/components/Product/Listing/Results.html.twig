@@ -3,7 +3,7 @@
 
 {% if showBottomPagination %}
     {% set ariaLiveText = 'listing.filterPanelAriaLivePaginated'|trans({
-        '%count%': searchResult.elements|length,
+        '%count%': searchResult.entities|length,
         '%total%': searchResult.total,
     })|sw_sanitize %}
 {% else %}

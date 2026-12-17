@@ -241,6 +241,15 @@
             </call>
         </service>
 
+        <service id="Webflare\ViewsTheme\Service\BuyBoxHeaderResolver">
+            <argument type="service" id="cms_slot.repository"/>
+        </service>
+
+        <service id="Webflare\ViewsTheme\Subscriber\BuyBoxVariantSwitchSubscriber">
+            <argument type="service" id="Webflare\ViewsTheme\Service\BuyBoxHeaderResolver"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
         <service id="Webflare\ViewsTheme\Subscriber\ProductPageSubscriber">
             <argument type="service" id="Webflare\ViewsTheme\Service\VariantsGridLoader"/>
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>

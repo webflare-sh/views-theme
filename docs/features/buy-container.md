@@ -32,10 +32,7 @@ The CMS element bridge keeps the core outer classes (`cms-element-buy-box`, `has
 
 ## Wire-up
 
-Every core call site that includes `buy-widget.html.twig` picks up the theme shell:
-
-- CMS buy-box element (gallery-buybox block), through `Cms:BuyBox`
-- Any other buy-widget include
+On the initial CMS render, `Cms:BuyBox` reads the element config and mounts `Product:BuyContainer` directly. Variant switches and other core buy-widget includes use the bridge below.
 
 Variant switch:
 
@@ -53,6 +50,8 @@ Variant switch:
             {% set variantsGrid = page.extensions.viewsTheme.variantsGrid|default(null) %}
         {% endif %}
 
+        {% set showHeader = showHeader ?? product.extensions.viewsTheme.showHeader ?? true %}
+
         <twig:ViewsTheme:Product:BuyContainer
             :product="product"
             :configuratorSettings="configuratorSettings|default(null)"
@@ -60,6 +59,7 @@ Variant switch:
             :elementId="elementId|default(null)"
             :pageType="pageType|default(null)"
             :variantsGrid="variantsGrid"
+            :showHeader="showHeader"
         />
     {% endif %}
 {% endblock %}
@@ -81,6 +81,10 @@ class="… product-detail-buy-{elementId}" {# CMS buy-box #}
 ## CMS buy box option
 
 The core buy box element gets a theme option in the administration: "Show product header" / "Produkt-Header anzeigen", stored as `config.viewsTheme.value.showProductHeader`, default on. When off, the buy box omits `Product:Header`: name, product number, and rating. Existing elements without the value behave as on. Other themes ignore it.
+
+On `SwitchBuyBoxVariantEvent`, `BuyBoxVariantSwitchSubscriber` asks `BuyBoxHeaderResolver` to load the slot through `cms_slot.repository` with the event context. The resolver reads `getEntities()->first()` and prefers translated config over stored config. Missing or invalid IDs and missing slots keep the header visible. Only an explicit `false` hides it.
+
+The subscriber updates `product.extensions.viewsTheme.showHeader` without replacing other values in the extension. The bridge gives an explicit non-null `showHeader` priority over the extension. The component takes only `SalesChannelContextAccessor` and `SystemConfigService` in its constructor (#222).
 
 ## Composition
 
@@ -121,7 +125,7 @@ Product:BuyContainer (class VM)
 | `elementId` | `null` | CMS element id → root class suffix and configurator id |
 | `pageType` | `null` | CMS page type. Forwarded to `Product:Configurator`; anything other than `product_detail` with an `elementId` switches variants in CMS mode |
 | `variantsGrid` | `null` | From `page.extensions.viewsTheme.variantsGrid` (bridge) |
-| `showHeader` | `null` | Mount `Product:Header` (name, product number, rating). `null` resolves from the CMS element config `viewsTheme.showProductHeader` (looked up by `elementId`); no element or no stored value counts as `true` |
+| `showHeader` | `true` | Boolean supplied by the caller. Controls the entire `Product:Header` (name, product number, rating) |
 | `showPrice` | `true` | PHP default only — Twig forces XOR from `calculatedPrices` (see below) |
 | `showTieredPrices` | `true` | PHP default only — Twig forces XOR from `calculatedPrices` (see below) |
 | `showTaxNote` | `true` | Forwarded to `Product:Prices` |

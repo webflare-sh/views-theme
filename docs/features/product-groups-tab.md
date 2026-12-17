@@ -43,7 +43,7 @@ Each entry in `groups.value`:
 
 - **`collect()`:** batches all unique valid `product_stream` and `category` UUIDs across configured groups into a single `CriteriaCollection`.
 - **`enrich()`:** resolves each group in order via `ProductListingLoader` (visibility, closeout, variant grouping/previews, `cover` + `manufacturer` associations, `TOTAL_COUNT_MODE_NONE`), emits stream/category cache tags via `CacheTagCollector`, and writes `ProductGroupsTabStruct` (`list<ProductGroupsTabItem>`) to `$slot->setData(...)`.
-  - Dynamic product groups use `ProductStreamBuilder::enrichCriteria()` (catching `EntityNotFoundException|NoFilterException|ProductStreamException` and logging a warning so one broken stream never breaks the page).
+  - Dynamic product groups use `AbstractProductStreamBuilder::enrichCriteria()` (catching `EntityNotFoundException|NoFilterException|ProductStreamException` and logging a warning so one broken stream never breaks the page).
   - Categories support both manual product assignment (`product.categoriesRo.id`) and product-stream-backed categories (`PRODUCT_ASSIGNMENT_TYPE_PRODUCT_STREAM`). Inactive categories are skipped; `showCategoryButton` is only enabled for `CategoryDefinition::TYPE_PAGE`.
   - Custom `name` takes precedence; otherwise the entity's translated name (falling back to untranslated `name`) is used.
 

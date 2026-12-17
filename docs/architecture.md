@@ -84,6 +84,7 @@ src/
 | `VariantsLoader` | Variants grid DAL reads: filtered count / page, option groups of all visible variants |
 | `VariantsGridLoader` | Variants grid state from the request (page, option filter) for the PDP extension and the load XHR |
 | `ProductDetailUrlBuilder` | Listing / PDP product URLs |
+| `BuyBoxHeaderResolver` | Reads the CMS slot header setting for buy-box variant switches |
 | `ProductPriceResolver` | Price view-model DTO |
 | `ShippingMethodPriceResolver` | Confirm shipping quotes: cart delivery total when present, otherwise `DeliveryCalculator` on a scratch cart |
 | `ThemeParametersResolver` | Resolve active `theme.json` → Twig `themeParameters` (icons, etc.; not CSS assignment) |
@@ -105,6 +106,7 @@ src/
 
 | Subscriber | Event / role |
 |------------|----------------|
+| `BuyBoxVariantSwitchSubscriber` | `SwitchBuyBoxVariantEvent` → `product.extensions.viewsTheme.showHeader` |
 | `ProductPageSubscriber` | `ProductPageLoadedEvent` → `page.extensions.viewsTheme.variantsGrid` |
 | `CheckoutConfirmPageSubscriber` | `CheckoutConfirmPageLoadedEvent` → `deliveryDate` and `shippingPrices` extensions |
 | `CheckoutFinishPageSubscriber` | `CheckoutFinishPageOrderCriteriaEvent` → payment/shipping method `media` + `orderCustomer` |

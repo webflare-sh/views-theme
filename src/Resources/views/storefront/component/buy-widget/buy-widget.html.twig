@@ -7,6 +7,8 @@
             {% set variantsGrid = page.extensions.viewsTheme.variantsGrid|default(null) %}
         {% endif %}
 
+        {% set showHeader = showHeader ?? product.extensions.viewsTheme.showHeader ?? true %}
+
         <twig:ViewsTheme:Product:BuyContainer
             :product="product"
             :configuratorSettings="configuratorSettings|default(null)"
@@ -14,6 +16,7 @@
             :elementId="elementId|default(null)"
             :pageType="pageType|default(null)"
             :variantsGrid="variantsGrid"
+            :showHeader="showHeader"
         />
     {% endif %}
 {% endblock %}

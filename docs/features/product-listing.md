@@ -106,7 +106,7 @@ Search pagelet bridge (`storefront/page/search/search-pagelet.html.twig`) mounts
 
 | Prop | Default | Notes |
 |------|---------|--------|
-| `searchResult` | — | Listing result |
+| `searchResult` | — | Listing result. The visible count uses `searchResult.entities\|length` |
 | `boxLayout` / `referrerCategoryId` | `default` / `null` | Box |
 | `size` | `md` | Item CVA columns: `sm` denser · `md` default · `lg` sparser |
 

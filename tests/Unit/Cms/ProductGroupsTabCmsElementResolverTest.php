@@ -129,10 +129,15 @@ final class ProductGroupsTabCmsElementResolverTest extends TestCase
                 );
             });
 
+        $resolverContext = $this->createResolverContext();
         $streamBuilder = $this->createMock(AbstractProductStreamBuilder::class);
         $streamBuilder->expects(self::once())
             ->method('enrichCriteria')
-            ->with(self::isInstanceOf(Criteria::class), $streamId, self::isInstanceOf(Context::class));
+            ->with(
+                self::isInstanceOf(Criteria::class),
+                $streamId,
+                self::identicalTo($resolverContext->getSalesChannelContext()->getContext()),
+            );
 
         $tags = [];
         $cacheTagCollector = $this->createStub(CacheTagCollector::class);
@@ -184,7 +189,7 @@ final class ProductGroupsTabCmsElementResolverTest extends TestCase
             Context::createDefaultContext(),
         ));
 
-        $resolver->enrich($slot, $this->createResolverContext(), $dataCollection);
+        $resolver->enrich($slot, $resolverContext, $dataCollection);
 
         $data = $slot->getData();
         self::assertInstanceOf(ProductGroupsTabStruct::class, $data);
