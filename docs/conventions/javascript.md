@@ -558,6 +558,8 @@ Generic disclosure panel: HTML Popover API + CSS `position-anchor` / `anchor()` 
 
 JS runs on the host, resolves panel + toggle inside (`[popovertarget]`), and syncs `aria-expanded` on the toggle event. Open/close, light-dismiss, focus, and placement stay native/CSS. Root `class` / CVA apply to the **panel**; `host:class` / `host` CVA on the host; `toggle:*` on the Button. Override the whole `toggle` block for rich chrome (no multi-hop into Button). Use `host:class="vi-dropdown-host--lg-up d-none d-lg-contents"` to hide the whole control below `lg` without popover anchor jump.
 
+Closed `.vi-dropdown[popover]` sets `opacity: 0` outside `prefers-reduced-motion`. The fade (`transition`, `@starting-style`) stays inside `no-preference`. The panel root has no `d-*` display utility, so the UA `display: none` of a closed popover still applies.
+
 Build storefront assets from Shopware root: `make build-storefront`.
 
 See [Account action](../features/account-action.md).

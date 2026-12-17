@@ -54,19 +54,19 @@
     top: auto;
   }
 
+  &:not(:popover-open) {
+    opacity: 0;
+  }
+
+  &:popover-open {
+    opacity: 1;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     transition:
       opacity var(--vi-duration, 200ms) ease,
       overlay var(--vi-duration, 200ms) allow-discrete,
       display var(--vi-duration, 200ms) allow-discrete;
-
-    &:not(:popover-open) {
-      opacity: 0;
-    }
-
-    &:popover-open {
-      opacity: 1;
-    }
 
     @starting-style {
       &:popover-open {

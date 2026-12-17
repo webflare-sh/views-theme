@@ -171,7 +171,7 @@ Popover bodies must not sit under nested `display: contents` hosts (top-layer pa
 | Panel `items` | CVA `flex-wrap align-items-center` horizontal chip bar |
 | Facet hosts | One flex item each (`d-inline-flex`) |
 | Group | Disclosure host inside facet; toggle chip; content = Collapse |
-| Collapse | HTML Popover API + CSS `position-anchor` / `anchor()`; Twig emits `popover` / anchor only for `bar`; bar CVA `m-0 overflow-hidden w-max` |
+| Collapse | HTML Popover API + CSS `position-anchor` / `anchor()`; Twig emits `popover` / anchor only for `bar`; bar CVA `m-0 overflow-hidden w-max`. Flex column is component CSS (`display` / `flex-direction` without `!important`), not a `d-*` utility |
 | Placement | Group JS on open: flip `bottom-start` ↔ `top-start` by viewport space; clamp Collapse `max-height` to fit |
 | MultiSelect / Rating options | Chip grid (`d-flex flex-wrap gap-2`); `li` → `Filter:Chip` (hidden control) |
 | Facet host CVA | MultiSelect / Range / Rating: `root` + nested `group` / `collapse` / `footer` (+ control slots) with `class` + attrs on children. MultiSelect list chrome SoT = `MultiSelect:Options` CVA (`root`/`item`); batch HTML is Options-only; `replaceOptions` keeps the SSR `<ul>` (host `options:class`) and swaps children only. Rating list/item/chip stay host-owned. Range: `body` → fields (min/max + currency `unit` + divider) + `Form:Slider` (`mode=range`); JS syncs fields ↔ slider; empty field = bound (no query param). Slider applies on **thumb release** (`change`) only — not while dragging (`input` = field preview). Number fields still debounced-apply on type. Boolean: `chip` DOM (`cursor-default` — shell only; pointer on switch/label) + `switch` CVA → `Form:Switch` (`:reverse`; BS form fix in `scss/_form.scss`) |
@@ -194,7 +194,7 @@ Popover bodies must not sit under nested `display: contents` hosts (top-layer pa
 |-------|------|------|
 | **SCSS (BS quirk)** | `app/storefront/src/scss/_form.scss` | form-check/switch float & negative-margin neutralize |
 | **CVA + utilities** | `*.cva.twig` | `layout` variants (bar / stacked), chip grids, hosts |
-| **Component CSS** | `components/Filter/*.css` | Popover/anchor (under `[popover]`) + token consume only (`var(--vi-*, fallback)`) |
+| **Component CSS** | `components/Filter/*.css` | Popover/anchor (under `[popover]`), non-important flex column on `.vi-filter-group-body`, closed-state opacity/visibility + token consume only (`var(--vi-*, fallback)`) |
 
 ### CSS tokens (component consume + fallback only)
 
@@ -206,6 +206,8 @@ Popover bodies must not sit under nested `display: contents` hosts (top-layer pa
 | `--vi-swatch` / `--vi-swatch-radius` / `--vi-swatch-border` | Color preview swatch |
 
 Co-located: `Group.css` (popover/anchor + body max-height under `[popover]`), `Panel.css` (availability pending), `Chip.css` (option chips), `Active/Chip.css` (removable chip swatch), `Boolean.css` (checked border token).
+
+`Group.css` sets `display: flex; flex-direction: column` without `!important`, and only on an open bar popover (`:popover-open`) or an expanded stacked body (`:not([popover]):not([hidden])`). An author `display` beats the UA `display: none` of a closed popover, and a Bootstrap display utility (`d-flex` is `display: flex !important`) would do that for every state and can fight `[hidden]`. Closed popover `opacity` / `visibility` apply for every motion setting. `transition` and `@starting-style` stay inside `prefers-reduced-motion: no-preference`, so reduced motion skips the fade and still hides the closed body.
 
 ## Layout placement
 

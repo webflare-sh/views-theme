@@ -6,6 +6,14 @@
   transform: rotate(180deg);
 }
 
+/* Author display beats the UA display:none of a closed popover, so flex applies
+   only while the body is open (bar) or expanded (stacked, no hidden). */
+.vi-filter-group-body[popover]:popover-open,
+.vi-filter-group-body:not([popover]):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
 .vi-filter-group-body[popover] {
   inset: unset;
   min-width: var(--vi-min-w, 256px);
@@ -40,20 +48,20 @@
     top: auto;
   }
 
+  &:not(:popover-open) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  &:popover-open {
+    opacity: 1;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     transition:
       opacity var(--vi-duration, 200ms) ease,
       overlay var(--vi-duration, 200ms) allow-discrete,
       display var(--vi-duration, 200ms) allow-discrete;
-
-    &:not(:popover-open) {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    &:popover-open {
-      opacity: 1;
-    }
 
     @starting-style {
       &:popover-open {
