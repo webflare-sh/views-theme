@@ -1,4 +1,4 @@
-# 2.3.0
+# 3.0.0
 
 **Hinweise zum Update**
 - **Mindestversion von Shopware:** ViewsTheme benötigt jetzt Shopware `>= 6.7.16` (`shopware/core` und `shopware/storefront` `^6.7.16`) für die Route des GARAN-Garantiekennzeichens und den Filter `sw_garan_label_link` (#200)
