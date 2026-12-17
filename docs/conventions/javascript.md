@@ -86,6 +86,7 @@ app/storefront/src/modules/
 | `serial-queue.js` | Cart + Wishlist |
 | `shared/signal.js` | `createSignal(initial)` → `{ get, set, subscribe }`; `set` is a no-op for an identical value |
 | `shipping/store.js` | Shipping calculation signals; see [cart-drawer](../features/cart-drawer.md#shipping-store) |
+| `analytics/add-to-cart.js` | Core AddToCart `beforeFormSubmit` for GoogleAnalytics — [analytics](../features/analytics.md) |
 | `types.js` | Shared JSDoc `@typedef`s (empty runtime export) |
 | `shopware-globals.d.ts` | Ambient `ShopwareComponent` / `window.Shopware` for IDE |
 

@@ -140,6 +140,7 @@ Page options (`data-component-options`): `pageUrl`.
 ## Related
 
 - [Cart drawer](cart-drawer.md)
+- [Google Analytics](analytics.md)
 - [Checkout confirm](checkout-confirm.md)
 - [Checkout success](checkout-success.md)
 - [Architecture — UX XHR](../architecture.md#ux-xhr-component-responses-critical)

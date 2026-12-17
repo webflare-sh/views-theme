@@ -13,11 +13,11 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 | [Getting started](getting-started.md) | Install, activate, compile |
 | [Architecture](architecture.md) | Plugin layout and layers |
 | [Configuration](configuration.md) | Plugin config, `theme.json`, design tokens |
-| [Extending](extending.md) | Customize from a child theme or plugin |
+| [Extending](extending.md) | Customize from a child theme or plugin; [plugin limits](extending.md#limits) |
 | [Hard rules](conventions/hard-rules.md) | Agent checklist (links into topic docs) |
 | [Conventions](conventions/ux-components.md) | UX components, CSS, JS |
 | [Twig extensions](twig/overview.md) | `vi_icon`, `vi_define_cva` / `vi_class`, `vi_define_attrs` / `vi_attrs`, `{% vi_block %}` |
-| [Features](features/variants-grid.md) | Variants grid, preferred delivery date, search overlay, navigation drawer/bar, cart drawer, cart page, checkout register, checkout confirm, checkout success, address, address format, address manager, wishlist, account pages, account action, CMS layout, language/currency switch, form input, component showcase, newsletter, captcha, product box, buy container, product configurator, product listing, reviews, tabs, accordion, stepper, pagination, sorting, filters, breadcrumb, gallery, carousel, logo, footer, error pages |
+| [Features](features/variants-grid.md) | Variants grid, preferred delivery date, search overlay, navigation drawer/bar, cart drawer, cart page, checkout register, checkout confirm, checkout success, address, address format, address manager, wishlist, account pages, account action, CMS layout, language/currency switch, form input, component showcase, newsletter, captcha, product box, buy container, product configurator, product listing, reviews, tabs, accordion, stepper, pagination, sorting, filters, breadcrumb, gallery, carousel, logo, footer, error pages, Google Analytics |
 
 ## Conventions
 
@@ -45,6 +45,7 @@ Convention changes: edit the **topic page** only. Update [hard-rules.md](convent
 - [Variants grid](features/variants-grid.md)
 - [Preferred delivery date](features/delivery-date.md)
 - [Search overlay](features/search-overlay.md)
+- [Google Analytics (GA4)](features/analytics.md)
 - [Navigation drawer](features/navigation-drawer.md)
 - [Navigation bar](features/navigation-bar.md)
 - [Cart drawer](features/cart-drawer.md)

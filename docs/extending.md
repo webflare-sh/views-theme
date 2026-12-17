@@ -2,6 +2,8 @@
 
 How to customize ViewsTheme from a **child theme** or a **shop plugin**.
 
+Three Storefront integration points are intentionally not mirrored. See [Limits](#limits).
+
 This page is a guide. The topic pages under `docs/` stay the **source of truth** for APIs and rules — follow the links instead of copying rule text here. Confirm nest names, props, and events on the matching [feature page](README.md#features) and in the component under `src/Resources/views/components/`.
 
 PHP, Composer, and service IDs use the `Webflare\ViewsTheme` namespace (`webflare/views-theme`). See [Upgrade to 2.0](../UPGRADE-2.0.md) if you still have older class names in a child theme or plugin.
@@ -414,8 +416,27 @@ Child-theme structure is plugin routing. UI, CSS, and JS still follow the parent
 - Never edit the vendor parent (`vendor/webflare/views-theme`) or a linked `custom/static-plugins/ViewsTheme` unless the task is a parent-theme change.
 - Same CVA, `px`, and surgical-edit rules as the parent docs. AI agents must not run asset or theme builds — [Agent workflow](conventions/agent-workflow.md). Humans compile as in [Getting started](getting-started.md).
 
+## Limits
+
+ViewsTheme replaces some Storefront surfaces with its own components. These three are not compatibility shims. A plugin that needs them uses a ViewsTheme override, a component slot, or the theme's own config and cart events.
+
+### Nested core Storefront blocks
+
+Storefront bridges replace the outer block with a theme component and do not call `parent()` or forward the inner Storefront blocks. Examples: `buy_widget`, `cms-element-image-gallery`, `listing`, and `cms-block-*`. A plugin that hooks an inner block of those templates does not render. Override the theme component, or fill a slot the component already exposes (`{% vi_block %}`, `<twig:block>`).
+
+### Core `sw-*` theme config keys
+
+`theme.json` does not duplicate `sw-color-*`, `sw-font-*`, or `sw-logo-*`. Theme fields are the semantic names (`primary`, `body-bg`, `font-family-base`, `page-logo`, and so on). `theme_config('sw-color-brand-primary')` and the other `sw-*` keys are empty here. Read the theme's own fields, or the `--vi-*` tokens they compile to. Favicon and the apple-touch icon stay on the Storefront logo fields; see [SEO](features/seo.md) and [Configuration](configuration.md).
+
+### Third-party `[data-add-to-cart]` forms
+
+The theme cart is `Cart` plus the cart drawer. It does not render `data-off-canvas-cart` or `data-cart-widget`. Core `AddToCartPlugin` posts only when it can open `OffCanvasCart` (or, when offcanvas-after-add is off, when it posts itself and refreshes `CartWidget`). A third-party form that relies on that pair does not open the theme drawer.
+
+Theme buy forms do carry `data-add-to-cart`, but only so Shopware's GoogleAnalytics plugin can subscribe to `beforeFormSubmit`. The theme handler runs first and performs the add. See [Google Analytics](features/analytics.md).
+
 ## Related
 
+- [Google Analytics](features/analytics.md)
 - [UX Twig components](conventions/ux-components.md)
 - [CSS class API](conventions/css-classes.md)
 - [Component templates](conventions/components.md)

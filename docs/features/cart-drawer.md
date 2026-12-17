@@ -278,3 +278,4 @@ See [JavaScript conventions](../conventions/javascript.md).
 - Cookie offcanvas → `Drawer` (done separately: [cookie.md](cookie.md))
 - Finish page redesign (confirm is [checkout-confirm](checkout-confirm.md))
 - Add-by-number / `Cart:AddProductForm`
+- Core `OffCanvasCart` events (`view_cart` in the drawer, `begin_checkout` from the drawer). The markup is there; see [Google Analytics](analytics.md)

@@ -51,6 +51,10 @@
                 }).all() }}
             />
 
+            {% block analytics %}
+                <twig:ViewsTheme:Analytics:LineItems :cart="page.cart" />
+            {% endblock %}
+
             {% block returns %}
                 <p
                     {{ vi_attrs('returns') }}

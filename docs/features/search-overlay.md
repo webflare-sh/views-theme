@@ -116,3 +116,5 @@ See [JavaScript conventions](../conventions/javascript.md).
 | Suggest children | `src/Resources/views/components/Search/Suggest/{Heading,Results,Item,Summary,Empty}.*` |
 | Scroll area | `src/Resources/views/components/Scroll/Area.*` |
 | Product pieces used by suggest | `src/Resources/views/components/Product/Cover.{php,html.twig,cva.twig}`, `Name.html.twig`, `Price.html.twig` |
+
+The overlay input is not `.header-search-input`. That hook lives on the search pagelet for `view_search_results`. Suggest does not emit core `search`. See [Google Analytics](analytics.md).

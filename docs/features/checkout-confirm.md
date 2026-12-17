@@ -264,6 +264,7 @@ Storage key: `views-theme:checkout:comment:{customerId}` in `sessionStorage` (sc
 - [Checkout register](checkout-register.md)
 - [Checkout success](checkout-success.md)
 - [Cart page](cart-page.md)
+- [Google Analytics](analytics.md)
 - [Preferred delivery date](delivery-date.md)
 - [Form input](form-input.md)
 - [Footer](footer.md)

@@ -100,7 +100,7 @@ Options (Twig `data-component-options`): `resultsUrl`, `aggregationsUrl`, `filte
 | `ariaLiveUpdates` | Default `true` — Results island aria-live announcements |
 | `disableEmptyFilter` | Config default; enables `syncAvailability` (reduced aggs) |
 
-Search pagelet bridge (`storefront/page/search/search-pagelet.html.twig`) mounts Listing with `boxLayout="minimal"`.
+Search pagelet bridge (`storefront/page/search/search-pagelet.html.twig`) mounts Listing with `boxLayout="minimal"` and a hidden `.header-search-input` for GoogleAnalytics `view_search_results`. The listing root includes `cms-element-product-listing-wrapper` so `view_item_list` can run on first paint. See [Google Analytics](analytics.md).
 
 ## Props (`Product:Listing:Results`)
 

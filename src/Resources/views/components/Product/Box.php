@@ -59,6 +59,8 @@ class Box
 
     public float $price = 0.0;
 
+    public string $sku = '';
+
     public bool $wishlistEnabled = false;
 
     public function __construct(
@@ -89,6 +91,7 @@ class Box
         $this->name = $this->translatedName($this->product);
         $this->brand = $this->manufacturerName($this->product);
         $this->price = $this->product->getCalculatedPrice()->getUnitPrice();
+        $this->sku = (string) ($this->product->getProductNumber() ?? '');
     }
 
 

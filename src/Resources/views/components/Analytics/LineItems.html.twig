@@ -1,0 +1,47 @@
+{% props
+    cart = null,
+    lineItems = null,
+    cva = {},
+%}
+
+{% if cart %}
+    {% do vi_define_cva({
+        root: { base: 'd-none hidden-line-items-information' },
+        item: { base: 'hidden-line-item' },
+    }|replace_recursive(cva)) %}
+
+    {% set items = lineItems is not null ? lineItems : cart.lineItems %}
+
+    <div
+        class="{{ vi_class('root') }}"
+        data-currency="{{ context.currency.translated.shortName }}"
+        data-shipping="{{ cart.shippingCosts.totalPrice }}"
+        data-value="{{ cart.price.totalPrice }}"
+        data-tax="{{ cart.price.calculatedTaxes.amount }}"
+    >
+        {% for lineItem in items %}
+            {% if lineItem.priceDefinition.price and lineItem.priceDefinition.price is float %}
+                {% set gaPrice = lineItem.priceDefinition.price %}
+            {% else %}
+                {% set gaPrice = lineItem.price.totalPrice %}
+            {% endif %}
+
+            {% set categories = lineItem.payload.categoryNames is defined ? lineItem.payload.categoryNames|slice(0, 5) : [] %}
+            {% set categoryAttributes = '' %}
+            {% for name in categories %}
+                {% set categoryAttributes = categoryAttributes ~ ' data-category-' ~ loop.index ~ '="' ~ name|e('html_attr') ~ '"' %}
+            {% endfor %}
+            {% set productId = lineItem.productId ?? lineItem.referencedId ?? lineItem.id %}
+            <span
+                class="{{ vi_class('item') }}"
+                data-id="{{ productId }}"
+                data-sku="{{ lineItem.payload.productNumber ?? productId }}"
+                data-name="{{ lineItem.label }}"
+                data-quantity="{{ lineItem.quantity }}"
+                data-price="{{ gaPrice }}"
+                data-brand="{{ lineItem.payload.manufacturerName|default('') }}"
+                {{ categoryAttributes|raw }}
+            ></span>
+        {% endfor %}
+    </div>
+{% endif %}

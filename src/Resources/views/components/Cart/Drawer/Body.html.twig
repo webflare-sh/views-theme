@@ -88,5 +88,9 @@
             <twig:ViewsTheme:Cart:Drawer:Footer :page="page" />
         {% endif %}
     {% endblock %}
+
+    {% block analytics %}
+        <twig:ViewsTheme:Analytics:LineItems :cart="cart" />
+    {% endblock %}
     {% endif %}
 </div>

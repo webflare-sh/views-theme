@@ -32,6 +32,7 @@
 - The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)
 - Folder categories in the mobile navigation drawer no longer use a `#` link. Folders with children still open their submenu; folders without children are text (#189)
 - Opening the search overlay on the search page restores the current search term (#189)
+- Shopware's GoogleAnalytics plugin can track the theme storefront: hidden line items, remove and begin-checkout controls, shipping and payment methods, the order number, enhanced conversions, product-box and listing hooks, the search-page term, and the core `add_to_cart` event from the buy form. The cart drawer does not emit offcanvas `view_cart` or `begin_checkout`, because it is not core `OffCanvasCart`. Three plugin limits (inner Storefront blocks, `sw-*` theme keys, third-party add-to-cart forms) are documented and not shimmed (#189)
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
 - Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
 - Line item prices in the account order history now format in the order's currency instead of the active sales channel currency (#182)

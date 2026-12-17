@@ -277,6 +277,7 @@ See [Variants grid](variants-grid.md). Data is attached on PDP by `ProductPageSu
 | Wishlist | [Wishlist](wishlist.md) |
 | Page breadcrumb | [Breadcrumb](breadcrumb.md) (layout / CMS — not in Header) |
 | Cart add bus | [Cart drawer](cart-drawer.md) |
+| `add_to_cart` | [Google Analytics](analytics.md) |
 
 ## Future (out of scope)
 

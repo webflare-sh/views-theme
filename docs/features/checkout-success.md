@@ -150,6 +150,7 @@ Props: `page`, `comment` (`page.order.customerComment`), `customFieldKey` (`View
 - [Checkout confirm](checkout-confirm.md)
 - [Checkout register](checkout-register.md)
 - [Cart page](cart-page.md)
+- [Google Analytics](analytics.md)
 - [Summary box](summary-box.md)
 - [Preferred delivery date](delivery-date.md)
 - [Footer](footer.md)

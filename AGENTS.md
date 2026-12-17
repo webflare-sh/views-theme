@@ -104,6 +104,7 @@ Full index: [docs/README.md](docs/README.md).
 | Carousel / Product:Carousel / Cms:CrossSelling (product slider, cross-selling) | [docs/features/carousel.md](docs/features/carousel.md) |
 | Logo | [docs/features/logo.md](docs/features/logo.md) |
 | SEO and meta (social images, JSON-LD) | [docs/features/seo.md](docs/features/seo.md) |
+| Google Analytics (GA4) | [docs/features/analytics.md](docs/features/analytics.md) |
 | Footer | [docs/features/footer.md](docs/features/footer.md) |
 | Plugin / theme / design tokens | [docs/configuration.md](docs/configuration.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |

@@ -54,7 +54,7 @@ abstract class ComponentRenderTestCase extends TestCase
         $twig->addFilter(new TwigFilter('trans', fn (string $value, array $parameters = []): string => $this->translate($value, $parameters)));
         $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
         $twig->addFilter(new TwigFilter('currency', static fn (mixed $v): string => number_format((float) $v, 2)));
-        $twig->addFunction(new TwigFunction('vi_icon', static fn (string $name): string => ''));
+        $twig->addFunction(new TwigFunction('vi_icon', static fn (string $name, array $options = []): string => ''));
         $twig->addFunction(new TwigFunction('config', fn (string $key): mixed => $this->configValue($key)));
         $twig->addFilter(new TwigFilter('replace_recursive', static fn (array $a, array $b): array => array_replace_recursive($a, $b)));
         $twig->addTest(new TwigTest('string', static fn (mixed $v): bool => \is_string($v)));

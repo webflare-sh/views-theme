@@ -38,8 +38,10 @@
         formViolations: formViolations,
     }) %}
 
+    {% set inputClass = attributes.nested('input').render('class') %}
+
     {% if type == 'checkbox' %}
-        <twig:ViewsTheme:Form:Checkbox {{ ...control }}>
+        <twig:ViewsTheme:Form:Checkbox {{ ...control }} input:class="{{ inputClass }}">
             <twig:block name="label">
                 {% vi_block label %}
                     {% if label is not empty %}
@@ -68,7 +70,7 @@
             </twig:block>
         </twig:ViewsTheme:Form:Checkbox>
     {% else %}
-        <twig:ViewsTheme:Form:Radio {{ ...control }}>
+        <twig:ViewsTheme:Form:Radio {{ ...control }} input:class="{{ inputClass }}">
             <twig:block name="label">
                 {% vi_block label %}
                     {% if label is not empty %}

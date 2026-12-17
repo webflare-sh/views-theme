@@ -26,6 +26,10 @@
         />
     {% endblock %}
 
+    {% block analytics %}
+        <twig:ViewsTheme:Analytics:LineItems :cart="page.order" :lineItems="page.order.lineItems" />
+    {% endblock %}
+
     {% block main %}
         <twig:ViewsTheme:Checkout:Success:Main
             class="{{ vi_class('main') }}"

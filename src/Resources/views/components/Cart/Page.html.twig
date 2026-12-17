@@ -60,6 +60,10 @@
                 />
             {% endblock %}
 
+            {% block analytics %}
+                <twig:ViewsTheme:Analytics:LineItems :cart="cart" />
+            {% endblock %}
+
             {% block add_product %}
                 {% if config('ViewsTheme.config.checkoutAddProductByNumberFormActive') %}
                     <twig:ViewsTheme:Cart:AddProductForm

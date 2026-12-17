@@ -1,6 +1,8 @@
 {% sw_extends '@Storefront/storefront/page/search/search-pagelet.html.twig' %}
 
 {% block element_product_listing_wrapper %}
+    <input type="hidden" class="header-search-input" value="{{ page.searchTerm }}">
+
     {% sw_include '@Storefront/storefront/element/cms-element-sidebar-filter.html.twig' with {
         listing: page.listing,
     } %}
