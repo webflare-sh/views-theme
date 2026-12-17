@@ -42,6 +42,7 @@ class CartPageController extends AbstractComponentController
 
         return $this->renderComponent('ViewsTheme:Cart:Page', [
             'page' => $page,
+            'storefrontAnalytics' => $this->loadStorefrontAnalytics($context),
         ]);
     }
 }

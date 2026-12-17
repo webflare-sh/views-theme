@@ -4,7 +4,7 @@
 
 <div
     {{ attributes.defaults({
-        'data-product-information': { id: id, name: name, brand: brand, price: price }|json_encode,
+        'data-product-information': { id: id, name: name, brand: brand, price: price, sku: sku }|json_encode,
     }) }}
     class="{{ vi_class('root') }}"
 >

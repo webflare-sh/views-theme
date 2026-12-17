@@ -10,6 +10,8 @@
 
 {% set submitTitle = 'checkout.addProductLabel'|trans|striptags %}
 
+{# Core AddToCartByNumberEvent (6.7.17) listens for submit on `.cart-add-product-container form`. #}
+<div class="cart-add-product-container">
 <form
     {{ attributes.defaults({
         action: path('frontend.checkout.product.add-by-number'),
@@ -49,3 +51,4 @@
         </twig:ViewsTheme:Form:Input:Group>
     {% endblock %}
 </form>
+</div>

@@ -46,4 +46,5 @@ There is no public extension point that can change only that value. Falling back
 
 - [Logo](logo.md)
 - [Buy container](buy-container.md)
+- [Google Analytics](analytics.md) — `view_item` uses the JSON-LD product, not microdata
 - [Breadcrumb](breadcrumb.md)

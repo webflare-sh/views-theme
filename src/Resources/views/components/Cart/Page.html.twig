@@ -1,6 +1,7 @@
 {% props
     page,
     pageUrl = path('frontend.views-theme.cart.page'),
+    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -21,7 +22,9 @@
             flashesComponent: 'ViewsTheme:Cart:Flashes',
             headingComponent: 'ViewsTheme:Cart:Heading',
             itemsComponent: 'ViewsTheme:LineItems:Table',
+            analyticsComponent: 'ViewsTheme:Analytics:LineItems',
             asideComponent: 'ViewsTheme:Cart:Page:Aside',
+            checkoutComponent: 'ViewsTheme:Cart:Action:Checkout',
         }|json_encode,
     }) }}
     class="{{ vi_class('root') }}"
@@ -58,6 +61,10 @@
                         cart: cart,
                     }).all() }}
                 />
+            {% endblock %}
+
+            {% block analytics %}
+                <twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="storefrontAnalytics" />
             {% endblock %}
 
             {% block add_product %}

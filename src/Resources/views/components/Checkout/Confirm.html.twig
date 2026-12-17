@@ -53,6 +53,7 @@
             class="{{ vi_class('main') }}"
             {{ ...vi_attrs('main').defaults({
                 page: page,
+                storefrontAnalytics: storefrontAnalytics|default(null),
             }).all() }}
         >
             <twig:block name="legal_guarantee_inline">

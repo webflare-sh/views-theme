@@ -107,7 +107,7 @@ Product:Box (class VM — no productUrl)
 | `priceShowTaxNote` | `null` | Forwarded; Footer mounts `Product:Price:Tax` when true; defaults from `core.listing.allowBuyInListing` when null |
 | `referrerCategoryId` | `null` | Threaded to Cover / Header / Footer for detail URL args |
 | `cva` | `{}` | Multi-slot via `Box.cva.twig` |
-| `id` / `name` / `brand` / `price` | derived | `data-product-information` only |
+| `id` / `name` / `brand` / `price` / `sku` | derived | `data-product-information` only (`sku` is the product number; GoogleAnalytics `view_item_list`) |
 | `wishlistEnabled` | derived | `core.cart.wishlistEnabled` |
 
 Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:…`, `body:…`, `footer:…`.

@@ -1,6 +1,7 @@
 {% props
     page = null, # null → pending: loader, then JS fetches drawerUrl and fills the body
     drawerUrl = path('frontend.views-theme.cart.drawer'),
+    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -21,6 +22,7 @@
             itemsComponent: 'ViewsTheme:Cart:Items',
             shippingComponent: 'ViewsTheme:Cart:Shipping',
             footerComponent: 'ViewsTheme:Cart:Drawer:Footer',
+            analyticsComponent: 'ViewsTheme:Analytics:LineItems',
             drawerSelector: '#vi-cart-drawer',
             bodyComponent: 'ViewsTheme:Cart:Drawer:Body',
             pending: pending,
@@ -87,6 +89,10 @@
         {% if cart.lineItems|length >= 1 %}
             <twig:ViewsTheme:Cart:Drawer:Footer :page="page" />
         {% endif %}
+    {% endblock %}
+
+    {% block analytics %}
+        <twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="storefrontAnalytics" />
     {% endblock %}
     {% endif %}
 </div>

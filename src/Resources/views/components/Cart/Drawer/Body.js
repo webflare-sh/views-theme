@@ -17,6 +17,7 @@ export default class CartDrawerBody extends ShopwareComponent {
         itemsComponent: 'ViewsTheme:Cart:Items',
         shippingComponent: 'ViewsTheme:Cart:Shipping',
         footerComponent: 'ViewsTheme:Cart:Drawer:Footer',
+        analyticsComponent: 'ViewsTheme:Analytics:LineItems',
         drawerSelector: '#vi-cart-drawer',
         bodyComponent: 'ViewsTheme:Cart:Drawer:Body',
         pending: false,
@@ -108,6 +109,7 @@ export default class CartDrawerBody extends ShopwareComponent {
         this._swap(source, this.el, this.options.itemsComponent)
         this._swap(source, this.el, this.options.shippingComponent, this.options.footerComponent)
         this._swap(source, this.el, this.options.footerComponent)
+        this._swap(source, this.el, this.options.analyticsComponent)
         this._swap(source, this._drawerEl || document, this.options.headingComponent)
     }
 
