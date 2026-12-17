@@ -64,9 +64,9 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      opacity var(--vi-duration, 200ms) ease,
-      overlay var(--vi-duration, 200ms) allow-discrete,
-      display var(--vi-duration, 200ms) allow-discrete;
+      opacity var(--vi-dropdown-duration, 200ms) ease,
+      overlay var(--vi-dropdown-duration, 200ms) allow-discrete,
+      display var(--vi-dropdown-duration, 200ms) allow-discrete;
 
     @starting-style {
       &:popover-open {

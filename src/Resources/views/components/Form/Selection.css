@@ -1,11 +1,12 @@
 .vi-form-selection {
-  padding: var(--vi-selection-py, var(--spacing-3)) var(--vi-selection-px, var(--spacing-4));
   border: 1px solid var(--vi-selection-line, var(--border-color));
-  border-radius: var(--vi-selection-radius, var(--border-radius-3));
   background-color: var(--vi-selection-bg, var(--white));
   color: var(--vi-selection-color, currentColor);
-  cursor: pointer;
   transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &:hover {
     --vi-selection-line: var(--vi-selection-hover-line, var(--primary));
@@ -18,6 +19,6 @@
   }
 
   &:has(input:disabled) {
-    cursor: not-allowed;
+    cursor: not-allowed !important;
   }
 }

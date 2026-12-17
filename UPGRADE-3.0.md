@@ -391,6 +391,18 @@ The child component must accept the forwarded `type` and `formId` and render the
 
 ### 6. Update JavaScript and CSS integrations
 
+#### CSS and CVA overrides (#220)
+
+| Previous property | Replacement |
+|---|---|
+| `--vi-duration` | `--vi-filter-group-duration`, `--vi-filter-chip-duration` or `--vi-dropdown-duration` on the corresponding component |
+| `--vi-active-color` | `--vi-navigation-active-color` on the bar and flyout |
+| `--vi-hover-bg` | `--vi-search-suggest-hover-bg` on search suggestions |
+
+- **CVA slots.** Remove `label` from `Account:Action`, `divider` and `dividerLabel` from `Account:Menu`, `summaryFooter` from `Cart:Drawer:Footer` and `remove` from `LineItem:Header`.
+- **Component classes.** Preserve the new `vi-*` root classes when replacing `base`. Use `track:class` on `Form:Switch` and `playIcon:class` on `Cms:Video`. Replace `--vi-selection-py`, `--vi-selection-px` and `--vi-selection-radius` overrides with utilities in `Form:Selection`’s root CVA. Remove imports of the retired `component/product` stylesheet.
+- **CMS styles.** Keep the scoped `<style>` blocks and matching `data-cms-section-id`, `data-cms-block-id` and `data-cms-app-block-id` attributes in copied templates. The block background stays on the wrapper and its margins become padding on the direct `.vi-cms-block__container` child. The app grid applies only to the fallback renderer.
+
 #### Form submissions and captcha consent
 
 - **Cancelled form submissions.** A previously cancelled submit no longer sets submitting state or emits `ViewsTheme:Form:Handler:Submit`. Hidden captcha-owned validation controls are excluded. Listeners relying on every attempted submit need a separate native event strategy.

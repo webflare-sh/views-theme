@@ -19,7 +19,9 @@
     max-width: var(--vi-product-garan-label-full-max-w, 320px);
 }
 
-.vi-product-garan-label__toggle[aria-expanded="false"] .vi-product-garan-label__icon-hide,
-.vi-product-garan-label__toggle[aria-expanded="true"] .vi-product-garan-label__icon-show {
-    display: none;
+.vi-product-garan-label__toggle {
+    &[aria-expanded="false"] .vi-product-garan-label__icon-hide,
+    &[aria-expanded="true"] .vi-product-garan-label__icon-show {
+        display: none;
+    }
 }

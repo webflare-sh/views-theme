@@ -19,7 +19,7 @@ page/content/detail.html.twig             → Cms:Sections      Grid, one column
 | Component | Role |
 |-----------|------|
 | `Cms:Sections` | Page-level stack. `Grid` `columns="1"` + `.cms-sections` |
-| `Cms:Section` | One section's wrapper. Props `section`. Emits `.cms-section pos-{position} cms-section-{type} {cssClass}`, `bg-image` / `bg-color`, `hidden-mobile\|tablet\|desktop`, inline background color, background media as `img.cms-section-background.media-mode--{mode}` via `sw_thumbnails` (like core and `Cms:Block`). Body = `content` block |
+| `Cms:Section` | One section's wrapper. Props `section`. Emits `.cms-section pos-{position} cms-section-{type} {cssClass}`, `bg-image` / `bg-color`, `hidden-mobile\|tablet\|desktop`, scoped background color, background media as `img.cms-section-background.media-mode--{mode}` via `sw_thumbnails` (like core and `Cms:Block`). Body = `content` block |
 | `Cms:Section:Default` | `Grid` `columns="1"`. `sizing` (`container` \| `boxed` \| `full-width`, from `section.sizingMode`) |
 | `Cms:Section:Sidebar` | `Grid` `columns="1-lg:12"`, `gap="lg"`. Blocks `sidebar` (`g-col-lg-4 g-col-xl-3`) and `main` (`g-col-lg-8 g-col-xl-9`). `mobileBehavior` `wrap` (default) \| `hidden` (`d-none d-lg-block` on the sidebar) |
 | `Cms:Block` | One block's chrome (`.cms-block cms-block-{type} pos-{position}`, background color / media, margins as padding on `.cms-block-container`, visibility) around a `Grid` (`gap="lg"`). `columns` is `1-md:12`; in a sidebar section it is `1-md:12-lg:1` so cells stack beside the narrow column |
@@ -133,11 +133,13 @@ The admin editor preview does not render these settings.
 |-------|--------|
 | Storage | `cms_section.customFields.viewsTheme.layout.{gap,paddingX,paddingY} = { mobile, tablet, desktop }` and `cms_section.customFields.viewsTheme.layout.theme` (no migration; `cms_section` has `customFields`) |
 | Viewports | mobile `< md`, tablet `md` to `< lg`, desktop `>= lg`; widths from `theme_config('breakpoint.md')` / `('breakpoint.lg')` ([Theme breakpoints](../conventions/css-classes.md#theme-breakpoints)) |
-| Storefront (spacing) | `Cms:Section` adds `data-cms-section-id` and, only when any gap or padding value is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
+| Storefront (spacing) | `Cms:Section` adds `data-cms-section-id` and, only when a color, gap or padding value is set, a scoped `<style>`: base rule for mobile, then `min-width` rules for tablet / desktop. Mobile-first, so the cascade does the inheritance |
 | Storefront (theme) | `Cms:Section` applies the CVA `theme` variant class `vi-section-theme-{default\|light\|dark\|primary\|secondary}` (not Bootstrap `bg-*`). `Cms/Section.css` initializes `background-color: var(--vi-cms-section-bg, transparent)` on `.vi-cms-section` and each `&.vi-section-theme-*` assigns `--vi-cms-section-bg` to the matching CSS color variable (`--body-bg`, `--light`, `--dark`, `--primary`, `--secondary`) |
 | Tokens | `--vi-cms-section-gap` (`Cms:Section:Default` fallback `0`, `Cms:Section:Sidebar` fallback `24px`; both Grids use `gap="custom"`), `--vi-cms-section-px` / `--vi-cms-section-py` (`padding-inline` / `padding-block` on `.vi-cms-section`, fallback `0`), and `--vi-cms-section-bg` on `.vi-cms-section` |
 
-Values are sanitised in `Section.html.twig` (numeric only, clamped to `>= 0`, emitted as `px`). The `<style>` relies on the shop CSP allowing inline styles.
+Spacing values are sanitised in `Section.html.twig` (numeric only, clamped to `>= 0`, emitted as `px`). The `<style>` relies on the shop CSP allowing inline styles.
+
+The section color shares the mobile rule and takes precedence over the theme background. `Cms:Block` scopes its background to `data-cms-block-id` and applies the four margins as padding only on the direct `.vi-cms-block__container` child. The app fallback scopes its grid to `data-cms-app-block-id`. Each rule requires a valid ID and a value allowed for that property.
 
 ## Empty content
 

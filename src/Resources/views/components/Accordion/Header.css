@@ -6,6 +6,10 @@
     background-color var(--vi-accordion-duration, 150ms) ease,
     color var(--vi-accordion-duration, 150ms) ease;
 
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
   &:hover {
     --vi-accordion-bg: var(--vi-accordion-hover-bg, var(--light));
     --vi-accordion-color: var(--vi-accordion-hover-color, var(--body-color));
@@ -24,4 +28,8 @@
 
 .vi-accordion__caret {
   transition: transform var(--vi-accordion-duration, 150ms) ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

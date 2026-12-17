@@ -9,9 +9,9 @@
 
 /* Active category and its ancestor path. Inset so the idle (transparent) mark does not shift the row. */
 .vi-navigation-bar-item__label {
-    box-shadow: inset 0 calc(-1 * var(--vi-active-mark, 2px)) 0 var(--vi-active-color, transparent);
+    box-shadow: inset 0 calc(-1 * var(--vi-active-mark, 2px)) 0 var(--vi-navigation-active-color, transparent);
 }
 
 .vi-navigation-bar [data-active='true'] {
-    --vi-active-color: var(--primary);
+    --vi-navigation-active-color: var(--primary);
 }

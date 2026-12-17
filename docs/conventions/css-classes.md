@@ -218,7 +218,7 @@ Reference: `Dropdown.css` uses `max-width: var(--vi-max-w, min(100vw - 24px, 352
 
 ### Runtime CMS styles (critical)
 
-**Never** write runtime CMS/config CSS values directly onto HTML elements via inline `style="..."` attributes. Apply runtime styles through a **component-scoped `<style>` tag** assigning `--vi-*` custom properties to the existing CMS scope selector (`[data-cms-element-id="{{ slotId }}"]` from `Cms:Element`, or `[data-cms-section-id="{{ section.id }}"]` on `Cms:Section`):
+**Never** write runtime CMS/config CSS values directly onto HTML elements via inline `style="..."` attributes. Apply runtime styles through a **component-scoped `<style>` tag** assigning `--vi-*` custom properties to the existing CMS scope selector (`[data-cms-element-id="{{ slotId }}"]` from `Cms:Element`, `[data-cms-block-id="{{ block.id }}"]` on `Cms:Block`, or `[data-cms-section-id="{{ section.id }}"]` on `Cms:Section`):
 
 ```twig
 {# ❌ NEVER — inline style attribute on HTML element #}
@@ -232,7 +232,7 @@ Reference: `Dropdown.css` uses `max-width: var(--vi-max-w, min(100vw - 24px, 352
 {% endif %}
 ```
 
-Only emit `<style>` when a sanitized runtime value and `slotId` are present. Reference: `Cms:CategoriesOverview`, `Product:Carousel`, `Cms:Section`.
+Emit `<style>` only when both the scope ID and a sanitized value are present. Validate values for CSS before interpolation. The fallback app grid has its own `data-cms-app-block-id` so the outer block keeps its layout. Reference: `Cms:CategoriesOverview`, `Product:Carousel`, `Cms:Section`.
 
 ### Theme assigns
 
@@ -259,7 +259,7 @@ Custom properties **inherit**. A host class does **not** isolate a generic name.
 | Shared geometry on a host | `--vi-{prop}` | `--vi-max-w`, `--vi-image-size`, `--vi-fade` |
 | CSS anchors (`anchor-name`) | `--vi-{element}` | `--vi-navigation-bar`, `--vi-header-main` (identity; not theme knobs) |
 
-**Never** generic look/motion names: `--vi-color`, `--vi-fw`, `--vi-bg`, `--vi-duration`, `--vi-active-color`.  
+**Never** generic look/motion names: `--vi-color`, `--vi-fw`, `--vi-bg`, or unscoped durations and state colors.
 **Never** the full component path: `--vi-accordion-header-active-background-color`.  
 Keep names short: `--vi-accordion-color`, not `--vi-accordion-header-color`.
 

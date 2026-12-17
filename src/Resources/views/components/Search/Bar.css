@@ -1,5 +1,9 @@
 .vi-search-bar__input {
-    transition: all 200ms;
+    transition: background-color 200ms, color 200ms, border-color 200ms, box-shadow 200ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 
     &::-webkit-search-decoration,
     &::-webkit-search-cancel-button {

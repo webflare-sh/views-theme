@@ -8,6 +8,9 @@
 {% set controls = config.showControls.value %}
 
 {% if media.url %}
+    {% do vi_define_cva({
+        playIcon: { base: 'cms-video-play-icon position-absolute top-50 start-50 translate-middle z-1 text-white rounded-circle p-4 pe-none' },
+    }|replace_recursive({ playIcon: cva.playIcon|default({}) })) %}
     <twig:ViewsTheme:Cms:MediaFrame
         :element="element"
         :cva="cva"
@@ -20,7 +23,7 @@
         }).all() }}
     >
         {% if not controls %}
-            <span class="cms-video-play-icon" aria-hidden="true">{{ vi_icon('play') }}</span>
+            <span class="{{ vi_class('playIcon') }}" aria-hidden="true">{{ vi_icon('play') }}</span>
         {% endif %}
         <video
             class="cms-video"

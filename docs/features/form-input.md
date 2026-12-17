@@ -64,7 +64,7 @@ Reusable form field primitives owned by the theme:
 
 | Slot | Default base | Caller override |
 |------|--------------|-----------------|
-| root | `form-group d-flex flex-column` | `class="…"` |
+| root | `vi-form-input form-group d-flex flex-column` | `class="…"` |
 | label | `form-label` + inline flex, gap 4px | `label:class` |
 | required | `form-required-label` (color `--primary`) | `required:class` |
 | input | `form-control` (+ size / `is-invalid` / `is-valid`) | `input:class` |
@@ -146,7 +146,7 @@ Stacked textarea: optional label + `<textarea>` + description / feedback. Same v
 
 | Slot | Default base | Caller override |
 |------|--------------|-----------------|
-| root | `form-group d-flex flex-column` | `class="…"` |
+| root | `vi-form-textarea form-group d-flex flex-column` | `class="…"` |
 | label | `form-label` + inline flex, gap 4px | `label:class` |
 | required | `form-required-label` | `required:class` |
 | textarea | `form-control` (112px min height, 16×20 padding; + size / `is-invalid`) | `textarea:class` |
@@ -295,7 +295,7 @@ Select field: optional label + `<select>` + description / feedback. Does **not**
 
 | Slot | Default base | Caller override |
 |------|--------------|-----------------|
-| root | `form-group d-flex flex-wrap` (+ layout: `stacked` column, `bar` row + `gap-2`) | `class="…"` |
+| root | `vi-form-select form-group d-flex flex-wrap` (+ layout: `stacked` column, `bar` row + `gap-2`) | `class="…"` |
 | label | `form-label` (+ size `sm → fs-6`) | `label:class` |
 | required | `form-required-label` | `required:class` |
 | select | `form-select appearance-none` (+ size / `is-invalid` / empty → `is-placeholder` / `bar` → `col`). Caret is the `.form-select` background image (`caret-down`) | `select:class` |
@@ -338,7 +338,7 @@ Same row and copy API as `Form:Checkbox`. The 7px white dot is a `--svg` circle 
 
 ## Form:Selection
 
-Card that embeds `Form:Radio` or `Form:Checkbox` (`type` `radio` or `checkbox`). The card root is a `<div>`. Use `control:*` to override the embedded control’s defaults, including `control:tag` (default `label`) and `control:name`. The `control` CVA slot adds `flex-fill min-w-0`. The `input` and `feedback` slots forward classes to the corresponding elements. The `label:*`, `description:*`, `input:*` and `feedback:*` nests still reach the control. Ordinary HTML attributes stay on the card. `{% block label %}` and `{% block description %}` on the control are the text spans. Selection forwards them with `{% vi_block label %}` and `{% vi_block description %}`; the default body is the same span, so `label:class` on payment and shipping rows stays on that span. An override replaces the span. Keep the replacement phrasing content (`span`, `button`) because the control copy is a `<span>`. Title weight is caller-owned. `Payment:Selection` and `Shipping:Selection` pass `label:class="fw-semibold"`. The description stays regular. Checked chrome is CSS `:has(input:checked)`: `--primary-pale` fill and a `--primary` border. Unchecked: white, linen border, radius 10px, padding 12×16. Text color is `currentColor` by default. Callers set `--vi-selection-color` (unchecked) and `--vi-selection-active-color` (checked) to recolor the card text. Other tokens: `--vi-selection-{py,px,line,radius,bg}` plus `--vi-selection-hover-line`, `--vi-selection-active-line`, `--vi-selection-active-bg`. `{% block trailing %}` is only the inner content. The `vi-form-selection__trailing` span stays on Selection and renders when that content is non-empty, so a button there does not toggle the control. Clicking the trailing text on payment and shipping rows no longer selects the row.
+Card that embeds `Form:Radio` or `Form:Checkbox` (`type` `radio` or `checkbox`). The card root is a `<div>`. Use `control:*` to override the embedded control’s defaults, including `control:tag` (default `label`) and `control:name`. The `control` CVA slot adds `flex-fill min-w-0`. The `input` and `feedback` slots forward classes to the corresponding elements. The `label:*`, `description:*`, `input:*` and `feedback:*` nests still reach the control. Ordinary HTML attributes stay on the card. `{% block label %}` and `{% block description %}` on the control are the text spans. Selection forwards them with `{% vi_block label %}` and `{% vi_block description %}`; the default body is the same span, so `label:class` on payment and shipping rows stays on that span. An override replaces the span. Keep the replacement phrasing content (`span`, `button`) because the control copy is a `<span>`. Title weight is caller-owned. `Payment:Selection` and `Shipping:Selection` pass `label:class="fw-semibold"`. The description stays regular. Checked chrome is CSS `:has(input:checked)`: `--primary-pale` fill and a `--primary` border. Unchecked: white, linen border, radius 8px, padding 12×16. Text color is `currentColor` by default. Callers set `--vi-selection-color` (unchecked) and `--vi-selection-active-color` (checked) to recolor the card text. The root uses `py-3 px-4 rounded-3` for spacing and radius. Other tokens include `--vi-selection-{line,bg}` plus `--vi-selection-hover-line`, `--vi-selection-active-line`, `--vi-selection-active-bg`. `{% block trailing %}` is only the inner content. The `vi-form-selection__trailing` span stays on Selection and renders when that content is non-empty, so a button there does not toggle the control. Clicking the trailing text on payment and shipping rows no longer selects the row.
 
 ```twig
 <twig:ViewsTheme:Form:Selection
@@ -403,14 +403,15 @@ Card that embeds `Form:Radio` or `Form:Checkbox` (`type` `radio` or `checkbox`).
 | Slot | Default base | Caller override |
 |------|--------------|-----------------|
 | root | `vi-form-switch form-check form-switch d-inline-flex align-items-center gap-3 m-0 p-0` | `class="…"` |
-| input | `form-check-input cursor-pointer` (+ `is-invalid`) | `input:class` |
-| label | `form-check-label cursor-pointer` | `label:class` |
+| track | `vi-form-switch__track position-relative d-block flex-shrink-0` | `track:class` |
+| input | `form-check-input vi-form-switch__input` with positioning, size and reset utilities (+ `is-invalid`) | `input:class` |
+| label | `form-check-label vi-form-switch__label fs-5 fw-normal mb-0` | `label:class` |
 | description | `form-text` | `description:class` |
 | feedback | `form-field-feedback` | `feedback:class` |
 
 Nested attrs: `input:*`, `label:*`, `description:*`, `feedback:*`.
 
-Co-located `Switch.css`: track, knob, and disabled label color. Theme BS form-check/switch float and negative-margin neutralize: `app/storefront/src/scss/_form.scss`.
+`Switch.css` controls the track, knob and disabled label color. `_form.scss` resets Bootstrap form-check and switch styles that take precedence over utilities.
 
 ### Call sites
 

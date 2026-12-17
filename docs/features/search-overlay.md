@@ -21,6 +21,8 @@ All UI lives under UX components (`components/Search/*`). The overlay shell ship
 
 ## Layout notes
 
+Suggestion hover and keyboard focus share `--vi-search-suggest-hover-bg`. The input and suggestion transitions respect reduced motion.
+
 - Styling is **Bootstrap utilities first** (in sibling `*.cva.twig`). Co-located component CSS (e.g. `Bar.css`, `Overlay.css`, `Scroll/Area.css`) is last resort only — no global `search.scss`.
 - Overlay open/close toggles `d-none` / `d-flex` in `Overlay.js`.
 - Close is the generic `ViewsTheme:Close` (`target: ViewsTheme:Search:Overlay`); backdrop uses shared `ViewsTheme:Backdrop`.

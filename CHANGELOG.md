@@ -48,8 +48,11 @@
 - Check cookie focus, drawer trigger restoration, event ownership and skip links (#201, #205, #207)
 - Remove forced `d-flex` from filter bodies and check closed popovers with reduced motion (#211)
 - Remove unused props from child theme calls to `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) and `Review:Login` (`parentId`) (#219)
+- Replace `--vi-duration` with `--vi-filter-group-duration`, `--vi-filter-chip-duration` or `--vi-dropdown-duration`. Rename `--vi-active-color` to `--vi-navigation-active-color` and `--vi-hover-bg` to `--vi-search-suggest-hover-bg` (#220)
+- Remove CVA overrides for `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) and `LineItem:Header` (`remove`) (#220)
 
 **Changelog**
+- CMS backgrounds, block padding and fallback app grids use scoped `<style>` rules. CVA roots now have `vi-*` classes. Form controls and video use utility classes, and more components respect reduced motion (#220)
 - Callers can override nested slots with `vi_block`, style child elements through CVA slots and override child defaults through attribute nests. `Form:Selection` now exposes `control:*`. Unused nests were wired up or removed (#219)
 - All core CMS elements now use theme components, including media, consent-gated videos, category navigation and listings. Plugin and app elements retain their template fallback (#198).
 - Contact, newsletter and revocation request forms in CMS pages now use theme components. If your child theme customizes these forms, move the overrides to `Cms:Form` and its field components (#194)

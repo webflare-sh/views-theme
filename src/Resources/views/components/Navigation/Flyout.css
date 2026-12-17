@@ -65,11 +65,11 @@
 
 .vi-navigation-flyout-column__heading,
 .vi-navigation-flyout-item__link {
-    box-shadow: inset 0 calc(-1 * var(--vi-active-mark, 2px)) 0 var(--vi-active-color, transparent);
+    box-shadow: inset 0 calc(-1 * var(--vi-active-mark, 2px)) 0 var(--vi-navigation-active-color, transparent);
 }
 
 .vi-navigation-flyout [data-active='true'] {
-    --vi-active-color: var(--primary);
+    --vi-navigation-active-color: var(--primary);
 }
 
 .vi-navigation-flyout-teaser__image {

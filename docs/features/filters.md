@@ -202,6 +202,7 @@ Popover bodies must not sit under nested `display: contents` hosts (top-layer pa
 |-------|----------------|
 | `--vi-offset` | Gap under toggle before body |
 | `--vi-min-w` / `--vi-max-w` / `--vi-max-h` | Popover shell size |
+| `--vi-filter-group-duration` / `--vi-filter-chip-duration` | Group and chip transitions respect reduced motion |
 | `--vi-chip-active-border` / `--vi-chip-active-bg` / `--vi-chip-disabled-opacity` | Option chips |
 | `--vi-swatch` / `--vi-swatch-radius` / `--vi-swatch-border` | Color preview swatch |
 

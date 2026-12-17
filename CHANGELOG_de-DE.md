@@ -48,8 +48,11 @@
 - Fokus im Cookie-Dialog, Fokusrückgabe an den Drawer-Auslöser, Ereigniszuordnung und Sprunglinks prüfen (#201, #205, #207)
 - Erzwungenes `d-flex` aus Filterinhalten entfernen und geschlossene Popover bei reduzierter Bewegung prüfen (#211)
 - In Child-Themes die entfallenen Props aus den Aufrufen von `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) und `Review:Login` (`parentId`) entfernen (#219)
+- `--vi-duration` je nach Komponente durch `--vi-filter-group-duration`, `--vi-filter-chip-duration` oder `--vi-dropdown-duration` ersetzen. `--vi-active-color` in `--vi-navigation-active-color` und `--vi-hover-bg` in `--vi-search-suggest-hover-bg` umbenennen (#220)
+- CVA-Anpassungen für `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) und `LineItem:Header` (`remove`) entfernen (#220)
 
 **Changelog**
+- CMS-Hintergründe, Blockinnenabstände und das Ersatzraster für App-Blöcke verwenden eigene `<style>`-Regeln pro ID. CVA-Wurzelelemente haben jetzt `vi-*`-Klassen. Formularfelder und Videos nutzen Utility-Klassen. Weitere Komponenten berücksichtigen die Einstellung für reduzierte Bewegung (#220)
 - Mit `vi_block` lassen sich verschachtelte Slots überschreiben. CVA-Slots steuern die Klassen der Kindelemente, verschachtelte Attribute deren Standardwerte. `Form:Selection` unterstützt jetzt `control:*`. Ungenutzte Attributgruppen wurden angebunden oder entfernt (#219)
 - Alle CMS-Elemente des Shopware-Kerns verwenden jetzt Theme-Komponenten, darunter Medien, Videos mit Einwilligung, Kategorienavigation und Produktlisten. Für Plugins und Apps bleibt der Template-Fallback erhalten (#198).
 - Die CMS-Formulare für Kontakt, Newsletter und Widerruf nutzen jetzt Theme-Komponenten. Wenn du diese Formulare im Child-Theme angepasst hast, übertrage deine Änderungen auf `Cms:Form` und die zugehörigen Feldkomponenten (#194)

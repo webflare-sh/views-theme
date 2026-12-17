@@ -1,9 +1,16 @@
 .vi-filter-group-toggle__caret {
-  transition: transform var(--vi-duration, 150ms) ease;
+  transform: var(--vi-filter-group-caret, none);
+  transition: transform var(--vi-filter-group-duration, 150ms) ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
-.vi-filter-group-toggle[aria-expanded='true'] .vi-filter-group-toggle__caret {
-  transform: rotate(180deg);
+.vi-filter-group-toggle {
+  &[aria-expanded='true'] {
+    --vi-filter-group-caret: rotate(180deg);
+  }
 }
 
 /* Author display beats the UA display:none of a closed popover, so flex applies
@@ -59,9 +66,9 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      opacity var(--vi-duration, 200ms) ease,
-      overlay var(--vi-duration, 200ms) allow-discrete,
-      display var(--vi-duration, 200ms) allow-discrete;
+      opacity var(--vi-filter-group-duration, 200ms) ease,
+      overlay var(--vi-filter-group-duration, 200ms) allow-discrete,
+      display var(--vi-filter-group-duration, 200ms) allow-discrete;
 
     @starting-style {
       &:popover-open {
