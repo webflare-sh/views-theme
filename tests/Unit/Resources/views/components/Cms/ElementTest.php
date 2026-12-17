@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Cms;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Finder\Finder;
 use Twig\Environment;
 use Twig\TokenParser\IncludeTokenParser;
 use Twig\TwigFilter;
@@ -56,9 +57,21 @@ final class ElementTest extends ComponentRenderTestCase
                 '<twig:ViewsTheme:Cms:Element :element="element" :block="block"></twig:ViewsTheme:Cms:Element>',
                 ['element' => ['type' => $type, 'id' => 'slot'], 'block' => []],
                 ['ViewsTheme:Cms:Element' => ['Cms', 'Element']],
-                ['@ViewsTheme/' . $bridge => 'theme:{{ element.type }}'],
+                ['@Storefront/' . $bridge => 'theme:{{ element.type }}'],
             );
             self::assertStringContainsString('theme:' . $type, $html);
+        }
+    }
+
+    public function testStorefrontTemplatesDoNotTargetTheirOwnNamespace(): void
+    {
+        $templates = Finder::create()->files()->name('*.twig')->in(\dirname(__DIR__, 6) . '/src/Resources/views');
+        foreach ($templates as $template) {
+            self::assertDoesNotMatchRegularExpression(
+                '#\{%[-~]?\s*(?:sw_include|include|sw_extends)\s+["\']@ViewsTheme/#',
+                $template->getContents(),
+                $template->getRelativePathname(),
+            );
         }
     }
 
@@ -73,7 +86,7 @@ final class ElementTest extends ComponentRenderTestCase
         $this->guest = true;
         self::assertStringNotContainsString('widgets.wishlist.pagelet', $this->slot('wishlist-listing'));
         $html = $this->renderComponent(
-            "{% include '@ViewsTheme/storefront/element/cms-element-wishlist-listing.html.twig' %}",
+            "{% include '@Storefront/storefront/element/cms-element-wishlist-listing.html.twig' %}",
             ['searchResult' => ['total' => 0]],
             ['ViewsTheme:Cms:WishlistListing' => ['Cms', 'WishlistListing'], 'ViewsTheme:Wishlist:Listing' => 'wishlist'],
             ['wishlist' => '{% props searchResult, boxLayout %}{{ boxLayout }}:{{ searchResult.total }}'],
@@ -85,15 +98,24 @@ final class ElementTest extends ComponentRenderTestCase
     {
         $html = $this->slot('product-listing', ['boxLayout' => 'image', 'displayMode' => 'cover']);
         self::assertStringContainsString('frontend.views-theme.listing.category.aggregations', $html);
-        self::assertStringContainsString('image:cover', $html);
+        self::assertStringContainsString('image data-product-display-mode="cover"', $html);
         self::assertStringContainsString('slot', $this->slot('product-listing', [], ['listing' => []], true));
+    }
+
+    public function testEmptyDisplayModeIsOmitted(): void
+    {
+        foreach (['product-listing', 'product-box'] as $type) {
+            foreach ([[], ['displayMode' => '']] as $settings) {
+                self::assertStringNotContainsString('data-product-display-mode', $this->slot($type, $settings), $type);
+            }
+        }
     }
 
     public function testStaticHeadingsAndCard(): void
     {
         self::assertStringNotContainsString('<h1', $this->slot('category-name', ['content' => true]));
         self::assertStringContainsString('<span', $this->slot('product-name', ['content' => true]));
-        self::assertStringContainsString('card:minimal:contain', $this->slot('product-box', ['boxLayout' => 'minimal', 'displayMode' => 'contain']));
+        self::assertStringContainsString('card:minimal data-product-display-mode="contain"', $this->slot('product-box', ['boxLayout' => 'minimal', 'displayMode' => 'contain']));
         self::assertSame('', trim($this->slot('product-box', [], ['product' => null])));
     }
 
@@ -232,7 +254,7 @@ final class ElementTest extends ComponentRenderTestCase
             $components['ViewsTheme:Cms:' . $name] = ['Cms', $name];
         }
         $thumbnail = '<img{% for key, value in attributes %} {{ key }}="{{ value }}"{% endfor %}>';
-        $entry = $direct ? "{% include '@ViewsTheme/storefront/element/cms-element-$type.html.twig' %}"
+        $entry = $direct ? "{% include '@Storefront/storefront/element/cms-element-$type.html.twig' %}"
             : '<twig:ViewsTheme:Cms:Element :element="element" :block="block" :includeVars="{ extra: \'passed\' }"></twig:ViewsTheme:Cms:Element>';
 
         return $this->renderComponent($entry, ['element' => $element, 'block' => ['id' => 'block']], $components + [
@@ -240,10 +262,10 @@ final class ElementTest extends ComponentRenderTestCase
             'ViewsTheme:Product:Listing' => 'listing',
             'ViewsTheme:Wishlist:Listing' => 'wishlist',
         ], [
-            'card' => '{% props layout %}card:{{ layout }}:{{ attributes.all()["data-product-display-mode"] }}',
+            'card' => '{% props layout %}card:{{ layout }}{{ attributes.only("data-product-display-mode") }}',
             'listing' => '{% props searchResult, boxLayout, params, filterOptionsUrl = null, aggregationsUrl = null %}
                 products:{{ searchResult.name }}:{{ filterOptionsUrl }}:{{ aggregationsUrl }}:{{ params.slots }}
-                {{ boxLayout }}:{{ attributes.all()["data-product-display-mode"] }}',
+                {{ boxLayout }}{{ attributes.only("data-product-display-mode") }}',
             'wishlist' => '{% props searchResult, resultsUrl = null %}wishlist:{{ searchResult.name }}:{{ resultsUrl }}',
             'cms-image-thumbnails' => $thumbnail,
             'cms-image-slider-thumbnails' => $thumbnail,

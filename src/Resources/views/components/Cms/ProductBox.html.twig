@@ -7,7 +7,7 @@
             <twig:ViewsTheme:Product:Box
                 :product="element.data.product"
                 :layout="layout == 'standard' ? 'default' : layout"
-                :data-product-display-mode="element.translated.config.displayMode.value ?? null"
+                :data-product-display-mode="element.translated.config.displayMode.value|default(false)"
                 :referrerCategoryId="referrerCategoryId"
             />
         {% endvi_block %}

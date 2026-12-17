@@ -35,7 +35,7 @@
     :boxLayout="boxLayout"
     :ariaLiveUpdates="ariaLiveUpdates"
     :disableEmptyFilter="disableEmptyFilter"
-    :data-product-display-mode="displayMode"
+    :data-product-display-mode="displayMode|default(false)"
     :cva="cva"
     {{ ...attributes.all() }}
 />

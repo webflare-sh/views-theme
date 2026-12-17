@@ -6,7 +6,7 @@ Theme-owned product grid: owner JS, Results island, Pagination, Sorting, Filters
 
 | Piece | Responsibility |
 |-------|----------------|
-| Storefront bridge | Both the CMS element and `storefront/component/product/listing.html.twig` use `Cms:ProductListing` to select the theme results, aggregations and filter options URLs for `Product:Listing`. The owner retains `data-product-display-mode` across results swaps. |
+| Storefront bridge | Both the CMS element and `storefront/component/product/listing.html.twig` use `Cms:ProductListing` to select the theme results, aggregations and filter options URLs for `Product:Listing`. When a display mode is set, the owner retains `data-product-display-mode` across results swaps. |
 | `Product:Listing` | Class VM + **owner JS**: fetch, history, control registry, island swap. Root id `product-listing` (core skip-link target; the core link is `d-none d-lg-block`) |
 | `Product:Listing:Results` | XHR-swappable island (actions, items, empty, pagination) |
 | `Product:Listing:Actions` | Top bar: Pagination + Sorting |

@@ -87,7 +87,7 @@ With the self-closing form `sidebar-filter` gets no listing, renders blank, and 
 
 ## Element dispatch
 
-`Cms:Element` lists the 21 core types and the two theme elements. Each uses the corresponding `@ViewsTheme/storefront/element/cms-element-{type}.html.twig` bridge. A direct element include reaches the same UX component. Only unknown types use the optional Storefront lookup with `ignore missing`. Both paths forward `includeVars` so plugins and apps can pass slot-specific context.
+`Cms:Element` uses `sw_include` with `@Storefront/storefront/element/cms-element-{type}.html.twig` for every slot type. Shopware checks child theme overrides, ViewsTheme bridges and plugin or app templates in inheritance order. Naming `@ViewsTheme` explicitly would skip the theme bridge. The include forwards `includeVars` and uses `ignore missing` so a missing template leaves no empty column.
 
 | Element | Rendering |
 |---|---|
@@ -98,7 +98,7 @@ With the self-closing form `sidebar-filter` gets no listing, renders blank, and 
 | `video` | `Cms:Video` uses Shopware's `CmsVideo` playback hook. Cover selection suppresses autoplay. `Cms:MediaFrame` shares sizing and alignment with images and logos. Cover heights use slot-scoped pixel values. |
 | `image-slider` | `Cms:ImageSlider` pairs `Skip:Target` with Shopware's `BaseSlider` for timed transitions, autoplay, arrows and dots. Slide links and labels come from the resolved items. |
 | `youtube-video`, `vimeo-video` | `Cms:YouTubeVideo` and `Cms:VimeoVideo` build provider URLs. With confirmation enabled, `Cms:EmbeddedVideo` emits a placeholder for `CmsGdprVideoElement`. The plugin checks the provider cookie and listens for the [cookie manager](cookie.md) event `CookieConfiguration_Update` before inserting the iframe. |
-| `product-box`, `product-listing`, `wishlist-listing` | `Cms:ProductBox` mounts [Product:Box](product-box.md). `Cms:ProductListing` and `Cms:WishlistListing` delegate grids, actions and empty states to [Product:Listing](product-listing.md) and [Wishlist:Listing](wishlist.md). The wishlist pagelet supplies `searchResult` directly. |
+| `product-box`, `product-listing`, `wishlist-listing` | `Cms:ProductBox` mounts [Product:Box](product-box.md). `Cms:ProductListing` and `Cms:WishlistListing` delegate grids, actions and empty states to [Product:Listing](product-listing.md) and [Wishlist:Listing](wishlist.md). Product boxes and listings emit `data-product-display-mode` only for a non-empty display mode. The wishlist pagelet supplies `searchResult` directly. |
 | `form` | [Cms:Form](#form-elements) receives the page, submitted data and validation errors from its bridge. |
 
 ## Storefront bridges
