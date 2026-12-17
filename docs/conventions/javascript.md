@@ -229,6 +229,8 @@ Do **not** use `index.js` / `index.html.twig` naming for components (import-map 
 | Cart flashes / items / heading | `ViewsTheme:Cart:Flashes` / `Items` / `Heading` | `Cart/Flashes.js` etc. |
 | Cart page | `ViewsTheme:Cart:Page` | `Cart/Page.js` |
 | Cart page aside | `ViewsTheme:Cart:Page:Aside` | `Cart/Page/Aside.js` |
+| Cart checkout link | `ViewsTheme:Cart:Action:Checkout` | `Cart/Action/Checkout.js` |
+| Hidden GA line items | `ViewsTheme:Analytics:LineItems` | `Analytics/LineItems.js` |
 | Cart shipping box | `ViewsTheme:Cart:Shipping` | `Cart/Shipping.js` |
 | Cart drawer heading / footer | `ViewsTheme:Cart:Drawer:Heading` / `Footer` | `Cart/Drawer/Heading.js` etc. |
 | Quantity input | `ViewsTheme:QuantityInput` | `QuantityInput.js` — theme-owned only; do **not** set core `data-quantity-selector` / `js-btn-*` hooks |
@@ -455,7 +457,7 @@ Lazy-loaded end-side cart drawer. **Cart** owns mutations; **Body** owns in-open
 - Body first fill: the shell's Body renders pending (`pending: true`, `ViewsTheme:Spinner`, `aria-busy`), fetches the drawer HTML on `init()`, then replaces its children with the response body's children (server order) and swaps the Heading. A failed fill drops the loader and shows the alert; the next `Cart:Changed` retries
 - Intents: `ViewsTheme:Cart:Add|Remove|Update|Promote|Configure` → Cart HTTP (serial queue, per-lineItemId coalesce) → `ViewsTheme:Cart:Changed`
 - Theme owns header drawer open + in-drawer mutations; `Product:Action:Buy` → `Cart:Add` → badge + Action `open()` when `openOnActions` includes `add` (default when `core.cart.openOffcanvasAfterAddToCart` is enabled). Public `callMethod(…, 'open'|'close')`. Variants grid also → `Cart:Add` (with `url` = its own add route)
-- Body on `Changed`: re-fetch drawer HTML → swap Flashes / Items / Footer / Heading by `data-component` identity (shell stays mounted; flashes consume session bag)
+- Body on `Changed`: re-fetch drawer HTML → swap Flashes / Items / Footer / Analytics:LineItems / Heading by `data-component` identity (shell stays mounted; flashes consume session bag)
 - Badge listens to `ViewsTheme:Cart:Changed` and updates text/`hidden` (no CSS class strings in JS)
 
 See [Cart drawer](../features/cart-drawer.md).
@@ -471,7 +473,7 @@ Storefront cart page owner. **Cart** owns mutations; **Page** owns island refres
 | Items | `data-component="ViewsTheme:LineItems:Table"` |
 | Aside | `data-component="ViewsTheme:Cart:Page:Aside"` |
 
-- Page on `Changed`: re-fetch `/vi/cart/page` → swap Flashes / Heading / LineItems:Table / Aside (Aside omitted when empty). Same fetch/swap pattern as drawer Body.
+- Page on `Changed`: re-fetch `/vi/cart/page` → swap Flashes / Heading / LineItems:Table / Analytics:LineItems / Aside (Aside omitted when empty). The live `Cart:Action:Checkout` node moves into the refreshed aside so core's one-time `begin_checkout` listener stays on that link. Same fetch/swap pattern as drawer Body. Drawer Body also swaps `Analytics:LineItems`.
 - No full-page reload
 
 See [Cart page](../features/cart-page.md).

@@ -103,7 +103,8 @@ On `ViewsTheme:Cart:Changed`:
 | `ViewsTheme:Cart:Flashes` | Page |
 | `ViewsTheme:Cart:Heading` | Page (root is `Page:Title`) |
 | `ViewsTheme:LineItems:Table` | Page |
-| `ViewsTheme:Cart:Page:Aside` | Page (remove when missing; append when newly present — it is the last grid child) |
+| `ViewsTheme:Analytics:LineItems` | Page (hidden GA block; omitted when analytics is inactive) |
+| `ViewsTheme:Cart:Page:Aside` | Page (remove when missing; append when newly present — it is the last grid child). The live `Cart:Action:Checkout` node moves into the refreshed aside so core's `begin_checkout` click listener stays bound |
 
 Busy/queue/abort + island swap match drawer Body (`parseHtmlFragment` + `data-component` identity). Swap stays scoped so drawer + page can both be open.
 
@@ -115,6 +116,8 @@ Busy/queue/abort + island swap match drawer Body (`parseHtmlFragment` + `data-co
 | Flashes / Heading | `data-component="ViewsTheme:Cart:…"` |
 | Items | `data-component="ViewsTheme:LineItems:Table"` |
 | Aside | `data-component="ViewsTheme:Cart:Page:Aside"` |
+| Hidden line items | `data-component="ViewsTheme:Analytics:LineItems"` |
+| Checkout link | `data-component="ViewsTheme:Cart:Action:Checkout"` (kept across aside refresh) |
 
 Page options (`data-component-options`): `pageUrl`.
 
@@ -124,7 +127,6 @@ Page options (`data-component-options`): `pageUrl`.
 - Finish / success page — [checkout-success](checkout-success.md)
 - Wishlist on line items
 - PayPal express / installment (core/PayPal inner blocks are not preserved)
-- Hidden GA line-item dump
 
 ## Key source files
 

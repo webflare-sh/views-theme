@@ -15,7 +15,9 @@ export default class CartPage extends ShopwareComponent {
         flashesComponent: 'ViewsTheme:Cart:Flashes',
         headingComponent: 'ViewsTheme:Cart:Heading',
         itemsComponent: 'ViewsTheme:LineItems:Table',
+        analyticsComponent: 'ViewsTheme:Analytics:LineItems',
         asideComponent: 'ViewsTheme:Cart:Page:Aside',
+        checkoutComponent: 'ViewsTheme:Cart:Action:Checkout',
     }
 
     init() {
@@ -85,8 +87,32 @@ export default class CartPage extends ShopwareComponent {
         this._swap(source, this.el, this.options.flashesComponent)
         this._swap(source, this.el, this.options.headingComponent)
         this._swap(source, this.el, this.options.itemsComponent)
+        this._swap(source, this.el, this.options.analyticsComponent)
+        this._retainCheckoutButton(source)
         this._swap(source, this.el, this.options.asideComponent)
         this._syncClass(source, '[data-cart-page-main]')
+    }
+
+    /**
+     * Core BeginCheckoutOnCartEvent binds a click listener to this link once, on page load.
+     * The link does not change with the cart, so the live node moves into the refreshed aside.
+     *
+     * @param {ParentNode} sourceRoot
+     */
+    _retainCheckoutButton(sourceRoot) {
+        const nextAside = sourceRoot.querySelector(`[data-component="${this.options.asideComponent}"]`)
+        const currentAside = this.el.querySelector(`[data-component="${this.options.asideComponent}"]`)
+        if (!nextAside || !currentAside) {
+            return
+        }
+
+        const live = currentAside.querySelector(`[data-component="${this.options.checkoutComponent}"]`)
+        const fresh = nextAside.querySelector(`[data-component="${this.options.checkoutComponent}"]`)
+        if (!live || !fresh) {
+            return
+        }
+
+        fresh.replaceWith(live)
     }
 
     /**

@@ -12,7 +12,7 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 
 | `Cart` | Always-mounted mutation owner: listens for cart intents, POSTs core checkout routes, emits `Cart:Changed` |
 | `Cart:Drawer` | Thin composition — **no** JS. Overrides Drawer `panel` / header; body is `Cart:Drawer:Body`. Without `page` it renders the data-free shell (heading without count, pending Body) |
-| `Cart:Drawer:Body` | Pending (no `page`): `ViewsTheme:Spinner` + `aria-busy`, fetches drawer HTML on init and fills itself. While open: on `Cart:Changed` re-fetches drawer HTML and swaps Flashes / Heading / Items / Shipping / Footer roots |
+| `Cart:Drawer:Body` | Pending (no `page`): `ViewsTheme:Spinner` + `aria-busy`, fetches drawer HTML on init and fills itself. While open: on `Cart:Changed` re-fetches drawer HTML and swaps Flashes / Heading / Items / Shipping / Footer / Analytics:LineItems roots |
 | `Cart:Flashes` | Session flash bag (`app.flashes`) via `ViewsTheme:Alert`; shared with [cart page](cart-page.md) |
 | `Cart:Items` | Stacked line items (`layout="stacked"`, no list wrapper), or `Cart:Empty`. Register aside uses the same list. The cart page table is [`LineItems:Table`](cart-page.md). Product rows show the [GARAN label](garan-label.md) when the line item has a guarantee, the same as the core offcanvas cart |
 | `Cart:Empty` | Empty-cart message (`role="status"`); reusable outside the drawer |

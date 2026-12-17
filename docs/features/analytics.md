@@ -29,6 +29,8 @@ A line item that is not a good and has `payload.code` is a coupon (`hidden-line-
 
 Mounted with the cart on the [cart page](cart-page.md), the [cart drawer](cart-drawer.md) body (the fetched markup, not the pending shell), and [checkout confirm](checkout-confirm.md). The [order success](checkout-success.md) page mounts it with `page.order`.
 
+The root is `data-component="ViewsTheme:Analytics:LineItems"`. Cart page and cart drawer refreshes swap that node, so `.hidden-line-items-information` matches the cart after a promotion, quantity change, or removal without a reload.
+
 `LineItemHelper` reads the first `.hidden-line-items-information` in the document. On the cart page with the drawer open, that is the drawer block.
 
 ## Events that use those hooks
@@ -37,7 +39,7 @@ Mounted with the cart on the [cart page](cart-page.md), the [cart drawer](cart-d
 |-------|-------------------------|
 | `view_cart` | Hidden line items on the cart page. Fires on load when the route is `frontend.checkout.cart.page` |
 | `remove_from_cart` | `.line-item-remove-button[data-product-id]` on `LineItem:Remove` (`data-product-id` is the line item id, as in core) plus the hidden block |
-| `begin_checkout` | `.begin-checkout-btn` on `Cart:Action:Checkout` (cart page and cart drawer). The cart-page listener binds on `frontend.checkout.cart.page` |
+| `begin_checkout` | `.begin-checkout-btn` on `Cart:Action:Checkout` (cart page and cart drawer). The cart-page listener binds once, on page load, to that element (`data-component="ViewsTheme:Cart:Action:Checkout"`). A cart-page refresh keeps the same node, so the click still fires |
 | `add_shipping_info` | `.shipping-method-input` inside `.shipping-method-radio`, with the method name in `.shipping-method-description strong`. Confirm page only. No shipping radios (digital cart) skips the event, as in core |
 | `add_payment_info` | `.payment-method-input` inside `.payment-method-radio`, with the method name in `.payment-method-description strong`. Confirm page only |
 | `purchase` | `.finish-ordernumber[data-order-number]` on the success header, plus the order's hidden line items. Requires `window.trackOrders` (`isTrackOrders()`) |

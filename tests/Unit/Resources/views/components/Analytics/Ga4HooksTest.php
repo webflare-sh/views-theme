@@ -91,6 +91,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         self::assertStringContainsString('data-price="3.5"', $html);
         self::assertStringContainsString('data-variant=""', $html);
         self::assertStringNotContainsString('data-category-1=""', $html);
+        self::assertStringContainsString('data-component="ViewsTheme:Analytics:LineItems"', $html);
         self::assertStringContainsString('class="hidden-line-item-coupon" data-code="SUMMER"', $html);
         self::assertStringNotContainsString('data-id="promo-1"', $html);
         self::assertStringNotContainsString('data-price="-5"', $html);
@@ -264,6 +265,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
             ],
         );
         self::assertMatchesRegularExpression('/<a\b[^>]*\bbegin-checkout-btn\b/', $checkout);
+        self::assertMatchesRegularExpression('/<a\b[^>]*\bdata-component="ViewsTheme:Cart:Action:Checkout"/', $checkout);
     }
 
     public function testAddByNumberFormUsesTheCoreContract(): void

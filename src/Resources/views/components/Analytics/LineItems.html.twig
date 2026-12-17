@@ -21,6 +21,7 @@
         data-shipping="{{ cart.shippingCosts.totalPrice }}"
         data-value="{{ cart.price.positionPrice }}"
         data-tax="{{ cart.price.calculatedTaxes.amount }}"
+        data-component="ViewsTheme:Analytics:LineItems"
     >
         {% for lineItem in items %}
             {% if lineItem.good %}
