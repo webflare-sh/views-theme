@@ -6,7 +6,7 @@ ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) 
 
 ```
 Cms:CategoriesOverview (class-backed; no JS)
-├─ skip link            (when skipTarget)
+├─ Skip:Target          (when skipTarget)
 ├─ title                (<h2>: custom title or viewsTheme.cms.categoriesOverview.defaultTitle)
 ├─ items                (role="list", d-grid gap-4; responsive tracks via --vi-categories-overview-repeat and --vi-categories-overview-item-w)
 │    └─ item × N        (role="listitem")
@@ -39,7 +39,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 | `categories` | `[]` | `element.data.categories` (`iterable<CategoriesOverviewItem>`) |
 | `itemWidth` | `null` | Minimum item width (`220px`, `220`, `16rem`); sanitized in `#[PostMount]` and applied via a component-scoped `<style>` tag (`[data-cms-element-id="…"] { --vi-categories-overview-item-w: …; }`) |
 | `slotId` | `null` | CMS slot id (`element.id`), matching `Cms:Element`'s `data-cms-element-id` wrapper |
-| `skipTarget` | `null` | CMS block id for skip link + `#content-after-target-{id}` |
+| `skipTarget` | `null` | CMS block id for [`Skip:Target`](carousel.md#skiptarget) + `#content-after-target-{id}` |
 | `cva` | `{}` | Slots: `root`, `title`, `items`, `item`, `link`, `media`, `image`, `placeholder`, `name` |
 
 Nests: `title`, `items`, `item`, `link`, `media`, `placeholder`, `name`. Override blocks: `skip`, `title`, `items`, `item`.

@@ -21,6 +21,7 @@
 - Das CMS-Element Bildergalerie beachtet jetzt seine Einstellung „Vollbild“ (Core-Standard: aus). Galerie-Elemente mit ausgeschalteter Einstellung verlieren den Vollbild-Button, den das Theme bisher zeigte; schalte die Einstellung an, um ihn zu behalten. Alle anderen Galerie-Einstellungen werden weiterhin ignoriert (#186)
 - Produkte ohne darstellbares Bild (keine Medien oder nur 3D-Medien) zeigen in der Produktgalerie jetzt wie der Core einen Platzhalter statt einer leeren Galerie (#186)
 - Open-Graph- und Twitter-Bilder auf Seiten ohne Produktbild nutzen jetzt `sw-logo-desktop` und sonst `page-logo`. Produktseiten behalten das Produktbild. Die Produktseite gibt keine Product-Mikrodaten mehr aus (`itemscope` Product, `itemprop="description"` an `Product:Description`, Verfügbarkeits-`itemprop` an `Product:DeliveryInformation`). JSON-LD aktivieren mit `bin/console feature:enable JSON_LD_DATA` und danach `bin/console cache:clear`. Das JSON-LD-Logo der Organization bleibt ausschließlich `sw-logo-desktop` (#202)
+- `Captcha:Legacy` bindet `storefront/component/captcha/{type}.html.twig` nicht mehr ein. Für `honeypot`, `basicCaptcha`, `googleReCaptchaV2` und `googleReCaptchaV3` rendert es die passende Theme-Komponente. Jeder andere Typ rendert nichts, sodass ein Plugin-Captcha auf Theme-Formularen (`Account:Register`, `Account:Convert`, `Newsletter:Form`) erst erscheint, wenn `Captcha::entry()` es auf eine Theme-Komponente abbildet. Child-Themes, die diese Captchas über Storefront-Templates angepasst haben, müssen stattdessen die Theme-Komponenten überschreiben (#198)
 
 **Changelog**
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
@@ -84,6 +85,9 @@
 - Seiten ohne Produktbild teilen jetzt das Shop-Logo (`sw-logo-desktop`, sonst `page-logo`) als `og:image` und `twitter:image`. Strukturierte Daten laufen nur über JSON-LD: die unvollständigen Product-Mikrodaten auf der Produktseite wurden entfernt. Aktivieren mit `bin/console feature:enable JSON_LD_DATA` und anschließendem `bin/console cache:clear`. Das JSON-LD-Logo der Organization nutzt weiterhin nur `sw-logo-desktop` (#202)
 - Produkte mit einer Herstellergarantie zeigen das EU-GARAN-Kennzeichen jetzt auf der Produktseite und auf Produktpositionen (Warenkorb, Warenkorb-Drawer, Kasse, Bestellübersicht, Bestellabschluss und Kundenkonto). Auf der Produktseite klappt das Kennzeichen inline auf. Auf Positionen öffnet es ein Modal, das über die Storefront-Route geladen wird. Ein Produkt ohne Garantie zeigt nichts (#200)
 - Filtergruppen-Popovers bleiben auf einem Listing mit `layout=bar` bei `prefers-reduced-motion: reduce` nicht mehr sichtbar. Geschlossene Gruppen sind verborgen, und nur das geöffnete Panel eines Chips wird angezeigt. Reduzierte Bewegung überspringt die Überblendung (#211)
+- Server-Fehlermeldungen rendern über `Form:Violation` (dieselben Snippets, derselbe Feldname und derselbe Violation-Pfad wie in Shopware) an Theme-Feldern und am Datenschutzhinweis, und die Meldung ist sichtbar (#198)
+- Skip-Links am Produkt-Slider, am Cross-Selling, an der Kategorien-Übersicht und an den Produktgruppen-Tabs rendern über `Skip:Target` (#198)
+- Honeypot und reCAPTCHA behalten die Core-Markup-Hooks auf den Theme-Komponenten. `Captcha:Legacy` bindet keine Storefront-Captcha-Templates mehr ein (#198)
 
 # 2.2.2
 

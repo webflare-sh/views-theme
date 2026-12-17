@@ -1,0 +1,29 @@
+{% props
+    formViolations = null,
+    violationPath = null,
+    violationLabel = null,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% if formViolations and violationPath is not empty %}
+    {% for violation in formViolations.getViolations(violationPath) %}
+        {% if violation.messageTemplate starts with 'VIOLATION::' %}
+            {% set snippetName = 'error.' ~ violation.messageTemplate %}
+        {% else %}
+            {% set snippetName = 'error.' ~ violation.code %}
+        {% endif %}
+
+        {% set fieldName = violationLabel ? violationLabel : violation.propertyPath|split('/')|last|trim('/', 'left')|capitalize %}
+        {% set violationParams = violation.parameters
+            ? { '%field%': fieldName }|merge(violation.parameters)
+            : { '%field%': fieldName } %}
+
+        {% block message %}
+            <div class="{{ vi_class('root') }}">
+                {{ snippetName|trans(violationParams)|sw_sanitize }}
+            </div>
+        {% endblock %}
+    {% endfor %}
+{% endif %}

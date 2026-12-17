@@ -15,6 +15,7 @@ Reusable form field primitives owned by the theme:
 | `ViewsTheme:Form:Slider` | Single- or dual-thumb range slider (native `<input type="range">`) |
 | `ViewsTheme:Form:Birthday` | Label + 3× `Form:Select` (day / month / year) |
 | `ViewsTheme:Form:Toggle` | Show/hide field group from a switch or select (`data-component`) |
+| `ViewsTheme:Form:Violation` | Server violation messages for one path (core snippets, `%field%`) |
 | `ViewsTheme:Form:Handler` | Form owner — Constraint Validation + submit loading (`data-component`) |
 
 `Form:Input` replaces Storefront `component/form/form-input.html.twig` for theme-owned forms. `Form:Select` replaces `component/form/form-select.html.twig`. Theme-owned forms must **not** use core `data-form-*` / `data-validation` / PluginManager form plugins.
@@ -520,6 +521,30 @@ Class component. Label + 3× `Form:Select` (day / month / year). Root `g-col-1 g
 |------|---------|--------|
 | `value` | `'1'` | Control value that reveals content |
 | `open` | `false` | Initial visibility (JS `sync()` still runs) |
+
+## Form:Violation
+
+One `.invalid-feedback` per server violation on a path. Replaces `storefront/utilities/form-violation.html.twig`. No JS.
+
+```twig
+<twig:ViewsTheme:Form:Violation
+    :formViolations="formViolations"
+    violationPath="/email"
+/>
+```
+
+| Prop | Default | Notes |
+|------|---------|--------|
+| `formViolations` | `null` | Shopware `ConstraintViolationException`. Renders nothing when it is missing |
+| `violationPath` | `null` | Passed to `getViolations()`. Only matching paths are rendered |
+| `violationLabel` | `null` | `%field%` in the snippet. Otherwise the last segment of the property path, capitalized (`/billingAddress/street` → `Street`) |
+| `cva` | `{}` | Slot `root` |
+
+A message template that starts with `VIOLATION::` uses `error.{messageTemplate}`. Every other violation uses `error.{code}`. Snippet parameters are the violation parameters plus `%field%`; a parameter named `%field%` wins. The text is `|trans|sw_sanitize`.
+
+The root class is `vi-form-violation invalid-feedback`. Theme fields place it in `.form-field-feedback`. Checkbox and radio use their hint slot. `_form.scss` shows `.invalid-feedback` in `.form-field-feedback` and in those hints, the same rule as the Storefront skin.
+
+Callers: `Form:Input`, `Form:Input:Group`, `Form:Textarea`, `Form:Select`, `Form:Checkbox`, `Form:Radio`, `Form:Switch`, `Privacy:Note`.
 
 ## Form:Handler
 

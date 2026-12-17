@@ -133,7 +133,7 @@ The theme keeps the semantic hooks that core SCSS and plugins rely on: `cms-sect
 
 ## Form elements
 
-The CMS form element (contact, newsletter, revocation request) still renders the core element templates with the core form plugins (`FormHandler`, `FormCmsHandler`, captcha plugins). The theme does not load the Storefront skin, so `_form.scss` adds the few core rules these templates need, scoped to `.cms-element-form`: visible `.form-field-feedback .invalid-feedback` (field violations, captcha and reCAPTCHA consent messages), `.btn-link-inline` (privacy and terms links) and the reCAPTCHA v2 `iframe.has-error` state.
+The CMS form element (contact, newsletter, revocation request) still renders the core element templates with the core form plugins (`FormHandler`, `FormCmsHandler`, captcha plugins). The theme does not load the Storefront skin, so `_form.scss` shows `.form-field-feedback .invalid-feedback` (theme fields and these CMS forms) and, scoped to `.cms-element-form`, adds `.btn-link-inline` (privacy and terms links) and the reCAPTCHA v2 `iframe.has-error` state.
 
 ## Limitations
 

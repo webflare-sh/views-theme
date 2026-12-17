@@ -1,14 +1,25 @@
 {% props
-    # Storefront captcha template: basicCaptcha | honeypot | googleReCaptchaV2 |
-    # googleReCaptchaV3
+    # basicCaptcha | honeypot | googleReCaptchaV2 | googleReCaptchaV3
     type,
     formId = 'form-' ~ random(),
 %}
 
-{% sw_include '@Storefront/storefront/component/captcha/%s.html.twig'|format(type)
-    ignore missing
-    with {
-        additionalClass: null,
-        formId: formId,
-    }
-%}
+{% if type == 'honeypot' %}
+    <twig:ViewsTheme:Captcha:Honeypot />
+{% elseif type == 'basicCaptcha' %}
+    <twig:ViewsTheme:Captcha:Basic :formId="formId" />
+{% elseif type == 'googleReCaptchaV2' %}
+    {% set invisible = config('core.basicInformation.activeCaptchasV2.googleReCaptchaV2.config.invisible') %}
+    {% set v3Active = config('core.basicInformation.activeCaptchasV2.googleReCaptchaV3.isActive') %}
+    <twig:ViewsTheme:Captcha:GoogleReCaptchaV2
+        :formId="formId"
+        :siteKey="config('core.basicInformation.activeCaptchasV2.googleReCaptchaV2.config.siteKey')"
+        :invisible="invisible ? true : false"
+        :protection="invisible and not v3Active"
+    />
+{% elseif type == 'googleReCaptchaV3' %}
+    <twig:ViewsTheme:Captcha:GoogleReCaptchaV3
+        :formId="formId"
+        :siteKey="config('core.basicInformation.activeCaptchasV2.googleReCaptchaV3.config.siteKey')"
+    />
+{% endif %}

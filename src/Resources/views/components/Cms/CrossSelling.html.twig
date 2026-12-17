@@ -8,10 +8,10 @@
 >
     {% block skip %}
         {% if skipTarget %}
-            {% sw_include '@Storefront/storefront/component/skip-target.html.twig' with {
-                targetId: skipTarget,
-                snippet: 'component.cms.productGallery.skipProductGallery',
-            } %}
+            <twig:ViewsTheme:Skip:Target
+                targetId="{{ skipTarget }}"
+                snippet="component.cms.productGallery.skipProductGallery"
+            />
         {% endif %}
     {% endblock %}
 

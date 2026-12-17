@@ -26,6 +26,7 @@
 - The wishlist delivery information on product cards is rendered by the new `Wishlist:DeliveryInformation` component instead of the core `component/wishlist/delivery-information.html.twig` include. Child themes that extended blocks of that core template must override the component instead (#188)
 - The 404 page (`storefront/page/error/error-404.html.twig`, block `base_content`) and the maintenance page (`storefront/page/error/error-maintenance.html.twig`, block `error_maintenance_body_inner`) now render the new `Page:NotFound` and `Page:Maintenance` components. Child themes that override inner core blocks of these pages (for example `not_found_error_content`, `error_maintenance_header`, `error_maintenance_main`, `error_maintenance_footer`) must override the components instead (#188)
 - Open Graph and Twitter images on pages without a product image now use `sw-logo-desktop` and fall back to `page-logo`. Product pages still use the product image. The product page no longer emits Product microdata (`itemscope` Product, `itemprop="description"` on `Product:Description`, availability `itemprop` on `Product:DeliveryInformation`). Enable JSON-LD with `bin/console feature:enable JSON_LD_DATA` and then `bin/console cache:clear`. The JSON-LD Organization `logo` is still only `sw-logo-desktop` (#202)
+- `Captcha:Legacy` no longer includes `storefront/component/captcha/{type}.html.twig`. For `honeypot`, `basicCaptcha`, `googleReCaptchaV2` and `googleReCaptchaV3` it renders the matching theme component. Any other type renders nothing, so a plugin captcha on theme forms (`Account:Register`, `Account:Convert`, `Newsletter:Form`) no longer appears until `Captcha::entry()` maps it to a theme component. Child themes that changed those captchas by overriding the Storefront templates must override the theme components instead (#198)
 
 **Changelog**
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
@@ -94,6 +95,9 @@
 - Pages without a product image now share the shop logo (`sw-logo-desktop`, then `page-logo`) as `og:image` and `twitter:image`. Structured data is JSON-LD only: the incomplete Product microdata on the product page was removed. Enable it with `bin/console feature:enable JSON_LD_DATA` and a cache clear. The JSON-LD Organization logo still uses `sw-logo-desktop` only (#202)
 - Products with a manufacturer guarantee now show the EU GARAN label on the product page and on product line items (cart, cart drawer, checkout register, confirm, order finish, and the account order). On the product page the label expands inline. On line items it opens a modal loaded from the storefront route. A product without a guarantee shows nothing (#200)
 - Fixed filter group popovers staying visible on a `layout=bar` listing when `prefers-reduced-motion: reduce` is active. Closed groups stay hidden, and only the opened chip's panel is shown. Reduced motion skips the fade (#211)
+- Server-side form errors render through `Form:Violation` (same snippets, field name and violation path as Shopware) on theme fields and the privacy note, and the message is visible (#198)
+- Skip links on the product slider, cross-selling, categories overview and product groups tab render through `Skip:Target` (#198)
+- Honeypot and reCAPTCHA keep the core markup hooks on the theme components. `Captcha:Legacy` no longer includes Storefront captcha templates (#198)
 
 # 2.2.2
 

@@ -6,7 +6,7 @@ ViewsTheme-exclusive Shopping Experiences element (`views-product-groups-tab`) a
 
 ```
 Cms:ProductGroupsTab (class-backed; no JS)
-├─ skip link            (when skipTarget)
+├─ Skip:Target          (when skipTarget)
 ├─ title                (optional <h2>)
 ├─ Tabs                 (owner JS: ARIA + keyboard)
 │    ├─ Tabs:Tab × N    (custom name, else product stream / category name)
@@ -56,7 +56,7 @@ Each entry in `groups.value`:
 | `boxLayout` | `'default'` | Forwarded to `Product:Carousel` |
 | `itemWidth` | `null` | Forwarded to `Product:Carousel` |
 | `slotId` | `null` | Scopes tab/panel ids so multiple instances on one page never collide |
-| `skipTarget` | `null` | CMS block id for skip link + `#content-after-target-{id}` |
+| `skipTarget` | `null` | CMS block id for [`Skip:Target`](carousel.md#skiptarget) + `#content-after-target-{id}` |
 | `cva` | `{}` | Slots: `root`, `title`, `tabs`, `panel`, `carousel`, `actions`, `action`, `actionIcon` |
 
 Nests: `title`, `tabs`, `carousel`, `action`. Override blocks: `skip`, `title`, `tabs`.
