@@ -40,6 +40,14 @@ Own root stays on `attributes` / `attributes.defaults` — not via define.
 2. `{% do vi_define_attrs(…) %}` when using nests
 3. Render with `vi_class` / `vi_attrs`
 
+## Storefront examples
+
+- Use `tabs:active` on `Cms:CrossSelling`, `Cms:DescriptionReviews` or `Cms:ProductGroupsTab`. Carousel overrides include `carousel:products` and `carousel:carousel:label`.
+- Use `:payment:framed` on `Checkout:Methods`, `method:*` on the success payment and shipping components, and `panel:*` on `Address:Manager`.
+- `Filter:Panel` forwards `active:*` to the active filters. The list reads the parent’s `chip` nest from the component stack, so `chip:label:*` reaches the label span. `Filter:Group:Toggle` accepts `count:count` and `caret:*`. `Filter:Range` accepts `slider:*`.
+- `Checkout:ArrivalDate` and `Page:Title` forward `icon:*` to the icon. `Product:Configurator:Option` forwards `media:*` to the thumbnail. `Cookie:Manager` forwards `groups:*` to the accordion.
+- `Product:BuyContainer` exposes CVA slots `manufacturer`, `rating`, `sku`, `unit` and `tax` for nested classes. `Product:Box:Footer` uses `unit` for the unit price.
+
 ## Related
 
 - [vi-cva](vi-cva.md)

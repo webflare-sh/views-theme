@@ -31,7 +31,9 @@
     <twig:block name="label">
         {% vi_block label %}
             <span
-                data-active-chip-label
+                {{ vi_attrs('label').defaults({
+                    'data-active-chip-label': true,
+                }) }}
                 class="{{ vi_class('label') }}"
             ></span>
         {% endvi_block %}

@@ -7,9 +7,9 @@
         class="{{ vi_class('root', { hidden: hidden }) }}"
     >
         {% for captcha in captchas %}
-            {{ component(captcha.component, vi_attrs(captcha.slot).defaults(captcha.props|merge({
+            {{ component(captcha.component, vi_attrs(captcha.slot).defaults(captcha.props).all()|merge({
                 class: vi_class(captcha.slot),
-            })).all()) }}
+            })) }}
         {% endfor %}
     </div>
 {% endif %}

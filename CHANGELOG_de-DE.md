@@ -47,8 +47,10 @@
 - Das GARAN-Label in der Kaufbox und den Dialog für Positionen über `frontend.product.garan-label` beibehalten (#200)
 - Fokus im Cookie-Dialog, Fokusrückgabe an den Drawer-Auslöser, Ereigniszuordnung und Sprunglinks prüfen (#201, #205, #207)
 - Erzwungenes `d-flex` aus Filterinhalten entfernen und geschlossene Popover bei reduzierter Bewegung prüfen (#211)
+- In Child-Themes die entfallenen Props aus den Aufrufen von `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) und `Review:Login` (`parentId`) entfernen (#219)
 
 **Changelog**
+- Mit `vi_block` lassen sich verschachtelte Slots überschreiben. CVA-Slots steuern die Klassen der Kindelemente, verschachtelte Attribute deren Standardwerte. `Form:Selection` unterstützt jetzt `control:*`. Ungenutzte Attributgruppen wurden angebunden oder entfernt (#219)
 - Alle CMS-Elemente des Shopware-Kerns verwenden jetzt Theme-Komponenten, darunter Medien, Videos mit Einwilligung, Kategorienavigation und Produktlisten. Für Plugins und Apps bleibt der Template-Fallback erhalten (#198).
 - Die CMS-Formulare für Kontakt, Newsletter und Widerruf nutzen jetzt Theme-Komponenten. Wenn du diese Formulare im Child-Theme angepasst hast, übertrage deine Änderungen auf `Cms:Form` und die zugehörigen Feldkomponenten (#194)
 - Die Desktop-Navigation zeigt einen Home-Link, wenn der Verkaufskanal ihn aktiviert, und hebt die aktive Kategorie sowie ihren übergeordneten Pfad in der Leiste und im Flyout hervor (#189)

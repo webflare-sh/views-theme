@@ -16,8 +16,8 @@
     {% block additions %}
         <twig:ViewsTheme:Checkout:Additions
             class="{{ vi_class('additions') }}"
-            :visible="comment or date ? true : false"
             {{ ...vi_attrs('additions').defaults({
+                visible: comment or date ? true : false,
                 page: page,
             }).all() }}
         >

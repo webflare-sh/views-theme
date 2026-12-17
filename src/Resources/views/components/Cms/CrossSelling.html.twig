@@ -18,8 +18,9 @@
     {% block tabs %}
         <twig:ViewsTheme:Tabs
             class="{{ vi_class('tabs') }}"
-            active="{{ activeTabId }}"
-            {{ ...vi_attrs('tabs').all() }}
+            {{ ...vi_attrs('tabs').defaults({
+                active: activeTabId,
+            }).all() }}
         >
             <twig:block name="tabs">
                 {% for entry in tabs %}
@@ -44,9 +45,9 @@
                         <twig:block name="content">
                             <twig:ViewsTheme:Product:Carousel
                                 class="{{ vi_class('carousel') }}"
-                                :products="entry.products"
-                                :carousel:label="entry.name"
                                 {{ ...vi_attrs('carousel').defaults({
+                                    products: entry.products,
+                                    'carousel:label': entry.name,
                                     boxLayout: boxLayout,
                                     itemWidth: itemWidth,
                                 }).all() }}

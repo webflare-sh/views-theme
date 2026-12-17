@@ -41,6 +41,22 @@ For two hosts, forward the slot one level at a time. In `Checkout:Summary`, `Sum
 
 Closer is `{% endvi_block %}` — not `{% endblock %}`. Symfony’s UX PreLexer treats `{% endblock %}` as the closer for `<twig:block>`.
 
+## Storefront slots
+
+Callers can replace or hide these slots with `<twig:block>`. The surrounding host stays mounted.
+
+| Component | Forwarded slots |
+|---|---|
+| `Account:Convert` | `captcha`, `submit` |
+| `Account:GuestAuth`, `Account:Recover`, `Account:ResetPassword` | `title` |
+| `Account:Login` | `redirect`, `error`, `description`, `username`, `password`, `actions` |
+| `Account:Register` | `personal`, `account`, `billing`, `shipping`, `captcha`, `footer`, `submit`. Replacing `footer` also replaces its submit button |
+| `Account:Sidebar` | `greeting`, `logout` |
+| `Address:Editor` | `hidden` (empty by default), `fields`, `hint`, `actions`, `back`, `submit` |
+| `Page:Footer` | `services` in the bottom section |
+| `Product:Configurator:Option` | `media` when media exists, `name` |
+| `Cms:DescriptionReviews`, `Review:Form` | See [review layouts and form slots](../features/review.md) |
+
 ## Implementation
 
 `src/Twig/ViBlockTokenParser.php` + `ViBlockNode.php`, registered on `ViUtilities`. Compiles to Symfony `outerBlocks`: if the resolved name is not the empty fallback, `yieldBlock`; else the tag body.

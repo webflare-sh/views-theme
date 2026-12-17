@@ -48,9 +48,9 @@
             {% for point in 1..maxPoints %}
                 {{ vi_icon(currentPoints >= point ? iconFull : iconEmpty, {
                     class: vi_class('star', { active: currentPoints >= point }),
-                    attr: {
+                    attr: vi_attrs('star').defaults({
                         'data-points': point,
-                    },
+                    }).all(),
                 }) }}
             {% endfor %}
         </div>

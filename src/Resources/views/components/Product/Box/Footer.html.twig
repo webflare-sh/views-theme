@@ -16,10 +16,10 @@
                 {% if showPrice is same as(true) %}
                     <twig:ViewsTheme:Product:Price
                         class="{{ vi_class('price') }}"
+                        unit:class="{{ vi_class('unit') }}"
                         {{ ...vi_attrs('price').defaults({
                             product: product,
                             showPrice: priceShowPrice,
-                            'unit:class': 'fs-4',
                         }).all() }}
                     />
                     {% if priceShowTaxNote %}

@@ -47,8 +47,10 @@
 - Keep the inline GARAN label in the buy box and the line-item modal via `frontend.product.garan-label` (#200)
 - Check cookie focus, drawer trigger restoration, event ownership and skip links (#201, #205, #207)
 - Remove forced `d-flex` from filter bodies and check closed popovers with reduced motion (#211)
+- Remove unused props from child theme calls to `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) and `Review:Login` (`parentId`) (#219)
 
 **Changelog**
+- Callers can override nested slots with `vi_block`, style child elements through CVA slots and override child defaults through attribute nests. `Form:Selection` now exposes `control:*`. Unused nests were wired up or removed (#219)
 - All core CMS elements now use theme components, including media, consent-gated videos, category navigation and listings. Plugin and app elements retain their template fallback (#198).
 - Contact, newsletter and revocation request forms in CMS pages now use theme components. If your child theme customizes these forms, move the overrides to `Cms:Form` and its field components (#194)
 - The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)

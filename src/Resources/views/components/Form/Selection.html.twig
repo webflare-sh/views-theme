@@ -16,32 +16,34 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['label', 'description', 'trailing']) %}
+{% do vi_define_attrs(['control', 'label', 'description', 'trailing']) %}
 
 <div
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
-    {% set control = attributes.all()|merge({
-        tag: 'label',
-        class: 'flex-fill min-w-0',
-        id: id,
-        name: name,
-        label: label,
-        description: description,
-        value: value,
-        checked: checked,
-        disabled: disabled,
-        validationRules: validationRules,
-        violationPath: violationPath,
-        error: error,
-        formViolations: formViolations,
-    }) %}
-
-    {% set inputClass = attributes.nested('input').render('class') %}
-
     {% if type == 'checkbox' %}
-        <twig:ViewsTheme:Form:Checkbox {{ ...control }} input:class="{{ inputClass }}">
+        <twig:ViewsTheme:Form:Checkbox
+            class="{{ vi_class('control') }}"
+            input:class="{{ vi_class('input') }}"
+            feedback:class="{{ vi_class('feedback') }}"
+            {{ ...vi_attrs('control').defaults({
+                ...attributes.all()|filter((value, key) => key starts with 'input:' or key starts with 'feedback:'
+                    or key starts with 'label:' or key starts with 'description:'),
+                tag: 'label',
+                id: id,
+                name: name,
+                label: label,
+                description: description,
+                value: value,
+                checked: checked,
+                disabled: disabled,
+                validationRules: validationRules,
+                violationPath: violationPath,
+                error: error,
+                formViolations: formViolations,
+            }).all() }}
+        >
             <twig:block name="label">
                 {% vi_block label %}
                     {% if label is not empty %}
@@ -70,7 +72,27 @@
             </twig:block>
         </twig:ViewsTheme:Form:Checkbox>
     {% else %}
-        <twig:ViewsTheme:Form:Radio {{ ...control }} input:class="{{ inputClass }}">
+        <twig:ViewsTheme:Form:Radio
+            class="{{ vi_class('control') }}"
+            input:class="{{ vi_class('input') }}"
+            feedback:class="{{ vi_class('feedback') }}"
+            {{ ...vi_attrs('control').defaults({
+                ...attributes.all()|filter((value, key) => key starts with 'input:' or key starts with 'feedback:'
+                    or key starts with 'label:' or key starts with 'description:'),
+                tag: 'label',
+                id: id,
+                name: name,
+                label: label,
+                description: description,
+                value: value,
+                checked: checked,
+                disabled: disabled,
+                validationRules: validationRules,
+                violationPath: violationPath,
+                error: error,
+                formViolations: formViolations,
+            }).all() }}
+        >
             <twig:block name="label">
                 {% vi_block label %}
                     {% if label is not empty %}

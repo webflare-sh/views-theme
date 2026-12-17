@@ -60,7 +60,7 @@
                     <input type="hidden" name="requestedGroupId" value="{{ requestedGroupId }}">
                 {% endif %}
 
-                {% block personal %}
+                {% vi_block personal %}
                     <twig:ViewsTheme:Account:Form:Personal
                         class="{{ vi_class('personal') }}"
                         {{ ...vi_attrs('personal').defaults({
@@ -81,9 +81,9 @@
                         {% vi_block account %}{% endvi_block %}
                     </twig:block>
                 </twig:ViewsTheme:Account:Form:Personal>
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block billing %}
+                {% vi_block billing %}
                     <twig:ViewsTheme:Address:Form
                         class="{{ vi_class('billingForm') }}"
                         {{ ...vi_attrs('billingForm').defaults({
@@ -96,9 +96,9 @@
                             formViolations: formViolations,
                         }).all() }}
                     />
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block shipping %}
+                {% vi_block shipping %}
                     <twig:ViewsTheme:Form:Toggle
                         class="{{ vi_class('shippingToggle') }}"
                         {{ ...vi_attrs('shippingToggle').defaults({
@@ -146,16 +146,16 @@
                             />
                         </twig:block>
                     </twig:ViewsTheme:Form:Toggle>
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block captcha %}
+                {% vi_block captcha %}
                     <twig:ViewsTheme:Captcha
                         class="{{ vi_class('captcha') }}"
                         {{ ...vi_attrs('captcha').all() }}
                     />
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block footer %}
+                {% vi_block footer %}
                     <div {{ vi_attrs('footer') }} class="{{ vi_class('footer') }}">
                         <div class="{{ vi_class('requiredHint') }}">
                             {{ 'viewsTheme.account.requiredFields'|trans|sw_sanitize }}
@@ -169,7 +169,7 @@
                             }).all() }}
                         />
 
-                        {% block submit %}
+                        {% vi_block submit %}
                             <twig:ViewsTheme:Button
                                 class="{{ vi_class('submit') }}"
                                 {{ ...vi_attrs('submit').defaults({
@@ -178,9 +178,9 @@
                                     label: 'account.registerSubmit'|trans|sw_sanitize,
                                 }).all() }}
                             />
-                        {% endblock %}
+                        {% endvi_block %}
                     </div>
-                {% endblock %}
+                {% endvi_block %}
             </twig:block>
         </twig:ViewsTheme:Form:Handler>
     {% endblock %}

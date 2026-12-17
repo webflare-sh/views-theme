@@ -22,16 +22,16 @@
     }).all() }}
 >
     <twig:block name="content">
-    {% block redirect %}
+    {% vi_block redirect %}
         <input type="hidden" name="redirectTo" value="{{ redirectTo }}">
         <input
             type="hidden"
             name="redirectParameters"
             value="{{ redirectParameters is iterable ? redirectParameters|json_encode : redirectParameters }}"
         >
-    {% endblock %}
+    {% endvi_block %}
 
-    {% block error %}
+    {% vi_block error %}
         {% if loginError %}
             {% if errorSnippet != null %}
                 {% set alertType = 'danger' %}
@@ -54,9 +54,9 @@
                 :ariaLive="alertAriaLive"
             />
         {% endif %}
-    {% endblock %}
+    {% endvi_block %}
 
-    {% block description %}
+    {% vi_block description %}
         {% if description is not empty %}
             <div
                 {{ vi_attrs('description') }}
@@ -65,9 +65,9 @@
                 {{ description }}
             </div>
         {% endif %}
-    {% endblock %}
+    {% endvi_block %}
 
-    {% block username %}
+    {% vi_block username %}
         <twig:ViewsTheme:Form:Input
             class="{{ vi_class('username') }}"
             {{ ...vi_attrs('username').defaults({
@@ -81,9 +81,9 @@
                 validationRules: 'required,email',
             }).all() }}
         />
-    {% endblock %}
+    {% endvi_block %}
 
-    {% block password %}
+    {% vi_block password %}
         <twig:ViewsTheme:Form:Input
             class="{{ vi_class('password') }}"
             {{ ...vi_attrs('password').defaults({
@@ -97,9 +97,9 @@
                 validationRules: 'required',
             }).all() }}
         />
-    {% endblock %}
-    {% block actions %}
+    {% endvi_block %}
+    {% vi_block actions %}
         <twig:ViewsTheme:Account:Login:Actions />
-    {% endblock %}
+    {% endvi_block %}
     </twig:block>
 </twig:ViewsTheme:Form:Handler>

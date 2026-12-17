@@ -29,8 +29,8 @@
             <twig:block name="payment">
                 <twig:ViewsTheme:Checkout:Success:Payment
                     class="{{ vi_class('paymentMethod') }}"
-                    :framed="false"
                     {{ ...vi_attrs('paymentMethod').defaults({
+                        framed: false,
                         page: page,
                     }).all() }}
                 />
@@ -39,8 +39,8 @@
             <twig:block name="shipping">
                 <twig:ViewsTheme:Checkout:Success:Shipping
                     class="{{ vi_class('shippingMethod') }}"
-                    :framed="false"
                     {{ ...vi_attrs('shippingMethod').defaults({
+                        framed: false,
                         page: page,
                     }).all() }}
                 />

@@ -3,9 +3,9 @@
     cva = {},
 %}
 
-{% do vi_define_cva(cva, ['label', 'root', 'summary', 'summaryNote']) %}
+{% do vi_define_cva(cva, ['root', 'summary', 'summaryNote']) %}
 {% set cart = page.cart %}
-{% do vi_define_attrs(['label', 'summaryNote']) %}
+{% do vi_define_attrs(['summaryNote']) %}
 
 <div
     {{ attributes.defaults({

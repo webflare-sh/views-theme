@@ -8,6 +8,11 @@
     'unavailable',
     'actions',
     'garan',
+    'manufacturer',
+    'rating',
+    'sku',
+    'unit',
+    'tax',
 ]) %}
 {% do vi_define_attrs([
     'header',
@@ -27,6 +32,9 @@
         {% if showHeader %}
             <twig:ViewsTheme:Product:Header
                 class="{{ vi_class('header') }}"
+                manufacturer:class="{{ vi_class('manufacturer') }}"
+                rating:class="{{ vi_class('rating') }}"
+                sku:class="{{ vi_class('sku') }}"
                 {{ ...vi_attrs('header').defaults({
                     product: product,
                     totalReviews: totalReviews,
@@ -34,9 +42,6 @@
                     showSku: showProductNumber,
                     'name:showLink': false,
                     'name:tag': 'h1',
-                    'manufacturer:class': 'text-body-tertiary fw-semibold',
-                    'rating:class': 'mt-2',
-                    'sku:class': 'fs-6 mt-2',
                     'rating:reviewsTabId': 'review-tab-' ~ product.id,
                 }).all() }}
             />
@@ -46,13 +51,13 @@
     {% block prices %}
         <twig:ViewsTheme:Product:Prices
             class="{{ vi_class('prices') }}"
+            price:unit:class="{{ vi_class('unit') }}"
+            tax:class="{{ vi_class('tax') }}"
             {{ ...vi_attrs('prices').defaults({
                 product: product,
                 showPrice: product.calculatedPrices is empty or product.calculatedPrices.count <= 1,
                 showTieredPrices: product.calculatedPrices is not empty and product.calculatedPrices.count > 1,
                 showTaxNote: showTaxNote,
-                'price:unit:class': 'fs-4',
-                'tax:class': 'fs-6',
             }).all() }}
         />
     {% endblock %}

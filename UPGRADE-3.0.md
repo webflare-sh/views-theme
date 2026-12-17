@@ -86,6 +86,17 @@ Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?str
 
 ### 4. Update Twig overrides and component contracts
 
+#### Breaking changes in 3.0.0 — removed component props (#219)
+
+Remove these unused props from component tags and from parent defaults or spreads. Symfony UX treats undeclared inputs as HTML attributes, so stale keys can appear on the child’s root element.
+
+| Component | Remove | Keep on the parent |
+|---|---|---|
+| `Address:Manager:View` | `redirectTo`, `switchUrl` | `Address:Manager` uses both for address switching |
+| `LineItem:Header` | `nestingLevel` | `LineItem:Product` uses the level for nested rows |
+| `Navigation:Drawer:Item` | `menuUrl` | `Navigation:Drawer:Menu` passes the URL to its header |
+| `Review:Login` | `parentId` | `Review:Form` submits the parent ID |
+
 #### Block overrides and nested slots
 
 In copies of `Product:Listing:Results`, expose the empty state to callers. Keep the matching closing tag.

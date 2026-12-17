@@ -92,16 +92,17 @@
                 </div>
                 <twig:ViewsTheme:Form:Slider
                     class="{{ vi_class('slider') }}"
-                    id="{{ id }}-slider"
-                    mode="range"
-                    :min="boundMin"
-                    :max="boundMax"
-                    :step="step"
-                    :start="boundMin"
-                    :end="boundMax"
-                    ariaLabelMin="{{ displayName }} min"
-                    ariaLabelMax="{{ displayName }} max"
-                    {{ ...vi_attrs('slider').all() }}
+                    {{ ...vi_attrs('slider').defaults({
+                        id: id ~ '-slider',
+                        mode: 'range',
+                        min: boundMin,
+                        max: boundMax,
+                        step: step,
+                        start: boundMin,
+                        end: boundMax,
+                        ariaLabelMin: displayName ~ ' min',
+                        ariaLabelMax: displayName ~ ' max',
+                    }).all() }}
                 />
             </div>
             <twig:ViewsTheme:Filter:Group:Footer

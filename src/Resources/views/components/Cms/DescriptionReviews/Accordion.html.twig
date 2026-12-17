@@ -1,4 +1,4 @@
-{% do vi_define_cva(cva) %}
+{% do vi_define_cva(cva, 'Cms:DescriptionReviews') %}
 {% do vi_define_attrs(['accordion']) %}
 
 <div
@@ -15,7 +15,7 @@
             }).all() }}
         >
             <twig:block name="items">
-                {% block description %}
+                {% vi_block description %}
                     <twig:ViewsTheme:Accordion:Item>
                         <twig:block name="header">
                             <twig:ViewsTheme:Accordion:Header
@@ -46,9 +46,9 @@
                             </twig:ViewsTheme:Accordion:Panel>
                         </twig:block>
                     </twig:ViewsTheme:Accordion:Item>
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block reviews %}
+                {% vi_block reviews %}
                     {% if showReview %}
                         <twig:ViewsTheme:Accordion:Item>
                             <twig:block name="header">
@@ -86,7 +86,7 @@
                             </twig:block>
                         </twig:ViewsTheme:Accordion:Item>
                     {% endif %}
-                {% endblock %}
+                {% endvi_block %}
             </twig:block>
         </twig:ViewsTheme:Accordion>
     {% endblock %}

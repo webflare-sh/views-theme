@@ -39,7 +39,10 @@
 
     {% if showActive %}
         {% block active %}
-            <twig:ViewsTheme:Filter:Active class="{{ vi_class('active') }}" />
+            <twig:ViewsTheme:Filter:Active
+                class="{{ vi_class('active') }}"
+                {{ ...vi_attrs('active').all() }}
+            />
         {% endblock %}
     {% endif %}
 
