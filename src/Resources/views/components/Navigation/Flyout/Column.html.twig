@@ -18,7 +18,9 @@
 >
     {% if isFolder %}
         <div
-            {{ vi_attrs('heading') }}
+            {{ vi_attrs('heading').defaults({
+                'data-navigation-id': category.id,
+            }) }}
             class="{{ vi_class('heading') }}"
             title="{{ name }}"
         >
@@ -30,6 +32,7 @@
                 href: category_url(category),
                 title: name,
                 target: category_linknewtab(category) ? '_blank' : null,
+                'data-navigation-id': category.id,
             }) }}
             class="{{ vi_class('heading') }}"
         >

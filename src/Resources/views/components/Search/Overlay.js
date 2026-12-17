@@ -32,6 +32,11 @@ export default class SearchOverlay extends ShopwareComponent {
     }
 
     async open({ term = null } = {}) {
+        const bar = await this._waitForBar()
+        if (typeof term === 'string') {
+            bar?.setTerm?.(term)
+        }
+
         if (!this._open) {
             this._open = true
             this.el.inert = false
@@ -41,7 +46,6 @@ export default class SearchOverlay extends ShopwareComponent {
             this._setBodyLock(true)
         }
 
-        const bar = await this._waitForBar()
         bar?.onOpened?.(term)
 
         window.Shopware.emitQueued(this.options.openEvent, {

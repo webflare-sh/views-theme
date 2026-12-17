@@ -14,9 +14,9 @@
 {# UX ComponentAttributes: null becomes true — use false to omit #}
 {% set triggerDefaults = {
     title: name,
+    'data-navigation-id': category.id,
 }|merge(hasChildren ? {
     'data-flyout-trigger': '',
-    'data-navigation-id': category.id,
     'data-flyout-url': path('frontend.views-theme.navigation.flyout', { navigationId: category.id }),
     'aria-haspopup': 'true',
     'aria-expanded': 'false',

@@ -35,6 +35,7 @@ export default class SearchBar extends ShopwareComponent {
         this._onResultsKeydown = this._onResultsKeydown.bind(this)
 
         this._input.addEventListener('input', this._onInput)
+        this._input.addEventListener('search', this._onInput)
         this._input.addEventListener('keydown', this._onKeydown)
         this.el.addEventListener('submit', this._onSubmit)
     }
@@ -63,6 +64,7 @@ export default class SearchBar extends ShopwareComponent {
 
     destroy() {
         this._input?.removeEventListener('input', this._onInput)
+        this._input?.removeEventListener('search', this._onInput)
         this._input?.removeEventListener('keydown', this._onKeydown)
         this.el.removeEventListener('submit', this._onSubmit)
 
@@ -77,6 +79,12 @@ export default class SearchBar extends ShopwareComponent {
 
     _onInput() {
         clearTimeout(this._debounceTimer)
+        if (this.getTerm().length < this.options.minChars) {
+            this._debounceTimer = null
+            this._syncSuggestFromInput()
+            return
+        }
+
         this._debounceTimer = setTimeout(() => {
             this._debounceTimer = null
             this._syncSuggestFromInput()

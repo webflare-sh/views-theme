@@ -11,6 +11,7 @@ import {
 export default class SearchAction extends ShopwareComponent {
     static options = {
         templateId: 'vi-search-overlay-template',
+        searchPagePath: '',
         overlayComponentName: 'ViewsTheme:Search:Overlay',
         overlaySelector: '[data-component="ViewsTheme:Search:Overlay"]',
         openEvent: 'ViewsTheme:Search:Overlay:Open',
@@ -19,7 +20,7 @@ export default class SearchAction extends ShopwareComponent {
 
     init() {
         this._overlayEl = null
-        this._preservedTerm = ''
+        this._preservedTerm = this._searchTermFromLocation()
         this._loading = false
         this._onClick = this._onClick.bind(this)
         this._onOverlayOpen = this._onOverlayOpen.bind(this)
@@ -49,7 +50,7 @@ export default class SearchAction extends ShopwareComponent {
         const overlay = this._getOverlayInstance()
         if (overlay && typeof overlay.isOpen === 'function' && overlay.isOpen()) {
             if (typeof overlay.open === 'function') {
-                await overlay.open({ term: this._preservedTerm || null })
+                await overlay.open({ term: this._preservedTerm })
             }
             return
         }
@@ -94,7 +95,7 @@ export default class SearchAction extends ShopwareComponent {
                 return
             }
 
-            await overlay.open({ term: this._preservedTerm || null })
+            await overlay.open({ term: this._preservedTerm })
         } catch (error) {
             console.error('SearchAction: Failed to open search overlay', error)
         } finally {
@@ -136,5 +137,36 @@ export default class SearchAction extends ShopwareComponent {
     _unmountOverlay() {
         unmountEl(this._overlayEl, this.options.overlaySelector)
         this._overlayEl = null
+    }
+
+    /**
+     * Header markup is ESI-cached, so the overlay template cannot see `page.searchTerm`.
+     * On the search page, seed the term from the current URL. `null` elsewhere.
+     *
+     * @returns {string|null}
+     */
+    _searchTermFromLocation() {
+        const expected = this._normalizePath(this.options.searchPagePath)
+        if (!expected || !window.location) {
+            return null
+        }
+
+        if (this._normalizePath(window.location.pathname) !== expected) {
+            return null
+        }
+
+        const term = new URLSearchParams(window.location.search || '').get('search')
+
+        return term ?? ''
+    }
+
+    /**
+     * @param {string} value
+     * @returns {string}
+     */
+    _normalizePath(value) {
+        const path = String(value ?? '').split('?')[0].replace(/\/+$/, '')
+
+        return path === '' ? '/' : path
     }
 }

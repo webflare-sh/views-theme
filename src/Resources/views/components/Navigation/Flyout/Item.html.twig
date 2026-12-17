@@ -18,7 +18,9 @@
 >
     {% if isFolder %}
         <span
-            {{ vi_attrs('link') }}
+            {{ vi_attrs('link').defaults({
+                'data-navigation-id': category.id,
+            }) }}
             class="{{ vi_class('link', { level: level }) }}"
             title="{{ name }}"
         >
@@ -30,6 +32,7 @@
                 href: category_url(category),
                 title: name,
                 target: category_linknewtab(category) ? '_blank' : null,
+                'data-navigation-id': category.id,
             }) }}
             class="{{ vi_class('link', { level: level }) }}"
         >

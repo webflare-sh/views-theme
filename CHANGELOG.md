@@ -29,6 +29,9 @@
 - `Captcha:Legacy` no longer includes `storefront/component/captcha/{type}.html.twig`. For `honeypot`, `basicCaptcha`, `googleReCaptchaV2` and `googleReCaptchaV3` it renders the matching theme component. Any other type renders nothing, so a plugin captcha on theme forms (`Account:Register`, `Account:Convert`, `Newsletter:Form`) no longer appears until `Captcha::entry()` maps it to a theme component. Child themes that changed those captchas by overriding the Storefront templates must override the theme components instead (#198)
 
 **Changelog**
+- The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)
+- Folder categories in the mobile navigation drawer no longer use a `#` link. Folders with children still open their submenu; folders without children are text (#189)
+- Opening the search overlay on the search page restores the current search term (#189)
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
 - Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
 - Line item prices in the account order history now format in the order's currency instead of the active sales channel currency (#182)

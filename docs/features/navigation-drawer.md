@@ -31,7 +31,7 @@ Desktop top-level nav is theme-owned via [Navigation bar](navigation-bar.md) (`P
 - Generic `ViewsTheme:Drawer` primitive owns open/close, backdrop, Escape, focus trap, body scroll lock
 - Open/close motion: panel slides from `side`, backdrop fades (`--vi-drawer-duration`, default 250ms); `prefers-reduced-motion: reduce` skips transitions
 - Drawer header title hosts `Wishlist:Action` (when enabled) + `Account:Action` with default visible labels; close stays on the right
-- `Navigation:Drawer:Footer` hosts `Language:Action` + `Currency:Action` (`placement="top-start"`) when either collection has more than one item; languages/currencies loaded via `HeaderPageletLoader` in the drawer controller and forwarded from `Navigation:Drawer`. Chrome is Footer CVA slots `language` / `currency` (empty bases). Override via Footer `:cva` or `language:class` / `currency:class`; forward each action’s CVA with `language:cva` / `currency:cva`; placement via `language:placement` / `currency:placement`. `Navigation:Drawer` still mounts Footer with languages and currencies only
+- `Navigation:Drawer:Footer` hosts `Language:Action` + `Currency:Action` (`placement="top-start"`) when either collection has more than one item; languages/currencies loaded via `HeaderPageletLoader` in the drawer controller and forwarded from `Navigation:Drawer`. The forms are the same `Language:Menu` / `Currency:Menu` as the desktop actions, including `data-form-add-dynamic-redirect="true"`, so a switch from the drawer stays on the current page. Chrome is Footer CVA slots `language` / `currency` (empty bases). Override via Footer `:cva` or `language:class` / `currency:class`; forward each action’s CVA with `language:cva` / `currency:cva`; placement via `language:placement` / `currency:placement`. `Navigation:Drawer` still mounts Footer with languages and currencies only
 - Below `lg`, header wishlist is `d-none d-lg-inline-flex`; header account uses Dropdown `host:class="vi-dropdown-host--lg-up d-none d-lg-contents"`; use the drawer actions instead
 - Header instances pass `:label="false"` on Wishlist and `:toggle:label="false"` on Account (icon-only); drawer keeps default label snippets
 - Navigation levels use core-style **drill-down** (depth 1 per request) via `MenuOffcanvasPageletLoader`
@@ -70,8 +70,8 @@ Wire-up: `Page:Header:Actions` (desktop) and `Navigation:Drawer:Header` title (m
 
 ### Menu item interaction
 
-- **Label** (`Item` link): navigates to the category page (`category_url`). Folders use `#` (no listing).
-- **Image** (optional): category custom field `vi_navigation_image` (media UUID). When set, Menu batch-resolves media via `searchMedia` and passes it to Item; Item renders a thumb before the label inside the link. Omitted when unset.
+- **Label** (`Item`): page and link categories navigate to the category page (`category_url`). Folder categories are text (`<span>`, no `href="#"`). A folder with children still opens its submenu from the caret `Drill`. A folder without children is text only (Menu also omits those rows).
+- **Image** (optional): category custom field `vi_navigation_image` (media UUID). When set, Menu batch-resolves media via `searchMedia` and passes it to Item; Item renders a thumb before the label inside the label control. Omitted when unset.
 - **Caret** (`Item` → `Drill`, only when `visibleChildCount > 0`): drills into the submenu; omitted for leaf categories.
 - **Back** / **ShowAll**: full-row `Drill` with `direction: back`; ShowAll label `viewsTheme.navigationDrawer.showAll` (en: “Show all”)
 - **Active**: “show category” link to the current level’s category page (after ShowAll in the level header)

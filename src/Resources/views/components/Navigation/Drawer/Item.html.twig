@@ -19,12 +19,16 @@
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
-    <a
-        {{ vi_attrs('link').defaults({
-            href: not isFolder ? category_url(category) : '#',
+    {% set labelTag = isFolder ? 'span' : 'a' %}
+    <{{ labelTag }}
+        {{ vi_attrs('link').defaults(isFolder ? {
             title: name,
-            'aria-current': isActive ? 'page' : null,
-            target: not isFolder and category_linknewtab(category) ? '_blank' : null,
+            'aria-current': isActive ? 'page' : false,
+        } : {
+            href: category_url(category),
+            title: name,
+            'aria-current': isActive ? 'page' : false,
+            target: category_linknewtab(category) ? '_blank' : null,
         }) }}
         class="{{ vi_class('link', { active: isActive }) }}"
     >
@@ -46,7 +50,7 @@
         {% block label %}
             <span class="{{ vi_class('label') }}">{{ name }}</span>
         {% endblock %}
-    </a>
+    </{{ labelTag }}>
 
     {% block drill %}
         {% if hasChildren %}
