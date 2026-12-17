@@ -24,6 +24,7 @@ Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getti
 ## Upgrade guides
 
 - [1.x to 2.0](UPGRADE-2.0.md) (package `fyrst/views-theme` → `webflare/views-theme`, namespace `Fyrst` → `Webflare`)
+- [2.x to 3.0](UPGRADE-3.0.md) · [Child theme migration skill](.agents/skills/migrating-views-theme-child/SKILL.md)
 
 ## Documentation
 
