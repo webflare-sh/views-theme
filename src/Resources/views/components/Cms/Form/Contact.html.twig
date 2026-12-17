@@ -1,0 +1,65 @@
+{% props
+    formId,
+    element,
+    data = null,
+    formViolations = null,
+    cva = {},
+%}
+
+{% do vi_define_cva({
+    root: { base: 'vi-cms-form-contact d-flex flex-column gap-4' },
+    details: { base: 'vi-cms-form-contact__details d-grid grid-columns-xl-2 gap-4' },
+}|replace_recursive(cva)) %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    <twig:ViewsTheme:Cms:Form:Personal
+        formType="contact"
+        :formId="formId"
+        :salutations="element.data|default([])"
+        :data="data"
+        :formViolations="formViolations"
+    />
+    <div class="{{ vi_class('details') }}">
+        <twig:ViewsTheme:Form:Input
+            id="{{ formId }}-email"
+            name="email"
+            type="email"
+            input:pattern=".+@.+[.].+"
+            autocomplete="email"
+            :label="'account.loginMailLabel'|trans|sw_sanitize"
+            :value="data.get('email')"
+            validationRules="required"
+            violationPath="/email"
+            :formViolations="formViolations"
+        />
+        <twig:ViewsTheme:Form:Input
+            id="{{ formId }}-phone"
+            name="phone"
+            autocomplete="tel"
+            :label="'account.personalPhoneLabel'|trans|sw_sanitize"
+            :value="data.get('phone')"
+            :validationRules="config('core.basicInformation.phoneNumberFieldRequired') ? 'required' : null"
+            violationPath="/phone"
+            :formViolations="formViolations"
+        />
+    </div>
+    <twig:ViewsTheme:Form:Input
+        id="{{ formId }}-subject"
+        name="subject"
+        :label="'contact.subjectLabel'|trans|sw_sanitize"
+        :value="data.get('subject')"
+        validationRules="required"
+        violationPath="/subject"
+        :formViolations="formViolations"
+    />
+    <twig:ViewsTheme:Form:Textarea
+        id="{{ formId }}-comment"
+        name="comment"
+        rows="5"
+        :label="'contact.commentLabel'|trans|sw_sanitize"
+        :value="data.get('comment')"
+        validationRules="required"
+        violationPath="/comment"
+        :formViolations="formViolations"
+    />
+</div>

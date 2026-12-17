@@ -1,0 +1,57 @@
+{% props
+    formId,
+    formType,
+    salutations = [],
+    data = null,
+    formViolations = null,
+    cva = {},
+%}
+
+{% set newsletter = formType == 'newsletter' %}
+{% set contact = formType == 'contact' %}
+{% do vi_define_cva({
+    root: { base: 'vi-cms-form-personal' },
+    fields: {
+        base: 'vi-cms-form-personal__fields d-grid gap-4',
+        variants: { salutation: { true: 'grid-columns-xl-3', false: 'grid-columns-xl-2' } },
+    },
+}|replace_recursive(cva)) %}
+
+<fieldset {{ attributes }} class="{{ vi_class('root') }}">
+    <div class="{{ vi_class('fields', { salutation: newsletter or contact }) }}">
+        {% if newsletter or contact %}
+            <twig:ViewsTheme:Form:Select
+                id="{{ formId }}-salutationId"
+                name="salutationId"
+                :label="'account.personalSalutationLabel'|trans|sw_sanitize"
+                :options="[{ value: '', label: 'account.personalSalutationPlaceholder'|trans, disabled: true }]|merge(
+                    salutations|map(item => { value: item.id, label: item.translated.displayName })
+                )"
+                :value="data.get('salutationId') ?? ''"
+                :validationRules="contact ? 'required' : null"
+                violationPath="/salutationId"
+                :formViolations="formViolations"
+            />
+        {% endif %}
+        <twig:ViewsTheme:Form:Input
+            id="{{ formId }}-firstName"
+            name="firstName"
+            autocomplete="section-personal given-name"
+            :label="(newsletter ? 'newsletter.labelFirstName' : (contact ? 'account.personalFirstNameLabel' : 'revocationRequest.firstNameLabel'))|trans|sw_sanitize"
+            :value="data.get('firstName')"
+            :validationRules="not newsletter and config('core.basicInformation.firstNameFieldRequired') ? 'required' : null"
+            violationPath="/firstName"
+            :formViolations="formViolations"
+        />
+        <twig:ViewsTheme:Form:Input
+            id="{{ formId }}-lastName"
+            name="lastName"
+            autocomplete="section-personal family-name"
+            :label="(newsletter ? 'newsletter.labelLastName' : (contact ? 'account.personalLastNameLabel' : 'revocationRequest.lastNameLabel'))|trans|sw_sanitize"
+            :value="data.get('lastName')"
+            :validationRules="not newsletter and config('core.basicInformation.lastNameFieldRequired') ? 'required' : null"
+            violationPath="/lastName"
+            :formViolations="formViolations"
+        />
+    </div>
+</fieldset>

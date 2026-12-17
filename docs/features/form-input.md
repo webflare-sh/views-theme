@@ -91,6 +91,7 @@ To omit an HTML attribute in `attributes.defaults` / `nested().defaults`, pass *
 
 | Consumer | Status |
 |----------|--------|
+| [`Cms:Form`](cms.md#form-elements) | `Form:Handler` with `preventNative`, native required and email constraints, and `Form:Violation` through the input, select and textarea feedback slots |
 | `Account:Login` | `Form:Handler` + `Form:Input`; unique per-instance ids; forwards via `username:*` / `password:*` spread ([account-action](account-action.md#accountlogin-field-forwarding)) |
 | `Cart:PromotionForm` | Uses `Form:Input:Group` + `Button` in `append` ([cart-drawer](cart-drawer.md#promotion-form)) |
 | `Shipping:Calculation:*` | Uses `Form:Select` via `:options` + `:value` ([cart-drawer](cart-drawer.md#shipping-calculation)) |

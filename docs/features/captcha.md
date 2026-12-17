@@ -38,6 +38,7 @@ Unknown keys (captchas added by plugins) map to `Captcha:Legacy`. It renders not
 |--------|-------|
 | `Account:Register` | `captcha` nest (`vi_attrs('captcha')`); the Register CVA gives it the section padding |
 | `Account:Convert` | `<twig:ViewsTheme:Captcha />` |
+| `Cms:Form` | Slot-specific form ID and the [shared AJAX flow](newsletter.md#captcha). `Captcha:GoogleReCaptchaV2` styles the widget’s error state. |
 | `Newsletter:Form` | `:formId="id"` (footer newsletter row) — the JSON POST override keys off `[data-basic-captcha]` / `[data-google-re-captcha-*]`, see [newsletter](newsletter.md#captcha) |
 
 ## Legacy fallback
@@ -51,7 +52,7 @@ Unknown keys (captchas added by plugins) map to `Captcha:Legacy`. It renders not
 | `googleReCaptchaV2` | `Captcha:GoogleReCaptchaV2` (`protection` when invisible and reCAPTCHA v3 is off) |
 | `googleReCaptchaV3` | `Captcha:GoogleReCaptchaV3` |
 
-`Captcha` does not send those four types here; it mounts the child directly. Any other `type` renders nothing. A plugin captcha on a theme form (`Account:Register`, `Account:Convert`, `Newsletter:Form`) stays invisible until `Captcha::entry()` maps it to a theme component. The reCAPTCHA consent message from #184 stays inside the feedback slot.
+`Captcha` does not send those four types here; it mounts the child directly. Any other `type` renders nothing. A plugin captcha on a theme form (`Account:Register`, `Account:Convert`, `Newsletter:Form`, `Cms:Form`) stays invisible until `Captcha::entry()` maps it to a theme component. The reCAPTCHA consent message from #184 stays inside the feedback slot.
 
 ## Related
 

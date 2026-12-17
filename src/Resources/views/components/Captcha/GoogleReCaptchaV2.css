@@ -1,0 +1,4 @@
+.vi-captcha-google-v2__container iframe.has-error {
+    border: 1px solid var(--vi-captcha-error-color, var(--danger));
+    border-radius: var(--vi-captcha-error-radius, 3px);
+}

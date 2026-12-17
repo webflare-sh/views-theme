@@ -29,6 +29,7 @@
 - `Captcha:Legacy` no longer includes `storefront/component/captcha/{type}.html.twig`. For `honeypot`, `basicCaptcha`, `googleReCaptchaV2` and `googleReCaptchaV3` it renders the matching theme component. Any other type renders nothing, so a plugin captcha on theme forms (`Account:Register`, `Account:Convert`, `Newsletter:Form`) no longer appears until `Captcha::entry()` maps it to a theme component. Child themes that changed those captchas by overriding the Storefront templates must override the theme components instead (#198)
 
 **Changelog**
+- Contact, newsletter and revocation request forms in CMS pages now use theme components. If your child theme customizes these forms, move the overrides to `Cms:Form` and its field components (#194)
 - The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)
 - Folder categories in the mobile navigation drawer no longer use a `#` link. Folders with children still open their submenu; folders without children are text (#189)
 - Opening the search overlay on the search page restores the current search term (#189)
