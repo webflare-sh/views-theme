@@ -1,0 +1,85 @@
+{% props
+    element,
+    formType = element.config.type.value,
+    formId = 'vi-cms-form-' ~ element.id,
+    headline = element.config.title.value ?: (formType ~ '.headline')|trans,
+    page = null,
+    data = null,
+    formViolations = null,
+    cva = {},
+%}
+
+{% set routes = {
+    contact: 'frontend.form.contact.send',
+    newsletter: 'frontend.form.newsletter.register.handle',
+    revocationRequest: 'frontend.form.revocation.request',
+} %}
+{% set newsletter = formType == 'newsletter' %}
+{% set revocation = formType == 'revocationRequest' %}
+{% set checkbox = not revocation and config('core.loginRegistration.requireDataProtectionCheckbox') == 1 %}
+{% set submitLabel = (formType ~ '.formSubmit')|trans|striptags %}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['form', 'captcha', 'privacy', 'submit']) %}
+
+<div
+    {{ attributes.defaults({
+        'data-component': 'ViewsTheme:Cms:Form',
+        'data-component-options': {
+            unsubscribeLabel: newsletter ? 'newsletter.formSubmitUnsubscribe'|trans|striptags : false,
+            errorMessage: 'error.message-default'|trans|striptags,
+        }|json_encode,
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    <h2 class="{{ vi_class('title') }}">{{ revocation ? headline|sw_sanitize : headline }}</h2>
+    <twig:ViewsTheme:Form:Handler
+        class="{{ vi_class('form') }}"
+        {{ ...vi_attrs('form').defaults({
+            id: formId,
+            action: path(routes[formType]),
+            preventNative: true,
+            'aria-label': headline|striptags,
+        }).all() }}
+    >
+        <twig:block name="content">
+            {% vi_block fields %}
+                {% if newsletter %}
+                    <twig:ViewsTheme:Cms:Form:Newsletter :element="element" :formId="formId" :data="data" :formViolations="formViolations" />
+                {% elseif revocation %}
+                    <twig:ViewsTheme:Cms:Form:RevocationRequest :formId="formId" :data="data" :formViolations="formViolations" />
+                {% else %}
+                    <twig:ViewsTheme:Cms:Form:Contact :element="element" :formId="formId" :data="data" :formViolations="formViolations" />
+                {% endif %}
+            {% endvi_block %}
+
+            <twig:ViewsTheme:Captcha {{ ...vi_attrs('captcha').defaults({ formId: formId }).all() }} />
+            <twig:ViewsTheme:Privacy:Note
+                {{ ...vi_attrs('privacy').defaults({
+                    id: formId ~ '-privacy',
+                    title: revocation ? false : 'general.privacyTitle'|trans|sw_sanitize,
+                    requireCheckbox: checkbox,
+                    requiresTermsOfService: false,
+                    snippet: revocation ? 'revocationRequest.privacyNoticeTextModal' : (checkbox ? 'contact.privacyNoticeTextModal' : 'contact.privacyNoticeInformation'),
+                    formViolations: formViolations,
+                }).all() }}
+            />
+            <small class="{{ vi_class('required') }}">{{ 'global.default.noteRequiredFields'|trans|sw_sanitize }}</small>
+            <twig:ViewsTheme:Button
+                class="{{ vi_class('submit') }}"
+                {{ ...vi_attrs('submit').defaults({ type: 'submit', label: submitLabel }).all() }}
+            />
+
+            {% if not newsletter %}
+                {% if page.navigationId and page.entityName %}
+                    <input type="hidden" name="navigationId" value="{{ page.navigationId }}">
+                    <input type="hidden" name="entityName" value="{{ page.entityName }}">
+                {% else %}
+                    <input type="hidden" name="navigationId" value="{{ shopware.navigation.id }}">
+                {% endif %}
+                <input type="hidden" name="slotId" value="{{ element.id }}">
+            {% endif %}
+        </twig:block>
+    </twig:ViewsTheme:Form:Handler>
+    <twig:ViewsTheme:Newsletter:Form:Messages />
+</div>

@@ -71,7 +71,7 @@ Captcha is the theme-owned [`Captcha`](captcha.md) component (core captcha JS pl
 
 ## Privacy:Note
 
-Anonymous UX. Replaces core `privacy-notice.html.twig` on theme-owned register. No `data-component`. CMS contact/newsletter keep the core include.
+Anonymous UX. Replaces core `privacy-notice.html.twig` on theme-owned register. No `data-component`. [CMS forms](cms.md#form-elements) also use this component with their own privacy wording.
 
 | Prop | Default | Notes |
 |------|---------|--------|

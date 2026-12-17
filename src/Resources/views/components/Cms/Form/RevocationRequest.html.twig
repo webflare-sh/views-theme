@@ -1,0 +1,49 @@
+{% props
+    formId,
+    data = null,
+    formViolations = null,
+    cva = {},
+%}
+
+{% do vi_define_cva({
+    root: { base: 'vi-cms-form-revocation-request d-flex flex-column gap-4' },
+}|replace_recursive(cva)) %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    <twig:ViewsTheme:Cms:Form:Personal
+        formType="revocationRequest"
+        :formId="formId"
+        :data="data"
+        :formViolations="formViolations"
+    />
+    <twig:ViewsTheme:Form:Input
+        id="{{ formId }}-email"
+        name="email"
+        type="email"
+        input:pattern=".+@.+[.].+"
+        autocomplete="email"
+        :label="'revocationRequest.eMailLabel'|trans|sw_sanitize"
+        :value="data.get('email')"
+        validationRules="required"
+        violationPath="/email"
+        :formViolations="formViolations"
+    />
+    <twig:ViewsTheme:Form:Input
+        id="{{ formId }}-contractNumber"
+        name="contractNumber"
+        :label="'revocationRequest.contractNumberLabel'|trans|sw_sanitize"
+        :value="data.get('contractNumber')"
+        validationRules="required"
+        violationPath="/contractNumber"
+        :formViolations="formViolations"
+    />
+    <twig:ViewsTheme:Form:Textarea
+        id="{{ formId }}-comment"
+        name="comment"
+        rows="5"
+        :label="'revocationRequest.commentLabel'|trans|sw_sanitize"
+        :value="data.get('comment')"
+        violationPath="/comment"
+        :formViolations="formViolations"
+    />
+</div>

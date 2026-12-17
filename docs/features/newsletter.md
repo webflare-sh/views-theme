@@ -1,6 +1,6 @@
 # Newsletter
 
-Public subscribe form for guests and logged-in customers. The [footer](footer.md) mounts it in its newsletter row (`Page:Footer:Newsletter`), which the plugin config `ViewsTheme.config.footerNewsletterActive` turns on or off (default on); compose `<twig:ViewsTheme:Newsletter:Form>` elsewhere where it is needed. The CMS newsletter element stays the core include.
+Public subscribe form for guests and logged-in customers. The [footer](footer.md) mounts it in its newsletter row (`Page:Footer:Newsletter`), which the plugin config `ViewsTheme.config.footerNewsletterActive` turns on or off (default on); compose `<twig:ViewsTheme:Newsletter:Form>` elsewhere where it is needed. The [CMS newsletter](cms.md#form-elements) adds an action selector and optional personal fields.
 
 Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.account.newsletter`). This form does not replace that switch.
 
@@ -46,7 +46,7 @@ Reset the fields only when every item is `type: success` (same rule as core `For
 
 ## Captcha
 
-Basic captcha and Google reCAPTCHA call `form.submit()` after their token check. That native call does not fire `submit` again, and those plugins only hand off to a PluginManager form plugin (`FormCmsHandler`, or any plugin with `sendAjaxFormSubmit`). Theme components are not PluginManager plugins, so there is no hook to take over. `Newsletter:Form` therefore replaces **this form instance's** `submit` so that call stays on the JSON route, and restores it in `destroy()`. This is the only such override in the theme; keep it scoped to the form element.
+Basic captcha and Google reCAPTCHA call `form.submit()` after their token check. That native call does not fire `submit` again, and those plugins only hand off to a PluginManager form plugin (`FormCmsHandler`, or any plugin with `sendAjaxFormSubmit`). Theme components are not PluginManager plugins, so there is no hook to take over. The `shared/ajax-form.js` base for `Newsletter:Form` and `Cms:Form` replaces **this form instance's** `submit` so that call stays on the JSON route, and restores it in `destroy()`. This is the only such override in the theme; keep it scoped to the form element.
 
 After every response (success, violation or failure) the component dispatches `onFormResponse` on the form, like core `FormCmsHandler`. The reCAPTCHA plugins listen for it and reset the widget and token, because a sent token is consumed even when the server rejects the request.
 

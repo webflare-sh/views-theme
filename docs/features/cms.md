@@ -23,7 +23,7 @@ page/content/detail.html.twig             → Cms:Sections      Grid, one column
 | `Cms:Section:Default` | `Grid` `columns="1"`. `sizing` (`container` \| `boxed` \| `full-width`, from `section.sizingMode`) |
 | `Cms:Section:Sidebar` | `Grid` `columns="1-lg:12"`, `gap="lg"`. Blocks `sidebar` (`g-col-lg-4 g-col-xl-3`) and `main` (`g-col-lg-8 g-col-xl-9`). `mobileBehavior` `wrap` (default) \| `hidden` (`d-none d-lg-block` on the sidebar) |
 | `Cms:Block` | One block's chrome (`.cms-block cms-block-{type} pos-{position}`, background color / media, margins as padding on `.cms-block-container`, visibility) around a `Grid` (`gap="lg"`). `columns` is `1-md:12`; in a sidebar section it is `1-md:12-lg:1` so cells stack beside the narrow column |
-| `Cms:Element` | One grid item for a slot's element. Props `block`, `slotName`, `span`, `includeVars`. With `slotName` it sets `data-cms-element-id` and renders `cms-element-{type}` as the default `content` (**never self-close it**, see [below](#never-self-close-cmselement-critical)); without `slotName` it is a plain column wrapper whose body the caller fills (blocks that stack several elements). Owns the `span` classes (+ `g-col-lg-1` in a sidebar section). **Renders nothing when its content is blank** |
+| `Cms:Element` | One grid item for a slot's element. Props `block`, `slotName`, `span`, `includeVars`. With `slotName` it sets `data-cms-element-id` and renders `Cms:Form` for [forms](#form-elements) or `cms-element-{type}` for other elements as the default `content` (**never self-close it**, see [below](#never-self-close-cmselement-critical)); without `slotName` it is a plain column wrapper whose body the caller fills (blocks that stack several elements). Owns the `span` classes (+ `g-col-lg-1` in a sidebar section). **Renders nothing when its content is blank** |
 
 No PHP / JS / `data-component`. Anonymous UX + `vi_cva`.
 
@@ -133,7 +133,17 @@ The theme keeps the semantic hooks that core SCSS and plugins rely on: `cms-sect
 
 ## Form elements
 
-The CMS form element (contact, newsletter, revocation request) still renders the core element templates with the core form plugins (`FormHandler`, `FormCmsHandler`, captcha plugins). The theme does not load the Storefront skin, so `_form.scss` shows `.form-field-feedback .invalid-feedback` (theme fields and these CMS forms) and, scoped to `.cms-element-form`, adds `.btn-link-inline` (privacy and terms links) and the reCAPTCHA v2 `iframe.has-error` state.
+Settings in `element.config.type.value` select the fields inside `Cms:Form`. The shell owns the configured title, `Form:Handler`, required-fields note and submit button. It exposes the `fields` block and the `form`, `captcha`, `privacy` and `submit` nests. Each slot has its own control and captcha IDs.
+
+| Fields | POST route | Behavior |
+|---|---|---|
+| `Cms:Form:Contact` | `frontend.form.contact.send` | Salutations come from the slot. Name and phone requirements follow the shop settings. Subject and comment are required. |
+| `Cms:Form:Newsletter` | `frontend.form.newsletter.register.handle` | Switching `option` to `unsubscribe` changes the submit label and hides and disables the optional personal fieldset. No slot context is sent. |
+| `Cms:Form:RevocationRequest` | `frontend.form.revocation.request` | Contract number is required. Comment is optional. The revocation privacy notice has no checkbox. |
+
+Contact and revocation send `slotId` and the page's `navigationId` and `entityName` together, falling back to `shopware.navigation.id` alone for navigation. Shopware resolves `mailReceiver` and `confirmationText` server-side from that context. The success response includes the configured message or the translated default.
+
+[Form controls](form-input.md) use native constraints and field violation paths. The shared [AJAX and captcha flow](newsletter.md#captcha) renders the controller's messages with `Newsletter:Form:Messages`. A success-only response resets the fields and replaces just this form with the confirmation. Violations, rate limits and mixed success/info responses keep the form filled. An empty list reloads the page.
 
 ## Limitations
 
