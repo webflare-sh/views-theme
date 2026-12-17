@@ -74,6 +74,7 @@ final class SkipLinkTargetsTest extends ComponentRenderTestCase
 
     protected function extendEnvironment(Environment $twig): void
     {
+        $twig->addFunction(new TwigFunction('seoUrl', static fn (string $route): string => '/seo/' . $route));
         $twig->addFunction(new TwigFunction('path', static function (string $route, array $params = []): string {
             $query = $params === [] ? '' : '?' . http_build_query($params);
 
