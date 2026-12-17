@@ -92,13 +92,17 @@
   margin: 0;
 }
 
+// Core shows this from the Storefront skin, which the theme does not load.
+// Checkbox and radio hints are not `.form-field-feedback`.
+.form-field-feedback .invalid-feedback,
+.vi-form-checkbox__hint .invalid-feedback,
+.vi-form-radio__hint .invalid-feedback {
+  display: block;
+}
+
 // CMS form elements (contact, newsletter, revocation request) still render the core element
 // templates. These rules come from the Storefront skin, which the theme does not load.
 .cms-element-form {
-  .form-field-feedback .invalid-feedback {
-    display: block;
-  }
-
   .btn-link-inline {
     --#{$prefix}btn-color: #{$btn-link-color};
     --#{$prefix}btn-hover-color: #{$btn-link-hover-color};

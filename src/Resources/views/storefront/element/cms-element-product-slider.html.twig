@@ -19,10 +19,10 @@
         <div class="cms-element-{{ element.type }}">
             {% if blockId %}
                 {% block element_product_slider_skip_slider %}
-                    {% sw_include '@Storefront/storefront/component/skip-target.html.twig' with {
-                        targetId: blockId,
-                        snippet: 'component.cms.productGallery.skipProductGallery',
-                    } %}
+                    <twig:ViewsTheme:Skip:Target
+                        targetId="{{ blockId }}"
+                        snippet="component.cms.productGallery.skipProductGallery"
+                    />
                 {% endblock %}
             {% endif %}
 

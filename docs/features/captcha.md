@@ -11,7 +11,7 @@ Theme-owned wrapper around Shopware's captcha APIs. It replaces the legacy `stor
 | `Captcha:Honeypot` | `HoneypotCaptcha::CAPTCHA_REQUEST_PARAMETER` input (`d-none`, `tabindex=-1`, `autocomplete=new-password`) in a wrapper carrying the parameter name as a class |
 | `Captcha:GoogleReCaptchaV2` | `data-google-re-captcha-v2` + `siteKey` / `invisible`, hidden `_grecaptcha_v2` input, widget container, data-protection note (invisible and no V3), feedback |
 | `Captcha:GoogleReCaptchaV3` | `data-google-re-captcha-v3` + `siteKey`, hidden `_grecaptcha_v3` input, data-protection note, feedback |
-| `Captcha:Legacy` | Fallback for captcha types without a theme component (`sw_include` of the core template). Documented exception to the no-Storefront-templates rule, see [Legacy fallback](#legacy-fallback) |
+| `Captcha:Legacy` | Renders the theme component for a core captcha type (`honeypot`, `basicCaptcha`, `googleReCaptchaV2`, `googleReCaptchaV3`). Any other type renders nothing. See [Legacy fallback](#legacy-fallback) |
 
 `Captcha` is class-backed; the children are anonymous and take their props (`formId`, `siteKey`, `invisible`, `protection`) from the entry. None has a `data-component` or theme JS. The core captcha PluginManager plugins (`BasicCaptchaPlugin`, `GoogleReCaptchaV2/V3Plugin`) still own the behaviour.
 
@@ -30,7 +30,7 @@ These hooks are part of the core API, so they are hard-coded in the templates â€
 
 `Form:Handler` cooperates with these plugins (hidden captcha inputs, cancelled submits, `removeLoader`, consent gate): see [Form:Handler](form-input.md#formhandler). Theme forms keep their field error text visually hidden by design; the consent message is the exception, since it is the only hint what to do.
 
-Unknown keys (captchas added by plugins) map to `Captcha:Legacy`, which includes `storefront/component/captcha/{type}.html.twig` via `sw_include â€¦ ignore missing` with `formId`, so third-party captchas keep working. Adding a theme-owned type is one `match` arm in `Captcha::entry()` plus a child component.
+Unknown keys (captchas added by plugins) map to `Captcha:Legacy`. It renders nothing for those types: there is no Storefront template include. Adding a theme-owned type is one `match` arm in `Captcha::entry()` plus a child component.
 
 ## Callers
 
@@ -42,7 +42,16 @@ Unknown keys (captchas added by plugins) map to `Captcha:Legacy`, which includes
 
 ## Legacy fallback
 
-`Captcha:Legacy` is the one place where the captcha includes a Storefront template, and it stays on purpose. It only renders captcha types that a plugin registers (`activeCaptchasV2` keys without a theme component). Their markup and JS contract live in that plugin's `storefront/component/captcha/{type}.html.twig`, which the theme cannot know or rebuild. The include uses `ignore missing`, and none of these templates is `@internal`. Built-in types (honeypot, basic, reCAPTCHA v2/v3) never reach it.
+`Captcha:Legacy` props are `type` and `formId` (default `form-{random}`). For the four core types it renders the theme component, reading the reCAPTCHA site key, the invisible flag and the data-protection note from the same `activeCaptchasV2` config the core templates used:
+
+| `type` | Renders |
+|--------|---------|
+| `honeypot` | `Captcha:Honeypot` |
+| `basicCaptcha` | `Captcha:Basic` |
+| `googleReCaptchaV2` | `Captcha:GoogleReCaptchaV2` (`protection` when invisible and reCAPTCHA v3 is off) |
+| `googleReCaptchaV3` | `Captcha:GoogleReCaptchaV3` |
+
+`Captcha` does not send those four types here; it mounts the child directly. Any other `type` renders nothing. A plugin captcha on a theme form (`Account:Register`, `Account:Convert`, `Newsletter:Form`) stays invisible until `Captcha::entry()` maps it to a theme component. The reCAPTCHA consent message from #184 stays inside the feedback slot.
 
 ## Related
 

@@ -1,0 +1,18 @@
+{% props
+    targetId,
+    snippet = 'general.skipThisElement',
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+{% block link %}
+    <a
+        {{ attributes.defaults({
+            href: '#content-after-target-' ~ targetId,
+        }) }}
+        class="{{ vi_class('root') }}"
+    >
+        {{ snippet|trans|sw_sanitize }}
+    </a>
+{% endblock %}

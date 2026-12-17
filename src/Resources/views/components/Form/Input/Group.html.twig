@@ -109,10 +109,10 @@
         >
             {% block feedback_violations %}
                 {% if violationPath is not empty and formViolations and formViolations.getViolations(violationPath) is not empty %}
-                    {% sw_include '@Storefront/storefront/utilities/form-violation.html.twig' with {
-                        formViolations: formViolations,
-                        violationPath: violationPath,
-                    } %}
+                    <twig:ViewsTheme:Form:Violation
+                        :formViolations="formViolations"
+                        violationPath="{{ violationPath }}"
+                    />
                 {% endif %}
             {% endblock %}
         </div>

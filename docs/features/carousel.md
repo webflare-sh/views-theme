@@ -111,7 +111,7 @@ Scroll math lives in `@views-theme/modules/shared/scroll.js` (`scrollEdges`, `pa
 - Items: `role="group"`, `aria-roledescription="slide"`, `aria-label` "N of M".
 - Track: `tabindex="0"`, so the arrow keys scroll it natively. Tabbing to a link in an off-screen card scrolls it into view.
 - Controls: `aria-controls` → track id; labels `general.previous` / `general.next` (same as Gallery); `disabled` + `aria-disabled` at the ends; hidden (`display: none`, out of the tab order) without overflow.
-- The CMS bridge keeps the core skip link ("Skip product gallery") and its `content-after-target-{blockId}` anchor.
+- The CMS bridge renders [`Skip:Target`](#skiptarget) ("Skip product gallery") and its `content-after-target-{blockId}` anchor.
 - No autoplay.
 
 ## Shared control chrome
@@ -140,7 +140,7 @@ Wrappers forward the icon with `{% vi_block icon %}`, so `<twig:block name="icon
 
 | File | Role |
 |------|------|
-| `storefront/element/cms-element-product-slider.html.twig` | `sw_extends` core, overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `navigationArrows == 'none'` → `:carousel:controls="false"`. Keeps the skip link (`element_product_slider_skip_slider`) and the `element_product_slider_target_after_slider` anchor. New block `element_product_slider_carousel` wraps the component |
+| `storefront/element/cms-element-product-slider.html.twig` | `sw_extends` core, overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `navigationArrows == 'none'` → `:carousel:controls="false"`. `element_product_slider_skip_slider` renders [`Skip:Target`](#skiptarget); `element_product_slider_target_after_slider` is the anchor. New block `element_product_slider_carousel` wraps the component |
 | `storefront/element/cms-element-cross-selling.html.twig` | `sw_extends` core, overrides `cms_element_cross_selling_tabs_inner` → [`Cms:CrossSelling`](#cmscrossselling). No longer includes the product-slider element |
 | `cms-block-product-slider`, `cms-block-product-three-column`, `cms-block-cross-selling` | Already bridged to `Cms:Element`; they render the element above |
 
@@ -152,7 +152,7 @@ PDP cross-selling, modelled on `Cms:DescriptionReviews`: the theme owns the tabs
 
 ```
 Cms:CrossSelling (class-backed; no JS)
-├─ skip link            (when skipTarget)
+├─ Skip:Target          (when skipTarget)
 ├─ Tabs                 (owner JS: ARIA + keyboard)
 │    ├─ Tabs:Tab × N    (cross-selling name)
 │    └─ Tabs:Panel × N
@@ -165,13 +165,34 @@ Cms:CrossSelling (class-backed; no JS)
 | `crossSellings` | `null` | `element.data.crossSellings` (`CrossSellingElementCollection` or iterable of `CrossSellingElement`) |
 | `boxLayout` | `default` | Element config `boxLayout`, forwarded to `Product:Carousel` |
 | `itemWidth` | `null` | Element config `elMinWidth`, forwarded to `Product:Carousel` |
-| `skipTarget` | `null` | CMS block id: "Skip product gallery" link before the tabs + `content-after-target-{id}` anchor after them |
+| `skipTarget` | `null` | CMS block id: [`Skip:Target`](#skiptarget) ("Skip product gallery") before the tabs + `content-after-target-{id}` anchor after them |
 
 View-model (`CrossSelling.php`): `tabs` is a list of `Struct\CrossSellingTab` (`id`, `name`, `products`, `tabId` `cross-selling-tab-{id}`, `panelId` `cross-selling-tab-{id}-pane`) for every **active** cross-selling with `total > 0`, in element order. The first tab is active (`activeTabId`). `visible` is `false` when there is no tab: the template then renders nothing, so `Cms:Element` / `Cms:Block` drop the empty block (skip link included).
 
 Nests / CVA: `tabs` (`tabs:param`, `tabs:label`, …) and `carousel` (any `Product:Carousel` prop or nest, e.g. `carousel:box:showActions`). CVA slots `root`, `tabs`, `panel`, `carousel`. Override blocks `skip` and `tabs`.
 
 A carousel in a hidden panel keeps its last state; its `ResizeObserver` re-syncs the controls when the panel is shown. Core element config ignored: `displayMode`.
+
+## Skip:Target
+
+Skip link for a CMS block. Replaces `storefront/component/skip-target.html.twig`. The caller keeps the focus target `<div id="content-after-target-{id}">`.
+
+```twig
+<twig:ViewsTheme:Skip:Target
+    targetId="{{ blockId }}"
+    snippet="component.cms.productGallery.skipProductGallery"
+/>
+```
+
+| Prop | Default | Notes |
+|------|---------|--------|
+| `targetId` | — | `href="#content-after-target-{targetId}"` |
+| `snippet` | `general.skipThisElement` | Translated with `\|trans\|sw_sanitize`. Callers pass `component.cms.productGallery.skipProductGallery` |
+| `cva` | `{}` | Slot `root` |
+
+The anchor classes are `skip-target visually-hidden-focusable overflow-hidden`, plus the positioning the Storefront skin gives `.skip-target` (`position-absolute`, `d-inline-block`, `top-0`, `start-0`, `z-1`, `bg-body`). The theme does not load that skin.
+
+Callers: the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`, `Cms:ProductGroupsTab`.
 
 ## Key source files
 
