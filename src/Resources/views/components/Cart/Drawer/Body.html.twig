@@ -1,6 +1,7 @@
 {% props
     page = null, # null → pending: loader, then JS fetches drawerUrl and fills the body
     drawerUrl = path('frontend.views-theme.cart.drawer'),
+    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -90,7 +91,7 @@
     {% endblock %}
 
     {% block analytics %}
-        <twig:ViewsTheme:Analytics:LineItems :cart="cart" />
+        <twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="storefrontAnalytics" />
     {% endblock %}
     {% endif %}
 </div>

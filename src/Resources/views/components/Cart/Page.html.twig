@@ -1,6 +1,7 @@
 {% props
     page,
     pageUrl = path('frontend.views-theme.cart.page'),
+    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -61,7 +62,7 @@
             {% endblock %}
 
             {% block analytics %}
-                <twig:ViewsTheme:Analytics:LineItems :cart="cart" />
+                <twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="storefrontAnalytics" />
             {% endblock %}
 
             {% block add_product %}

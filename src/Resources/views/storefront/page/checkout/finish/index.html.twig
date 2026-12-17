@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block page_checkout %}
-    <twig:ViewsTheme:Checkout:Success:Page :page="page" />
+    <twig:ViewsTheme:Checkout:Success:Page :page="page" :storefrontAnalytics="storefrontAnalytics|default(null)" />
 
     {% if storefrontAnalytics and storefrontAnalytics.isActive() and storefrontAnalytics.isTrackOrders() and storefrontAnalytics.isEnhancedConversions() %}
         {# Google Enhanced Conversions requires email normalization before hashing:

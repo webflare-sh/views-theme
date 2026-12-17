@@ -6,18 +6,26 @@ The plugin still has to be turned on for the sales channel (tracking id, and coo
 
 ## Line items
 
-`Analytics:LineItems` prints core's hidden block:
+`Analytics:LineItems` prints core's hidden block when `storefrontAnalytics.isActive()`:
 
 ```html
 <div class="d-none hidden-line-items-information"
      data-currency data-shipping data-value data-tax>
     <span class="hidden-line-item"
-          data-id data-sku data-name data-quantity data-price data-brand
+          data-id data-line-item-id data-sku data-name data-quantity
+          data-price data-brand data-variant
           data-category-1 … data-category-5></span>
+    <span class="hidden-line-item-coupon" data-code></span>
 </div>
 ```
 
-`data-id` is `productId`, then `referencedId`, then the line item id. `data-price` is the unit price when `priceDefinition.price` is a float, otherwise the line total. Category names are the first five `payload.categoryNames`.
+`data-value` is `price.positionPrice` (line items, including promotion discounts, without shipping). On the order success page that is the order's `positionPrice`.
+
+Only line items with `good` are product rows. `data-id` is `productId`, then `referencedId`, then the line item id. `data-line-item-id` is the line item id. `data-price` is `price.unitPrice`. `data-variant` is the option labels joined with `, `. Category names are the first five `payload.categoryNames`.
+
+A line item that is not a good and has `payload.code` is a coupon (`hidden-line-item-coupon`, `data-code`). Automatic promotions have no code and are omitted, so they are not reported as products with a negative price.
+
+`storefrontAnalytics` is a page variable. The cart, confirm, and finish templates pass it into the component. The cart-page and cart-drawer XHR responses load the sales-channel analytics entity and pass the same prop. Without an active config the block is not rendered.
 
 Mounted with the cart on the [cart page](cart-page.md), the [cart drawer](cart-drawer.md) body (the fetched markup, not the pending shell), and [checkout confirm](checkout-confirm.md). The [order success](checkout-success.md) page mounts it with `page.order`.
 
@@ -33,7 +41,7 @@ Mounted with the cart on the [cart page](cart-page.md), the [cart drawer](cart-d
 | `add_shipping_info` | `.shipping-method-input` inside `.shipping-method-radio`, with the method name in `.shipping-method-description strong`. Confirm page only. No shipping radios (digital cart) skips the event, as in core |
 | `add_payment_info` | `.payment-method-input` inside `.payment-method-radio`, with the method name in `.payment-method-description strong`. Confirm page only |
 | `purchase` | `.finish-ordernumber[data-order-number]` on the success header, plus the order's hidden line items. Requires `window.trackOrders` (`isTrackOrders()`) |
-| `add_to_cart` (by number) | `Cart:AddProductForm` has `cart-add-product` on the form and `.form-control` on the number input. The listener is a native `submit` on `.cart-add-product` and only runs on the cart page. The form is a full POST |
+| `add_to_cart` (by number) | `Cart:AddProductForm` wraps the form in `.cart-add-product-container`. The listener is a native `submit` on `.cart-add-product-container form` and reads `input[name="number"]`. It only runs on the cart page. The form is a full POST |
 
 `checkout_progress` is not registered by core since 6.7.6. No extra markup.
 

@@ -39,34 +39,95 @@ final class Ga4HooksTest extends ComponentRenderTestCase
     public function testHiddenLineItemsMatchTheCoreAttributes(): void
     {
         $this->twigContext = $this->salesContext();
-        $unit = $this->line('line-1', null, 'ref-1', 'Tee & "Quote"', 2, 7.0, 14.0, 'SW-1', 'Acme', ['Home', 'Tea & More']);
-        $total = $this->line('line-2', 'product-2', null, 'Mug', 1, null, 3.5, null, '', []);
+        $unit = $this->line('line-1', null, 'ref-1', 'Tee & "Quote"', 2, 7.0, 14.0, 'SW-1', 'Acme', ['Home', 'Tea & More'], [
+            (object) ['option' => 'Blue'],
+            (object) ['option' => 'M'],
+        ]);
+        $total = $this->line('line-2', 'product-2', null, 'Mug', 1, 3.5, 9.0, null, '', []);
+        $coupon = (object) [
+            'id' => 'promo-1',
+            'good' => false,
+            'label' => 'Summer',
+            'payload' => (object) ['code' => 'SUMMER'],
+            'price' => (object) ['unitPrice' => -5.0, 'totalPrice' => -5.0],
+        ];
+        $automatic = (object) [
+            'id' => 'promo-2',
+            'good' => false,
+            'label' => 'Auto deal',
+            'payload' => (object) [],
+            'price' => (object) ['unitPrice' => -1.0, 'totalPrice' => -1.0],
+        ];
 
         $html = $this->renderComponent(
-            '<twig:ViewsTheme:Analytics:LineItems :cart="cart" />',
+            '<twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="analytics" />',
             [
-                'cart' => $this->cart([$unit, $total]),
+                'cart' => $this->cart([$unit, $total, $coupon, $automatic]),
+                'analytics' => $this->activeAnalytics(),
                 'context' => $this->salesContext(),
             ],
             ['ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems']],
         );
 
         self::assertMatchesRegularExpression(
-            '/class="[^"]*\bhidden-line-items-information\b[^"]*"\s+data-currency="EUR"\s+data-shipping="4.9"\s+data-value="11.9"\s+data-tax="1.9"/',
+            '/class="[^"]*\bhidden-line-items-information\b[^"]*"\s+data-currency="EUR"\s+data-shipping="4.9"\s+data-value="7.5"\s+data-tax="1.9"/',
             $html,
         );
+        self::assertStringNotContainsString('data-value="11.9"', $html);
         self::assertStringContainsString('data-id="ref-1"', $html);
+        self::assertStringContainsString('data-line-item-id="line-1"', $html);
         self::assertStringContainsString('data-sku="SW-1"', $html);
         self::assertStringContainsString('data-name="Tee &amp; &quot;Quote&quot;"', $html);
         self::assertStringContainsString('data-quantity="2"', $html);
         self::assertStringContainsString('data-price="7"', $html);
+        self::assertStringNotContainsString('data-price="14"', $html);
         self::assertStringContainsString('data-brand="Acme"', $html);
+        self::assertStringContainsString('data-variant="Blue, M"', $html);
         self::assertStringContainsString('data-category-1="Home"', $html);
         self::assertStringContainsString('data-category-2="Tea&#x20;&amp;&#x20;More"', $html);
         self::assertStringContainsString('data-id="product-2"', $html);
+        self::assertStringContainsString('data-line-item-id="line-2"', $html);
         self::assertStringContainsString('data-sku="product-2"', $html);
         self::assertStringContainsString('data-price="3.5"', $html);
+        self::assertStringContainsString('data-variant=""', $html);
         self::assertStringNotContainsString('data-category-1=""', $html);
+        self::assertStringContainsString('class="hidden-line-item-coupon" data-code="SUMMER"', $html);
+        self::assertStringNotContainsString('data-id="promo-1"', $html);
+        self::assertStringNotContainsString('data-price="-5"', $html);
+        self::assertStringNotContainsString('Auto deal', $html);
+    }
+
+    public function testHiddenLineItemsAreOmittedWhenAnalyticsIsInactive(): void
+    {
+        $this->twigContext = $this->salesContext();
+        $cart = $this->cart([$this->line('line-1', 'product-1', null, 'Tee', 1, 10.0, 10.0, 'SW-1', 'Acme', [])]);
+        $inactive = new class {
+            public function isActive(): bool
+            {
+                return false;
+            }
+        };
+
+        $off = $this->renderComponent(
+            '<twig:ViewsTheme:Analytics:LineItems :cart="cart" :storefrontAnalytics="analytics" />',
+            [
+                'cart' => $cart,
+                'analytics' => $inactive,
+                'context' => $this->salesContext(),
+            ],
+            ['ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems']],
+        );
+        self::assertStringNotContainsString('hidden-line-items-information', $off);
+
+        $missing = $this->renderComponent(
+            '<twig:ViewsTheme:Analytics:LineItems :cart="cart" />',
+            [
+                'cart' => $cart,
+                'context' => $this->salesContext(),
+            ],
+            ['ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems']],
+        );
+        self::assertStringNotContainsString('hidden-line-items-information', $missing);
     }
 
     public function testHiddenLineItemsAreOmittedWithoutACart(): void
@@ -87,9 +148,11 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         $order = $this->cart([$this->line('line-1', 'product-1', null, 'Tee', 1, 10.0, 10.0, 'SW-1', 'Acme', [])]);
         $page = (object) ['cart' => $cart, 'order' => $order];
 
+        $analytics = $this->activeAnalytics();
+
         $cartHtml = $this->renderComponent(
-            '<twig:ViewsTheme:Cart:Page :page="page" />',
-            ['page' => $page, 'context' => $this->salesContext()],
+            '<twig:ViewsTheme:Cart:Page :page="page" :storefrontAnalytics="analytics" />',
+            ['page' => $page, 'analytics' => $analytics, 'context' => $this->salesContext()],
             [
                 'ViewsTheme:Cart:Page' => ['Cart', 'Page'],
                 'ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems'],
@@ -100,8 +163,8 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         self::assertStringContainsString('data-id="product-1"', $cartHtml);
 
         $drawerHtml = $this->renderComponent(
-            '<twig:ViewsTheme:Cart:Drawer:Body :page="page" />',
-            ['page' => $page, 'context' => $this->salesContext()],
+            '<twig:ViewsTheme:Cart:Drawer:Body :page="page" :storefrontAnalytics="analytics" />',
+            ['page' => $page, 'analytics' => $analytics, 'context' => $this->salesContext()],
             [
                 'ViewsTheme:Cart:Drawer:Body' => ['Cart', 'Drawer', 'Body'],
                 'ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems'],
@@ -122,8 +185,8 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('hidden-line-items-information', $pendingHtml);
 
         $confirmHtml = $this->renderComponent(
-            '<twig:ViewsTheme:Checkout:Confirm:Main :page="page" />',
-            ['page' => $page, 'context' => $this->salesContext()],
+            '<twig:ViewsTheme:Checkout:Confirm:Main :page="page" :storefrontAnalytics="analytics" />',
+            ['page' => $page, 'analytics' => $analytics, 'context' => $this->salesContext()],
             [
                 'ViewsTheme:Checkout:Confirm:Main' => ['Checkout', 'Confirm', 'Main'],
                 'ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems'],
@@ -133,8 +196,8 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         self::assertStringContainsString('hidden-line-items-information', $confirmHtml);
 
         $finishHtml = $this->renderComponent(
-            '<twig:ViewsTheme:Checkout:Success:Page :page="page" />',
-            ['page' => $page, 'context' => $this->salesContext()],
+            '<twig:ViewsTheme:Checkout:Success:Page :page="page" :storefrontAnalytics="analytics" />',
+            ['page' => $page, 'analytics' => $analytics, 'context' => $this->salesContext()],
             [
                 'ViewsTheme:Checkout:Success:Page' => ['Checkout', 'Success', 'Page'],
                 'ViewsTheme:Analytics:LineItems' => ['Analytics', 'LineItems'],
@@ -217,7 +280,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
             ],
         );
 
-        self::assertMatchesRegularExpression('/<form\b[^>]*\bcart-add-product\b/', $html);
+        self::assertMatchesRegularExpression('/<div class="cart-add-product-container">\s*<form\b/', $html);
         self::assertMatchesRegularExpression('/<input\b(?=[^>]*\bform-control\b)(?=[^>]*\bname="number")[^>]*>/', $html);
     }
 
@@ -516,6 +579,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
             'lineItems' => $items,
             'shippingCosts' => (object) ['totalPrice' => 4.9],
             'price' => (object) [
+                'positionPrice' => 7.5,
                 'totalPrice' => 11.9,
                 'calculatedTaxes' => (object) ['amount' => 1.9],
             ],
@@ -524,6 +588,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
 
     /**
      * @param list<string> $categories
+     * @param list<object> $options
      */
     private function line(
         string $id,
@@ -536,21 +601,36 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         ?string $productNumber,
         string $brand,
         array $categories,
+        array $options = [],
     ): object {
         return (object) [
             'id' => $id,
+            'good' => true,
             'productId' => $productId,
             'referencedId' => $referencedId,
             'label' => $label,
             'quantity' => $quantity,
-            'priceDefinition' => (object) ['price' => $unitPrice],
-            'price' => (object) ['totalPrice' => $totalPrice],
+            'price' => (object) [
+                'unitPrice' => $unitPrice,
+                'totalPrice' => $totalPrice,
+            ],
             'payload' => (object) [
                 'productNumber' => $productNumber,
                 'manufacturerName' => $brand,
                 'categoryNames' => $categories,
+                'options' => $options,
             ],
         ];
+    }
+
+    private function activeAnalytics(): object
+    {
+        return new class {
+            public function isActive(): bool
+            {
+                return true;
+            }
+        };
     }
 
     private function salesContext(): object

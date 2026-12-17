@@ -1,5 +1,6 @@
 {% props
     page,
+    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -27,7 +28,7 @@
     {% endblock %}
 
     {% block analytics %}
-        <twig:ViewsTheme:Analytics:LineItems :cart="page.order" :lineItems="page.order.lineItems" />
+        <twig:ViewsTheme:Analytics:LineItems :cart="page.order" :lineItems="page.order.lineItems" :storefrontAnalytics="storefrontAnalytics" />
     {% endblock %}
 
     {% block main %}

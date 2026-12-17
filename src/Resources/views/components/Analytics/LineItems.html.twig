@@ -1,10 +1,13 @@
 {% props
     cart = null,
     lineItems = null,
+    storefrontAnalytics = null,
     cva = {},
 %}
 
-{% if cart %}
+{# Same guard as core hidden-line-items-information: the block exists only for an active analytics config.
+   storefrontAnalytics is a page variable, so callers pass it in. A self-closing component does not see it. #}
+{% if cart and storefrontAnalytics and storefrontAnalytics.isActive() %}
     {% do vi_define_cva({
         root: { base: 'd-none hidden-line-items-information' },
         item: { base: 'hidden-line-item' },
@@ -16,32 +19,33 @@
         class="{{ vi_class('root') }}"
         data-currency="{{ context.currency.translated.shortName }}"
         data-shipping="{{ cart.shippingCosts.totalPrice }}"
-        data-value="{{ cart.price.totalPrice }}"
+        data-value="{{ cart.price.positionPrice }}"
         data-tax="{{ cart.price.calculatedTaxes.amount }}"
     >
         {% for lineItem in items %}
-            {% if lineItem.priceDefinition.price and lineItem.priceDefinition.price is float %}
-                {% set gaPrice = lineItem.priceDefinition.price %}
-            {% else %}
-                {% set gaPrice = lineItem.price.totalPrice %}
+            {% if lineItem.good %}
+                {% set categories = lineItem.payload.categoryNames is defined ? lineItem.payload.categoryNames|slice(0, 5) : [] %}
+                {% set categoryAttributes = '' %}
+                {% for name in categories %}
+                    {% set categoryAttributes = categoryAttributes ~ ' data-category-' ~ loop.index ~ '="' ~ name|e('html_attr') ~ '"' %}
+                {% endfor %}
+                {% set productId = lineItem.productId ?? lineItem.referencedId ?? lineItem.id %}
+                {% set variant = lineItem.payload.options is defined ? lineItem.payload.options|map(option => option.option)|join(', ') : '' %}
+                <span
+                    class="{{ vi_class('item') }}"
+                    data-id="{{ productId }}"
+                    data-line-item-id="{{ lineItem.id }}"
+                    data-sku="{{ lineItem.payload.productNumber ?? productId }}"
+                    data-name="{{ lineItem.label }}"
+                    data-quantity="{{ lineItem.quantity }}"
+                    data-price="{{ lineItem.price.unitPrice }}"
+                    data-brand="{{ lineItem.payload.manufacturerName|default('') }}"
+                    data-variant="{{ variant }}"
+                    {{ categoryAttributes|raw }}
+                ></span>
+            {% elseif lineItem.payload.code|default('') is not empty %}
+                <span class="hidden-line-item-coupon" data-code="{{ lineItem.payload.code }}"></span>
             {% endif %}
-
-            {% set categories = lineItem.payload.categoryNames is defined ? lineItem.payload.categoryNames|slice(0, 5) : [] %}
-            {% set categoryAttributes = '' %}
-            {% for name in categories %}
-                {% set categoryAttributes = categoryAttributes ~ ' data-category-' ~ loop.index ~ '="' ~ name|e('html_attr') ~ '"' %}
-            {% endfor %}
-            {% set productId = lineItem.productId ?? lineItem.referencedId ?? lineItem.id %}
-            <span
-                class="{{ vi_class('item') }}"
-                data-id="{{ productId }}"
-                data-sku="{{ lineItem.payload.productNumber ?? productId }}"
-                data-name="{{ lineItem.label }}"
-                data-quantity="{{ lineItem.quantity }}"
-                data-price="{{ gaPrice }}"
-                data-brand="{{ lineItem.payload.manufacturerName|default('') }}"
-                {{ categoryAttributes|raw }}
-            ></span>
         {% endfor %}
     </div>
 {% endif %}
