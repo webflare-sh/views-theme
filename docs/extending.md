@@ -8,6 +8,8 @@ This page is a guide. The topic pages under `docs/` stay the **source of truth**
 
 PHP, Composer, and service IDs use the `Webflare\ViewsTheme` namespace (`webflare/views-theme`). See [Upgrade to 2.0](../UPGRADE-2.0.md) if you still have older class names in a child theme or plugin.
 
+Before updating a 2.x shop, review the [3.0 upgrade guide](../UPGRADE-3.0.md) and audit overrides with the [child theme migration skill](../.agents/skills/migrating-views-theme-child/SKILL.md).
+
 ## Choose a technique
 
 Prefer the earliest row that covers the change:
@@ -445,4 +447,5 @@ Theme buy forms do carry `data-add-to-cart`, but only so Shopware's GoogleAnalyt
 - [Configuration](configuration.md)
 - [Twig extensions](twig/overview.md)
 - [Hard rules](conventions/hard-rules.md)
+- [CMS inheritance](features/cms.md) and [component migration](../UPGRADE-3.0.md#5-move-storefront-overrides-to-theme-components)
 - [Upgrade to 2.0](../UPGRADE-2.0.md)

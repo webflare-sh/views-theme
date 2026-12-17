@@ -59,7 +59,7 @@ Product slider and cross-selling do **not** go through this bridge: the CMS prod
 {% endblock %}
 ```
 
-Core CMS may still send `layout=standard` and a `displayMode` config. The bridge normalizes layout only. **`displayMode` (standard / cover / contain) is not supported**: the theme ignores it, and image fit is set with CSS tokens on Cover. The product description is not shown on cards by default (`showDescription` is `false`), also where core shows it in the "standard" box layout.
+The card bridge normalizes `layout=standard` to `default`. CMS product boxes and listings pass `displayMode` through `data-product-display-mode`. The product description is not shown on cards by default (`showDescription` is `false`), also where core shows it in the "standard" box layout.
 
 This is an intentional **new** `views/storefront/` bridge (same role as header → `Page:Header:Main`). Do not add further storefront product-card files; extend UX under `components/Product/Box*`.
 
