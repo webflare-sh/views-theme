@@ -189,6 +189,7 @@ export default class NavigationBar extends ShopwareComponent {
             if (el) {
                 el.style.setProperty('--vi-flyout-width-anchor', this.options.widthAnchor)
                 trigger.after(el)
+                this._setActiveItems(el)
             }
 
             return el
@@ -214,7 +215,10 @@ export default class NavigationBar extends ShopwareComponent {
         return trigger && this.el.contains(trigger) ? trigger : null
     }
 
-    _setActiveItems() {
+    /**
+     * @param {ParentNode} [root]
+     */
+    _setActiveItems(root = this.el) {
         const activeId = window.activeNavigationId
         const pathIds = window.activeNavigationPathIdList || []
         const ids = new Set([
@@ -226,8 +230,9 @@ export default class NavigationBar extends ShopwareComponent {
             return
         }
 
-        this.el.querySelectorAll(`[${this.options.navigationIdAttr}]`).forEach((el) => {
-            if (!el.matches('a, button')) {
+        root.querySelectorAll(`[${this.options.navigationIdAttr}]`).forEach((el) => {
+            // Item wrappers carry the same id as their control. Mark the control only.
+            if (el.querySelector(`[${this.options.navigationIdAttr}]`)) {
                 return
             }
 

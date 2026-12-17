@@ -1,5 +1,7 @@
 {% props
-    searchTerm = page.searchTerm|default(''),
+    searchTerm = (activeRoute ?? null) == 'frontend.search.page'
+        ? ((page.searchTerm ?? app.request.query.get('search'))|default(''))
+        : '',
     minSearchLength = shopware.minSearchLength,
     suggestUrl = path('frontend.views-theme.search.suggest'),
     delay = 250,

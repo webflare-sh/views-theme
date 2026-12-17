@@ -9,6 +9,8 @@ use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
 use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Twig\Environment;
+use Twig\TwigFunction;
 
 final class SkipLinkTargetsTest extends ComponentRenderTestCase
 {
@@ -68,5 +70,14 @@ final class SkipLinkTargetsTest extends ComponentRenderTestCase
 
         self::assertMatchesRegularExpression('/<div\b[^>]*\bid="product-listing"/', $html);
         self::assertStringContainsString('RESULTS', $html);
+    }
+
+    protected function extendEnvironment(Environment $twig): void
+    {
+        $twig->addFunction(new TwigFunction('path', static function (string $route, array $params = []): string {
+            $query = $params === [] ? '' : '?' . http_build_query($params);
+
+            return '/' . $route . $query;
+        }));
     }
 }

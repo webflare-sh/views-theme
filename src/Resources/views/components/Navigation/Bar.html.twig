@@ -6,7 +6,11 @@
 %}
 
 {% set flyoutEnabled = navigationDepth > 1 %}
-{% do vi_define_cva(cva, ['root']) %}
+{% set homeEnabled = context.salesChannel.translated.homeEnabled ?? false %}
+{% set homeLabel = homeEnabled ? context.salesChannel.translated.homeName|default('general.homeLink'|trans) : '' %}
+{% set homeId = homeEnabled ? context.salesChannel.navigationCategoryId|default(null) : null %}
+{% do vi_define_cva(cva, ['root', 'home', 'homeLabel']) %}
+{% do vi_define_attrs(['home']) %}
 
 <nav
     {{ attributes.defaults({
@@ -19,6 +23,18 @@
     }) }}
     class="{{ vi_class('root') }}"
 >
+    {% if homeEnabled %}
+        <a
+            {{ vi_attrs('home').defaults({
+                href: seoUrl('frontend.home.page'),
+                title: homeLabel|striptags,
+            }|merge(homeId ? { 'data-navigation-id': homeId } : {})) }}
+            class="{{ vi_class('home') }}"
+        >
+            <span class="{{ vi_class('homeLabel') }}">{{ homeLabel|sw_sanitize }}</span>
+        </a>
+    {% endif %}
+
     {% for treeItem in navigation.tree %}
         {% set category = treeItem.category %}
         {% set hasTreeChildren = treeItem.children|length > 0 or category.visibleChildCount > 0 %}

@@ -24,6 +24,9 @@
 - `Captcha:Legacy` bindet `storefront/component/captcha/{type}.html.twig` nicht mehr ein. Für `honeypot`, `basicCaptcha`, `googleReCaptchaV2` und `googleReCaptchaV3` rendert es die passende Theme-Komponente. Jeder andere Typ rendert nichts, sodass ein Plugin-Captcha auf Theme-Formularen (`Account:Register`, `Account:Convert`, `Newsletter:Form`) erst erscheint, wenn `Captcha::entry()` es auf eine Theme-Komponente abbildet. Child-Themes, die diese Captchas über Storefront-Templates angepasst haben, müssen stattdessen die Theme-Komponenten überschreiben (#198)
 
 **Changelog**
+- Die Desktop-Navigation zeigt einen Home-Link, wenn der Verkaufskanal ihn aktiviert, und hebt die aktive Kategorie sowie ihren übergeordneten Pfad in der Leiste und im Flyout hervor (#189)
+- Ordner-Kategorien im mobilen Navigations-Drawer verwenden keinen `#`-Link mehr. Ordner mit Kindern öffnen weiterhin ihr Untermenü; Ordner ohne Kinder sind Text (#189)
+- Beim Öffnen der Suche auf der Suchseite steht der aktuelle Suchbegriff wieder im Eingabefeld (#189)
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
 - Mengenauswahl und Entfernen-Button bei Warenkorb-Positionen werden jetzt unabhängig voneinander ausgewertet, sodass nicht stapelbare Artikel weiterhin entfernt werden können und nicht entfernbare Artikel ihre Mengenauswahl behalten (#182)
 - Positionspreise in der Bestellübersicht im Kundenkonto werden jetzt in der Währung der jeweiligen Bestellung statt in der aktiven Verkaufskanal-Währung formatiert (#182)

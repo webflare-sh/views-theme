@@ -21,7 +21,7 @@ The header override replaces core `layout_header_navigation` content with `Page:
 ## Features
 
 - Top-level categories **SSR** with the header pagelet (Bar only — no flyout HTML on first paint)
-- No home link in the bar
+- Home link when the sales channel enables it (`context.salesChannel.translated.homeEnabled`). Label is `translated.homeName`, or the `general.homeLink` snippet when that name is empty. Href is `seoUrl('frontend.home.page')`. `data-navigation-id` is `navigationCategoryId`, so the link is current on the home / root category
 - Hover or keyboard focus on an item with children opens a lazily fetched flyout
 - Items with children show a decorative `caret-down` after the label
 - Leaf items navigate only (no flyout trigger, no caret)
@@ -44,7 +44,7 @@ The header override replaces core `layout_header_navigation` content with `Page:
 2. Main renders `Navigation:Bar` with the tree
 3. Bar renders top-level items only (`navigation.tree`), directly inside the `<nav id="main-navigation-menu">` root (root CVA carries the flex row: `flex-wrap align-items-center gap-1`). Activating the core skip link moves to that nav; the next Tab stop is the first item
 4. Items with children expose `data-flyout-trigger`, `data-flyout-url`, `data-navigation-id`, and ARIA attrs
-5. Active styling from `window.activeNavigationId` / `window.activeNavigationPathIdList` → `data-active` on the trigger control
+5. Every category control (home link, bar link or folder button, including leaves) carries `data-navigation-id`. Active styling from `window.activeNavigationId` / `window.activeNavigationPathIdList` → `data-active` and `fw-semibold` on that control. `aria-current="page"` is set only on the exact active category. Ancestor ids in the path are marked, the navigation root is not (core omits it from `pathIdList`). Item wrappers that repeat the id are not marked. The same pass runs on a flyout after it is inserted
 6. Dual CSS anchors: Bar `--vi-navigation-bar` (flyout top / hover path); Header:Main `--vi-header-main` (flyout left/right width)
 
 ### Intent
@@ -141,7 +141,8 @@ HTTP-cached (`_httpCache`), so a Bar in-session cache miss after a reload is a s
 | Bar | `data-component="ViewsTheme:Navigation:Bar"` |
 | Flyout anchors | Bar `anchor-name: --vi-navigation-bar`; Main `anchor-name: --vi-header-main` |
 | Item trigger | `data-flyout-trigger` + `data-flyout-url` + `data-navigation-id` |
-| Active trigger | `data-active="true"` (set by Bar JS) |
+| Home link | `seoUrl('frontend.home.page')` + `data-navigation-id` = navigation category id, only when `homeEnabled` |
+| Active control | `data-active="true"` (set by Bar JS); `aria-current="page"` on the exact active category |
 | Flyout root | `#vi-navigation-flyout-{id}` / `popover="manual"`, inserted after its trigger (no `data-component`: Bar owns it) |
 | Flyout width | Bar option / prop `widthAnchor` → mount sets `--vi-flyout-width-anchor` (Flyout SSR default `--vi-navigation-bar`; Header:Main default `--vi-header-main`) |
 
@@ -151,9 +152,9 @@ Bar options (`data-component-options` defaults in JS): `debounceTime`, `switchDe
 
 - **Bootstrap utilities first (CVA).** Co-located CSS only for what utilities cannot express.
 - **Header:Main CSS:** `anchor-name: --vi-header-main` (flyout horizontal edges).
-- **Bar CSS:** `anchor-name: --vi-navigation-bar` (flyout top) + button `appearance: none` (folder triggers). Active weight via JS `fw-semibold` (with `data-active`).
+- **Bar CSS:** `anchor-name: --vi-navigation-bar` (flyout top) + button `appearance: none` (folder triggers). Active mark is an inset underline on `.vi-navigation-bar-item__label` (`--vi-active-mark` / `--vi-active-color`, transparent until `[data-active="true"]`). The home label reuses that class. Flyout headings and links use the same mark. JS also adds `fw-semibold`.
 - **Flyout chrome** (`bg-body`, `shadow`, `rounded-3`, `p-4`, `border-0`, `m-0`) in `Flyout.cva.twig` — same split as [Dropdown](../conventions/javascript.md#dropdown).
-- **Flyout CSS:** popover + dual anchor + open motion + hover-bridge `::before`; columns multi-column (`column-width` / `column-gap`); column groups `break-inside: avoid` + block-end margin; teaser `aspect-ratio` only.
+- **Flyout CSS:** popover + dual anchor + open motion + hover-bridge `::before`; columns multi-column (`column-width` / `column-gap`); column groups `break-inside: avoid` + block-end margin; teaser `aspect-ratio` only. Active mark matches the bar: inset underline, `--vi-active-color` on `[data-active="true"]`.
 - **Flyout layout CVA:** root is chrome only + `--teaser` variant; `body` (wraps the `content` block) `d-flex flex-wrap flex-row gap-10 align-items-start`; `columns` `col min-w-0 column-gap-8`; Column `mb-8`; teaser `col-auto`.
 - Flyout is HTML **Popover** (`popover="manual"`) + CSS **anchor positioning** (hover intent stays JS-owned, so not `popover="auto"` / `popovertarget`).
 - Placement: `position-anchor: --vi-navigation-bar`; `top: calc(anchor(bottom) + offset)`; `left`/`right: anchor(var(--vi-flyout-width-anchor, --vi-navigation-bar) …)`. Width from Bar `widthAnchor` (Header:Main default `--vi-header-main` = logo → actions); top under Bar so the hover bridge spans only the offset gap. Override: `widthAnchor="--vi-navigation-bar"` on Main/Bar, or any page `anchor-name`.
@@ -183,7 +184,6 @@ Bar options (`data-component-options` defaults in JS): `debounceTime`, `switchDe
 - CMS / promo blocks beyond category image teaser
 - Touch-first flyout as primary mobile nav
 - Persisted flyout HTML across reloads
-- Home link in the bar
 - Per-item anchored mini-menus (Header:Main full-width only)
 
 ## Related

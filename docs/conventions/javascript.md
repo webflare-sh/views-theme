@@ -429,7 +429,7 @@ Desktop top-level bar with lazy mega flyouts. **Bar** owns everything: intent, f
 - Placement: dual CSS anchors — top under Bar, left/right to Header:Main (full header width, hover path intact)
 - `popover="manual"` (hover intent + delays stay JS; unlike click `Dropdown` `auto` + `popovertarget`)
 - Empty (`204`) caches "no flyout"; failed fetch is not cached (next hover retries)
-- Active path: `window.activeNavigationId` / `window.activeNavigationPathIdList` → `data-active` on triggers
+- Active path: `window.activeNavigationId` / `window.activeNavigationPathIdList` → `data-active` and `fw-semibold` on category controls (home, bar, and flyout after insert). `aria-current="page"` only on the exact active id. Wrappers that repeat `data-navigation-id` are skipped
 - Cache exception: see [Lazy-loaded shells](#exception-navigation-flyout-dom-cache)
 
 See [Navigation bar](../features/navigation-bar.md).

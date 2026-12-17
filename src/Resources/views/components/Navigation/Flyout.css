@@ -63,6 +63,15 @@
     break-inside: avoid;
 }
 
+.vi-navigation-flyout-column__heading,
+.vi-navigation-flyout-item__link {
+    box-shadow: inset 0 calc(-1 * var(--vi-active-mark, 2px)) 0 var(--vi-active-color, transparent);
+}
+
+.vi-navigation-flyout [data-active='true'] {
+    --vi-active-color: var(--primary);
+}
+
 .vi-navigation-flyout-teaser__image {
     max-width: var(--vi-image-max-w, none);
     aspect-ratio: var(--vi-image-ar, 1 / 1);
