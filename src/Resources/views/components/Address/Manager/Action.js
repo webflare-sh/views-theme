@@ -8,6 +8,9 @@ import {
     unmountEl,
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
+import { focusDialog, restoreDialogFocus, saveDialogFocus } from '@views-theme/modules/shared/drawer-focus.js'
+
+const FOCUS_KEY = 'address-manager'
 
 /**
  * @extends {ShopwareComponent}
@@ -119,12 +122,16 @@ export default class AddressManagerAction extends ShopwareComponent {
 
             const modal = this._getModalInstance()
             if (!modal || typeof modal.open !== 'function') {
-                console.error('AddressManagerAction: Modal component did not mount')
-                return
+                throw new Error('AddressManagerAction: Modal component did not mount')
             }
 
+            saveDialogFocus(FOCUS_KEY, this.el)
             modal.open()
+            focusDialog(this._managerEl.querySelector(this.options.modalSelector))
         } catch (error) {
+            if (this._managerEl) {
+                this._unmountManager()
+            }
             if (error?.name === 'AbortError') {
                 return
             }
@@ -183,7 +190,7 @@ export default class AddressManagerAction extends ShopwareComponent {
         }
 
         this.el.setAttribute('aria-expanded', 'false')
-        this.el.focus()
+        restoreDialogFocus(FOCUS_KEY, this.el)
         this._unmountManager()
     }
 

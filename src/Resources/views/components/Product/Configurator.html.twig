@@ -1,5 +1,5 @@
-{% do vi_define_cva(cva, ['root', 'title', 'group']) %}
-{% do vi_define_attrs(['title', 'group']) %}
+{% do vi_define_cva(cva, ['root', 'title', 'group', 'loader']) %}
+{% do vi_define_attrs(['title', 'group', 'loader']) %}
 
 {% if visible %}
     <form
@@ -34,6 +34,14 @@
                     />
                 {% endblock %}
             {% endfor %}
+        {% endblock %}
+
+        {% block loader %}
+            <template>
+                <div {{ vi_attrs('loader') }} class="{{ vi_class('loader') }}">
+                    <twig:ViewsTheme:Spinner />
+                </div>
+            </template>
         {% endblock %}
     </form>
 {% endif %}

@@ -304,6 +304,7 @@ function installDom() {
 
     globalThis.matchMedia = () => ({ matches: true })
     globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' })
+    globalThis.cancelAnimationFrame = () => {}
     globalThis.requestAnimationFrame = (fn) => {
         fn()
         return 1
@@ -487,6 +488,7 @@ describe('Cookie drawer focus', () => {
         delete globalThis.ResizeObserver
         delete globalThis.matchMedia
         delete globalThis.getComputedStyle
+        delete globalThis.cancelAnimationFrame
         delete globalThis.requestAnimationFrame
     })
 

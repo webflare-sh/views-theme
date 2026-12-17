@@ -2,15 +2,95 @@
   "sw-theme": {
     "ViewsTheme": {
       "colors": {
-        "label": "Farben"
+        "label": "Farben",
+        "default": {
+          "default": {
+            "primary": {
+              "label": "Primärfarbe",
+              "helpText": "Farbe für primäre Schaltflächen und Links."
+            },
+            "secondary": {
+              "label": "Sekundärfarbe",
+              "helpText": "Farbe für nachrangige Aktionen."
+            },
+            "light": {
+              "label": "Helle Farbe",
+              "helpText": "Heller Farbton für Hintergründe und Bedienelemente."
+            },
+            "dark": {
+              "label": "Dunkle Farbe",
+              "helpText": "Dunkler Farbton für Hintergründe und Bedienelemente."
+            },
+            "muted": {
+              "label": "Dezenter Text",
+              "helpText": "Farbe für ergänzende Texte."
+            },
+            "success": {
+              "label": "Erfolg",
+              "helpText": "Farbe für Erfolgsmeldungen."
+            },
+            "info": {
+              "label": "Information",
+              "helpText": "Farbe für Hinweise."
+            },
+            "danger": {
+              "label": "Fehler",
+              "helpText": "Farbe für Fehlermeldungen und Aktionen wie Löschen."
+            },
+            "warning": {
+              "label": "Warnung",
+              "helpText": "Farbe für Warnmeldungen."
+            },
+            "body-color": {
+              "label": "Textfarbe",
+              "helpText": "Standardfarbe für Fließtext."
+            },
+            "headline-color": {
+              "label": "Überschriftenfarbe",
+              "helpText": "Standardfarbe für Überschriften."
+            },
+            "border-color": {
+              "label": "Rahmenfarbe",
+              "helpText": "Standardfarbe für Rahmen und Trennlinien."
+            },
+            "header-bg": {
+              "label": "Hintergrund der Kopfzeile",
+              "helpText": "Hintergrundfarbe der Kopfzeile."
+            },
+            "body-bg": {
+              "label": "Seitenhintergrund",
+              "helpText": "Standardhintergrundfarbe des Shops."
+            },
+            "footer-bg": {
+              "label": "Hintergrund der Fußzeile",
+              "helpText": "Hintergrundfarbe der Fußzeile."
+            }
+          }
+        }
       },
       "typography": {
-        "label": "Typografie"
+        "label": "Typografie",
+        "default": {
+          "default": {
+            "font-family-base": {
+              "label": "Grundschrift",
+              "helpText": "Schriftfamilie für Fließtext einschließlich Ersatzschriften."
+            },
+            "headings-font-family": {
+              "label": "Schrift für Überschriften",
+              "helpText": "Schriftfamilie für Überschriften einschließlich Ersatzschriften."
+            }
+          }
+        }
       },
       "media": {
         "label": "Medien",
         "default": {
           "default": {
+            "page-logo": {
+              "label": "Shop-Logo",
+              "helpText": "Logo in der Kopfzeile. Ohne Auswahl erscheint das Views-Logo."
+            },
             "logo-width-mobile": {
               "label": "Logo-Breite mobil (px)",
               "helpText": "Breite des Header-Logos unter Tablet."

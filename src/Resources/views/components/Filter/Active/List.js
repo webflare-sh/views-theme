@@ -5,7 +5,7 @@ import { resetOption, subscribe } from '@views-theme/modules/listing/store.js'
  */
 export default class FilterActiveList extends ShopwareComponent {
     static options = {
-        removeLabel: 'Remove filter',
+        removeLabel: '',
     }
 
     init() {

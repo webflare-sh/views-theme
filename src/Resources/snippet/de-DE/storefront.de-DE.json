@@ -7,6 +7,8 @@
             "showAll": "Alle anzeigen"
         },
         "filter": {
+            "rangeMin": "%name% (Untergrenze)",
+            "rangeMax": "%name% (Obergrenze)",
             "reset": "Zurücksetzen"
         },
         "cart": {
@@ -67,8 +69,6 @@
             "addressApply": "Übernehmen",
             "addressUseAsDefault": "als Standard",
             "addressNew": "Neue Adresse",
-            "addressPhoneOptional": "Optional",
-            "addressStreetPlaceholder": "Straße und Hausnummer",
             "requiredFields": "* Pflichtfelder",
             "ordersFilterLabel": "Bestellungen filtern",
             "ordersFilterStatus": "Bestellstatus",

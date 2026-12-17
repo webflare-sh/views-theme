@@ -129,12 +129,14 @@ export default class GalleryActionFullscreen extends ShopwareComponent {
 
             const overlay = this._getOverlayInstance()
             if (!overlay || typeof overlay.open !== 'function') {
-                console.error('GalleryActionFullscreen: Fullscreen component did not mount')
-                return
+                throw new Error('GalleryActionFullscreen: Fullscreen component did not mount')
             }
 
             await overlay.open()
         } catch (error) {
+            if (this._overlayEl) {
+                this._unmountOverlay()
+            }
             if (error?.name === 'AbortError') {
                 return
             }

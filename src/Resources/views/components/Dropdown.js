@@ -4,7 +4,6 @@
 export default class Dropdown extends ShopwareComponent {
     static options = {
         lgUpMedia: '(max-width: 1023.98px)',
-        lgUpHostClass: 'vi-dropdown-host--lg-up',
     }
 
     init() {
@@ -19,11 +18,9 @@ export default class Dropdown extends ShopwareComponent {
         this._onToggle = this._handleToggle.bind(this)
         this._panel.addEventListener('toggle', this._onToggle)
 
-        if (this._host.classList.contains(this.options.lgUpHostClass)) {
-            this._mql = window.matchMedia(this.options.lgUpMedia)
-            this._onMql = this._closeIfBelowLg.bind(this)
-            this._mql.addEventListener('change', this._onMql)
-        }
+        this._mql = window.matchMedia(this.options.lgUpMedia)
+        this._onMql = this._closeIfBelowLg.bind(this)
+        this._mql.addEventListener('change', this._onMql)
     }
 
     destroy() {
@@ -47,6 +44,8 @@ export default class Dropdown extends ShopwareComponent {
             return
         }
 
-        this._panel.hidePopover()
+        if (getComputedStyle(this._host).display === 'none') {
+            this._panel.hidePopover()
+        }
     }
 }

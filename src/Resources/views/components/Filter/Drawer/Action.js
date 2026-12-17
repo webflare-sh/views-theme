@@ -9,6 +9,9 @@ import {
     unmountEl,
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
+import { focusDialog, restoreDialogFocus, saveDialogFocus } from '@views-theme/modules/shared/drawer-focus.js'
+
+const FOCUS_KEY = 'filter-drawer'
 
 /**
  * @extends {ShopwareComponent}
@@ -89,6 +92,7 @@ export default class FilterDrawerAction extends ShopwareComponent {
         this._loading = true
         this.el.setAttribute('aria-busy', 'true')
         const request = beginRequest(this._fetch)
+        let opened = false
 
         try {
             const html = await fetchText(this._drawerRequestUrl(), { signal: request.signal })
@@ -105,13 +109,18 @@ export default class FilterDrawerAction extends ShopwareComponent {
 
             const drawer = this._getDrawerInstance()
             if (!drawer || typeof drawer.open !== 'function') {
-                console.error('FilterDrawerAction: Drawer component did not mount')
-                return
+                throw new Error('FilterDrawerAction: Drawer component did not mount')
             }
 
+            saveDialogFocus(FOCUS_KEY, this.el)
             drawer.open()
+            opened = true
+            focusDialog(this._drawerEl)
             await this._syncListingControls()
         } catch (error) {
+            if (this._drawerEl && !opened) {
+                this._unmountDrawer()
+            }
             if (error?.name === 'AbortError') {
                 return
             }
@@ -168,7 +177,7 @@ export default class FilterDrawerAction extends ShopwareComponent {
         this.el.setAttribute('aria-expanded', 'false')
         this._unmountDrawer()
         void this._syncListingControls()
-        this.el.focus()
+        restoreDialogFocus(FOCUS_KEY, this.el)
     }
 
     _unmountDrawer() {

@@ -317,6 +317,7 @@ function installDom() {
 
     globalThis.matchMedia = () => ({ matches: true })
     globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' })
+    globalThis.cancelAnimationFrame = () => {}
     globalThis.requestAnimationFrame = (fn) => {
         fn()
         return 1
@@ -499,7 +500,7 @@ async function settle() {
     await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-describe('Cart drawer focus', () => {
+describe('Dialog focus and lifecycle', () => {
     let CartDrawerAction
     let NavigationDrawerAction
     let FilterDrawerAction
@@ -526,6 +527,7 @@ describe('Cart drawer focus', () => {
         delete globalThis.ResizeObserver
         delete globalThis.matchMedia
         delete globalThis.getComputedStyle
+        delete globalThis.cancelAnimationFrame
         delete globalThis.requestAnimationFrame
     })
 
@@ -554,6 +556,89 @@ describe('Cart drawer focus', () => {
 
         return { actionEl, action }
     }
+
+    for (const name of ['Navigation', 'Filter', 'Address']) {
+        it(`moves focus into the ${name} dialog and returns it to its own trigger`, async (t) => {
+            const { body, focused } = installDom()
+            const { default: Modal } = await import('../../../src/Resources/views/components/Modal.js')
+            const { default: AddressAction } = await import('../../../src/Resources/views/components/Address/Manager/Action.js')
+            installShopware({ 'ViewsTheme:Drawer': Drawer, 'ViewsTheme:Modal': Modal })
+            const Action = { Navigation: NavigationDrawerAction, Filter: FilterDrawerAction, Address: AddressAction }[name]
+            const html = name === 'Address'
+                ? '<div data-component="ViewsTheme:Address:Manager"><div role="dialog" tabindex="-1" data-component="ViewsTheme:Modal"></div></div>'
+                : `<div id="vi-${name.toLowerCase()}-drawer" role="dialog" tabindex="-1" data-component="ViewsTheme:Drawer"></div>`
+            t.mock.method(globalThis, 'fetch', async () => new Response(html))
+            const trigger = body.appendChild(createEl('button'))
+            const action = new Action(trigger, { drawerUrl: '/drawer', managerUrl: '/manager' })
+            action.init()
+            trigger.focus()
+            await action.open()
+
+            const dialog = document.querySelector('[role="dialog"]')
+            assert.ok(dialog)
+            assert.equal(document.activeElement, dialog)
+            document.dispatchEvent(keyEvent('Escape'))
+            await settle()
+            assert.equal(dialog.isConnected, false)
+            assert.equal(document.activeElement, trigger)
+            assert.deepEqual(focused.map(({ options }) => options.preventScroll), [true, true])
+            action.destroy()
+        })
+    }
+
+    it('restores only the opener of the closed modal', async () => {
+        const { body } = installDom()
+        const { default: Modal } = await import('../../../src/Resources/views/components/Modal.js')
+        const { default: ModalOpen } = await import('../../../src/Resources/views/components/Modal/Open.js')
+        installShopware({})
+        const dialog = body.appendChild(createEl('div', { id: 'details', tabindex: '-1' }))
+        window.Shopware.initializeComponentOnElement('ViewsTheme:Modal', Modal, dialog)
+        const trigger = body.appendChild(createEl('button'))
+        const other = body.appendChild(createEl('button'))
+        for (const button of [trigger, other]) {
+            new ModalOpen(button, { modalId: dialog.id }).init()
+        }
+        trigger.dispatchEvent(clickEvent(trigger))
+        assert.equal(document.activeElement, dialog)
+        window.Shopware.emit('ViewsTheme:Modal:Close', { el: other })
+        assert.equal(document.activeElement, dialog)
+        document.dispatchEvent(keyEvent('Escape'))
+        await settle()
+        assert.equal(document.activeElement, trigger)
+    })
+
+    for (const name of ['Drawer', 'Modal']) {
+        for (const method of ['close', 'destroy']) {
+            it(`cancels the ${name} opening frame on immediate ${method}`, async (t) => {
+                const { body } = installDom()
+                installShopware({})
+                const { default: Dialog } = await import(`../../../src/Resources/views/components/${name}.js`)
+                const dialog = new Dialog(body.appendChild(createEl('div')))
+                dialog.init()
+                let frame
+                t.mock.method(globalThis, 'requestAnimationFrame', (fn) => {
+                    frame = fn
+                    return 42
+                })
+                const cancel = t.mock.method(globalThis, 'cancelAnimationFrame')
+                dialog.open()
+                dialog[method]()
+                assert.deepEqual(cancel.mock.calls[0].arguments, [42])
+                frame()
+                assert.equal(dialog.el.getAttribute('data-open'), 'false')
+            })
+        }
+    }
+
+    it('removes a cloned shell when the drawer component cannot mount', async (t) => {
+        const { action } = mountAction(installDom())
+        t.mock.method(window.Shopware, 'getComponent', async () => null)
+        const error = t.mock.method(console, 'error', () => {})
+        await action.open()
+        assert.equal(error.mock.callCount(), 1)
+        assert.equal(document.querySelector('#vi-cart-drawer'), null)
+        assert.equal(action._drawerEl, null)
+    })
 
     it('moves focus into the drawer from the header button and returns it on Escape', async () => {
         const dom = installDom()

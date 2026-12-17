@@ -52,6 +52,8 @@
 - Remove CVA overrides for `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) and `LineItem:Header` (`remove`) (#220)
 
 **Changelog**
+- Dialogs focus the open shell and return focus to the trigger on close. Failed mounts and interrupted variant switches now clean up their overlays (#221)
+- Added English and German labels and help for 18 theme fields and localised the variant loading status and filter controls (#223)
 - CMS backgrounds, block padding and fallback app grids use scoped `<style>` rules. CVA roots now have `vi-*` classes. Form controls and video use utility classes, and more components respect reduced motion (#220)
 - Callers can override nested slots with `vi_block`, style child elements through CVA slots and override child defaults through attribute nests. `Form:Selection` now exposes `control:*`. Unused nests were wired up or removed (#219)
 - All core CMS elements now use theme components, including media, consent-gated videos, category navigation and listings. Plugin and app elements retain their template fallback (#198).

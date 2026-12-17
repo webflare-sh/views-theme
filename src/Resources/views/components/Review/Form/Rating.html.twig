@@ -39,12 +39,7 @@
     {% endblock %}
 
     {% block stars %}
-        <div
-            {{ vi_attrs('stars').defaults({
-                'data-rating-stars': true,
-            }) }}
-            class="{{ vi_class('stars') }}"
-        >
+        <div {{ vi_attrs('stars') }} class="{{ vi_class('stars') }}">
             {% for point in 1..maxPoints %}
                 {{ vi_icon(currentPoints >= point ? iconFull : iconEmpty, {
                     class: vi_class('star', { active: currentPoints >= point }),
@@ -57,13 +52,8 @@
     {% endblock %}
 
     {% block text %}
-        <div
-            {{ vi_attrs('text').defaults({
-                'data-rating-text': true,
-            }) }}
-            class="{{ vi_class('text') }}"
-        >
+        <output {{ vi_attrs('text') }} class="{{ vi_class('text') }}">
             {{ pointLabels['p' ~ currentPoints]|default('') }}
-        </div>
+        </output>
     {% endblock %}
 </div>

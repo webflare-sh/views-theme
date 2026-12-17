@@ -7,6 +7,8 @@
             "showAll": "Show all"
         },
         "filter": {
+            "rangeMin": "Minimum %name%",
+            "rangeMax": "Maximum %name%",
             "reset": "Reset"
         },
         "cart": {
@@ -67,8 +69,6 @@
             "addressApply": "Apply",
             "addressUseAsDefault": "use as default",
             "addressNew": "New address",
-            "addressPhoneOptional": "Optional",
-            "addressStreetPlaceholder": "Street and number",
             "requiredFields": "* Required fields",
             "ordersFilterLabel": "Filter orders",
             "ordersFilterStatus": "Order status",

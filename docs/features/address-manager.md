@@ -76,7 +76,7 @@ Address:Editor
 1. `Address:Manager:Action` reads `managerUrl` / `tab` / `hideShipping` from `data-component-options`
 2. **Click:** if this Action’s Modal is open → `close()`; else `open()`
 3. **`open()`:** close a foreign Manager shell if present; **always** GET `frontend.views-theme.address.manager` (`tab`, `hideShipping=1` when set); `AbortController`; stale responses ignored
-4. Response root is `ViewsTheme:Address:Manager`; Action `replaceMount`s onto `document.body` and calls Modal `open()`
+4. Response root is `ViewsTheme:Address:Manager`; Action `replaceMount`s onto `document.body` and calls Modal `open()`, then focuses the dialog
 5. Modal emits `ViewsTheme:Modal:Open` `{ el }`; Action sets `aria-expanded`
 6. On `ViewsTheme:Modal:Close` `{ el }`: owning Action (Modal el inside `_managerEl`) sets `aria-expanded`, restores focus, **removes** the Manager root
 7. Action `destroy()` aborts in-flight fetch and unmounts any open shell
@@ -147,7 +147,8 @@ Centered card (header + scroll body + footer). Drawer / Search overlay / Gallery
 
 | Piece | Role |
 |-------|------|
-| `Modal` | `role="dialog"`, `aria-modal`, `inert` / `aria-hidden`, `data-open`, body lock, Escape, Tab trap, `ViewsTheme:Modal:Open` / `:Close` `{ el }` |
+| `Modal:Open` | Saves the trigger and focuses its modal. Only a matching close event restores focus, including Escape and backdrop dismissal |
+| `Modal` | `role="dialog"`, `tabindex="-1"`, `aria-modal`, `inert` / `aria-hidden`, `data-open`, body lock, Escape, Tab trap, `ViewsTheme:Modal:Open` / `:Close` `{ el }` |
 | `Modal:Panel` | slots `header` / `body` / `footer`. `title` feeds `Modal:Header`. Footer contains the `actions` block. Panel is `overflow-hidden` inside `--vi-modal-max-h`. Slot body is the scrollport (`overflow-y-auto`) unless a caller overrides it |
 | `Close` | `callMethod('ViewsTheme:Modal', 'close')` (`target: ViewsTheme:Modal`) |
 | `Backdrop` | `componentName="ViewsTheme:Modal"` |

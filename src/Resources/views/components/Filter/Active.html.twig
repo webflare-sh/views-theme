@@ -16,9 +16,7 @@
         {% block prepend %}{% endblock %}
 
         {% block list %}
-            <twig:ViewsTheme:Filter:Active:List
-                removeLabel="{{ 'listing.filterRemoveAriaLabel'|trans|sw_sanitize }}"
-            />
+            <twig:ViewsTheme:Filter:Active:List />
         {% endblock %}
 
         {% block reset %}

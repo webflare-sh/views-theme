@@ -111,13 +111,15 @@ export default class CartDrawerAction extends ShopwareComponent {
 
             const drawer = this._getDrawerInstance()
             if (!drawer || typeof drawer.open !== 'function') {
-                console.error('CartDrawerAction: Drawer component did not mount')
-                return
+                throw new Error('CartDrawerAction: Drawer component did not mount')
             }
 
             drawer.open()
             focusDialog(this._drawerEl)
         } catch (error) {
+            if (this._drawerEl) {
+                this._unmountDrawer()
+            }
             console.error('CartDrawerAction: Failed to open cart drawer', error)
         } finally {
             this._loading = false

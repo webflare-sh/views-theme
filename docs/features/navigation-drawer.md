@@ -37,7 +37,7 @@ Desktop top-level nav is theme-owned via [Navigation bar](navigation-bar.md) (`P
 - Navigation levels use core-style **drill-down** (depth 1 per request) via `MenuOffcanvasPageletLoader`
 - Item label opens the category; optional `vi_navigation_image` thumb before the label; caret drills deeper; no caret when the category has no children
 - Close via `Close` / `Backdrop`, Escape, or toggling the action again
-- Focus returns to the action after the close transition finishes
+- Focus moves to the drawer on open and returns to the action after the close transition finishes, without scrolling
 
 ### Header actions in the drawer title
 

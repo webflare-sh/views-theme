@@ -104,7 +104,7 @@ Admin: `app/administration/src/extension/sw-cms/elements/product-description-rev
 
 `Cms:DescriptionReviews` resolves chrome via Symfony UX `FromMethod` (`resolveTemplate`): tabs → `Cms/DescriptionReviews.html.twig`; accordion → `Cms/DescriptionReviews/Accordion.html.twig`. Both templates use `Cms/DescriptionReviews.cva.twig`. The tabs layout forwards `tabDescription` and `tabReviews` through the `Tabs` component’s `tabs` slot. Override `panelDescription` and `panelReviews` separately. The accordion layout exposes `description` and `reviews` for the whole items.
 
-`Review:Form` exposes `forward`, `rating`, `title`, `message` and `footer` inside the form handler. The `label` CVA slot styles both field labels. `Review:Form:Rating` forwards `star:*` attributes to each icon.
+`Review:Form` exposes `forward`, `rating`, `title`, `message` and `footer` inside the form handler. The `label` CVA slot styles both field labels. `Review:Form:Rating` forwards `star:*` attributes to each icon and displays the rating text in an `output` element.
 
 ### Chrome
 

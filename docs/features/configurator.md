@@ -124,7 +124,7 @@ A buy box on any other CMS page (for example a landing page) has `buyBoxElementI
 2. Configurator emits `ViewsTheme:Cms:BuyBox:Replace` with `{ elementId, html, focusId }`
 3. The `Cms:BuyBox` with the same `elementId` replaces its content, remounts the components (`mountComponents`), and restores focus
 
-The theme does not publish the core `updateBuyWidget` event. A failed request clears `busy` and the loader.
+The theme does not publish the core `updateBuyWidget` event. Both switch modes clone the form’s loader template with the translated `ViewsTheme:Spinner` and share the body scroll lock with dialogs. A failed request clears `busy` and the loader. Destroy aborts the request, removes the loader and releases its lock. Late responses cannot replace the buy box or navigate.
 
 A failed request clears `busy` and `aria-busy`. A second change while `busy` is ignored.
 

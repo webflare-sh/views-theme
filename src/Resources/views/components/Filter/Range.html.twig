@@ -15,6 +15,8 @@
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['body', 'fields', 'field', 'input', 'unit', 'divider', 'slider', 'group', 'collapse', 'footer']) %}
 
+{% set labelMin = 'viewsTheme.filter.rangeMin'|trans({'%name%': displayName})|striptags|trim %}
+{% set labelMax = 'viewsTheme.filter.rangeMax'|trans({'%name%': displayName})|striptags|trim %}
 {% set boundMin = min is not null ? min : 0 %}
 {% set boundMax = max is not null ? max : 100 %}
 {% set options = {
@@ -65,7 +67,7 @@
                             data-range="min"
                             {{ vi_attrs('input') }}
                             class="{{ vi_class('input') }}"
-                            aria-label="{{ displayName }} min"
+                            aria-label="{{ labelMin }}"
                         >
                         {% if unit is not empty %}
                             <span {{ vi_attrs('unit') }} class="{{ vi_class('unit') }}" aria-hidden="true">{{ unit }}</span>
@@ -83,7 +85,7 @@
                             data-range="max"
                             {{ vi_attrs('input') }}
                             class="{{ vi_class('input') }}"
-                            aria-label="{{ displayName }} max"
+                            aria-label="{{ labelMax }}"
                         >
                         {% if unit is not empty %}
                             <span {{ vi_attrs('unit') }} class="{{ vi_class('unit') }}" aria-hidden="true">{{ unit }}</span>
@@ -100,8 +102,8 @@
                         step: step,
                         start: boundMin,
                         end: boundMax,
-                        ariaLabelMin: displayName ~ ' min',
-                        ariaLabelMax: displayName ~ ' max',
+                        ariaLabelMin: labelMin,
+                        ariaLabelMax: labelMax,
                     }).all() }}
                 />
             </div>

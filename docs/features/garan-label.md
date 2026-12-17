@@ -41,7 +41,7 @@ The line-item trigger is the graphic only. Its accessible name is `detail.garanL
 
 Opening the trigger loads `path('frontend.product.garan-label', { productId })` into the modal body. The response is core pseudo-modal markup: the title element is removed because the modal header already uses `detail.garanLabelTitle`. The rest (the full label and the Your Europe link) is the body.
 
-The modal root has `tabindex="-1"`. When it opens, focus moves into the dialog. Closing it, including with Escape or the close button, returns focus to the trigger. Each open fetches again. Closing clears the body. The markup is not kept for the next open.
+The modal root has `tabindex="-1"`. `Modal:Open` moves focus into the dialog. Closing it, including with Escape or the close button, returns focus to the trigger. Each open fetches again. Closing clears the body. The markup is not kept for the next open.
 
 ## Key source files
 

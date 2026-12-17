@@ -52,6 +52,8 @@
 - CVA-Anpassungen für `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) und `LineItem:Header` (`remove`) entfernen (#220)
 
 **Changelog**
+- Beim Öffnen erhält der Dialog den Fokus, beim Schließen wieder der Auslöser. Nach Ladefehlern und abgebrochenen Variantenwechseln werden die Einblendungen entfernt (#221)
+- Für 18 Theme-Felder gibt es jetzt deutsche und englische Bezeichnungen und Hilfetexte. Auch der Ladehinweis beim Variantenwechsel und die Beschriftungen der Filter sind übersetzt (#223)
 - CMS-Hintergründe, Blockinnenabstände und das Ersatzraster für App-Blöcke verwenden eigene `<style>`-Regeln pro ID. CVA-Wurzelelemente haben jetzt `vi-*`-Klassen. Formularfelder und Videos nutzen Utility-Klassen. Weitere Komponenten berücksichtigen die Einstellung für reduzierte Bewegung (#220)
 - Mit `vi_block` lassen sich verschachtelte Slots überschreiben. CVA-Slots steuern die Klassen der Kindelemente, verschachtelte Attribute deren Standardwerte. `Form:Selection` unterstützt jetzt `control:*`. Ungenutzte Attributgruppen wurden angebunden oder entfernt (#219)
 - Alle CMS-Elemente des Shopware-Kerns verwenden jetzt Theme-Komponenten, darunter Medien, Videos mit Einwilligung, Kategorienavigation und Produktlisten. Für Plugins und Apps bleibt der Template-Fallback erhalten (#198).

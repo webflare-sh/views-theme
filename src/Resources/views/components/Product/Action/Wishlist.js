@@ -157,7 +157,7 @@ export default class ProductActionWishlist extends ShopwareComponent {
                 continue
             }
 
-            if (child.classList.contains('icon') || child.querySelector('svg')) {
+            if (child.getAttribute('aria-hidden') === 'true' || child.querySelector('svg')) {
                 continue
             }
 
@@ -182,12 +182,9 @@ export default class ProductActionWishlist extends ShopwareComponent {
 
     _iconEl() {
         for (const child of this.el.children) {
-            if (child.classList?.contains('icon')) {
+            // vi_icon renders a decorative span in CSS mode and an SVG in inline mode.
+            if (child.getAttribute('aria-hidden') === 'true' || child.localName === 'svg' || child.querySelector('svg')) {
                 return child
-            }
-
-            if (child.tagName === 'SVG' || child.querySelector?.('svg')) {
-                return child.tagName === 'SVG' ? child : child
             }
         }
 

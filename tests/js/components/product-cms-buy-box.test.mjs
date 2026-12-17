@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { setBodyLock } from '@views-theme/modules/body-lock.js'
 import { apply, detach, getSnapshot } from '@views-theme/modules/configurator/store.js'
 
 globalThis.ShopwareComponent = class ShopwareComponent {
@@ -216,20 +217,30 @@ describe('Cms:BuyBox', () => {
     })
 })
 
-describe('Product:Configurator CMS buy box mode', () => {
+describe('Product:Configurator', () => {
     let Configurator
     let requests
 
     beforeEach(async () => {
         requests = []
         globalThis.document = {
-            querySelector() {
-                return null
+            querySelector(selector) {
+                assert.fail(`Unexpected document query: ${selector}`)
             },
-            documentElement: { classList: { add() {}, remove() {} } },
+            importNode(source, deep) {
+                assert.equal(deep, true)
+                return { ...source, remove() { document.body.loader = null } }
+            },
             body: {
-                insertAdjacentHTML() {},
-                lastElementChild: { remove() {} },
+                appendChild(node) {
+                    this.loader = node
+                },
+                classList: {
+                    toggle(name, locked) {
+                        assert.equal(name, 'overflow-hidden')
+                        this.locked = locked
+                    },
+                },
             },
         }
         globalThis.fetch = async (url, options) => {
@@ -245,6 +256,63 @@ describe('Product:Configurator CMS buy box mode', () => {
         delete globalThis.fetch
     })
 
+    function createForm() {
+        const el = createEl()
+        el.querySelector = (selector) => {
+            assert.equal(selector, ':scope > template')
+            return { content: { firstElementChild: { role: 'status' } } }
+        }
+        return el
+    }
+
+    for (const elementId of [null, 'cms']) {
+        it(`aborts a pending ${elementId || 'page'} switch and ignores late responses`, async () => {
+            installShopware()
+            const events = []
+            window.Shopware.emit = (...args) => events.push(args)
+            window.location.replace = (url) => events.push(url)
+            const response = Promise.withResolvers()
+            let signal
+            globalThis.fetch = (_, options) => {
+                signal = options.signal
+                return response.promise
+            }
+            const configurator = new Configurator(createForm(), {
+                configuratorId: 'pending', switchUrl: '/switch', elementId,
+            })
+            apply('pending', { groupId: 'size', optionId: 'large' })
+            assert.equal(document.body.loader.role, 'status')
+            assert.equal(document.body.classList.locked, true)
+            configurator.destroy()
+            assert.equal(signal.aborted, true)
+            assert.equal(document.body.loader, null)
+            assert.equal(document.body.classList.locked, false)
+            response.resolve(Response.json({ url: '/late' }))
+            await new Promise((resolve) => setTimeout(resolve, 0))
+            assert.deepEqual(events, [])
+        })
+    }
+
+    it('releases only its own body lock when the page switch fails', async () => {
+        installShopware()
+        const owner = Symbol('drawer')
+        setBodyLock('overflow-hidden', owner, true)
+        const configurator = new Configurator(createForm(), {
+            configuratorId: 'failed',
+            switchUrl: '/switch',
+        })
+        globalThis.fetch = async () => new Response(null, { status: 500 })
+        apply('failed', { groupId: 'size', optionId: 'large' })
+        await new Promise((resolve) => setTimeout(resolve, 0))
+
+        assert.equal(document.body.loader, null)
+        assert.equal(getSnapshot('failed').busy, false)
+        assert.equal(document.body.classList.locked, true)
+        setBodyLock('overflow-hidden', owner, false)
+        assert.equal(document.body.classList.locked, false)
+        configurator.destroy()
+    })
+
     it('loads the buy box of the variant and hands it to the CMS buy box instead of navigating', async () => {
         installShopware()
         const replaced = []
@@ -254,7 +322,7 @@ describe('Product:Configurator CMS buy box mode', () => {
             navigated = true
         }
 
-        const el = createEl()
+        const el = createForm()
         const configurator = new Configurator(el, {
             configuratorId: 'element-a',
             switchUrl: '/widgets/cms/buybox/parent/switch',
@@ -274,6 +342,8 @@ describe('Product:Configurator CMS buy box mode', () => {
         assert.equal(navigated, false)
         assert.equal(getSnapshot('element-a').busy, false)
 
+        assert.equal(document.body.loader, null)
+        assert.equal(document.body.classList.locked, false)
         detach('element-a', configurator)
     })
 })

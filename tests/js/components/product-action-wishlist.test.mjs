@@ -110,7 +110,7 @@ function buildListing(productIds) {
         'div',
         { role: 'list' },
         productIds.map((id) => {
-            const icon = createElement('span', { class: 'icon icon-heart-bold' })
+            const icon = createElement('span', { class: 'icon icon-heart-bold', 'aria-hidden': 'true' })
             const button = createElement(
                 'button',
                 { 'data-component': 'ViewsTheme:Product:Action:Wishlist' },
@@ -196,6 +196,24 @@ describe('Product:Action:Wishlist removeCard', () => {
     afterEach(() => {
         delete globalThis.ShopwareComponent
         delete globalThis.window
+    })
+
+    it('updates the visible label without overwriting the decorative icon', () => {
+        const { buttons } = buildListing(['p1'])
+        const button = buttons.get('p1')
+        const icon = button.children[0]
+        const label = createElement('span')
+        button.appendChild(label)
+        const action = new ProductActionWishlist(button, {
+            productId: 'p1',
+            showText: true,
+            icons: { add: 'heart-bold', remove: 'heart-fill' },
+        })
+        action.init()
+        assert.equal(icon.classList.contains('icon-heart-fill'), true)
+        assert.equal(icon.textContent, '')
+        assert.equal(label.textContent, action.options.texts.remove)
+        action.destroy()
     })
 
     it('removes the card on successful remove when removeCard is true without reloading while cards remain', () => {
