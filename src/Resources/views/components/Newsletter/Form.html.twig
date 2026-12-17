@@ -36,6 +36,17 @@
                 'aria-label': 'newsletter.headline'|trans|striptags,
             }).all() }}
         >
+            <twig:block name="submit">
+                {% vi_block submit %}
+                    <twig:ViewsTheme:Button
+                        class="{{ vi_class('submit') }}"
+                        {{ ...vi_attrs('submit').defaults({
+                            type: 'submit',
+                            label: 'newsletter.formSubmit'|trans|sw_sanitize,
+                        }).all() }}
+                    />
+                {% endvi_block %}
+            </twig:block>
             <twig:block name="content">
                 <input type="hidden" name="option" value="{{ subscribe }}">
 
@@ -52,15 +63,7 @@
                         }).all() }}
                     >
                         <twig:block name="append">
-                            {% vi_block submit %}
-                                <twig:ViewsTheme:Button
-                                    class="{{ vi_class('submit') }}"
-                                    {{ ...vi_attrs('submit').defaults({
-                                        type: 'submit',
-                                        label: 'newsletter.formSubmit'|trans|sw_sanitize,
-                                    }).all() }}
-                                />
-                            {% endvi_block %}
+                            {% vi_block submit %}{% endvi_block %}
                         </twig:block>
                     </twig:ViewsTheme:Form:Input:Group>
                 {% endvi_block %}

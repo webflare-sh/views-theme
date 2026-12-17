@@ -1,3 +1,7 @@
+.vi-header-minimal {
+  background-image: linear-gradient(var(--header-bg, transparent), var(--header-bg, transparent));
+}
+
 .vi-header-minimal__container {
   grid-template-columns: var(--vi-header-minimal-cols, auto auto);
 }

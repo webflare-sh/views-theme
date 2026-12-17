@@ -126,7 +126,7 @@ Responsive: `.icon-size-{breakpoint}-{n}` (e.g. `icon-size-2 icon-size-md-4`).
 | Class | Declaration | Source |
 |-------|-------------|--------|
 | `.font-base` | `font-family: var(--body-font-family)` | `sw-font-family-base` (Bootstrap `--body-font-family`) |
-| `.font-headline` | `font-family: var(--heading-font-family)` | `sw-font-family-headline` (`--heading-font-family` in `scss/override.scss`) |
+| `.font-headline` | `font-family: var(--heading-font-family)` | `headings-font-family` (`--heading-font-family` in `scss/base.scss`) |
 | `.font-monospace` | `font-family: var(--font-monospace)` | Bootstrap monospace, kept |
 
 Not responsive. Use these in CVA / `class` the same way as `.icon-size-*`.
@@ -219,17 +219,19 @@ Views fields sit on their own theme-manager tabs. Storefront defaults stay on **
 | Colors | `vi-light` | color | `#faf5ee`. `custom.css: true` → `--vi-light` |
 | Colors | `vi-dark` | color | `#2E282A`. `custom.css: true` → `--vi-dark` |
 | Colors | `vi-text-color` | color | `#2E282A`. `custom.css: true` → `--vi-text-color` |
-| Colors | `vi-headline-color` | color | `#2E282A`. `custom.css: true` → `--vi-headline-color` |
+| Colors | `headline-color` | color | `#2E282A`. Sets Bootstrap `$headings-color` |
+| Colors | `header-bg` | color | `transparent`. `--header-bg` colors the main header and overlays the minimal header’s white background |
+| Colors | `footer-bg` | color | `transparent`. `--footer-bg` overlays the light background of both footers |
 | Typography (`typography`) | `vi-font-family-base` | text | `'Figtree', sans-serif`. `custom.css: true` → `--vi-font-family-base` |
-| Typography | `vi-font-family-headline` | text | `'Figtree', sans-serif`. `custom.css: true` → `--vi-font-family-headline` |
+| Typography | `headings-font-family` | text | `'Figtree', sans-serif`. Sets Bootstrap headings and `--heading-font-family` |
 | Media (`media`) | `page-logo` | media | Empty default. `Page:Logo` uses this, else the bundled Views logo — never Storefront `sw-logo-*`. `custom.css: true` → `--page-logo`. `fullWidth: true`. See [Logo](features/logo.md) |
-| Media | `logo-width-mobile` | number | `80` (px), below `md`. `scss: false` |
-| Media | `logo-width-tablet` | number | `100` (px), `md` up to below `lg`. `scss: false` |
-| Media | `logo-width-desktop` | number | `120` (px), `lg` up. `scss: false` |
+| Media | `logo-width-mobile` | number | `120` (px), below `lg`. `scss: false` |
+| Media | `logo-width-tablet` | number | `120` (px), `lg` up to below `xxl`. `scss: false` |
+| Media | `logo-width-desktop` | number | `140` (px), `xxl` up. `scss: false` |
 
-The three `logo-width-*` fields size the header logo only (`Page:Header:Main`). `storefront/layout/meta.html.twig` prints a `<style>` in `layout_head_theme_css_vars` that assigns `--vi-logo-w` on `.vi-header-main` in px per breakpoint (`theme_config('breakpoint.md' / 'breakpoint.lg')`); `Page:Logo` reads it in `Logo.css`. `Page:Header:Minimal` does not assign it, so its logo stays auto width. Image source is independent of those widths: [Logo](features/logo.md).
+The three `logo-width-*` fields size the header logo only (`Page:Header:Main`). `storefront/layout/meta.html.twig` prints a `<style>` in `layout_head_theme_css_vars` that assigns `--vi-logo-w` on `.vi-header-main` in px per breakpoint (`theme_config('breakpoint.lg')` and `theme_config('breakpoint.xxl')`); `Page:Logo` reads it in `Logo.css`. `Page:Header:Minimal` does not assign it, so its logo stays auto width. Image source is independent of those widths: [Logo](features/logo.md).
 
-`custom.css` on a theme field opts that field into a `:root` custom property in the document head (`--{field-name}`). It is independent of `scss`: omitted or `false` prints nothing, and `scss: false` still only skips the compiled SCSS variable. A top-level `css` key is invalid: the theme manager only accepts known field setters, and `custom` is the extension bag (`setCustom`). `layout_head_theme_css_vars` renders `views_theme_css_vars()` and does not emit Shopware’s `scss`-based set. Every field in the table except `logo-width-*` sets `custom.css: true`. `views_theme_css_vars()` reads the sales channel from the Twig `context` variable, and from `salesChannelContext` when that mail-template variable is present. It does not call `TwigContextHelper`, which Shopware adds in 6.7.12.
+`custom.css` on a theme field opts that field into a `:root` custom property in the document head (`--{field-name}`). It is independent of `scss`: omitted or `false` prints nothing, and `scss: false` still only skips the compiled SCSS variable. A top-level `css` key is invalid: the theme manager only accepts known field setters, and `custom` is the extension bag (`setCustom`). `layout_head_theme_css_vars` renders `views_theme_css_vars()` and does not emit Shopware’s `scss`-based set. `views_theme_css_vars()` reads the sales channel from the Twig `context` variable, and from `salesChannelContext` when that mail-template variable is present. It does not call `TwigContextHelper`, which Shopware adds in 6.7.12.
 
 Form control focus is the inset stroke from `$input-focus-box-shadow` and `$form-select-focus-box-shadow` in `scss/overrides/_form.scss`. The input-group shell paints that same inset on `:focus-within` in `scss/_form.scss`.
 

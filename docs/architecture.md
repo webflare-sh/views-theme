@@ -207,7 +207,7 @@ Controllers: `CartDrawerController`, `CartPageController`, `NavigationFlyoutCont
 
 Legacy debt: `VariantsGridController` JSON HTML fragments do not use this path yet (`sw_encode_media_url` / `renderView`).
 
-## Theme XHR controllers — data + App hooks
+## Theme XHR controllers (data, App hooks)
 
 Controllers orchestrate core data into ViewsTheme UX components. They do not reimplement cart/nav/search domain logic.
 

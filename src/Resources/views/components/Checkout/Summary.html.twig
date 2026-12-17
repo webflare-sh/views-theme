@@ -11,6 +11,22 @@
     class="{{ vi_class('root') }}"
     {{ ...attributes.all() }}
 >
+    <twig:block name="submit">
+        {% vi_block submit %}
+            <twig:ViewsTheme:Button
+                class="{{ vi_class('submit') }}"
+                {{ ...vi_attrs('submit').defaults({
+                    type: 'submit',
+                    color: 'primary',
+                    size: 'md',
+                    full: true,
+                    label: 'checkout.confirmSubmit'|trans|sw_sanitize,
+                    title: 'checkout.confirmSubmit'|trans|striptags,
+                    disabled: page.cart.errors.blockResubmit ? true : false,
+                }).all() }}
+            />
+        {% endvi_block %}
+    </twig:block>
     <twig:block name="content">
         {% vi_block heading %}
             <h2
@@ -61,20 +77,7 @@
                 <twig:block name="content">
                     <input type="hidden" name="hash" value="{{ page.cart.hash }}">
 
-                    {% vi_block submit %}
-                        <twig:ViewsTheme:Button
-                            class="{{ vi_class('submit') }}"
-                            {{ ...vi_attrs('submit').defaults({
-                                type: 'submit',
-                                color: 'primary',
-                                size: 'md',
-                                full: true,
-                                label: 'checkout.confirmSubmit'|trans|sw_sanitize,
-                                title: 'checkout.confirmSubmit'|trans|striptags,
-                                disabled: page.cart.errors.blockResubmit ? true : false,
-                            }).all() }}
-                        />
-                    {% endvi_block %}
+                    {% vi_block submit %}{% endvi_block %}
                 </twig:block>
             </twig:ViewsTheme:Form:Handler>
         {% endvi_block %}

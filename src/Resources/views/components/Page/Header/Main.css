@@ -1,3 +1,4 @@
 .vi-header-main {
+    background-color: var(--header-bg, transparent);
     anchor-name: --vi-header-main;
 }

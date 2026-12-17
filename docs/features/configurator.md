@@ -34,7 +34,7 @@ Groups are the `PropertyGroupCollection` from `ProductConfiguratorLoader`.
 | `color` | 60px swatch. Name is visually hidden only when `colorHex` is set |
 | `media` | Thumbnail when a `MediaEntity` exists. Name is visually hidden only then |
 
-The label is `ViewsTheme:Button` (`tag=label`, `color=outline-primary`, `size=sm`). The unavailable note is Button `append`. A color hex sets `--vi-variant-option-bg` on that button.
+The label is `ViewsTheme:Button` (`tag=label`, `color=outline-light`, `size=sm`). The unavailable note is Button `append`. A color hex sets `--vi-variant-option-bg` on that button.
 
 Selected state is `option.id` in `product.optionIds` (the buy-box product, including CMS). Non-combinable options stay selectable: radios add a visually hidden unavailable note; selects append `detail.unavailable` and set `title` to `detail.unavailableTooltip`. `Product:Configurator:GroupLabel` renders the legend from `component.product.configurator.legend` with `%hidden_cls%` = `visually-hidden`.
 
@@ -44,7 +44,7 @@ The `Product:Configurator` root is a flex column with `gap-4` between groups (`C
 
 Hover: Bootstrap's `.btn-check + .btn:hover` resets the label to the base `--btn-*` colors. `scss/_button.scss` restores `--btn-hover-*` for `.btn-check:not(:checked) + .btn:hover`. The checked label keeps the active colors.
 
-Color and media controls are 60px with 2px padding (`Option.css`). The color fill is `--vi-variant-option-bg` on that option. The checked control uses a 2px border (`Option.css`).
+Color and media controls are 60px with 2px padding (`Option.css`). The color fill is `--vi-variant-option-bg` on that option. The swatch keeps its fill on hover and selection. A dark 2px border marks the checked color.
 
 ## Props
 

@@ -21,6 +21,24 @@
                 method: 'post',
             }).all() }}
         >
+            <twig:block name="account">
+                {% vi_block account %}
+                    <twig:ViewsTheme:Account:Input:Credentials
+                        class="{{ vi_class('credentials') }}"
+                        {{ ...vi_attrs('credentials').defaults({
+                            email: email,
+                            emailConfirmation: emailConfirmation,
+                            requireEmailConfirmation: requireEmailConfirmation,
+                            requirePasswordConfirmation: requirePasswordConfirmation,
+                            passwordMinLength: passwordMinLength,
+                            passwordDescription: passwordDescription,
+                            guestSelectable: guestSelectable,
+                            createAccountChecked: createAccountChecked,
+                            formViolations: formViolations,
+                        }).all() }}
+                    />
+                {% endvi_block %}
+            </twig:block>
             <twig:block name="content">
                 <input type="hidden" name="redirectTo" value="{{ redirectTo }}">
                 <input
@@ -60,22 +78,7 @@
                         }).all() }}
                     >
                     <twig:block name="append">
-                        {% vi_block account %}
-                            <twig:ViewsTheme:Account:Input:Credentials
-                                class="{{ vi_class('credentials') }}"
-                                {{ ...vi_attrs('credentials').defaults({
-                                    email: email,
-                                    emailConfirmation: emailConfirmation,
-                                    requireEmailConfirmation: requireEmailConfirmation,
-                                    requirePasswordConfirmation: requirePasswordConfirmation,
-                                    passwordMinLength: passwordMinLength,
-                                    passwordDescription: passwordDescription,
-                                    guestSelectable: guestSelectable,
-                                    createAccountChecked: createAccountChecked,
-                                    formViolations: formViolations,
-                                }).all() }}
-                            />
-                        {% endvi_block %}
+                        {% vi_block account %}{% endvi_block %}
                     </twig:block>
                 </twig:ViewsTheme:Account:Form:Personal>
                 {% endblock %}

@@ -8,7 +8,7 @@
 @import 'component/variants-grid';
 
 :root {
-  --#{$prefix}heading-font-family: #{inspect($sw-font-family-headline)};
+  --#{$prefix}heading-font-family: #{inspect($headings-font-family or $sw-font-family-headline)};
 
   @each $key, $value in $spacers {
     --#{$prefix}spacing-#{$key}: #{$value};

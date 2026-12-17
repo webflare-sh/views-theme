@@ -1,5 +1,6 @@
 $enable-cssgrid: true !default;
 $prefix: '' !default;
+$headings-color: $headline-color !default;
 
 // Custom spacing scale — must be defined before Bootstrap is imported
 $spacers: (
