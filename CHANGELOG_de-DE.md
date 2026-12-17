@@ -83,6 +83,7 @@
 - Der Menü-Button in der Kopfzeile und der Filter-Button setzen `aria-expanded` und übernehmen den Fokus nur noch, wenn ihre eigene Schublade schließt. Öffnen oder Schließen des Warenkorb-Drawers markiert diese Buttons nicht mehr als geöffnet und verschiebt den Fokus nicht mehr auf sie (#207)
 - Seiten ohne Produktbild teilen jetzt das Shop-Logo (`sw-logo-desktop`, sonst `page-logo`) als `og:image` und `twitter:image`. Strukturierte Daten laufen nur über JSON-LD: die unvollständigen Product-Mikrodaten auf der Produktseite wurden entfernt. Aktivieren mit `bin/console feature:enable JSON_LD_DATA` und anschließendem `bin/console cache:clear`. Das JSON-LD-Logo der Organization nutzt weiterhin nur `sw-logo-desktop` (#202)
 - Produkte mit einer Herstellergarantie zeigen das EU-GARAN-Kennzeichen jetzt auf der Produktseite und auf Produktpositionen (Warenkorb, Warenkorb-Drawer, Kasse, Bestellübersicht, Bestellabschluss und Kundenkonto). Auf der Produktseite klappt das Kennzeichen inline auf. Auf Positionen öffnet es ein Modal, das über die Storefront-Route geladen wird. Ein Produkt ohne Garantie zeigt nichts (#200)
+- Filtergruppen-Popovers bleiben auf einem Listing mit `layout=bar` bei `prefers-reduced-motion: reduce` nicht mehr sichtbar. Geschlossene Gruppen sind verborgen, und nur das geöffnete Panel eines Chips wird angezeigt. Reduzierte Bewegung überspringt die Überblendung (#211)
 
 # 2.2.2
 

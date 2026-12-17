@@ -93,6 +93,7 @@
 - The header menu button and the filter button only update `aria-expanded` and take focus when their own drawer closes. Opening or closing the cart drawer no longer marks those buttons expanded or moves focus to them (#207)
 - Pages without a product image now share the shop logo (`sw-logo-desktop`, then `page-logo`) as `og:image` and `twitter:image`. Structured data is JSON-LD only: the incomplete Product microdata on the product page was removed. Enable it with `bin/console feature:enable JSON_LD_DATA` and a cache clear. The JSON-LD Organization logo still uses `sw-logo-desktop` only (#202)
 - Products with a manufacturer guarantee now show the EU GARAN label on the product page and on product line items (cart, cart drawer, checkout register, confirm, order finish, and the account order). On the product page the label expands inline. On line items it opens a modal loaded from the storefront route. A product without a guarantee shows nothing (#200)
+- Fixed filter group popovers staying visible on a `layout=bar` listing when `prefers-reduced-motion: reduce` is active. Closed groups stay hidden, and only the opened chip's panel is shown. Reduced motion skips the fade (#211)
 
 # 2.2.2
 
