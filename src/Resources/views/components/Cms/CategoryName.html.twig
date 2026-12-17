@@ -1,0 +1,11 @@
+{% props element, cva = {} %}
+
+<twig:ViewsTheme:Cms:Aligned :element="element" :cva="cva" class="cms-element-text" {{ ...attributes.all() }}>
+    {% vi_block content %}
+        {% if element.fieldConfig.elements.content.isStatic %}
+            {{ element.data.content|raw }}
+        {% else %}
+            <h1 class="cms-element-category-name-headline">{{ element.data.content|raw }}</h1>
+        {% endif %}
+    {% endvi_block %}
+</twig:ViewsTheme:Cms:Aligned>

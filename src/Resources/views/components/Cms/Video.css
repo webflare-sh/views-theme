@@ -1,0 +1,28 @@
+.cms-element-video[role='button'] {
+    & .cms-video-play-icon {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        background: rgb(0 0 0 / 60%);
+        color: white;
+        border-radius: 50%;
+        padding: 16px;
+        pointer-events: none;
+    }
+
+    &.is-playing .cms-video-play-icon {
+        opacity: 0;
+    }
+
+    &.is-animating .cms-video-play-icon {
+        animation: vi-cms-video-tap 220ms ease-out;
+    }
+}
+
+@keyframes vi-cms-video-tap {
+    from {
+        opacity: 1;
+        scale: 1.15;
+    }
+}

@@ -1,0 +1,26 @@
+{% props element, config = element.fieldConfig.elements, cva = {} %}
+
+{% set host = config.advancedPrivacyMode.value ? 'www.youtube-nocookie.com' : 'www.youtube.com' %}
+{% set locale = app.request.locale|split('-')|first|default('en') %}
+{% set query = {
+    rel: '0',
+    cc_load_policy: '1',
+    cc_lang_pref: locale,
+    hl: locale,
+    disablekb: '1',
+    autoplay: config.autoPlay.value ? '1' : null,
+    loop: config.loop.value ? '1' : null,
+    playlist: config.loop.value ? config.videoID.value : null,
+    controls: config.showControls.value ? null : '0',
+    start: config.start.value > 0 ? config.start.value : null,
+    end: config.end.value ?: null,
+} %}
+
+<twig:ViewsTheme:Cms:EmbeddedVideo
+    :element="element"
+    platform="YouTube"
+    :config="config"
+    :videoUrl="'https://' ~ host ~ '/embed/' ~ config.videoID.value ~ '?' ~ (query|url_encode)"
+    :cva="cva"
+    {{ ...attributes.all() }}
+/>

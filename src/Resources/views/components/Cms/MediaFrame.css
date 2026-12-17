@@ -1,0 +1,28 @@
+.vi-cms-media-frame {
+    & > a {
+        display: block;
+        max-width: 100%;
+    }
+
+    & img,
+    & video {
+        display: block;
+        max-width: 100%;
+    }
+
+    &.is-cover :is(.cms-image, .cms-video) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &.is-stretch :is(a, img, video) {
+        width: 100%;
+    }
+
+    &.is-contain :is(img, video) {
+        object-fit: contain;
+    }
+}

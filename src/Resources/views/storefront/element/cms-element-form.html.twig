@@ -1,0 +1,10 @@
+{% block element_form %}
+    {% if element.config.type.value in ['contact', 'newsletter', 'revocationRequest'] %}
+        <twig:ViewsTheme:Cms:Form
+            :element="element"
+            :page="__context.page ?? page ?? null"
+            :data="__context.data ?? data ?? null"
+            :formViolations="__context.formViolations ?? formViolations ?? app.request.get('errors')"
+        />
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% props element, tree = element.data.tree, level = 0, cva = {} %}
+
+{% do vi_define_cva({
+    root: { base: 'vi-cms-category-navigation category-navigation list-unstyled level-' ~ level, variants: { nested: { true: 'ps-4' } } },
+    link: {
+        base: 'category-navigation-link d-block py-2',
+        variants: { active: { true: 'is-active fw-bold' }, path: { true: 'in-path' } },
+    },
+}|replace_recursive(cva)) %}
+
+<ul {{ attributes }} class="{{ vi_class('root', { nested: level > 0 }) }}">
+    {% for item in tree %}
+        {% set category = item.category %}
+        {% set active = category.id is same as(shopware.navigation.id) %}
+        {% set inPath = category.id in shopware.navigation.pathIdList %}
+        <li class="category-navigation-entry">
+            {% if category.type == 'folder' %}
+                <span class="{{ vi_class('link') }}">{{ category.translated.name }}</span>
+            {% else %}
+                <a
+                    class="{{ vi_class('link', { active: active, path: inPath }) }}"
+                    href="{{ category.seoUrl }}"
+                    {% if active %}aria-current="page"{% endif %}
+                    {% if category.shouldOpenInNewTab %}target="_blank" rel="noopener"{% endif %}
+                >{{ category.translated.name }}</a>
+            {% endif %}
+            {% if (active or inPath) and item.children %}
+                <twig:ViewsTheme:Cms:CategoryNavigation :element="element" :tree="item.children" :level="level + 1" :cva="cva" />
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

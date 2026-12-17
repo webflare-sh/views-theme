@@ -47,6 +47,7 @@ abstract class ComponentRenderTestCase extends TestCase
         $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
         $fsLoader = new FilesystemLoader();
         $fsLoader->addPath($viewsDir, 'ViewsTheme');
+        $fsLoader->addPath($viewsDir, 'Storefront');
 
         $twig = new Environment(new ChainLoader([new ArrayLoader(['entry.html.twig' => $template] + $templates), $fsLoader]));
         $twig->getRuntime(EscaperRuntime::class)->addSafeClass(ComponentAttributes::class, ['html']);

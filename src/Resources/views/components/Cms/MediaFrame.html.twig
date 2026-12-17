@@ -1,0 +1,33 @@
+{% props
+    element,
+    mode = element.translated.config.displayMode.value|default('standard'),
+    alignment = element.fieldConfig.elements,
+    minHeight = element.translated.config.minHeight.value|default(element.type == 'image' ? '340px' : ''),
+    cva = {},
+%}
+
+{% set height = minHeight|trim|replace({' ': ''}) %}
+{% do vi_define_cva({
+    root: {
+        base: 'vi-cms-media-frame cms-element-' ~ element.type ~ ' is-' ~ mode ~ ' position-relative d-flex h-100',
+        variants: {
+            horizontal: { center: 'justify-content-center', 'flex-end': 'justify-content-end', 'flex-start': 'justify-content-start' },
+            vertical: { center: 'align-items-center', 'flex-end': 'align-items-end', 'flex-start': 'align-items-start' },
+        },
+    },
+}|replace_recursive(cva)) %}
+
+<div
+    {{ attributes.defaults({ 'data-cms-element-id': element.id }) }}
+    class="{{ vi_class('root', {
+        horizontal: mode != 'cover' ? alignment.horizontalAlign.value : null,
+        vertical: mode != 'cover' ? alignment.verticalAlign.value|default('flex-start') : null,
+    }) }}"
+>
+    {% if mode == 'cover' and height matches '/^[0-9]+([.][0-9]+)?px$/' %}
+        <style>
+            [data-cms-element-id="{{ element.id }}"].vi-cms-media-frame { min-height: {{ height }}; }
+        </style>
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>

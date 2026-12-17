@@ -1,0 +1,7 @@
+{% props element, cva = {} %}
+
+<twig:ViewsTheme:Cms:Aligned :element="element" :cva="cva" {{ ...attributes.all() }}>
+    {% vi_block content %}
+        {{ element.data.content|raw }}
+    {% endvi_block %}
+</twig:ViewsTheme:Cms:Aligned>

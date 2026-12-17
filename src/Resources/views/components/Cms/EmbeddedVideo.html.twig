@@ -1,0 +1,46 @@
+{% props element, config, platform, videoUrl, cva = {} %}
+
+{% set base = 'cms-element-' ~ element.type %}
+{% set mode = config.displayMode.value %}
+{% do vi_define_cva({
+    root: { base: 'vi-cms-embedded-video position-relative w-100 ' ~ base ~ (mode and mode != 'standard' ? ' is--' ~ mode : '') },
+    iframe: { base: base ~ '__video' },
+    placeholder: { base: base ~ '__placeholder' },
+    backdrop: { base: base ~ '__backdrop' },
+}|replace_recursive(cva)) %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    {% if config.needsConfirmation.value %}
+        {% set options = {
+            cookieName: element.type,
+            videoUrl: videoUrl,
+            iframeClasses: vi_class('iframe')|split(' '),
+            iframeTitle: config.iframeTitle.value,
+            btnClasses: ['btn', 'btn-outline-secondary'],
+            backdropClasses: vi_class('backdrop')|split(' '),
+            confirmButtonText: 'component.cms.vimeo.acceptButtonLabel'|trans,
+            overlayText: 'component.cms.vimeo.privacyNoticeText'|trans({
+                '%url%': path('frontend.cms.page', { id: config('core.basicInformation.privacyPage') }),
+                '%platform%': platform,
+            }),
+        } %}
+        <div
+            class="{{ vi_class('placeholder') }}"
+            data-cms-gdpr-video-element="true"
+            data-cms-gdpr-video-element-options="{{ options|json_encode }}"
+        >
+            {% if element.data.media %}
+                {% sw_thumbnails 'cms-video-placeholder' with { media: element.data.media, attributes: {} } %}
+            {% endif %}
+        </div>
+    {% else %}
+        <iframe class="{{ vi_class('iframe') }}" src="{{ videoUrl }}" title="{{ config.iframeTitle.value }}" allowfullscreen></iframe>
+        {% if platform == 'Vimeo' %}
+            <div class="position-absolute top-0 end-0 m-3 js-vimeo-link">
+                <a href="https://vimeo.com/{{ config.videoID.value }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">
+                    {{ 'component.cms.vimeo.watchUrlLabel'|trans|sw_sanitize }}
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>

@@ -1,0 +1,15 @@
+{% props element, referrerCategoryId = null, cva = {} %}
+
+{% if element.data.product %}
+    <twig:ViewsTheme:Cms:Aligned :element="element" :cva="cva" {{ ...attributes.all() }}>
+        {% vi_block content %}
+            {% set layout = element.translated.config.boxLayout.value|default('default') %}
+            <twig:ViewsTheme:Product:Box
+                :product="element.data.product"
+                :layout="layout == 'standard' ? 'default' : layout"
+                :data-product-display-mode="element.translated.config.displayMode.value|default(false)"
+                :referrerCategoryId="referrerCategoryId"
+            />
+        {% endvi_block %}
+    </twig:ViewsTheme:Cms:Aligned>
+{% endif %}

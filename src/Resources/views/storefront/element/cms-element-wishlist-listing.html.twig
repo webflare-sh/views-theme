@@ -1,0 +1,3 @@
+{% block element_wishlist_listing %}
+    <twig:ViewsTheme:Cms:WishlistListing :searchResult="searchResult ?? element.data.listing" :sidebar="(section.type ?? null) == 'sidebar'" />
+{% endblock %}

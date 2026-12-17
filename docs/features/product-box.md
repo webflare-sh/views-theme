@@ -2,6 +2,8 @@
 
 Listing / CMS product card UI. Core includes `component/product/card/box.html.twig`; the theme bridge mounts UX `Product:Box`.
 
+`Cms:ProductBox` also mounts `Product:Box` directly. The card or listing root carries `data-product-display-mode` for `Product:Cover`. Standard mode preserves the natural aspect ratio except on image layouts, which use cover. Contain, cover and stretch set the image fit.
+
 ## Ownership
 
 | Piece | Responsibility |

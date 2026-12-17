@@ -11,7 +11,7 @@ page/content/detail.html.twig             → Cms:Sections      Grid, one column
        └─ section/cms-section-sidebar     → Cms:Section:Sidebar   Grid, 1 → 12 tracks from lg
             └─ section/cms-section-block-container → Cms:Block     block chrome (bg, margins, visibility) + Grid
                  └─ block/cms-block-{type}                         Cms:Element × N
-                      └─ element/cms-element-{type}                core element, rendered by Cms:Element
+                      └─ element/cms-element-{type}                theme bridge → UX component
 ```
 
 ## Components
@@ -23,7 +23,7 @@ page/content/detail.html.twig             → Cms:Sections      Grid, one column
 | `Cms:Section:Default` | `Grid` `columns="1"`. `sizing` (`container` \| `boxed` \| `full-width`, from `section.sizingMode`) |
 | `Cms:Section:Sidebar` | `Grid` `columns="1-lg:12"`, `gap="lg"`. Blocks `sidebar` (`g-col-lg-4 g-col-xl-3`) and `main` (`g-col-lg-8 g-col-xl-9`). `mobileBehavior` `wrap` (default) \| `hidden` (`d-none d-lg-block` on the sidebar) |
 | `Cms:Block` | One block's chrome (`.cms-block cms-block-{type} pos-{position}`, background color / media, margins as padding on `.cms-block-container`, visibility) around a `Grid` (`gap="lg"`). `columns` is `1-md:12`; in a sidebar section it is `1-md:12-lg:1` so cells stack beside the narrow column |
-| `Cms:Element` | One grid item for a slot's element. Props `block`, `slotName`, `span`, `includeVars`. With `slotName` it sets `data-cms-element-id` and renders `Cms:Form` for [forms](#form-elements) or `cms-element-{type}` for other elements as the default `content` (**never self-close it**, see [below](#never-self-close-cmselement-critical)); without `slotName` it is a plain column wrapper whose body the caller fills (blocks that stack several elements). Owns the `span` classes (+ `g-col-lg-1` in a sidebar section). **Renders nothing when its content is blank** |
+| `Cms:Element` | One grid item for a slot's element. Props `block`, `slotName`, `span`, `includeVars`. With `slotName` it sets `data-cms-element-id` and renders the [element bridge](#element-dispatch) as the default `content` (**never self-close it**, see [below](#never-self-close-cmselement-critical)); without `slotName` it is a plain column wrapper whose body the caller fills (blocks that stack several elements). Owns the `span` classes (+ `g-col-lg-1` in a sidebar section). **Renders nothing when its content is blank** |
 
 No PHP / JS / `data-component`. Anonymous UX + `vi_cva`.
 
@@ -74,7 +74,7 @@ Nested columns (several elements in one column) use a body-bearing `Cms:Element`
 
 Always write `<twig:ViewsTheme:Cms:Element …></twig:ViewsTheme:Cms:Element>`, never `<twig:ViewsTheme:Cms:Element … />`.
 
-Core element templates read the page render context, as core `sw_include`s them with the full context: `cmsPage` (`sidebar-filter` finds the listing, `product-listing` its slot, `buy-box` the page type), `page` (`image-gallery` fallback title, contact / revocation forms), `section` (`product-listing`, `wishlist-listing`), `landingPage`, plus whatever plugin elements expect. UX compiles the two tag forms differently:
+Element bridges need the full page render context including `cmsPage` (`sidebar-filter` finds the listing and `buy-box` the page type), `page` (`image-gallery` fallback title, contact / revocation forms), `section` (`product-listing`, `wishlist-listing`), `landingPage`, plus whatever plugin elements expect. UX compiles the two tag forms differently:
 
 | Form | Compiles to | Element template sees |
 |------|-------------|-----------------------|
@@ -84,6 +84,22 @@ Core element templates read the page render context, as core `sw_include`s them 
 With the self-closing form `sidebar-filter` gets no listing, renders blank, and `Cms:Element` / `Cms:Block` then drop the whole block: filters vanish without an error. Globals (`context`, `activeRoute`, `shopware`) are available either way.
 
 `includeVars` forwards extra variables to the element include (`gallery-buybox`: `{ startIndexThumbnails: 1, startIndexSlider: 1 }`).
+
+## Element dispatch
+
+`Cms:Element` uses `sw_include` with `@Storefront/storefront/element/cms-element-{type}.html.twig` for every slot type. Shopware checks child theme overrides, ViewsTheme bridges and plugin or app templates in inheritance order. Naming `@ViewsTheme` explicitly would skip the theme bridge. The include forwards `includeVars` and uses `ignore missing` so a missing template leaves no empty column.
+
+| Element | Rendering |
+|---|---|
+| `text`, `html` | `Cms:Text` and `Cms:Html` render the resolver's rich content. `Cms:Aligned` shares vertical alignment between text, names and product boxes. |
+| `category-name`, `product-name` | `Cms:CategoryName` and `Cms:ProductName` use a heading for mapped content and preserve static markup. Product names respect the JSON-LD feature flag. |
+| `category-navigation` | `Cms:CategoryNavigation` expands the active branch recursively. Folders render as labels and the current link carries `aria-current`. |
+| `image`, `manufacturer-logo` | `Cms:Image` owns responsive thumbnails, decorative images, priority and links. `Cms:ManufacturerLogo` supplies the brand or configured media and falls back to the brand name. |
+| `video` | `Cms:Video` uses Shopware's `CmsVideo` playback hook. Cover selection suppresses autoplay. `Cms:MediaFrame` shares sizing and alignment with images and logos. Cover heights use slot-scoped pixel values. |
+| `image-slider` | `Cms:ImageSlider` pairs `Skip:Target` with Shopware's `BaseSlider` for timed transitions, autoplay, arrows and dots. Slide links and labels come from the resolved items. |
+| `youtube-video`, `vimeo-video` | `Cms:YouTubeVideo` and `Cms:VimeoVideo` build provider URLs. With confirmation enabled, `Cms:EmbeddedVideo` emits a placeholder for `CmsGdprVideoElement`. The plugin checks the provider cookie and listens for the [cookie manager](cookie.md) event `CookieConfiguration_Update` before inserting the iframe. |
+| `product-box`, `product-listing`, `wishlist-listing` | `Cms:ProductBox` mounts [Product:Box](product-box.md). `Cms:ProductListing` and `Cms:WishlistListing` delegate grids, actions and empty states to [Product:Listing](product-listing.md) and [Wishlist:Listing](wishlist.md). Product boxes and listings emit `data-product-display-mode` only for a non-empty display mode. The wishlist pagelet supplies `searchResult` directly. |
+| `form` | [Cms:Form](#form-elements) receives the page, submitted data and validation errors from its bridge. |
 
 ## Storefront bridges
 

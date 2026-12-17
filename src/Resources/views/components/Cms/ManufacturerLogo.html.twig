@@ -1,0 +1,19 @@
+{% props element, cva = {} %}
+
+{% set manufacturer = element.data.manufacturer %}
+{% set media = manufacturer ? manufacturer.media : element.data.media %}
+{% set link = element.translated.config.url.value ?: manufacturer.translated.link %}
+{% if link and not (link matches '/^[a-zA-Z][a-zA-Z0-9+.-]*:/' or link starts with '/') %}
+    {% set link = 'https://' ~ link %}
+{% endif %}
+
+<twig:ViewsTheme:Cms:Image
+    :element="element"
+    :media="media ?? false"
+    :title="manufacturer ? manufacturer.translated.name : media.translated.title"
+    :alt="manufacturer ? manufacturer.translated.name : media.translated.alt"
+    :url="link"
+    :logo="true"
+    :cva="cva"
+    {{ ...attributes.all() }}
+/>

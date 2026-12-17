@@ -1,0 +1,10 @@
+{% props element, cva = {} %}
+
+<twig:ViewsTheme:Cms:Aligned :element="element" :cva="cva" {{ ...attributes.all() }}>
+    {% vi_block content %}
+        {% set tag = element.fieldConfig.elements.content.isStatic ? 'span' : 'h1' %}
+        <{{ tag }}{% if tag == 'h1' %} class="product-detail-name"{% endif %}{% if not feature('JSON_LD_DATA') %} itemprop="name"{% endif %}>
+            {{ element.data.content|raw }}
+        </{{ tag }}>
+    {% endvi_block %}
+</twig:ViewsTheme:Cms:Aligned>

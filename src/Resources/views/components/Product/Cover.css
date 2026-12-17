@@ -2,3 +2,19 @@
     aspect-ratio: var(--vi-image-ar, 1 / 1);
     object-fit: var(--vi-image-fit, cover);
 }
+
+[data-product-display-mode='contain'] .vi-product-cover__image {
+    --vi-image-fit: contain;
+}
+
+[data-product-display-mode='cover'] .vi-product-cover__image {
+    --vi-image-fit: cover;
+}
+
+[data-product-display-mode='stretch'] .vi-product-cover__image {
+    --vi-image-fit: fill;
+}
+
+:is([data-product-display-mode='standard'].vi-product-box, [data-product-display-mode='standard'] .vi-product-box):not(.layout-image) .vi-product-cover__image {
+    --vi-image-ar: auto;
+}
