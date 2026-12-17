@@ -13,15 +13,14 @@
 
 {% set body %}
     {% block content %}
-        {% if element and element.type == 'form' %}
-            {% if element.config.type.value in ['contact', 'newsletter', 'revocationRequest'] %}
-                <twig:ViewsTheme:Cms:Form
-                    :element="element"
-                    :page="__context.page ?? null"
-                    :data="__context.data ?? null"
-                    :formViolations="__context.formViolations ?? app.request.get('errors')"
-                />
-            {% endif %}
+        {% if element and element.type in [
+            'text', 'html', 'image', 'image-slider', 'video', 'youtube-video', 'vimeo-video',
+            'category-name', 'category-navigation', 'manufacturer-logo', 'product-name',
+            'product-box', 'product-listing', 'wishlist-listing', 'form', 'buy-box',
+            'cross-selling', 'image-gallery', 'product-description-reviews', 'product-slider',
+            'sidebar-filter', 'views-categories-overview', 'views-product-groups-tab',
+        ] %}
+            {% sw_include '@ViewsTheme/storefront/element/cms-element-' ~ element.type ~ '.html.twig' with includeVars %}
         {% elseif element %}
             {% sw_include '@Storefront/storefront/element/cms-element-' ~ element.type ~ '.html.twig' ignore missing with includeVars %}
         {% endif %}

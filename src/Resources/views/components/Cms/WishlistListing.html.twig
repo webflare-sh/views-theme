@@ -1,0 +1,12 @@
+{% props searchResult = null, sidebar = false, cva = {} %}
+
+<twig:ViewsTheme:Wishlist:Listing
+    :searchResult="searchResult"
+    :resultsUrl="context.customer and not context.customer.guest ? path('widgets.wishlist.pagelet') : null"
+    :params="{ slots: null, 'no-aggregations': 1 }"
+    :sidebar="sidebar"
+    boxLayout="wishlist"
+    :disableEmptyFilter="false"
+    :cva="cva"
+    {{ ...attributes.all() }}
+/>

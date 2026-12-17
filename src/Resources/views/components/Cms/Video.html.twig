@@ -1,0 +1,41 @@
+{% props element, media = element.data.media, config = element.fieldConfig.elements, cva = {} %}
+
+{% set label = (config.ariaLabel.value ?? media.translated.alt ?? '')|trim %}
+{% set title = (config.ariaLabel.value ?? media.translated.title ?? '')|trim %}
+{% set play = 'component.cms.video.ariaLabelPlay'|trans %}
+{% set cover = config.showCover.value ? media.extensions.videoCoverMedia : null %}
+{% set autoplay = config.autoPlay.value and not config.showCover.value %}
+{% set controls = config.showControls.value %}
+
+{% if media.url %}
+    <twig:ViewsTheme:Cms:MediaFrame
+        :element="element"
+        :cva="cva"
+        {{ ...attributes.defaults({
+            'data-cms-video-element': 'true',
+            tabindex: controls ? false : '0',
+            role: controls ? false : 'button',
+            'aria-label': controls ? false : (label ?: play),
+            title: controls ? false : (title ?: play),
+        }).all() }}
+    >
+        {% if not controls %}
+            <span class="cms-video-play-icon" aria-hidden="true">{{ vi_icon('play') }}</span>
+        {% endif %}
+        <video
+            class="cms-video"
+            preload="{{ autoplay ? 'auto' : (cover ? 'none' : 'metadata') }}"
+            {% if label %}aria-label="{{ label }}"{% endif %}
+            {% if title %}title="{{ title }}"{% endif %}
+            {% if cover %}poster="{{ cover|sw_encode_media_url }}"{% endif %}
+            {% if autoplay %}autoplay{% endif %}
+            {% if config.muted.value or config.autoPlay.value %}muted{% endif %}
+            {% if config.loop.value %}loop{% endif %}
+            {% if config.playsInline.value %}playsinline{% endif %}
+            {% if controls %}controls{% endif %}
+        >
+            <source src="{{ media|sw_encode_media_url }}" type="{{ media.mimeType }}">
+            {{ 'component.cms.video.notSupported'|trans }}
+        </video>
+    </twig:ViewsTheme:Cms:MediaFrame>
+{% endif %}

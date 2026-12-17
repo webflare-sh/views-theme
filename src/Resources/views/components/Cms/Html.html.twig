@@ -1,0 +1,9 @@
+{% props element, cva = {} %}
+
+{% do vi_define_cva({ root: { base: 'vi-cms-html cms-element-html' } }|replace_recursive(cva)) %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    {% block content %}
+        {{ element.data.content|raw }}
+    {% endblock %}
+</div>

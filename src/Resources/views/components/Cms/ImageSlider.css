@@ -1,0 +1,88 @@
+.vi-cms-image-slider {
+    min-width: 0;
+
+    & :is(.tns-outer, .tns-ovh, .tns-inner, .image-slider-container):has(.is-cover) {
+        height: 100%;
+    }
+
+    & .tns-ovh {
+        overflow: hidden;
+    }
+
+    & .tns-slider {
+        transition-property: transform;
+    }
+
+    & .tns-ah {
+        transition-property: height;
+    }
+
+    & .tns-liveregion {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+    }
+
+    & .image-slider-item-container {
+        width: 100%;
+
+        &.is-cover img {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &.is-contain img {
+            object-fit: contain;
+        }
+    }
+
+    & .has-nav-outside {
+        padding-inline: 44px;
+    }
+
+    & .has-dots-outside {
+        padding-bottom: 36px;
+    }
+
+    & .base-slider-controls {
+        position: absolute;
+        inset: 50% 0 auto;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+        pointer-events: none;
+
+        & button {
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            background: var(--body-bg);
+            color: var(--body-color);
+        }
+    }
+
+    & .tns-nav {
+        position: absolute;
+        bottom: 8px;
+        width: 100%;
+        left: 0;
+        text-align: center;
+        z-index: 1;
+
+        & button {
+            padding: 6px;
+            margin-inline: 4px;
+            border-radius: 50%;
+            background: var(--body-bg);
+            border: 1px solid var(--body-color);
+
+            &.tns-nav-active {
+                background: var(--primary);
+            }
+        }
+    }
+}

@@ -24,6 +24,7 @@
 - `Captcha:Legacy` bindet `storefront/component/captcha/{type}.html.twig` nicht mehr ein. Für `honeypot`, `basicCaptcha`, `googleReCaptchaV2` und `googleReCaptchaV3` rendert es die passende Theme-Komponente. Jeder andere Typ rendert nichts, sodass ein Plugin-Captcha auf Theme-Formularen (`Account:Register`, `Account:Convert`, `Newsletter:Form`) erst erscheint, wenn `Captcha::entry()` es auf eine Theme-Komponente abbildet. Child-Themes, die diese Captchas über Storefront-Templates angepasst haben, müssen stattdessen die Theme-Komponenten überschreiben (#198)
 
 **Changelog**
+- Alle CMS-Elemente des Shopware-Kerns verwenden jetzt Theme-Komponenten, darunter Medien, Videos mit Einwilligung, Kategorienavigation und Produktlisten. Für Plugins und Apps bleibt der Template-Fallback erhalten (#198).
 - Die CMS-Formulare für Kontakt, Newsletter und Widerruf nutzen jetzt Theme-Komponenten. Wenn du diese Formulare im Child-Theme angepasst hast, übertrage deine Änderungen auf `Cms:Form` und die zugehörigen Feldkomponenten (#194)
 - Die Desktop-Navigation zeigt einen Home-Link, wenn der Verkaufskanal ihn aktiviert, und hebt die aktive Kategorie sowie ihren übergeordneten Pfad in der Leiste und im Flyout hervor (#189)
 - Ordner-Kategorien im mobilen Navigations-Drawer verwenden keinen `#`-Link mehr. Ordner mit Kindern öffnen weiterhin ihr Untermenü; Ordner ohne Kinder sind Text (#189)

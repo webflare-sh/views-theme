@@ -1,0 +1,24 @@
+{% props element, config = element.config, cva = {} %}
+
+{% set query = {
+    color: config.color.value|replace({'#': ''}),
+    dnt: config.doNotTrack.value,
+    loop: config.loop.value,
+    keyboard: 'false',
+    texttrack: app.request.locale ?? 'en-GB',
+    fullscreen: 'true',
+    autoplay: config.autoplay.value ? 'true' : null,
+    byline: config.byLine.value ? null : 'false',
+    title: config.title.value ? null : 'false',
+    portrait: config.portrait.value ? null : 'false',
+    controls: config.controls.value ? null : 'false',
+} %}
+
+<twig:ViewsTheme:Cms:EmbeddedVideo
+    :element="element"
+    platform="Vimeo"
+    :config="config"
+    :videoUrl="'https://player.vimeo.com/video/' ~ config.videoID.value ~ '?' ~ (query|url_encode)"
+    :cva="cva"
+    {{ ...attributes.all() }}
+/>

@@ -1,0 +1,37 @@
+.vi-cms-embedded-video {
+    aspect-ratio: 16 / 9;
+
+    &:is(.is--streched, .is--stretched, .is--stretch) {
+        height: 100%;
+    }
+
+    & :is(iframe, img, [data-cms-gdpr-video-element], [class$='__backdrop']) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        object-fit: cover;
+    }
+
+    & .js-vimeo-link {
+        display: none;
+    }
+
+    &:is(:hover, :focus-within) .js-vimeo-link {
+        display: block;
+    }
+
+    & [class$='__backdrop'] {
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        text-align: center;
+
+        & > div {
+            padding: 16px;
+            background: rgb(255 255 255 / 90%);
+            color: black;
+        }
+    }
+}

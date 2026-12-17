@@ -1,0 +1,96 @@
+{% props element, targetId = element.id, config = element.fieldConfig.elements, cva = {} %}
+
+{% set items = element.data.sliderItems %}
+{% set mode = config.displayMode.value|default('standard') %}
+{% set height = config.minHeight.value|default('')|trim|replace({' ': ''}) %}
+{% set arrows = config.navigationArrows.value %}
+{% set dots = config.navigationDots.value %}
+{% set options = {
+    controls: arrows in ['inside', 'outside'],
+    nav: dots in ['inside', 'outside'],
+    navPosition: 'bottom',
+    mouseDrag: true,
+    autoplay: config.autoSlide.value,
+    autoplayButtonOutput: false,
+    autoplayTimeout: config.autoplayTimeout.value,
+    speed: config.speed.value,
+    ariaLive: not config.autoSlide.value,
+    autoHeight: mode == 'standard',
+} %}
+
+{% do vi_define_cva({
+    root: {
+        base: 'vi-cms-image-slider cms-element-image-slider d-flex flex-column h-100',
+        variants: { align: { center: 'justify-content-center', 'flex-end': 'justify-content-end' } },
+    },
+    slider: {
+        base: 'base-slider image-slider position-relative overflow-hidden' ~ (mode == 'cover' ? ' h-100' : ''),
+        variants: { arrows: { outside: 'has-nav-outside' }, dots: { outside: 'has-dots-outside' } },
+    },
+    track: {
+        base: 'image-slider-container d-flex',
+        variants: { align: { center: 'align-items-center', 'flex-end': 'align-items-end', 'flex-start': 'align-items-start' } },
+    },
+    item: { base: 'image-slider-item-container flex-shrink-0 position-relative is-' ~ mode },
+    image: { base: 'image-slider-image d-block w-100' },
+}|replace_recursive(cva)) %}
+
+{% if items|length %}
+    <div
+        {{ attributes.defaults({ 'data-cms-element-id': element.id }) }}
+        class="{{ vi_class('root', { align: mode == 'standard' ? config.verticalAlign.value : null }) }}"
+    >
+        {% if mode == 'cover' and height matches '/^[0-9]+([.][0-9]+)?px$/' %}
+            <style>
+                [data-cms-element-id="{{ element.id }}"] .image-slider-item-container { min-height: {{ height }}; }
+            </style>
+        {% endif %}
+        <div
+            class="{{ vi_class('slider', { arrows: arrows, dots: dots }) }}"
+            data-base-slider="true"
+            data-base-slider-options="{{ { slider: options }|json_encode }}"
+            role="region"
+            aria-label="{{ 'component.cms.imageGallery.ariaLabel'|trans({ '%total%': items|length })|striptags }}"
+            tabindex="0"
+        >
+            <twig:ViewsTheme:Skip:Target :targetId="targetId" snippet="component.cms.imageGallery.skipImageGallery" />
+            <div class="{{ vi_class('track', { align: mode == 'contain' ? config.verticalAlign.value : null }) }}" data-base-slider-container="true">
+                {% for image in items %}
+                    {% set imageAttributes = {
+                        class: vi_class('image'),
+                        alt: element.config.isDecorative.value ? '' : (image.media.translated.alt ?: ''),
+                        title: element.config.isDecorative.value ? '' : (image.media.translated.title ?: ''),
+                        tabindex: image.url ? '-1' : '0',
+                    } %}
+                    {% if mode in ['cover', 'contain'] %}
+                        {% set imageAttributes = imageAttributes|merge({ 'data-object-fit': mode }) %}
+                    {% endif %}
+                    {% if loop.first and config.useFetchPriorityOnFirstItem.value %}
+                        {% set imageAttributes = imageAttributes|merge({ fetchpriority: 'high' }) %}
+                    {% elseif loop.index == 2 %}
+                        {% set imageAttributes = imageAttributes|merge({ decoding: 'sync' }) %}
+                    {% endif %}
+                    <div class="{{ vi_class('item') }}">
+                        {% if image.url %}
+                            <a
+                                href="{{ image.url }}"
+                                class="image-slider-link"
+                                {% if image.ariaLabel %}aria-label="{{ image.ariaLabel }}"{% endif %}
+                                {% if image.newTab %}target="_blank" rel="noopener"{% endif %}
+                            >
+                        {% endif %}
+                        {% sw_thumbnails 'cms-image-slider-thumbnails' with { media: image.media, attributes: imageAttributes } %}
+                        {% if image.url %}</a>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% if options.controls %}
+                <div class="base-slider-controls" data-base-slider-controls="true">
+                    <button type="button" aria-label="{{ 'general.previous'|trans|striptags }}">{{ vi_icon('caret-left') }}</button>
+                    <button type="button" aria-label="{{ 'general.next'|trans|striptags }}">{{ vi_icon('caret-right') }}</button>
+                </div>
+            {% endif %}
+        </div>
+        <div id="content-after-target-{{ targetId }}"></div>
+    </div>
+{% endif %}

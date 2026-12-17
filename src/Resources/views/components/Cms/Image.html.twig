@@ -1,0 +1,56 @@
+{% props
+    element,
+    config = element.translated.config,
+    media = element.data.media,
+    title = media.translated.title|default(''),
+    alt = media.translated.alt|default(''),
+    url = config.url.value,
+    logo = false,
+    cva = {},
+%}
+
+{% set mode = config.displayMode.value|default('standard') %}
+{% set decorative = config.isDecorative.value %}
+{% do vi_define_cva({
+    image: { base: 'cms-image', variants: { logo: { true: 'product-detail-manufacturer-logo' } } },
+    link: { base: 'cms-image-link', variants: { logo: { true: 'product-detail-manufacturer-link' } } },
+}|replace_recursive(cva)) %}
+
+{% set picture %}
+    {% if media.url %}
+        {% set imageAttributes = {
+            class: vi_class('image', { logo: logo }),
+            alt: decorative ? '' : alt,
+            title: decorative ? '' : title,
+        } %}
+        {% if mode in ['cover', 'contain'] %}
+            {% set imageAttributes = imageAttributes|merge({ 'data-object-fit': mode }) %}
+        {% endif %}
+        {% if logo and decorative %}
+            {% set imageAttributes = imageAttributes|merge({ 'aria-hidden': 'true' }) %}
+        {% elseif not logo %}
+            {% set imageAttributes = imageAttributes|merge(config.fetchPriorityHigh.value ? { fetchpriority: 'high' } : { loading: 'lazy' }) %}
+        {% endif %}
+        {% sw_thumbnails 'cms-image-thumbnails' with {
+            media: media,
+            attributes: imageAttributes,
+            sizes: logo ? { default: '200px' } : (mode == 'standard' and media.metaData.width ? { default: media.metaData.width ~ 'px' } : {}),
+        } %}
+    {% elseif logo %}
+        {{ title }}
+    {% endif %}
+{% endset %}
+
+<twig:ViewsTheme:Cms:MediaFrame :element="element" :alignment="logo ? config : element.fieldConfig.elements" {{ ...attributes.all() }}>
+    {% if url %}
+        <a
+            href="{{ url }}"
+            class="{{ vi_class('link', { logo: logo }) }}"
+            {% if logo %}title="{{ title }}"{% endif %}
+            {% if config.ariaLabel.value %}aria-label="{{ config.ariaLabel.value }}"{% endif %}
+            {% if config.newTab.value %}target="_blank" rel="{{ logo ? 'noreferrer noopener' : 'noopener' }}"{% endif %}
+        >{{ picture }}</a>
+    {% else %}
+        {{ picture }}
+    {% endif %}
+</twig:ViewsTheme:Cms:MediaFrame>

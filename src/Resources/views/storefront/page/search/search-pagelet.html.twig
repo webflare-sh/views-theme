@@ -3,7 +3,7 @@
 {% block element_product_listing_wrapper %}
     <input type="hidden" class="header-search-input" value="{{ page.searchTerm }}">
 
-    {% sw_include '@Storefront/storefront/element/cms-element-sidebar-filter.html.twig' with {
+    {% sw_include '@ViewsTheme/storefront/element/cms-element-sidebar-filter.html.twig' with {
         listing: page.listing,
     } %}
 
