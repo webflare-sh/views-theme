@@ -1,6 +1,6 @@
 # UX Twig components
 
-ViewsTheme storefront UI uses **Shopware UX Twig components** (Symfony UX TwigComponent, Shopware ≥ 6.7.11).
+ViewsTheme storefront UI uses **Shopware UX Twig components** (Symfony UX TwigComponent, Shopware ≥ 6.7.16).
 
 Namespace: **`ViewsTheme`** (plugin bundle name).
 
@@ -100,7 +100,9 @@ class Action
 {% endif %}
 ```
 
-Pilots: `Language:Action`, `Currency:Action`, `Page:Logo`, `Page:Footer` / `Page:Footer:Minimal`, `Product:Badges`, `Product:Box`, `Product:Carousel`, `Product:BuyContainer`, `Product:Configurator`, `Product:Configurator:Group` / `Option`, `Product:Actions`, `Product:Prices`, `Product:Rating`, `Product:Cover`, `Product:Price`, `Product:Box:Header` / `Body` / `Footer` / `Actions`, `Product:Action:Buy` / `Detail`, `Product:Listing`, `Product:Listing:Results`, `Cms:DescriptionReviews`, `Cms:CrossSelling`, `Pagination`, `Sorting`, `Filter:Panel`, `LineItem`, `Review:Panel` / `Results` / `Form` / `Rating`, `Account:Register`, `Account:Input:Birthday`, `Address:Input:AccountType` / `Salutation` / `Title` / `Name` / `Company` / `Street` / `Postal` / `Country` / `Phone`, `Address:Manager:Item`, `Form:Birthday`, `Order:Item`, `Order:Addresses`, `Page:Title`, `Checkout:Confirm:Title`, `Checkout:Addresses`, `Checkout:Success:Header` / `Addresses` / `Payment` / `Shipping`, `Shipping:Selection`, `Cookie:Manager`. (`Tabs` / `Tabs:List` / `Tab` / `Panel`, `Accordion` / `Item` / `Header` / `Panel`, `Address:Form` / `Account:Form:Personal`, and `Product:Configurator:GroupLabel` are anonymous UX — they have no JS.)
+Pilots: `Language:Action`, `Currency:Action`, `Page:Logo`, `Page:Footer` / `Page:Footer:Minimal`, `Product:Badges`, `Product:Box`, `Product:Carousel`, `Product:BuyContainer`, `Product:Configurator`, `Product:Configurator:Group` / `Option`, `Product:Actions`, `Product:Prices`, `Product:Rating`, `Product:Cover`, `Product:Price`, `Product:Box:Header` / `Body` / `Footer` / `Actions`, `Product:Action:Buy` / `Detail`, `Product:Listing`, `Product:Listing:Results`, `Cms:DescriptionReviews`, `Cms:CrossSelling`, `Pagination`, `Sorting`, `Filter:Panel`, `LineItem`, `Review:Panel` / `Results` / `Form` / `Rating`, `Account:Register`, `Account:Input:Birthday`, `Address:Input:AccountType` / `Salutation` / `Title` / `Name` / `Company` / `Street` / `Postal` / `Country` / `Phone`, `Address:Manager:Item`, `Form:Birthday`, `Order:Item`, `Order:Addresses`, `Page:Title`, `Checkout:Confirm:Title`, `Checkout:Addresses`, `Checkout:Success:Header` / `Addresses` / `Payment` / `Shipping`, `Shipping:Selection`, `Cookie:Manager`.
+
+`Tabs` and `Accordion` are anonymous UX components. Each root and each child (`Tabs:List`, `Tabs:Tab`, `Tabs:Panel`, `Accordion:Item`, `Accordion:Header`, `Accordion:Panel`) has its own JavaScript component. `Address:Form`, `Account:Form:Personal` and `Product:Configurator:GroupLabel` are anonymous without JavaScript.
 
 ## Props / CVA / attributes
 
@@ -504,10 +506,12 @@ Co-located JS extends global `ShopwareComponent`. Build: `composer build:js:stor
 
 ## Migration status
 
+The 3.0.0 migration covers all core CMS elements and storefront features. Storefront templates bridge to UX components.
+
 | Area | Status |
 |------|--------|
 | Alert, Button, Blockquote, Progress, QuantityInput, Form:Input, Form:Input:Group (facade exception), Form:Select | UX + `vi_cva` (nest chrome; Group dual API documented) |
-| Forms, wishlist, language switch | Bare attrs → `attributes.defaults` (P3) |
+| Forms, wishlist, language switch | UX with `attributes.defaults` |
 | Form:Input | UX + `vi_cva`; native `required` / `confirmFor`; used by Account:Login + Register/Address |
 | Form:Birthday (class-backed) | UX + `vi_cva`; day/month/year options in `Birthday.php` |
 | Form:Handler / Form:Toggle | UX + `data-component`; shared `@views-theme/modules/shared/form.js` |
@@ -541,8 +545,7 @@ Co-located JS extends global `ShopwareComponent`. Build: `composer build:js:stor
 | Dropdown (Popover + CSS anchor; toggle chrome via `toggle:*` only) | UX + `vi_cva` + CSS/JS |
 | Gallery (+ Thumbnails/Thumb/Canvas/Slide/Control/Dots/Dot JS) | UX + scroll-snap PDP gallery; [gallery.md](../features/gallery.md) |
 | Carousel (+ Item / Control JS) + Product:Carousel (class-backed) + Control (shared circular button chrome) + Cms:CrossSelling (class-backed; Tabs + Product:Carousel) | UX + scroll-snap; CMS product slider / cross-selling bridges — [carousel.md](../features/carousel.md) |
-| Filter | UX |
-| Order:Item* shells | Legacy core `sw_extends` shells — `{% deprecated %}` since 1.0.0 |
+| Order:Item (class-backed) | `Order/Item.php` computes order, payment and shipping states and available actions for [account orders](../features/account.md) |
 | Tabs / Tabs:List / Tab / Panel | Anonymous UX + JS; [tabs.md](../features/tabs.md) |
 | Accordion / Item / Header / Panel | Anonymous UX + JS; [accordion.md](../features/accordion.md) |
 | Review:* (Panel owner + Results island + Matrix/Sort/Language controls + Form/Login) | Theme-owned reviews + `/vi/product/…/reviews`; [review.md](../features/review.md); Item:Comment → Blockquote |
@@ -550,6 +553,7 @@ Co-located JS extends global `ShopwareComponent`. Build: `composer build:js:stor
 | Review:Matrix (class-backed) + Matrix:Check / Bar / Share | UX + `vi_cva` + `Matrix.php` → `rows` / `visible`; Bar → Progress |
 | Breadcrumb (+ Item; class-backed) | UX + `vi_cva`; SoT `categoryId` → `CategoryBreadcrumbBuilder`; [breadcrumb.md](../features/breadcrumb.md) |
 | Cms:Sections / Section (+ Default / Sidebar) / Block / Element | Anonymous UX + `vi_cva`; CMS page layout on `Grid` only (no `.row` / `.col-*`); core page / section / block templates bridged — [cms.md](../features/cms.md) |
+| Core CMS elements | All 21 element templates in `storefront/element/` delegate to theme components, including forms, media, product sliders and the buy box. See [CMS](../features/cms.md) |
 | Scroll:Area (+ Area.js / Area.css) | UX + `vi_cva` |
 | Scroll:Up (+ Up.js / Up.css; back-to-top button, replaces core `layout/scroll-up.html.twig`) | UX + `vi_cva`; [javascript.md](javascript.md#scroll-up) |
 | VariantsGrid:* (+ Container JS) | UX + `vi_cva` |

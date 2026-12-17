@@ -53,7 +53,7 @@ src/
 ### Administration (Pure Meteor App + minimal core CMS overrides)
 
 - **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Registered as an npm workspace in the root `package.json` (single root `package-lock.json`), so `shopware-cli` and Shopware's `bin/build-administration.sh` automatically install and hoist its runtime dependencies into the plugin root `node_modules/`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`, `views-categories-overview`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
-- **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews}`). Kept minimal exclusively for patching core CMS components without SDK slots and registering the **Settings → Extensions → Views Theme** shortcut directly to Shopware's native `sw.extension.config` (`config.xml`) screen.
+- **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews,elements/buy-box}`). The buy box override adds a product header toggle. Its `viewsTheme.showProductHeader` setting defaults to `true`. The overrides target core CMS components without SDK slots. The **Settings → Extensions → Views Theme** shortcut opens Shopware's native `sw.extension.config` (`config.xml`) screen.
 
 ### Storefront JS
 
@@ -77,6 +77,8 @@ src/
 | `FilterAvailabilityApplier` | Pure facet mutation from reduced aggs |
 | `FilterOptionsPayloadBuilder` | Batch JSON via pipeline + `ComponentHtmlRenderer` |
 | `FilterComponents` | Const map of UX filter component names (not DI) |
+| `ComponentData` | Static helpers for reading form and page data |
+| `ThemeCssVariables` | Resolves `custom.css` fields for the active theme and sales channel |
 | `ComponentHtmlRenderer` | UX `createAndRender` + media/SEO placeholders (SoT) |
 | `SalesChannelContextAccessor` | Request-stack SCC for class components |
 | `ProductReviewGateway` | Review load for XHR / CMS |
@@ -94,6 +96,7 @@ src/
 
 | Struct | Role |
 |--------|------|
+| `OrderHistoryPeriod` | Validates the order history period and calculates its start date |
 | `ListingScope` | Category vs search listing scope |
 | `FilterFacet` | Facet DTO for filters |
 | `ConfiguratorOptionFace` | Option label kind (`text`, `color`, `media`) plus name, hex, and media |
@@ -106,6 +109,7 @@ src/
 
 | Subscriber | Event / role |
 |------------|----------------|
+| [`AccountOrderPageSubscriber`](../src/Subscriber/AccountOrderPageSubscriber.php) | `OrderRouteRequestEvent` filters orders by status and period. `AccountOrderPageLoadedEvent` exposes the [account filters](features/account.md) |
 | `BuyBoxVariantSwitchSubscriber` | `SwitchBuyBoxVariantEvent` → `product.extensions.viewsTheme.showHeader` |
 | `ProductPageSubscriber` | `ProductPageLoadedEvent` → `page.extensions.viewsTheme.variantsGrid` |
 | `CheckoutConfirmPageSubscriber` | `CheckoutConfirmPageLoadedEvent` → `deliveryDate` and `shippingPrices` extensions |
@@ -121,6 +125,7 @@ Child themes and plugins can also subscribe to Symfony UX Twig Component lifecyc
 
 | Key | Subscriber | Purpose |
 |-----|------------|---------|
+| `orderFilter` | `AccountOrderPageSubscriber` | Available states and validated status and period for order history |
 | `variantsGrid` | `ProductPageSubscriber` | Variants grid payload on PDP |
 | `deliveryDate` | `CheckoutConfirmPageSubscriber` | Preferred delivery date field config |
 | `shippingPrices` | `CheckoutConfirmPageSubscriber` | Method id → shipping total for confirm selection rows |
@@ -187,6 +192,7 @@ Shopware only HTTP-caches a route that opts in with `PlatformRequest::ATTRIBUTE_
 | `gallery.fullscreen` | `review.list` (`Review:Form` reads the customer's own review) |
 | `listing.category`, `listing.category.aggregations`, `listing.category.filter-options` (core CMS navigation page parity) | `search.suggest`, `listing.search*`, `filter.drawer.search` (search term) |
 | `filter.drawer.category` | `cookie.manager`, `cookie.consent` (rarely hit; core cookie offcanvas is not cached either) |
+| — | `components.forms` (`/vi/components/forms`, development showcase only) |
 
 Route names above omit the `frontend.views-theme.` prefix.
 

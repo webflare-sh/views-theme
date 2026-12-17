@@ -90,9 +90,9 @@ Path: `src/Resources/theme.json`.
 | Token | Value |
 |-------|--------|
 | Style | Modern Minimal |
-| Font | Figtree (`sw-font-family-base`) |
-| Primary accent | `#F87060` (`sw-color-brand-primary`) |
-| Secondary | `#71816D` (`sw-color-brand-secondary`) |
+| Font | Figtree (`font-family-base`) |
+| Primary accent | `#F87060` (`primary`) |
+| Secondary | `#71816D` (`secondary`) |
 | Light / dark | `#faf5ee` / `#2E282A` |
 | Base grid | 8px (SCSS spacing scale) |
 | Icon sizes | `$icon-sizes` in `scss/override.scss`: 1→12px … 6→40px |
@@ -125,7 +125,7 @@ Responsive: `.icon-size-{breakpoint}-{n}` (e.g. `icon-size-2 icon-size-md-4`).
 
 | Class | Declaration | Source |
 |-------|-------------|--------|
-| `.font-base` | `font-family: var(--body-font-family)` | `sw-font-family-base` (Bootstrap `--body-font-family`) |
+| `.font-base` | `font-family: var(--body-font-family)` | `font-family-base` (Bootstrap `--body-font-family`) |
 | `.font-headline` | `font-family: var(--heading-font-family)` | `headings-font-family` (`--heading-font-family` in `scss/base.scss`) |
 | `.font-monospace` | `font-family: var(--font-monospace)` | Bootstrap monospace, kept |
 
@@ -187,7 +187,7 @@ Variable fonts live under `app/storefront/src/assets/fonts/` and are declared in
 
 `storefront/layout/meta.html.twig` (`views_theme_font_preload`) preloads `figtree-var.woff2`. Without the preload, the browser only finds the font after it has parsed `all.css`. The `href` is `asset('assets/fonts/figtree-var.woff2', 'theme')` with the version query removed, so it equals the URL the `@font-face` resolves to and the browser reuses the preloaded response. The italic face is not preloaded. The preload is left out on the Vite dev server, which serves fonts from a different URL. If you rename the normal face in `scss/_fonts.scss`, update the preload too.
 
-`theme.json` sets `sw-font-family-base` to `'Figtree', sans-serif`. After adding or changing font files, run `bin/console theme:compile` (or rebuild storefront) so assets are copied into `public/theme/{id}/assets/fonts/`.
+`theme.json` sets `font-family-base` to `'Figtree', sans-serif`. After adding or changing font files, run `bin/console theme:compile` (or rebuild storefront) so assets are copied into `public/theme/{id}/assets/fonts/`.
 
 ### Static asset CSS (Vite dev)
 
@@ -206,28 +206,77 @@ Global token assigns that sit outside a single component live in `app/storefront
 
 Breakpoints use `$grid-breakpoints` from `override.scss` via `@include media-breakpoint-up(...)`. Footer columns that open from `data-collapse-until` up use the `vi-collapse-until` mixin (attribute selector plus `media-breakpoint-up` for each named breakpoint except `xs`).
 
-Brand colors, spacing, and theme-field colors are Shopware / Bootstrap custom properties (`--sw-*`, `--spacing-*`, `--vi-*` from `custom.css`). There is no separate utility compiler.
+The compiled stylesheet provides brand colors and spacing (`--primary`, `--spacing-*`). Fields with `custom.css: true` supply additional properties in the document head. There is no separate utility compiler.
 
 ### Theme fields (admin)
 
-Views fields sit on their own theme-manager tabs. Storefront defaults stay on **General** (`tab` omitted). Each Views field uses `block: "default"` so the tab has no extra card title. Labels and help texts live only in the admin snippets (`src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json`), loaded at runtime without an admin build: tab labels under `sw-theme.ViewsTheme.{tab}.label`, field labels and help texts under `sw-theme.ViewsTheme.{tab}.{block}.{section}.{field}.label` / `.helpText` (block and section are `default`). `theme.json` has no `config.tabs` and no inline `label` / `helpText`: Shopware 6.7 deprecates inline translations and drops them in 6.8. A new field with a label adds both snippet keys in EN and DE.
+Editable Views fields sit on their own theme-manager tabs. Storefront defaults stay on **General** (`tab` omitted). Each editable Views field uses `block: "default"` so the tab has no extra card title. Labels and help texts live only in the admin snippets (`src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json`), loaded at runtime without an admin build: tab labels under `sw-theme.ViewsTheme.{tab}.label`, field labels and help texts under `sw-theme.ViewsTheme.{tab}.{block}.{section}.{field}.label` / `.helpText` (block and section are `default`). `theme.json` has no `config.tabs` and no inline `label` / `helpText`: Shopware 6.7 deprecates inline translations and drops them in 6.8. A new field with a label adds both snippet keys in EN and DE.
 
-| Tab | Field | Type | Default / notes |
-|-----|-------|------|-----------------|
-| Colors (`colors`) | `vi-primary` | color | `#F87060`. `custom.css: true` → `--vi-primary` |
-| Colors | `vi-secondary` | color | `#71816D`. `custom.css: true` → `--vi-secondary` |
-| Colors | `vi-light` | color | `#faf5ee`. `custom.css: true` → `--vi-light` |
-| Colors | `vi-dark` | color | `#2E282A`. `custom.css: true` → `--vi-dark` |
-| Colors | `vi-text-color` | color | `#2E282A`. `custom.css: true` → `--vi-text-color` |
-| Colors | `headline-color` | color | `#2E282A`. Sets Bootstrap `$headings-color` |
-| Colors | `header-bg` | color | `transparent`. `--header-bg` colors the main header and overlays the minimal header’s white background |
-| Colors | `footer-bg` | color | `transparent`. `--footer-bg` overlays the light background of both footers |
-| Typography (`typography`) | `vi-font-family-base` | text | `'Figtree', sans-serif`. `custom.css: true` → `--vi-font-family-base` |
-| Typography | `headings-font-family` | text | `'Figtree', sans-serif`. Sets Bootstrap headings and `--heading-font-family` |
-| Media (`media`) | `page-logo` | media | Empty default. `Page:Logo` uses this, else the bundled Views logo — never Storefront `sw-logo-*`. `custom.css: true` → `--page-logo`. `fullWidth: true`. See [Logo](features/logo.md) |
-| Media | `logo-width-mobile` | number | `120` (px), below `lg`. `scss: false` |
-| Media | `logo-width-tablet` | number | `120` (px), `lg` up to below `xxl`. `scss: false` |
-| Media | `logo-width-desktop` | number | `140` (px), `xxl` up. `scss: false` |
+Only `header-bg`, `footer-bg` and `page-logo` set `custom.css: true`. A dash means the flag is omitted. Fields marked **Fixed** have `editable: false` and no tab.
+
+| Tab | Field | Type | Default | `custom.css` |
+|-----|-------|------|---------|--------------|
+| Colors | `primary` | color | `#F87060` | — |
+| Colors | `secondary` | color | `#71816D` | — |
+| Colors | `light` | color | `#faf5ee` | — |
+| Colors | `dark` | color | `#2E282A` | — |
+| Colors | `muted` | color | `#66605D` | — |
+| Colors | `success` | color | `#4F8F64` | — |
+| Colors | `info` | color | `#567896` | — |
+| Colors | `danger` | color | `#C24E46` | — |
+| Colors | `warning` | color | `#C9923A` | — |
+| Colors | `body-color` | color | `#2E282A` | — |
+| Colors | `headline-color` | color | `#2E282A` | — |
+| Colors | `border-color` | color | `#E5DBD0` | — |
+| Colors | `header-bg` | color | `transparent` | `true` |
+| Colors | `body-bg` | color | `#FFFFFF` | — |
+| Colors | `footer-bg` | color | `transparent` | `true` |
+| Typography | `font-family-base` | text | `'Figtree', sans-serif` | — |
+| Typography | `headings-font-family` | text | `'Figtree', sans-serif` | — |
+| Media | `page-logo` | media | Empty | `true` |
+| Media | `logo-width-mobile` | number | `120` | — |
+| Media | `logo-width-tablet` | number | `120` | — |
+| Media | `logo-width-desktop` | number | `140` | — |
+| Fixed | `border-radius` | text | `6px` | — |
+| Fixed | `border-radius-sm` | text | `3px` | — |
+| Fixed | `border-radius-lg` | text | `8px` | — |
+| Fixed | `border-radius-xl` | text | `12px` | — |
+| Fixed | `border-radius-xxl` | text | `16px` | — |
+| Fixed | `border-radius-2xl` | text | `20px` | — |
+| Fixed | `border-radius-pill` | text | `50px` | — |
+| Fixed | `h1-font-size` | text | `36px` | — |
+| Fixed | `h2-font-size` | text | `28px` | — |
+| Fixed | `h3-font-size` | text | `24px` | — |
+| Fixed | `h4-font-size` | text | `20px` | — |
+| Fixed | `h5-font-size` | text | `16px` | — |
+| Fixed | `h6-font-size` | text | `14px` | — |
+| Fixed | `line-height-tight` | text | `1.25` | — |
+| Fixed | `line-height-normal` | text | `1.5` | — |
+| Fixed | `spacing-2xs` | text | `4px` | — |
+| Fixed | `spacing-xs` | text | `8px` | — |
+| Fixed | `spacing-sm` | text | `12px` | — |
+| Fixed | `spacing-md` | text | `16px` | — |
+| Fixed | `spacing-lg` | text | `20px` | — |
+| Fixed | `spacing-xl` | text | `24px` | — |
+| Fixed | `spacing-2xl` | text | `32px` | — |
+| Fixed | `spacing-3xl` | text | `40px` | — |
+| Fixed | `spacing-4xl` | text | `64px` | — |
+| Fixed | `spacing-5xl` | text | `80px` | — |
+| Fixed | `icon-size-sm` | text | `12px` | — |
+| Fixed | `icon-size-md` | text | `16px` | — |
+| Fixed | `icon-size-lg` | text | `20px` | — |
+| Fixed | `icon-size-xl` | text | `24px` | — |
+| Fixed | `icon-size-2xl` | text | `32px` | — |
+| Fixed | `icon-size-3xl` | text | `40px` | — |
+| Fixed | `grid-columns` | number | `12` | — |
+| Fixed | `sw-breakpoint-xs` | number | `0` | — |
+| Fixed | `sw-breakpoint-sm` | number | `520` | — |
+| Fixed | `sw-breakpoint-md` | number | `768` | — |
+| Fixed | `sw-breakpoint-lg` | number | `1024` | — |
+| Fixed | `sw-breakpoint-xl` | number | `1260` | — |
+| Fixed | `sw-breakpoint-xxl` | number | `1600` | — |
+
+`--header-bg` colors the main header and overlays the minimal header’s white background. `--footer-bg` overlays the light background of both footers. All four Media fields set `scss: false`. The full-width `page-logo` field supplies `--page-logo` when a logo URL is available. `Page:Logo` falls back to the bundled Views logo.
 
 The three `logo-width-*` fields size the header logo only (`Page:Header:Main`). `storefront/layout/meta.html.twig` prints a `<style>` in `layout_head_theme_css_vars` that assigns `--vi-logo-w` on `.vi-header-main` in px per breakpoint (`theme_config('breakpoint.lg')` and `theme_config('breakpoint.xxl')`); `Page:Logo` reads it in `Logo.css`. `Page:Header:Minimal` does not assign it, so its logo stays auto width. Image source is independent of those widths: [Logo](features/logo.md).
 
@@ -251,7 +300,7 @@ Form control focus is the inset stroke from `$input-focus-box-shadow` and `$form
 | [`vi_icon`](twig/vi-icon.md) | Uses `pack` / `mode` as defaults when the second argument is omitted |
 | `storefront/layout/meta.html.twig` | Links the CSS icon pack stylesheet when `mode` is `css` |
 
-`ThemeConfigSubscriber` exposes full `theme.json` as the Twig parameter `themeParameters` (via `ThemeParametersResolver`) for the stylesheet link and related Twig defaults. It does **not** assign CSS custom properties — those come from Shopware theme compile (`--sw-*`) and `views_theme_css_vars()` (`--vi-*`). UX components do not need `themeParameters` for icons beyond `vi_icon` defaults.
+`ThemeConfigSubscriber` exposes full `theme.json` as the Twig parameter `themeParameters` (via `ThemeParametersResolver`) for the stylesheet link and related Twig defaults. It does **not** assign CSS custom properties — those come from the compiled theme and `views_theme_css_vars()` (`--{field-name}`). UX components do not need `themeParameters` for icons beyond `vi_icon` defaults.
 
 CSS packs are built with `npm run build:icons` (`build.icons.mts`). Each pack lists Iconify icons as strings (class = name) or `{ icon, class }` for a custom CSS class suffix after `icon-`:
 
