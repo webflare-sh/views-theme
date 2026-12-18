@@ -1,29 +1,15 @@
-.vi-cms-image-slider {
-    min-inline-size: 0;
-}
-
 .vi-cms-image-slider__item {
     min-height: var(--vi-slider-min-h, auto);
 }
 
-.vi-cms-image-slider .vi-cms-image-slider__slider {
-    padding-inline: var(--vi-slider-padding-x, 0);
-    grid-template-rows: var(--vi-slider-rows, none);
-
-    &.has-nav-outside {
-        --vi-slider-padding-x: var(--vi-slider-control-size, 44px);
-    }
-
-    &.has-dots-outside {
-        --vi-slider-rows: 1fr auto;
-    }
-}
-
-.vi-cms-image-slider__controls {
-    grid-row: 1 / 2;
-}
-
-.vi-cms-image-slider__control {
-    width: var(--vi-slider-control-size, 44px);
-    height: var(--vi-slider-control-size, 44px);
+.vi-cms-image-slider__carousel {
+    --vi-control-size: var(--vi-slider-control-size, 44px);
+    --vi-control-bg: var(--body-bg);
+    --vi-control-color: var(--body-color);
+    --vi-control-shadow: none;
+    --vi-dot-size: 14px;
+    --vi-dot-border-w: 1px;
+    --vi-dot-border: var(--body-color);
+    --vi-dot-active-border: var(--body-color);
+    --vi-dot-bg: var(--body-bg);
 }

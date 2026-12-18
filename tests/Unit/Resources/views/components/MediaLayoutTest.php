@@ -13,14 +13,54 @@ use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentR
 
 final class MediaLayoutTest extends ComponentRenderTestCase
 {
-    public function testFullWidthSliderDotsCancelTheBaseTranslation(): void
+    public function testNoLegacySliderInSource(): void
     {
-        $css = file_get_contents(\dirname(__DIR__, 5) . '/src/Resources/app/storefront/src/scss/component/image-slider.scss');
-        self::assertIsString($css);
-        self::assertStringContainsString('grid-row: 1 / 2;', $this->css('Cms/ImageSlider'));
-        self::assertStringContainsString('--vi-slider-nav-position: static;', $css);
-        self::assertMatchesRegularExpression('/\.tns-nav\s*\{[^}]*width:\s*100%[^}]*left:\s*0;[^}]*transform:\s*none;\s*margin:\s*0;/', $css);
-        self::assertMatchesRegularExpression('/\.tns-nav-active\s*\{[^}]*--vi-slider-dot-bg:\s*var\(--primary\)/', $css);
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 5) . '/src'));
+        $matches = [];
+        foreach ($files as $file) {
+            if ($file->isFile() && preg_match('/tns-|base-?slider|tiny[- ]?slider|data-(?:product|image|gallery)-slider/i', file_get_contents($file->getPathname()))) {
+                $matches[] = $file->getPathname();
+            }
+        }
+        self::assertSame([], $matches);
+    }
+
+    public function testFullWidthPagination(): void
+    {
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Carousel id="slides" layout="full" dots="outside" :slideCount="3" controlPlacement="none" />',
+            [],
+            [
+                'ViewsTheme:Carousel' => ['Carousel'],
+                'ViewsTheme:Carousel:Dots' => ['Carousel', 'Dots'],
+                'ViewsTheme:Carousel:Dot' => ['Carousel', 'Dot'],
+            ],
+        );
+        self::assertStringContainsString('vi-carousel--grid', $html);
+        self::assertStringContainsString('vi-carousel__track--full', $html);
+        self::assertStringNotContainsString('column-gap-', $html);
+        self::assertSame(3, substr_count($html, 'aria-controls="slides-track"'));
+        self::assertSame(1, substr_count($html, 'aria-current="true"'));
+        self::assertSame(2, substr_count($html, 'aria-current="false"'));
+        self::assertStringContainsString('grid-area: 2 / 1', $this->css('Carousel'));
+        self::assertStringContainsString('--vi-carousel-item-w: 100%', $this->css('Carousel'));
+    }
+
+    public function testGalleryKeepsItsOwnDotIdentity(): void
+    {
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Gallery:Dot :index="1" :total="2" :active="true" />',
+            [],
+            [
+                'ViewsTheme:Gallery:Dot' => ['Gallery', 'Dot'],
+                'ViewsTheme:Carousel:Dot' => ['Carousel', 'Dot'],
+            ],
+        );
+
+        self::assertStringContainsString('data-component="ViewsTheme:Gallery:Dot"', $html);
+        self::assertStringContainsString('vi-gallery-dot', $html);
+        self::assertStringContainsString('vi-carousel-dot', $html);
+        self::assertStringContainsString('aria-current="true"', $html);
     }
 
     public function testProductControlsShareTheCoverRow(): void

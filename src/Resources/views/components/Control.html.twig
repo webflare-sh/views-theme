@@ -1,6 +1,7 @@
 {% props
     icon = null, # vi_icon name | null
     label = null,
+    rounded = true,
     cva = {},
 %}
 
@@ -12,7 +13,7 @@
         'aria-label': label ?: false,
         title: label ?: false,
     }) }}
-    class="{{ vi_class('root') }}"
+    class="{{ vi_class('root', { rounded: rounded }) }}"
 >
     {% block content %}
         {% if icon %}

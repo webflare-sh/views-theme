@@ -27,7 +27,7 @@ final class ElementTest extends ComponentRenderTestCase
         yield 'category-navigation' => ['category-navigation', ['level-0', 'category-navigation']];
         yield 'image' => ['image', ['loading="lazy"', 'alt="Alt"', 'title="Title"']];
         yield 'manufacturer-logo' => ['manufacturer-logo', ['product-detail-manufacturer-logo', 'alt="Alt"']];
-        yield 'image-slider' => ['image-slider', ['data-base-slider=', 'content-after-target-block', 'decoding="sync"']];
+        yield 'image-slider' => ['image-slider', ['ViewsTheme:Carousel:Item', 'content-after-target-block', 'decoding="sync"']];
         yield 'video' => ['video', ['role="button"', 'preload="metadata"', 'type="video/mp4"']];
         yield 'youtube-video' => ['youtube-video', ['www.youtube.com/embed/42?', 'hl=de', 'controls=0']];
         yield 'vimeo-video' => ['vimeo-video', ['player.vimeo.com/video/42?', 'texttrack=de-DE', 'controls=false']];
@@ -153,35 +153,60 @@ final class ElementTest extends ComponentRenderTestCase
             'autoplayTimeout' => 3000, 'navigationArrows' => 'outside', 'navigationDots' => 'inside',
             'useFetchPriorityOnFirstItem' => true,
         ]);
-        foreach (['--vi-slider-min-h: 230px', 'object-fit-cover', 'has-nav-outside', 'data-base-slider-controls', 'aria-label="Visit"', 'fetchpriority="high"', 'target="_blank"'] as $fragment) {
+        foreach (['--vi-slider-min-h: 230px', 'object-fit-cover', 'vi-carousel--outside', 'ViewsTheme:Carousel:Control', 'aria-label="Visit"', 'fetchpriority="high"', 'target="_blank"'] as $fragment) {
             self::assertStringContainsString($fragment, $html);
         }
-        $options = $this->options($html, 'base-slider')['slider'];
-        self::assertTrue($options['nav']);
-        self::assertTrue($options['autoplay']);
-        self::assertFalse($options['ariaLive']);
+        $options = $this->options($html, 'component');
+        self::assertStringContainsString('rounded-0', $html);
+        self::assertStringContainsString('aria-controls="vi-carousel-slot-track"', $html);
+        self::assertTrue($options['mouseDrag']);
+        self::assertTrue($options['autoSlide']);
+        self::assertStringContainsString('aria-live="off"', $html);
+        self::assertStringContainsString('href="/go"', $html);
+        self::assertStringContainsString('rel="noopener"', $html);
+        self::assertStringContainsString('href="#content-after-target-block"', $html);
+        self::assertSame(1, substr_count($html, 'fetchpriority="high"'));
+        self::assertSame(2, substr_count($this->slot('image-slider', ['isDecorative' => true]), 'alt=""'));
         self::assertSame(3000, $options['autoplayTimeout']);
         self::assertSame(500, $options['speed']);
-        self::assertStringNotContainsString('data-base-slider-controls', $this->slot('image-slider', ['navigationArrows' => 'none']));
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Control', $this->slot('image-slider', ['navigationArrows' => 'none']));
+    }
+
+    public function testSingleSlideOmitsNavigationAndRotation(): void
+    {
+        $html = $this->slot('image-slider', [
+            'autoSlide' => true, 'navigationArrows' => 'outside', 'navigationDots' => 'inside',
+            'displayMode' => 'cover', 'minHeight' => '200px; color: red',
+        ], ['sliderItems' => [['media' => self::MEDIA]]]);
+
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Control', $html);
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Dot', $html);
+        self::assertStringNotContainsString('--vi-slider-min-h', $html);
+        self::assertStringContainsString('alt="Alt"', $html);
+        self::assertFalse($this->options($html, 'component')['autoSlide']);
     }
 
     public function testSliderModesAndNavigation(): void
     {
-        foreach (['standard', 'cover', 'contain'] as $mode) {
+        foreach (['standard', 'cover', 'contain', 'stretch'] as $mode) {
             foreach (['inside', 'outside', 'none'] as $arrows) {
                 foreach (['inside', 'outside', 'none'] as $dots) {
                     $html = $this->slot('image-slider', [
                         'displayMode' => $mode, 'minHeight' => '180px',
                         'navigationArrows' => $arrows, 'navigationDots' => $dots,
                     ]);
-                    $options = $this->options($html, 'base-slider')['slider'];
+                    $options = $this->options($html, 'component');
+                    self::assertStringContainsString('vi-carousel__track--full', $html);
+                    self::assertStringContainsString('aria-live="polite"', $html);
+                    self::assertSame($dots === 'inside', str_contains($html, 'vi-carousel__dots--inside'));
+                    self::assertSame($arrows === 'inside', str_contains($html, 'vi-carousel--inside'));
                     self::assertSame($mode === 'standard', $options['autoHeight']);
                     self::assertSame($mode === 'cover', str_contains($html, '--vi-slider-min-h: 180px'));
                     self::assertSame($mode === 'contain', str_contains($html, 'object-fit-contain'));
-                    self::assertSame($arrows !== 'none', str_contains($html, 'data-base-slider-controls'));
-                    self::assertSame($arrows === 'outside', str_contains($html, 'has-nav-outside'));
-                    self::assertSame($dots !== 'none', $options['nav']);
-                    self::assertSame($dots === 'outside', str_contains($html, 'has-dots-outside d-grid'));
+                    self::assertSame($arrows !== 'none', str_contains($html, 'ViewsTheme:Carousel:Control'));
+                    self::assertSame($arrows === 'outside', str_contains($html, 'vi-carousel--outside'));
+                    self::assertSame($dots !== 'none', str_contains($html, 'ViewsTheme:Carousel:Dot'));
+                    self::assertSame($dots === 'outside', str_contains($html, 'vi-carousel__dots--outside'));
                 }
             }
         }
@@ -279,7 +304,14 @@ final class ElementTest extends ComponentRenderTestCase
                 'sliderItems' => [$image + ['url' => '/go', 'newTab' => true, 'ariaLabel' => 'Visit'], $image],
             ],
         ];
-        $components = ['ViewsTheme:Skip:Target' => ['Skip', 'Target']];
+        $components = [
+            'ViewsTheme:Skip:Target' => ['Skip', 'Target'],
+            'ViewsTheme:Carousel' => ['Carousel'],
+            'ViewsTheme:Control' => ['Control'],
+        ];
+        foreach (['Control', 'Item', 'Dots', 'Dot'] as $name) {
+            $components['ViewsTheme:Carousel:' . $name] = ['Carousel', $name];
+        }
         foreach (['Element', 'Aligned', 'Text', 'Html', 'CategoryName', 'ProductName', 'CategoryNavigation', 'ProductBox', 'ProductListing', 'WishlistListing', 'Image', 'ManufacturerLogo', 'MediaFrame', 'ImageSlider', 'Video', 'YouTubeVideo', 'VimeoVideo', 'EmbeddedVideo'] as $name) {
             $components['ViewsTheme:Cms:' . $name] = ['Cms', $name];
         }

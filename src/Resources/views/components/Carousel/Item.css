@@ -4,4 +4,8 @@
   min-block-size: 0;
   scroll-snap-align: start;
   scroll-snap-stop: var(--vi-carousel-snap-stop, normal);
+
+  &[data-inactive] {
+    contain: size;
+  }
 }

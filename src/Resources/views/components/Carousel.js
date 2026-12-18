@@ -1,4 +1,8 @@
-import { nearestIndex, pageTarget, scrollEdges } from '@views-theme/modules/shared/scroll.js'
+import {
+    nearestIndex,
+    pageTarget,
+    scrollEdges,
+} from '@views-theme/modules/shared/scroll.js'
 
 /** Fallback release of the programmatic gate when `scrollend` never fires. */
 const PROGRAMMATIC_TIMEOUT = 450
@@ -15,6 +19,13 @@ const RESIZE_DELAY = 50
 export default class Carousel extends ShopwareComponent {
     static options = {
         rewind: false,
+        dotComponent: 'ViewsTheme:Carousel:Dot',
+        autoSlide: false,
+        autoplayTimeout: 5000,
+        speed: null,
+        mouseDrag: false,
+        keyboard: false,
+        autoHeight: false,
         carouselComponent: 'ViewsTheme:Carousel',
         itemComponent: 'ViewsTheme:Carousel:Item',
         controlComponent: 'ViewsTheme:Carousel:Control',
@@ -46,17 +57,51 @@ export default class Carousel extends ShopwareComponent {
         // Width at mount: the observer's first callback must not re-pin (0 while hidden, so showing re-pins)
         this._width = this._trackEl.clientWidth
 
-        this._trackEl.addEventListener('scroll', this._onScroll, { passive: true })
-        this._trackEl.addEventListener('scrollend', this._onScrollEnd, { passive: true })
-
-        // Also fires when a hidden ancestor (tab pane) is shown: 0 → real width
+        this._events = new AbortController()
+        const { signal } = this._events
+        const passive = { signal, passive: true }
+        this._trackEl.addEventListener('scroll', this._onScroll, passive)
+        this._trackEl.addEventListener('scrollend', this._onScrollEnd, passive)
         this._resizeObserver = new ResizeObserver(this._onResize)
         this._resizeObserver.observe(this._trackEl)
 
+        this._status = this.el.querySelector(':scope > [role="status"]')
+        this._dots = this._own(this.options.dotComponent)
+        this._dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => this._select(index), { signal })
+        })
+        this._motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+        this._syncIndex()
         this._sync()
+        if (this.options.keyboard && this._trackEl.tabIndex >= 0) {
+            this._trackEl.addEventListener(
+                'keydown',
+                this._onKeydown.bind(this),
+                { signal },
+            )
+        }
+        if (this.options.mouseDrag) {
+            this._enableDrag(signal)
+        }
+        if (this.options.autoSlide && this._items().length > 1) {
+            this._enableAutoplay(signal)
+        }
+        if (this.options.speed != null) {
+            for (const event of ['pointerdown', 'wheel']) {
+                this._trackEl.addEventListener(
+                    event,
+                    () => this._stopAnimation(),
+                    { signal, passive: true },
+                )
+            }
+        }
     }
 
     destroy() {
+        this._events?.abort()
+        this._visibility?.disconnect()
+        clearTimeout(this._autoplayTimer)
+        this._stopAnimation()
         cancelAnimationFrame(this._frame)
         cancelAnimationFrame(this._releaseFrame)
         clearTimeout(this._programmaticTimer)
@@ -65,10 +110,6 @@ export default class Carousel extends ShopwareComponent {
         this._resizeObserver?.disconnect()
         this._resizeObserver = null
 
-        if (this._trackEl) {
-            this._trackEl.removeEventListener('scroll', this._onScroll)
-            this._trackEl.removeEventListener('scrollend', this._onScrollEnd)
-        }
         this._trackEl = null
     }
 
@@ -95,6 +136,7 @@ export default class Carousel extends ShopwareComponent {
         }
 
         this._index = i
+        this._syncIndex()
 
         // Hidden (display: none ancestor): the resize re-pin scrolls once shown
         if (!track.clientWidth) {
@@ -106,13 +148,11 @@ export default class Carousel extends ShopwareComponent {
 
         const { max } = scrollEdges(track)
         const target = Math.min(max, this._itemEdges()[i].start)
-        const scrollBehavior = behavior === 'instant' ? 'instant' : this._behavior()
+        const scrollBehavior =
+            behavior === 'instant' ? 'instant' : this._behavior()
 
         this._programmatic = true
-        track.scrollTo({
-            left: this._isRtl() ? -target : target,
-            behavior: scrollBehavior,
-        })
+        this._scrollTo(target, scrollBehavior)
         this._releaseProgrammatic(scrollBehavior)
     }
 
@@ -146,10 +186,228 @@ export default class Carousel extends ShopwareComponent {
             return
         }
 
-        track.scrollTo({
-            left: this._isRtl() ? -target : target,
-            behavior: this._behavior(),
+        this._scrollTo(target, this._behavior())
+    }
+
+    /** @param {KeyboardEvent} event */
+    _onKeydown(event) {
+        const { target, key, altKey, metaKey, ctrlKey } = event
+        if (target !== this._trackEl || altKey || metaKey || ctrlKey) {
+            return
+        }
+
+        if (key === 'Home') {
+            this._select(0)
+        } else if (key === 'End') {
+            this._select(this._items().length - 1)
+        } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            const previous = (key === 'ArrowLeft') !== this._isRtl()
+            this._page(previous ? 'prev' : 'next')
+        } else {
+            return
+        }
+        event.preventDefault()
+    }
+
+    /** @param {number} index */
+    _select(index) {
+        const previous = this._index
+        this.goTo(index)
+        if (previous !== this._index) {
+            window.Shopware.emit(this.options.changeEvent, {
+                el: this.el,
+                index,
+            })
+        }
+    }
+
+    _syncIndex() {
+        this._dots.forEach((dot, index) => {
+            dot.setAttribute('aria-current', String(index === this._index))
         })
+        if (this.options.autoHeight) {
+            this._items().forEach((item, index) => {
+                item.toggleAttribute('data-inactive', index !== this._index)
+            })
+        }
+        if (this._status) {
+            this._status.textContent =
+                this._items()[this._index]?.getAttribute('aria-label') || ''
+        }
+    }
+
+    /** @param {AbortSignal} signal */
+    _enableAutoplay(signal) {
+        const update = () => this._schedule()
+        this._visibility = new IntersectionObserver(([entry]) => {
+            this._visible = entry.isIntersecting
+            update()
+        })
+        this._visibility.observe(this.el)
+        document.addEventListener('visibilitychange', update, { signal })
+        this._motion.addEventListener('change', update, { signal })
+        for (const event of [
+            'mouseenter',
+            'mouseleave',
+            'focusin',
+            'wheel',
+            'keydown',
+        ]) {
+            this.el.addEventListener(event, update, { signal, passive: true })
+        }
+        this.el.addEventListener('focusout', () => queueMicrotask(update), {
+            signal,
+        })
+        this.el.addEventListener(
+            'pointerdown',
+            () => {
+                this._pressed = true
+                update()
+            },
+            { signal },
+        )
+        for (const event of ['pointerup', 'pointercancel']) {
+            window.addEventListener(
+                event,
+                () => {
+                    if (!this._pressed) return
+                    this._pressed = false
+                    update()
+                },
+                { signal },
+            )
+        }
+        update()
+    }
+
+    _schedule() {
+        clearTimeout(this._autoplayTimer)
+        if (this._events.signal.aborted) return
+        const suspended =
+            !this._visible || document.hidden || this._motion.matches
+        const paused =
+            suspended ||
+            this._pressed ||
+            this.el.matches(':hover, :focus-within')
+        if (suspended && this._animation) {
+            this._stopAnimation()
+            this.goTo(this._index, { behavior: 'instant' })
+        }
+        this._status?.setAttribute('aria-live', paused ? 'polite' : 'off')
+        if (paused) return
+
+        const interval = Number(this.options.autoplayTimeout)
+        this._autoplayTimer = setTimeout(
+            () => {
+                if (!this._animation) this.next()
+                this._schedule()
+            },
+            interval > 0 ? interval : Carousel.options.autoplayTimeout,
+        )
+    }
+
+    /** @param {AbortSignal} signal */
+    _enableDrag(signal) {
+        const track = this._trackEl
+        let drag
+        let moved = false
+        track.addEventListener('dragstart', (event) => event.preventDefault(), {
+            signal,
+        })
+        track.addEventListener(
+            'pointerdown',
+            (event) => {
+                moved = false
+                if (event.pointerType !== 'mouse' || event.button !== 0) return
+                drag = {
+                    id: event.pointerId,
+                    x: event.clientX,
+                    left: track.scrollLeft,
+                }
+            },
+            { signal },
+        )
+        track.addEventListener(
+            'pointermove',
+            (event) => {
+                if (drag?.id !== event.pointerId || !(event.buttons & 1)) return
+                const delta = drag.x - event.clientX
+                if (!moved && Math.abs(delta) < 5) return
+                if (!moved) {
+                    track.setPointerCapture(drag.id)
+                    track.toggleAttribute('data-moving', true)
+                    this._dragging = true
+                    moved = true
+                }
+                track.scrollTo({ left: drag.left + delta, behavior: 'instant' })
+            },
+            { signal },
+        )
+        const end = (event) => {
+            if (drag?.id !== event.pointerId) return
+            drag = null
+            if (!moved) return
+            this._dragging = false
+            track.removeAttribute('data-moving')
+            this._select(nearestIndex(this._itemEdges(), scrollEdges(track).x))
+        }
+        window.addEventListener('pointerup', end, { signal })
+        window.addEventListener('pointercancel', end, { signal })
+        track.addEventListener(
+            'click',
+            (event) => {
+                if (moved && event.detail) event.preventDefault()
+            },
+            { capture: true, signal },
+        )
+    }
+
+    _stopAnimation() {
+        cancelAnimationFrame(this._animation)
+        this._animation = 0
+        this._trackEl?.removeAttribute('data-moving')
+    }
+
+    /**
+     * @param {number} target
+     * @param {ScrollBehavior} behavior
+     */
+    _scrollTo(target, behavior) {
+        this._stopAnimation()
+        const track = this._trackEl
+        const left = this._isRtl() ? -target : target
+        const duration = Number(this.options.speed)
+        if (behavior !== 'smooth' || !(duration > 0)) {
+            track.scrollTo({
+                left,
+                behavior:
+                    this.options.speed != null && duration === 0
+                        ? 'instant'
+                        : behavior,
+            })
+            return
+        }
+
+        // Native smooth scrolling has no duration option. Snap only at the destination.
+        track.toggleAttribute('data-moving', true)
+        const start = performance.now()
+        const from = track.scrollLeft
+        const step = (now) => {
+            const progress = Math.min(1, Math.max(0, (now - start) / duration))
+            const eased = 1 - (1 - progress) ** 3
+            track.scrollTo({
+                left: from + (left - from) * eased,
+                behavior: 'instant',
+            })
+            if (progress < 1 && !this._motion.matches) {
+                this._animation = requestAnimationFrame(step)
+                return
+            }
+            this._stopAnimation()
+            track.scrollTo({ left, behavior: 'instant' })
+            this._onScrollEnd()
+        }
+        this._animation = requestAnimationFrame(step)
     }
 
     /**
@@ -166,7 +424,9 @@ export default class Carousel extends ShopwareComponent {
 
         return this._items().map((item) => {
             const width = item.offsetWidth
-            const start = rtl ? track.clientWidth - item.offsetLeft - width : item.offsetLeft
+            const start = rtl
+                ? track.clientWidth - item.offsetLeft - width
+                : item.offsetLeft
 
             return { start, end: start + width }
         })
@@ -209,6 +469,7 @@ export default class Carousel extends ShopwareComponent {
     }
 
     _onScrollEnd() {
+        if (this._animation || this._dragging) return
         clearTimeout(this._settleTimer)
         clearTimeout(this._programmaticTimer)
         cancelAnimationFrame(this._releaseFrame)
@@ -234,7 +495,13 @@ export default class Carousel extends ShopwareComponent {
 
     _settle() {
         const track = this._trackEl
-        if (this._programmatic || !track || !track.clientWidth) {
+        if (
+            this._dragging ||
+            this._animation ||
+            this._programmatic ||
+            !track ||
+            !track.clientWidth
+        ) {
             return
         }
 
@@ -245,6 +512,7 @@ export default class Carousel extends ShopwareComponent {
         }
 
         this._index = index
+        this._syncIndex()
         window.Shopware.emit(this.options.changeEvent, { el: this.el, index })
     }
 
@@ -277,7 +545,7 @@ export default class Carousel extends ShopwareComponent {
      * @returns {ScrollBehavior}
      */
     _behavior() {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        return this._motion.matches ? 'auto' : 'smooth'
     }
 
     /**
@@ -291,7 +559,11 @@ export default class Carousel extends ShopwareComponent {
      * @returns {boolean}
      */
     _rewind() {
-        return this.options.rewind === true || this.options.rewind === 'true'
+        return (
+            this.options.autoSlide ||
+            this.options.rewind === true ||
+            this.options.rewind === 'true'
+        )
     }
 
     /**
@@ -300,7 +572,11 @@ export default class Carousel extends ShopwareComponent {
      */
     _direction(control) {
         try {
-            return String(JSON.parse(control.getAttribute('data-component-options') || '{}').direction || 'next')
+            return String(
+                JSON.parse(
+                    control.getAttribute('data-component-options') || '{}',
+                ).direction || 'next',
+            )
         } catch {
             return 'next'
         }
@@ -327,8 +603,13 @@ export default class Carousel extends ShopwareComponent {
      * @returns {HTMLElement[]}
      */
     _own(name) {
-        return Array.from(this.el.querySelectorAll(`[data-component="${name}"]`)).filter(
-            (el) => el.closest(`[data-component="${this.options.carouselComponent}"]`) === this.el,
+        return Array.from(
+            this.el.querySelectorAll(`[data-component="${name}"]`),
+        ).filter(
+            (el) =>
+                el.closest(
+                    `[data-component="${this.options.carouselComponent}"]`,
+                ) === this.el,
         )
     }
 }

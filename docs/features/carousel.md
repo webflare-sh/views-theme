@@ -1,6 +1,6 @@
 # Carousel
 
-Generic horizontal carousel on native CSS scroll-snap (no slider library), plus `Product:Carousel`, which renders `Product:Box` cards. It is also the canvas track of the [Gallery](gallery.md) (`Gallery:Canvas` composes it with full-width items). The CMS **product-slider** element renders through `Product:Carousel`; PDP **cross-selling** renders through [`Cms:CrossSelling`](#cmscrossselling) (theme `Tabs` + one `Product:Carousel` per tab). Core tiny-slider markup is not used on these surfaces.
+Generic horizontal carousel on native CSS scroll-snap (no slider library), plus `Product:Carousel`, which renders `Product:Box` cards. It is also the canvas track of the [Gallery](gallery.md) (`Gallery:Canvas` composes it with full-width items). The CMS **product-slider** element renders through `Product:Carousel`; PDP **cross-selling** renders through [`Cms:CrossSelling`](#cmscrossselling) (theme `Tabs` + one `Product:Carousel` per tab). All theme sliders use this component. Extend it for new presentations.
 
 ## Ownership
 
@@ -9,6 +9,8 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 | `Carousel` | Owner (`data-component="ViewsTheme:Carousel"`). Region shell, scroll-snap track, prev/next. Reads the track's overflow and scroll position, sets the host `data-overflow` and the controls' `disabled` / `aria-disabled`. Tracks the snapped item index and keeps it in place on resize. `prev()` / `next()` / `goTo(index)` / `getIndex()`, `ViewsTheme:Carousel:Change`. No product or gallery knowledge |
 | `Carousel:Item` | Snap cell, identity only (`Item.js` is empty). Width from `--vi-carousel-item-w`, `scroll-snap-align: start`, slide a11y. Content from the default slot. Same identity-child pattern as `Gallery:Slide` |
 | `Carousel:Control` | Prev/next button (`direction`). Calls the **nearest** Carousel via `closest` + `getInstanceByElement`, never global `callMethod`, so nested or sibling carousels stay independent. Root host of the shared [`Control`](#shared-control-chrome) |
+| `Carousel:Dots` / `Carousel:Dot` | Labelled group of buttons targeting the track. Carousel handles clicks and updates `aria-current`. Gallery reuses the button with its own component identity. |
+| `Cms:ImageSlider` | Full-width slides with independent arrow and dot positions, optional autoplay and linked images. |
 | `Product:Carousel` (class-backed) | Product view-model shell. Optional title, then `Carousel` with one `Product:Box` per `Carousel:Item` |
 | `Control` | Shared circular icon button chrome (no JS). See [below](#shared-control-chrome) |
 | `Cms:CrossSelling` (class-backed) | CMS cross-selling element: theme `Tabs` with one `Product:Carousel` per cross-selling, on every viewport. See [below](#cmscrossselling) |
@@ -19,6 +21,7 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 Carousel (data-component owner, role=region, aria-roledescription=carousel)
 ├─ track  (scroll-snap scrollport, tabindex=0, id → aria-controls)
 │    └─ {% block content %}  → Carousel:Item × N
+├─ dots (optional `dots` block) → Carousel:Dots → Carousel:Dot × N
 └─ controls  (only when `controls` is true; hidden while data-overflow="false")
      ├─ Carousel:Control prev  → Control
      └─ Carousel:Control next  → Control
@@ -56,11 +59,16 @@ Product:Carousel
 |-----------|------|---------|------|
 | `Carousel` | `label` | `null` | Region `aria-label` |
 | `Carousel` | `controls` | `true` | Render prev/next |
-| `Carousel` | `controlPlacement` | `overlay` | Full inset overlay by default. With `grid`, the composing grid places controls in a shared cell |
+| `Carousel` | `controlPlacement` | `overlay` | Full inset overlay by default. With `grid`, the composing grid places controls in a shared cell. `inside` overlays the slide row, `outside` reserves a control width on either side of the track and `none` hides arrows. `controls=false` always wins |
+| `Carousel` | `layout` | `default` | `full` sets the track and cells to 100% per slide, defaults to no gap and stops at each snap point |
+| `Carousel` | `dots`, `slideCount` | `none`, 0 | For two or more slides use `inside` in the slide row or `outside` in a wrapping, automatic second row. Override the `dots` block or `dots:*` nest |
+| `Carousel` | `autoSlide`, `autoplayTimeout` | false, 5000 | Rotate and rewind at the configured interval in milliseconds |
+| `Carousel` | `speed` | null | Native scroll by default. A positive duration in milliseconds animates the scroll offset with snap suspended until arrival. Zero jumps immediately |
+| `Carousel` | `mouseDrag`, `autoHeight`, `announce` | false | Enable mouse dragging, size the track from the current slide using size containment on inactive slides, or announce the slide label |
 | `Carousel` | `rewind` | `false` | `false`: controls are disabled at the start and end. `true`: next at the end scrolls to the start, prev at the start scrolls to the end |
 | `Carousel` | `gap` | `default` | `default`: track CVA `column-gap-3 column-gap-md-4`. `none`: no gap utility, so the caller sets the gap in its own CSS (Gallery: 1px anti-bleed via `--vi-canvas-gap`) |
 | `Carousel` | `id` | `vi-carousel-{random}` | Root id; the track is `{id}-track` (controls' `aria-controls`) |
-| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*` |
+| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variants `layout` and `gap`), `dots`, `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*`, `control:*`, `dots:*` |
 | `Carousel:Item` | `index`, `total` | `null` | 0-based position and count. Both set → `aria-label` "N of M" (`viewsTheme.carousel.slideLabel`); otherwise no label |
 | `Carousel:Control` | `direction`, `disabled` | `next`, `false` | SSR state; the owner keeps it in sync |
 | `Product:Carousel` | `products` | `[]` | Product collection, array or iterable. `null` entries are dropped |
@@ -81,7 +89,7 @@ Product:Carousel
 | Track layout | CVA `position-relative d-grid overflow-x-auto overflow-y-hidden`. `position-relative` makes the track the containing block, so absolutely positioned content in a slide (e.g. a `visually-hidden` rating label) is clipped by the scrollport instead of widening the page. `Carousel.css`: `grid-auto-flow: column`, `grid-auto-columns: var(--vi-carousel-item-w, 200px)`, `scroll-snap-type: x mandatory`, `overscroll-behavior-x: contain`, hidden scrollbar (same as `Gallery:Canvas` track) |
 | Gap | Track CVA variant `gap`: `default` → `column-gap-3 column-gap-md-4`; `none` → no utility (the caller styles the gap). Not a token |
 | Height | Root `block-size: var(--vi-carousel-h, auto)`; track `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`, `min-block-size: 0`. A host assigns them to fill a fixed-height panel (Gallery `mode=fullscreen`: `100%` / `minmax(0, 100%)`) |
-| Item width | `Carousel:Item`: `inline-size: var(--vi-carousel-item-w, 200px)`, `scroll-snap-align: start`, `min-inline-size: 0`, `min-block-size: 0`. Assign the token per CMS slot (`itemWidth` and `slotId`), per breakpoint (`_theme.scss`) or from a composing host (`Gallery:Canvas`: `100%`) without changing the template |
+| Item width | `Carousel:Item`: `inline-size: var(--vi-carousel-item-w, 200px)`, `scroll-snap-align: start`, `min-inline-size: 0`, `min-block-size: 0`. Assign the token per CMS slot (`itemWidth` and `slotId`), per breakpoint (`_theme.scss`) or from a composing host (`layout="full"` sets `100%` on the track) without changing the template |
 | Snap stop | `Carousel:Item`: `scroll-snap-stop: var(--vi-carousel-snap-stop, normal)`. `always` = one item per swipe (Gallery) |
 | Smooth scroll | `scroll-behavior: var(--vi-carousel-scroll, smooth)`; `prefers-reduced-motion: reduce` → CSS `auto`, JS `behavior: 'auto'` |
 | Controls | CVA overlay (`position-absolute` inset 0, `d-flex align-items-center justify-content-between`, `pe-none`, `z-1`): start/end edge, vertically centred on the carousel. `Carousel.css` adds the inset `padding-inline: var(--vi-control-inset, var(--spacing-2))`. Chrome from `Control` |
@@ -114,14 +122,15 @@ Scroll math lives in `@views-theme/modules/shared/scroll.js` (`scrollEdges`, `pa
 
 - Root: `role="region"`, `aria-roledescription="carousel"`, `aria-label` from `label`.
 - Items: `role="group"`, `aria-roledescription="slide"`, `aria-label` "N of M".
-- Track: `tabindex="0"`, so the arrow keys scroll it natively. Tabbing to a link in an off-screen card scrolls it into view.
+- Track: `tabindex="0"` for native scrolling. Focused full-width tracks handle Left, Right, Home and End. Gallery keeps its own keyboard handler. Tabbing to a link in an off-screen card scrolls it into view.
 - Controls: `aria-controls` → track id; labels `general.previous` / `general.next` (same as Gallery); `disabled` + `aria-disabled` at the ends; hidden (`display: none`, out of the tab order) without overflow.
 - The CMS bridge renders [`Skip:Target`](#skiptarget) ("Skip product gallery") and its `content-after-target-{blockId}` anchor.
-- No autoplay.
+- Autoplay pauses while hovered, focused, pressed, outside the viewport or in a hidden tab. Reduced motion disables rotation and smooth transitions. The optional status region is polite only while rotation is stopped.
+- Touch swipes stay native. Mouse dragging suppresses link clicks after the drag threshold. Dot clicks update the index and emit the same change event as settled swipes.
 
 ## Shared control chrome
 
-`Control` (`components/Control.{html.twig,cva.twig,css}`) is the circular icon button: props `icon` (`vi_icon` name) and `label` (`aria-label` + `title`), `{% block content %}` for the icon. It has no `data-component`; interactive controls wrap it as their root host and add their own.
+`Control` (`components/Control.{html.twig,cva.twig,css}`) is the circular icon button: props `rounded` (defaults to true, CMS images pass `control:rounded=false` for square arrows), `icon` (`vi_icon` name) and `label` (`aria-label` + `title`), `{% block content %}` for the icon. It has no `data-component`; interactive controls wrap it as their root host and add their own.
 
 | Wrapper | Root class | Notes |
 |---------|------------|-------|
@@ -145,11 +154,11 @@ Wrappers forward the icon with `{% vi_block icon %}`, so `<twig:block name="icon
 
 | File | Role |
 |------|------|
-| `storefront/element/cms-element-product-slider.html.twig` | `sw_extends` core, overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `element.id` → `slotId`, `navigationArrows == 'none'` → `:carousel:controls="false"`. `element_product_slider_skip_slider` renders [`Skip:Target`](#skiptarget); `element_product_slider_target_after_slider` is the anchor. New block `element_product_slider_carousel` wraps the component |
-| `storefront/element/cms-element-cross-selling.html.twig` | `sw_extends` core, overrides `cms_element_cross_selling_tabs_inner` → [`Cms:CrossSelling`](#cmscrossselling). No longer includes the product-slider element |
+| `storefront/element/cms-element-product-slider.html.twig` | Overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `element.id` → `slotId`, `navigationArrows == 'none'` → `:carousel:controls="false"`. `element_product_slider_skip_slider` renders [`Skip:Target`](#skiptarget); `element_product_slider_target_after_slider` is the anchor. New block `element_product_slider_carousel` wraps the component |
+| `storefront/element/cms-element-cross-selling.html.twig` | Overrides `cms_element_cross_selling_tabs_inner` → [`Cms:CrossSelling`](#cmscrossselling). No longer includes the product-slider element |
 | `cms-block-product-slider`, `cms-block-product-three-column`, `cms-block-cross-selling` | Already bridged to `Cms:Element`; they render the element above |
 
-Core slider config that is **ignored**: `rotate`, `autoplayTimeout`, `speed`, `border`, `verticalAlign`, `displayMode`, and the inside/outside arrow placement (arrows are always overlaid). Core inner Twig blocks (`element_product_slider_slider`, `_title`, `_inner`, `_element`, `_inner_item`, `_controls*`) no longer exist. The theme no longer renders `data-product-slider`, so core `ProductSliderPlugin` (tiny-slider) does not initialise on these surfaces.
+Core **product** slider config that is **ignored**: `rotate`, `autoplayTimeout`, `speed`, `border`, `verticalAlign`, `displayMode`, and the inside/outside arrow placement (arrows are always overlaid). Core inner Twig blocks (`element_product_slider_slider`, `_title`, `_inner`, `_element`, `_inner_item`, `_controls*`) no longer exist.
 
 ## Cms:CrossSelling
 
@@ -197,7 +206,7 @@ Skip link for a CMS block. Replaces `storefront/component/skip-target.html.twig`
 
 The anchor classes are `skip-target visually-hidden-focusable overflow-hidden`, plus the positioning the Storefront skin gives `.skip-target` (`position-absolute`, `d-inline-block`, `top-0`, `start-0`, `z-1`, `bg-body`). The theme does not load that skin.
 
-Callers: the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`, `Cms:ProductGroupsTab`.
+Callers: `Cms:ImageSlider`, the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`, `Cms:ProductGroupsTab`.
 
 ## Key source files
 
@@ -214,7 +223,7 @@ Callers: the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`
 
 ## Out of scope
 
-- Dots / pagination, autoplay, infinite loop (cloned slides), mouse drag-to-scroll
+- Infinite loop with cloned slides
 - Edge fades with `Scroll:Area` as the scrollport
 
 ## Related

@@ -1,17 +1,28 @@
 {% props
     label = null,
     controls = true,
-    controlPlacement = 'overlay', # overlay | grid
+    controlPlacement = 'overlay', # overlay | grid | none | inside | outside
+    layout = 'default', # default | full
+    dots = 'none', # none | inside | outside
+    slideCount = 0,
+    autoSlide = false,
+    autoplayTimeout = 5000,
+    speed = null, # milliseconds, null uses native scrolling
+    mouseDrag = false,
+    autoHeight = false,
+    announce = false,
     rewind = false,
-    gap = 'default', # default | none (caller styles the track gap)
+    gap = layout == 'full' ? 'none' : 'default', # default | none (caller styles the track gap)
     id = 'vi-carousel-' ~ random(),
     cva = {},
 %}
 
+{% set showDots = slideCount > 1 and dots in ['inside', 'outside'] %}
+{% set placement = controls ? controlPlacement : 'none' %}
 {% set trackId = id ~ '-track' %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['track', 'controls']) %}
+{% do vi_define_attrs(['track', 'controls', 'control', 'dots']) %}
 
 <div
     {{ attributes.defaults({
@@ -21,34 +32,55 @@
         'aria-label': label ?: false,
         'data-component': 'ViewsTheme:Carousel',
         'data-component-options': {
-            rewind: rewind,
+            rewind: rewind or autoSlide,
+            autoSlide: autoSlide,
+            autoplayTimeout: autoplayTimeout,
+            speed: speed,
+            mouseDrag: mouseDrag,
+            keyboard: layout == 'full',
+            autoHeight: autoHeight,
         }|json_encode,
     }) }}
-    class="{{ vi_class('root') }}"
+    class="{{ vi_class('root', { placement: placement, grid: showDots or placement in ['inside', 'outside'] }) }}"
 >
     <div
         {{ vi_attrs('track').defaults({
             id: trackId,
             tabindex: '0',
         }) }}
-        class="{{ vi_class('track', { gap: gap == 'none' ? 'none' : 'default' }) }}"
+        class="{{ vi_class('track', { layout: layout, gap: gap == 'none' ? 'none' : 'default' }) }}"
     >
         {% block content %}{% endblock %}
     </div>
 
-    {% if controls %}
+    {% if announce %}
+        <span role="status" aria-live="{{ autoSlide ? 'off' : 'polite' }}" class="visually-hidden"></span>
+    {% endif %}
+
+    {% if placement != 'none' %}
         {% block controls %}
-            <div {{ vi_attrs('controls') }} class="{{ vi_class('controls', { placement: controlPlacement }) }}">
+            <div {{ vi_attrs('controls') }} class="{{ vi_class('controls', { placement: placement }) }}">
                 <twig:ViewsTheme:Carousel:Control
                     direction="prev"
-                    :disabled="not rewind"
-                    aria-controls="{{ trackId }}"
+                    :disabled="not rewind and not autoSlide"
+                    class="{{ vi_class('control') }}"
+                    {{ ...vi_attrs('control').defaults({ 'aria-controls': trackId }).all() }}
                 />
                 <twig:ViewsTheme:Carousel:Control
                     direction="next"
-                    aria-controls="{{ trackId }}"
+                    class="{{ vi_class('control') }}"
+                    {{ ...vi_attrs('control').defaults({ 'aria-controls': trackId }).all() }}
                 />
             </div>
+        {% endblock %}
+    {% endif %}
+
+    {% if showDots %}
+        {% block dots %}
+            <twig:ViewsTheme:Carousel:Dots
+                class="{{ vi_class('dots', { placement: dots }) }}"
+                {{ ...vi_attrs('dots').defaults({ total: slideCount, trackId: trackId }).all() }}
+            />
         {% endblock %}
     {% endif %}
 </div>

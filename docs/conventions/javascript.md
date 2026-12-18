@@ -255,7 +255,7 @@ Do **not** use `index.js` / `index.html.twig` naming for components (import-map 
 | Language flag (load error / fallback) | `ViewsTheme:Language:Flag` | `Language/Flag.js` |
 | Scroll area (edge fades) | `ViewsTheme:Scroll:Area` | `Scroll/Area.js` |
 | Carousel (scroll-snap owner; also the Gallery canvas track) | `ViewsTheme:Carousel` | `Carousel.js` — [carousel.md](../features/carousel.md) |
-| Carousel item / control | `ViewsTheme:Carousel:Item` / `Control` | `Carousel/Item.js` / `Control.js` |
+| Carousel item / control / dot | `ViewsTheme:Carousel:Item` / `Control` / `Dot` | `Carousel/Item.js` / `Control.js` / `Dot.js` |
 | Dropdown (a11y focus / aria-expanded) | `ViewsTheme:Dropdown` | `Dropdown.js` |
 | Scroll up (back-to-top) | `ViewsTheme:Scroll:Up` | `Scroll/Up.js` |
 | Cookie bar (consent coordinator) | `ViewsTheme:Cookie:Bar` | `Cookie/Bar.js` — `cookie/consent.js` |

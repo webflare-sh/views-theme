@@ -2,7 +2,7 @@
   block-size: var(--vi-carousel-h, auto);
 
   /* Controls stay visible until JS reports the track does not overflow */
-  &[data-overflow='false'] > .vi-carousel__controls {
+  &[data-overflow='false'] > :is(.vi-carousel__controls, .vi-carousel__dots) {
     display: none;
   }
 }
@@ -13,10 +13,15 @@
   grid-auto-rows: var(--vi-track-rows, auto);
   min-block-size: 0;
   block-size: var(--vi-track-h, auto);
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: var(--vi-carousel-snap, x mandatory);
+
   scroll-behavior: var(--vi-carousel-scroll, smooth);
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+
+  &[data-moving] {
+    --vi-carousel-snap: none;
+  }
 }
 
 .vi-carousel__track::-webkit-scrollbar {
@@ -31,4 +36,27 @@
 
 .vi-carousel__controls {
   padding-inline: var(--vi-control-inset, var(--spacing-2));
+}
+
+.vi-carousel__track--full {
+  --vi-carousel-item-w: 100%;
+  --vi-carousel-snap-stop: always;
+}
+
+.vi-carousel--grid {
+  grid-template-rows: 1fr;
+
+  & > .vi-carousel__track,
+  & > .vi-carousel__controls,
+  & > .vi-carousel__dots--inside {
+    grid-area: 1 / 1;
+  }
+
+  & > .vi-carousel__dots--outside {
+    grid-area: 2 / 1;
+  }
+}
+
+.vi-carousel--outside > .vi-carousel__track {
+  margin-inline: var(--vi-control-size, 40px);
 }

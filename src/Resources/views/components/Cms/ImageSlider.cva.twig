@@ -1,25 +1,20 @@
 {
     root: {
-        base: 'vi-cms-image-slider cms-element-image-slider d-flex flex-column h-100',
+        base: 'vi-cms-image-slider position-relative min-w-0 d-flex flex-column h-100',
         variants: { align: { center: 'justify-content-center', 'flex-end': 'justify-content-end' } },
     },
-    slider: {
-        base: 'vi-cms-image-slider__slider base-slider image-slider position-relative overflow-hidden',
-        variants: { mode: { cover: 'h-100 is-cover' }, arrows: { outside: 'has-nav-outside' }, dots: { outside: 'has-dots-outside d-grid grid-columns-1 flex-shrink-0' } },
+    carousel: {
+        base: 'vi-cms-image-slider__carousel flex-shrink-0',
+        variants: { mode: { cover: 'h-100 d-grid grid-columns-1' } },
     },
     track: {
-        base: 'image-slider-container d-flex',
-        variants: { mode: { cover: 'h-100' }, align: { center: 'align-items-center', 'flex-end': 'align-items-end', 'flex-start': 'align-items-start' } },
+        base: 'vi-cms-image-slider__track',
+        variants: { align: { center: 'align-items-center', 'flex-end': 'align-items-end', 'flex-start': 'align-items-start' } },
     },
-    item: {
-        base: 'vi-cms-image-slider__item image-slider-item-container flex-shrink-0 position-relative w-100',
-        variants: { mode: { standard: 'is-standard', cover: 'is-cover', contain: 'is-contain', stretch: 'is-stretch' } },
-    },
-    link: { base: 'image-slider-link' },
+    item: { base: 'vi-cms-image-slider__item position-relative' },
+    link: { base: 'vi-cms-image-slider__link d-block' },
     image: {
-        base: 'image-slider-image d-block w-100',
+        base: 'vi-cms-image-slider__image d-block w-100',
         variants: { mode: { cover: 'position-absolute top-0 start-0 h-100 object-fit-cover', contain: 'object-fit-contain' } },
     },
-    controls: { base: 'vi-cms-image-slider__controls base-slider-controls position-absolute top-0 bottom-0 start-0 end-0 d-flex align-items-center justify-content-between pe-none' },
-    control: { base: 'vi-cms-image-slider__control pe-auto border-0 bg-body text-body' },
 }

@@ -290,7 +290,7 @@ For example, move an image class from a core inner block to the `image` CVA slot
 {% endblock %}
 ```
 
-Review `Cms:Aligned`, `Cms:MediaFrame` and `Cms:EmbeddedVideo` for shared changes. Check mapped and static headings, active category expansion, folder labels, media and manufacturer fallbacks, video covers and autoplay. Keep slider controls, `data-base-slider`, `data-base-slider-container`, `data-cms-video-element` and `data-cms-gdpr-video-element`. Test provider cookies and `CookieConfiguration_Update` for gated embeds.
+Review `Cms:Aligned`, `Cms:MediaFrame` and `Cms:EmbeddedVideo` for shared changes. Check mapped and static headings, active category expansion, folder labels, media and manufacturer fallbacks, video covers and autoplay. Move image slider overrides to `Cms:ImageSlider` and its `carousel:*` and `item:*` nests. Use `Carousel` with `layout="full"`, `controlPlacement` and `dots` for custom sliders. Remove legacy slider initialization and generated navigation selectors. Keep `data-cms-video-element` and `data-cms-gdpr-video-element`. Test provider cookies and `CookieConfiguration_Update` for gated embeds.
 
 In `Cms:Section`, pass the media entity. Replace inline background image and size selectors with `img.cms-section-background.media-mode--{mode}`. The `background` block uses `sw_thumbnails`. Background color remains independent.
 

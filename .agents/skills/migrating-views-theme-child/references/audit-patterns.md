@@ -117,10 +117,10 @@ Audit direct component mounts and custom variant-switch handlers.
 ## M. CMS settings and new ownership
 
 ```bash
-audit_theme 'backgroundImage|background-image|background-size|backgroundMedia|Cms[:/]|cms-|data-product-display-mode|vi-product-cover|vi-image-(ar|fit)|displayMode|data-(base-slider|cms-video|cms-gdpr)|revocationRequest|slotId|formType'
+audit_theme 'backgroundImage|background-image|background-size|backgroundMedia|Cms[:/]|cms-|data-product-display-mode|vi-product-cover|vi-image-(ar|fit)|displayMode|Carousel|ImageSlider|tns-|data-(base-slider|image-slider|product-slider|cms-video|cms-gdpr)|revocationRequest|slotId|formType'
 ```
 
-Review media entities, responsive background markup, product-image fit, CMS plugin hooks and custom form types.
+Replace legacy slider hooks and generated navigation styles with `ViewsTheme:Carousel` and its control and dot slots. Review media entities, responsive background markup, product-image fit, CMS plugin hooks and custom form types.
 
 ## N. Storefront inheritance
 

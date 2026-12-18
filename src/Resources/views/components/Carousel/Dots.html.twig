@@ -1,0 +1,27 @@
+{% props
+    total,
+    trackId,
+    active = 0,
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+
+<div
+    {{ attributes.defaults({
+        role: 'group',
+        'aria-label': 'viewsTheme.gallery.dotsAriaLabel'|trans|striptags,
+    }) }}
+    class="{{ vi_class('root') }}"
+>
+    {% block content %}
+        {% for i in 0..(total - 1) %}
+            <twig:ViewsTheme:Carousel:Dot
+                :index="i"
+                aria-controls="{{ trackId }}"
+                :active="i == active"
+                :total="total"
+            />
+        {% endfor %}
+    {% endblock %}
+</div>

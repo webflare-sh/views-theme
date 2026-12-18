@@ -3,8 +3,6 @@
   min-block-size: 0;
   block-size: var(--vi-canvas-h, auto);
   grid-area: canvas;
-  --vi-carousel-item-w: 100%;
-  --vi-carousel-snap-stop: always;
 }
 
 .vi-gallery-canvas__track {

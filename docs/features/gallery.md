@@ -14,7 +14,7 @@ PDP / CMS media gallery (images + video). Scroll-snap canvas synced with a thumb
 | `Carousel:Item` | Snap cell + slide a11y (`role=group`, `aria-roledescription=slide`, "N of M") |
 | `Gallery:Slide` | One media slide identity (`index` for video pause); image via `sw_thumbnails`, video via `Media:Video`. No role / label (the wrapping `Carousel:Item` has them) |
 | `Gallery:Control` | Prev/next → nearest Gallery owner (`closest` + instance), never global `callMethod` |
-| `Gallery:Dots` / `Gallery:Dot` | Dot nav; same index / `aria-current` pattern as thumbs |
+| `Gallery:Dots` / `Gallery:Dot` | `Gallery:Dot` composes `Carousel:Dot` and keeps Gallery’s index and `aria-current` handling |
 | `Gallery:Action:Fullscreen` | Lazy shell owner (multi-instance): fetch/mount/unmount `Gallery:Fullscreen`; open with media `ids` + current index; on close restore **own** parent index. Only the Action that mounted handles Open/Close (`payload.el === this._overlayEl`); never adopt foreign shells via global selector; unmount owned el only |
 | `Gallery:Fullscreen` | Dialog shell (body lock, Escape, Tab trap); composes nested `Gallery` (SoT, `mode="fullscreen"`, `fullscreen=false`) |
 | `Gallery:Fullscreen:Close` | Close control → `Fullscreen.close` |
@@ -167,7 +167,7 @@ Slide video poster/preload comes from the Storefront utility when `videoCoverMed
 | Thumb size | `.vi-gallery-thumb__image` **and** `.vi-gallery-thumb__poster` — `inline-size: var(--vi-thumb-size, 64px)`, `block-size: auto` (button has no fixed box size) |
 | Aspect ratio | Slide media: `var(--vi-media-ar, var(--vi-image-ar, 4 / 3))`; thumb: `var(--vi-image-ar, 1 / 1)`. Theme may set shared `--vi-image-ar`; fullscreen sets **only** `--vi-media-ar` so thumbs keep their box |
 | Layout | Host CVA: `d-grid gap-3 gap-md-4`; `mode=fullscreen` → `p-4 h-100 overflow-hidden`. CSS tokens for `cols` / `rows` / `areas` / heights only |
-| Canvas track | `Carousel` track (layout, snap, `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`). `Canvas.css` assigns `--vi-carousel-item-w: 100%` + `--vi-carousel-snap-stop: always` on `.vi-gallery-canvas`, and styles the track via its `.vi-gallery-canvas__track` class: `gap: var(--vi-canvas-gap, 1px)` anti-bleed (Carousel `gap=none` drops the utility gap), `border-radius: var(--vi-canvas-radius, 8px)`, `background: var(--vi-canvas-bg, transparent)` |
+| Canvas track | `Carousel` track (layout, snap, `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`). `layout=full` assigns `--vi-carousel-item-w: 100%` and `--vi-carousel-snap-stop: always` on the Carousel track. `Canvas.css` styles the track via its `.vi-gallery-canvas__track` class: `gap: var(--vi-canvas-gap, 1px)` anti-bleed (Carousel `gap=none` drops the utility gap), `border-radius: var(--vi-canvas-radius, 8px)`, `background: var(--vi-canvas-bg, transparent)` |
 | `mode=default` | Content-height: token fallbacks only (no host assigns) |
 | `mode=fullscreen` | CVA variant for padding/height/overflow. Host **assigns** geometry tokens only (`--vi-min-h`, `--vi-rows`, `--vi-media-ar` / `--vi-media-fit`, `--vi-*-h`, thumbs height). Never assigns shared `--vi-image-ar` / `--vi-image-fit` (thumbs consume those). No property re-declarations, no descendant selectors |
 | Orientation breakpoint | **Only** `Gallery.css` nested `@media (min-width: 768px)` — **assigns** track/height/snap tokens on multi host. Thumb direction is CVA `flex-md-column` |

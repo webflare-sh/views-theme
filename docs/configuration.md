@@ -202,6 +202,8 @@ There is no auto-reload for these files: edit + hard-refresh the storefront. The
 
 ### Theme SCSS overrides
 
+The [CMS image slider](features/cms.md) uses [Carousel](features/carousel.md). Configure arrow and dot placement, autoplay and speed on the CMS element. Set `--vi-slider-control-size` to change the button size and outside gutter together. Cover mode accepts a scoped pixel minimum through `--vi-slider-min-h`.
+
 The utility map includes `min-w-0` and `min-h-0` for shrinkable grid and flex children. Control appearance, media fit and static visibility classes live in the component CVA slots. The default button underline offset is 4px.
 
 Child themes using the previous component tokens can update their overrides as follows.
