@@ -5,13 +5,13 @@ ViewsTheme-exclusive Shopping Experiences element (`views-categories-overview`) 
 ## Composition
 
 ```
-Cms:CategoriesOverview (class-backed; no JS)
+Cms:CategoriesOverview (class-backed, co-located JS)
 ├─ Skip:Target          (when skipTarget)
 ├─ title                (<h2>: custom title or viewsTheme.cms.categoriesOverview.defaultTitle)
 ├─ items                (role="list", d-grid gap-4; responsive tracks via --vi-categories-overview-repeat and --vi-categories-overview-item-w)
 │    └─ item × N        (role="listitem")
 │         └─ link       (<a> when url is present, else <div>)
-│              ├─ media (sw_thumbnails when media.url exists, else vi_icon('placeholder'))
+│              ├─ media (sw_thumbnails for non-spatial media with a URL, else vi_icon('placeholder'))
 │              └─ name  (translated category name)
 └─ #content-after-target-{skipTarget}
 ```
@@ -55,15 +55,25 @@ CSS tokens (`components/Cms/CategoriesOverview.css`):
 
 When no active categories are resolved, `visible` is `false` and the template renders nothing, so `Cms:Element` / `Cms:Block` drop the empty block.
 
+### Responsive images
+
+`itemWidth` sets the minimum grid track width. The actual card can grow when fewer categories fit or when `auto-fit` collapses unused tracks. For each theme breakpoint, `imagePresentation()` estimates the card width from all rendered items, including placeholders, with a 16px gap. It assumes a boxed container capped at 360px for `xs` or the breakpoint minus 40px for larger sizes, with 40px of total horizontal padding. A missing or invalid width or slot ID leaves the 220px CSS minimum in effect.
+
+For `object-fit: cover`, a wide source must fill the height of the 4:3 frame even when its sides are cropped. The initial `sizes` hint uses the larger of the card width and the frame height multiplied by the source aspect ratio, rounded up to whole pixels. Valid media dimensions supply both native `width` and `height` attributes. Without a valid pair, the component omits both and uses the card width.
+
+Relative minimums (`rem`, `em`, `vw`) and unusable theme breakpoints fall back to `100vw`, scaled up for sources wider than 4:3. This can start a larger download than necessary. Shopware generates the thumbnail `srcset` and the browser chooses a candidate based on the hint and device pixel ratio.
+
+One `ResizeObserver` per component measures each `img[srcset]` on first layout and subsequent size changes. It updates `sizes` using the actual frame and current fit, including in full-width sections and sidebars. Hidden images keep their hint until measurable. Changing only `object-fit` takes effect on the next resize. Without JavaScript or observer support, the initial hints remain in place.
+
 ## Files
 
 - Resolver: `src/Cms/CategoriesOverviewCmsElementResolver.php` (`src/Resources/config/services.xml`)
 - Structs: `src/Struct/CategoriesOverviewStruct.php`, `src/Struct/CategoriesOverviewItem.php`
-- UX component: `src/Resources/views/components/Cms/CategoriesOverview.{php,html.twig,cva.twig,css}`
+- UX component: `src/Resources/views/components/Cms/CategoriesOverview.{php,html.twig,cva.twig,css,js}`
 - Storefront bridge: `src/Resources/views/storefront/element/cms-element-views-categories-overview.html.twig` (block rendered via `cms-block-app-renderer.html.twig`)
 - Meteor App: `src/Resources/app/meteor-app/src/cms/categories-overview/*`, `src/Resources/app/meteor-app/src/main.ts`, `src/Resources/app/meteor-app/src/App.vue`
 - Snippets: `src/Resources/snippet/{en-GB,de-DE}/storefront.*.json`, `src/Resources/app/meteor-app/snippet/{en-GB,de-DE}.json`
-- Tests: `tests/Unit/Cms/CategoriesOverviewCmsElementResolverTest.php`, `tests/Unit/Resources/views/components/Cms/CategoriesOverviewTest.php`
+- Tests include `tests/Unit/Cms/CategoriesOverviewCmsElementResolverTest.php`, `tests/Unit/Resources/views/components/Cms/CategoriesOverviewTest.php`, `tests/Unit/Resources/views/components/Cms/CategoriesOverviewRenderTest.php` and `tests/js/components/cms-categories-overview.test.mjs`
 
 ## Related
 

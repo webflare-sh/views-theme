@@ -3,10 +3,12 @@
 
 {% if visible %}
 <div
-    {{ attributes }}
+    {{ attributes.defaults({
+        'data-component': 'ViewsTheme:Cms:CategoriesOverview',
+    }) }}
     class="{{ vi_class('root') }}"
 >
-    {% if itemWidth and slotId and slotId matches '/^[a-z0-9_-]+$/i' %}
+    {% if itemWidth and slotId %}
         <style>
             [data-cms-element-id="{{ slotId }}"] { --vi-categories-overview-item-w: {{ itemWidth }}; }
         </style>
@@ -28,6 +30,15 @@
     {% endblock %}
 
     {% block items %}
+        {% set imageBreakpoints = {
+            xs: theme_config('breakpoint.xs'),
+            sm: theme_config('breakpoint.sm'),
+            md: theme_config('breakpoint.md'),
+            lg: theme_config('breakpoint.lg'),
+            xl: theme_config('breakpoint.xl'),
+            xxl: theme_config('breakpoint.xxl'),
+        } %}
+
         <div
             {{ vi_attrs('items').defaults({
                 role: 'list',
@@ -56,16 +67,17 @@
                                 class="{{ vi_class('media') }}"
                             >
                                 {% if item.media and item.media.url and item.media.isSpatialObject() == false %}
+                                    {% set image = this.imagePresentation(item.media, imageBreakpoints) %}
                                     {% sw_thumbnails 'categories-overview-image' with {
                                         media: item.media,
-                                        sizes: { default: itemWidth ?? '220px' },
+                                        sizes: image.sizes,
                                         autoColumnSizes: false,
                                         attributes: {
                                             class: vi_class('image'),
                                             alt: (item.media.translated.alt ?: item.name),
                                             title: (item.media.translated.title ?: item.name),
                                             loading: 'lazy',
-                                        },
+                                        }|merge(image.dimensions),
                                     } %}
                                 {% else %}
                                     <div
