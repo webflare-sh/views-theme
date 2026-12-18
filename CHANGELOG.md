@@ -134,6 +134,11 @@
 - Server-side form errors render through `Form:Violation` (same snippets, field name and violation path as Shopware) on theme fields and the privacy note, and the message is visible (#198)
 - Skip links on the product slider, cross-selling, categories overview and product groups tab render through `Skip:Target` (#198)
 - Honeypot and reCAPTCHA keep the core markup hooks on the theme components. `Captcha:Legacy` no longer includes Storefront captcha templates (#198)
+- The pagination dots of the CMS image slider are centered at the bottom inside the slider again
+- The previous/next arrows of the product carousel stay centered on the product images and no longer overlap product titles on mobile
+- Search suggestion cards of different heights in the same row start at the same top edge
+- Lazy-loaded product card images keep their box until they load instead of collapsing to 0px, so the layout no longer shifts; in display mode "standard" the placeholder uses a square aspect ratio
+- The Home link in the desktop navigation is only marked active on the home page, no longer on cart, account, search, CMS or error pages
 
 # 2.2.2
 
