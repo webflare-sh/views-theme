@@ -18,8 +18,8 @@ final class RuntimeStylesTest extends ComponentRenderTestCase
         $html = $this->layout(['id' => 'example', 'backgroundColor' => '#123456', 'marginRight' => '12px', 'marginLeft' => '5%']);
 
         self::assertStringContainsString('data-cms-block-id="example"', $html);
-        self::assertStringContainsString('[data-cms-block-id="example"] { background-color: #123456; }', $html);
-        self::assertStringContainsString('[data-cms-block-id="example"] > .vi-cms-block__container { padding: 0 12px 0 5%; }', $html);
+        self::assertStringContainsString('[data-cms-block-id="example"] { --vi-block-bg: #123456; }', $html);
+        self::assertStringContainsString('[data-cms-block-id="example"] > .vi-cms-block__container { --vi-block-padding: 0 12px 0 5%; }', $html);
         self::assertStringNotContainsString('style=', $html);
     }
 
@@ -30,7 +30,7 @@ final class RuntimeStylesTest extends ComponentRenderTestCase
         ]], sectionOnly: true);
 
         self::assertSame(1, substr_count($html, '<style>'));
-        self::assertStringContainsString('[data-cms-section-id="example"] { background-color: rgba(0, 0, 0, 0.5); }', $html);
+        self::assertStringContainsString('[data-cms-section-id="example"] { --vi-section-color: rgba(0, 0, 0, 0.5); }', $html);
         self::assertStringContainsString('@media (min-width: 768px)', $html);
         self::assertStringContainsString('--vi-cms-section-gap: 12px;', $html);
     }
@@ -51,7 +51,7 @@ final class RuntimeStylesTest extends ComponentRenderTestCase
     {
         $grid = '"a b" auto / 1fr 1fr';
         $html = $this->appGrid($grid);
-        self::assertStringContainsString('[data-cms-app-block-id="example"] { display: grid; grid: ' . $grid . '; }', $html);
+        self::assertStringContainsString('[data-cms-app-block-id="example"] { --vi-app-grid: ' . $grid . '; }', $html);
         self::assertStringNotContainsString('style=', $html);
         self::assertStringNotContainsString('<style>', $this->appGrid('auto; } body { display: none'));
     }
@@ -84,7 +84,7 @@ final class RuntimeStylesTest extends ComponentRenderTestCase
         return $this->renderComponent(
             "{% include '@Storefront/storefront/block/cms-block-app-renderer.html.twig' %}",
             ['block' => ['id' => 'example', 'customFields' => ['appBlockName' => 'demo', 'slotLayout' => ['grid' => $grid]], 'slots' => []]],
-            ['ViewsTheme:Cms:Element' => ['Cms', 'Element']],
+            ['ViewsTheme:Cms:Element' => ['Cms', 'Element'], 'ViewsTheme:Cms:AppGrid' => ['Cms', 'AppGrid']],
         );
     }
 }

@@ -9,8 +9,18 @@
 
 {% if media.url %}
     {% do vi_define_cva({
+        video: {
+            base: 'cms-video d-block mw-100',
+            variants: {
+                mode: {
+                    cover: 'position-absolute top-0 start-0 w-100 h-100 object-fit-cover',
+                    contain: 'object-fit-contain',
+                    stretch: 'w-100',
+                },
+            },
+        },
         playIcon: { base: 'cms-video-play-icon position-absolute top-50 start-50 translate-middle z-1 text-white rounded-circle p-4 pe-none' },
-    }|replace_recursive({ playIcon: cva.playIcon|default({}) })) %}
+    }|replace_recursive({ video: cva.video|default({}), playIcon: cva.playIcon|default({}) })) %}
     <twig:ViewsTheme:Cms:MediaFrame
         :element="element"
         :cva="cva"
@@ -26,7 +36,7 @@
             <span class="{{ vi_class('playIcon') }}" aria-hidden="true">{{ vi_icon('play') }}</span>
         {% endif %}
         <video
-            class="cms-video"
+            class="{{ vi_class('video', { mode: mode }) }}"
             preload="{{ autoplay ? 'auto' : (cover ? 'none' : 'metadata') }}"
             {% if label %}aria-label="{{ label }}"{% endif %}
             {% if title %}title="{{ title }}"{% endif %}

@@ -20,7 +20,7 @@
         <div
             {{ vi_attrs('fill').defaults({
                 role: 'progressbar',
-                style: 'width: ' ~ value ~ '%',
+                style: '--vi-progress-width: ' ~ (value|default(0) + 0) ~ '%',
                 'aria-valuenow': value,
                 'aria-valuemin': min,
                 'aria-valuemax': max,

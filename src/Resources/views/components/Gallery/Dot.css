@@ -4,7 +4,6 @@
   border-radius: var(--vi-dot-radius, 100px);
   border: var(--vi-dot-border-w, 2px) solid var(--vi-dot-border, #6c757d);
   background: var(--vi-dot-bg, transparent);
-  appearance: none;
 
   &[aria-current='true'] {
     --vi-dot-border: var(--vi-dot-active-border, var(--primary));

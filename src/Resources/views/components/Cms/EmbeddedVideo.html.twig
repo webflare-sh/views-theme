@@ -2,21 +2,16 @@
 
 {% set base = 'cms-element-' ~ element.type %}
 {% set mode = config.displayMode.value %}
-{% do vi_define_cva({
-    root: { base: 'vi-cms-embedded-video position-relative w-100 ' ~ base ~ (mode and mode != 'standard' ? ' is--' ~ mode : '') },
-    iframe: { base: base ~ '__video' },
-    placeholder: { base: base ~ '__placeholder' },
-    backdrop: { base: base ~ '__backdrop' },
-}|replace_recursive(cva)) %}
+{% do vi_define_cva(cva) %}
 
-<div {{ attributes }} class="{{ vi_class('root') }}">
+<div {{ attributes }} class="{{ vi_class('root', { mode: mode }) }}">
     {% if config.needsConfirmation.value %}
         {% set options = {
             cookieName: element.type,
             videoUrl: videoUrl,
             iframeClasses: vi_class('iframe')|split(' '),
             iframeTitle: config.iframeTitle.value,
-            btnClasses: ['btn', 'btn-outline-secondary'],
+            btnClasses: vi_class('confirm')|split(' '),
             backdropClasses: vi_class('backdrop')|split(' '),
             confirmButtonText: 'component.cms.vimeo.acceptButtonLabel'|trans,
             overlayText: 'component.cms.vimeo.privacyNoticeText'|trans({
@@ -30,14 +25,14 @@
             data-cms-gdpr-video-element-options="{{ options|json_encode }}"
         >
             {% if element.data.media %}
-                {% sw_thumbnails 'cms-video-placeholder' with { media: element.data.media, attributes: {} } %}
+                {% sw_thumbnails 'cms-video-placeholder' with { media: element.data.media, attributes: { class: vi_class('image') } } %}
             {% endif %}
         </div>
     {% else %}
         <iframe class="{{ vi_class('iframe') }}" src="{{ videoUrl }}" title="{{ config.iframeTitle.value }}" allowfullscreen></iframe>
         {% if platform == 'Vimeo' %}
-            <div class="position-absolute top-0 end-0 m-3 js-vimeo-link">
-                <a href="https://vimeo.com/{{ config.videoID.value }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">
+            <div class="{{ vi_class('action') }}">
+                <a href="https://vimeo.com/{{ config.videoID.value }}" target="_blank" rel="noopener noreferrer" class="{{ vi_class('link') }}">
                     {{ 'component.cms.vimeo.watchUrlLabel'|trans|sw_sanitize }}
                 </a>
             </div>

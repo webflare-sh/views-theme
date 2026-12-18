@@ -35,10 +35,10 @@
     {% if hasStyles %}
         <style>
             {% if hasColor %}
-            [data-cms-block-id="{{ block.id }}"] { background-color: {{ bgColor }}; }
+            [data-cms-block-id="{{ block.id }}"] { --vi-block-bg: {{ bgColor }}; }
             {% endif %}
             {% if hasPadding %}
-            [data-cms-block-id="{{ block.id }}"] > .vi-cms-block__container { padding: {{ margins|map(margin => margin ?: 0)|join(' ') }}; }
+            [data-cms-block-id="{{ block.id }}"] > .vi-cms-block__container { --vi-block-padding: {{ margins|map(margin => margin ?: 0)|join(' ') }}; }
             {% endif %}
         </style>
     {% endif %}

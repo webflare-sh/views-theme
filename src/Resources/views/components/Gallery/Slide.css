@@ -15,7 +15,6 @@
 }
 
 .vi-gallery-slide__video {
-  pointer-events: auto;
   object-fit: var(--vi-media-fit, var(--vi-image-fit, contain));
   background: var(--vi-slide-video-bg, #000);
 }

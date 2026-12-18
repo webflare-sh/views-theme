@@ -125,7 +125,7 @@ final class ElementTest extends ComponentRenderTestCase
             'displayMode' => 'cover', 'url' => '/go', 'ariaLabel' => 'Visit', 'newTab' => true,
             'isDecorative' => true, 'fetchPriorityHigh' => true,
         ]);
-        foreach (['min-height: 340px', 'href="/go"', 'aria-label="Visit"', 'target="_blank"', 'alt=""', 'fetchpriority="high"', 'data-object-fit="cover"'] as $fragment) {
+        foreach (['--vi-frame-min-h: 340px', 'href="/go"', 'aria-label="Visit"', 'target="_blank"', 'alt=""', 'fetchpriority="high"', 'data-object-fit="cover"'] as $fragment) {
             self::assertStringContainsString($fragment, $html);
         }
         self::assertStringNotContainsString('align-items-center', $html);
@@ -153,7 +153,7 @@ final class ElementTest extends ComponentRenderTestCase
             'autoplayTimeout' => 3000, 'navigationArrows' => 'outside', 'navigationDots' => 'inside',
             'useFetchPriorityOnFirstItem' => true,
         ]);
-        foreach (['min-height: 230px', 'has-nav-outside', 'data-base-slider-controls', 'aria-label="Visit"', 'fetchpriority="high"', 'target="_blank"'] as $fragment) {
+        foreach (['--vi-slider-min-h: 230px', 'object-fit-cover', 'has-nav-outside', 'data-base-slider-controls', 'aria-label="Visit"', 'fetchpriority="high"', 'target="_blank"'] as $fragment) {
             self::assertStringContainsString($fragment, $html);
         }
         $options = $this->options($html, 'base-slider')['slider'];
@@ -163,6 +163,36 @@ final class ElementTest extends ComponentRenderTestCase
         self::assertSame(3000, $options['autoplayTimeout']);
         self::assertSame(500, $options['speed']);
         self::assertStringNotContainsString('data-base-slider-controls', $this->slot('image-slider', ['navigationArrows' => 'none']));
+    }
+
+    public function testSliderModesAndNavigation(): void
+    {
+        foreach (['standard', 'cover', 'contain'] as $mode) {
+            foreach (['inside', 'outside', 'none'] as $arrows) {
+                foreach (['inside', 'outside', 'none'] as $dots) {
+                    $html = $this->slot('image-slider', [
+                        'displayMode' => $mode, 'minHeight' => '180px',
+                        'navigationArrows' => $arrows, 'navigationDots' => $dots,
+                    ]);
+                    $options = $this->options($html, 'base-slider')['slider'];
+                    self::assertSame($mode === 'standard', $options['autoHeight']);
+                    self::assertSame($mode === 'cover', str_contains($html, '--vi-slider-min-h: 180px'));
+                    self::assertSame($mode === 'contain', str_contains($html, 'object-fit-contain'));
+                    self::assertSame($arrows !== 'none', str_contains($html, 'data-base-slider-controls'));
+                    self::assertSame($arrows === 'outside', str_contains($html, 'has-nav-outside'));
+                    self::assertSame($dots !== 'none', $options['nav']);
+                    self::assertSame($dots === 'outside', str_contains($html, 'has-dots-outside d-grid'));
+                }
+            }
+        }
+    }
+
+    public function testVideoUsesFrameMode(): void
+    {
+        $html = $this->slot('video', ['displayMode' => 'cover', 'minHeight' => '270px']);
+        self::assertStringContainsString('--vi-frame-min-h: 270px', $html);
+        self::assertStringContainsString('object-fit-cover', $html);
+        self::assertStringContainsString('object-fit-contain', $this->slot('video', ['displayMode' => 'contain']));
     }
 
     public function testVideoCoverSuppressesAutoplay(): void

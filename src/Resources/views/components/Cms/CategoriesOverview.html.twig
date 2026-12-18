@@ -6,7 +6,7 @@
     {{ attributes }}
     class="{{ vi_class('root') }}"
 >
-    {% if itemWidth and slotId %}
+    {% if itemWidth and slotId and slotId matches '/^[a-z0-9_-]+$/i' %}
         <style>
             [data-cms-element-id="{{ slotId }}"] { --vi-categories-overview-item-w: {{ itemWidth }}; }
         </style>

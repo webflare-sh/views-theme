@@ -25,6 +25,7 @@
   }
 
   .vi-footer-column__caret {
+    transform: var(--vi-footer-column-caret, none);
     transition: transform var(--vi-footer-column-duration, 150ms) ease;
 
     @media (prefers-reduced-motion: reduce) {
@@ -33,6 +34,6 @@
   }
 
   .vi-footer-column__toggle[aria-expanded='true'] .vi-footer-column__caret {
-    transform: rotate(180deg);
+    --vi-footer-column-caret: rotate(180deg);
   }
 }

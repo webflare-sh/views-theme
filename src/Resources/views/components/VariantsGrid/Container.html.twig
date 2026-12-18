@@ -13,12 +13,7 @@
 {% set showPreviewColumn = config('ViewsTheme.config.variantsGridShowPreviewColumn') %}
 {% set showProductNumberColumn = config('ViewsTheme.config.variantsGridShowProductNumberColumn') %}
 
-{% do vi_define_cva({
-    root: { base: 'vi-variants-grid variants-grid-container' },
-    filter: { base: 'mb-3' },
-    empty: { base: 'mb-3' },
-    actions: { base: 'variants-grid-actions d-flex justify-content-between align-items-center' },
-}|replace_recursive(cva)) %}
+{% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['filter', 'empty']) %}
 
 <div
@@ -39,7 +34,7 @@
 
     {% block live_region %}
         <div
-            class="visually-hidden"
+            class="{{ vi_class('live') }}"
             aria-live="polite"
             aria-atomic="true"
             data-page-loaded-template="{{ 'variantsGrid.pagination.pageLoaded'|trans|sw_sanitize }}"
@@ -63,32 +58,32 @@
         <form
             action="{{ path('frontend.checkout.variants-grid.add') }}"
             method="post"
-            class="variants-grid-form"
+            class="{{ vi_class('form') }}"
             data-variants-grid-form="true"
         >
-            <div class="table-responsive">
-                <table class="table table-striped variants-grid-table">
+            <div class="{{ vi_class('tableWrapper') }}">
+                <table class="{{ vi_class('table') }}">
                     <thead>
                         <tr>
                             {% if showPreviewColumn %}
-                                <th class="variants-grid-column-preview" scope="col">
+                                <th class="{{ vi_class('preview') }}" scope="col">
                                     {{ 'variantsGrid.table.preview'|trans|sw_sanitize }}
                                 </th>
                             {% endif %}
                             {% if showProductNumberColumn %}
-                                <th class="variants-grid-column-number" scope="col">
+                                <th class="{{ vi_class('number') }}" scope="col">
                                     {{ 'checkout.addProductLabel'|trans|sw_sanitize }}
                                 </th>
                             {% endif %}
                             {% for group in groups %}
-                                <th class="variants-grid-column-option" scope="col">
+                                <th class="{{ vi_class('option') }}" scope="col">
                                     {{ group.translated.name }}
                                 </th>
                             {% endfor %}
-                            <th class="variants-grid-column-price" scope="col">
+                            <th class="{{ vi_class('price') }}" scope="col">
                                 {{ 'checkout.cartHeaderUnitPrice'|trans|sw_sanitize }}
                             </th>
-                            <th class="variants-grid-column-quantity" scope="col">
+                            <th class="{{ vi_class('quantity') }}" scope="col">
                                 {{ 'checkout.cartHeaderQuantity'|trans|sw_sanitize }}
                             </th>
                         </tr>
@@ -114,7 +109,7 @@
                 name="redirectParameters"
                 value="{{ { productId: parentId }|json_encode }}"
             >
-            <div data-action="memory" style="display:none;"></div>
+            <div data-action="memory" hidden></div>
 
             <div class="{{ vi_class('actions') }}">
                 <div data-action="pagination">
@@ -127,7 +122,7 @@
                 {% block buy_button %}
                     <button
                         type="submit"
-                        class="btn btn-primary variants-grid-buy-button"
+                        class="{{ vi_class('buy') }}"
                     >
                         {{ 'detail.addProduct'|trans|sw_sanitize }}
                     </button>

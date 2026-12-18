@@ -25,9 +25,9 @@
     <twig:block name="content">
         {% if shopName or street or cityLine %}
             <address class="{{ vi_class('address') }}">
-                {% if shopName %}<span class="d-block fw-semibold">{{ shopName }}</span>{% endif %}
-                {% if street %}<span class="d-block">{{ street }}</span>{% endif %}
-                {% if cityLine %}<span class="d-block">{{ cityLine }}</span>{% endif %}
+                {% if shopName %}<span class="{{ vi_class('companyName') }}">{{ shopName }}</span>{% endif %}
+                {% if street %}<span class="{{ vi_class('addressLine') }}">{{ street }}</span>{% endif %}
+                {% if cityLine %}<span class="{{ vi_class('addressLine') }}">{{ cityLine }}</span>{% endif %}
             </address>
         {% endif %}
 

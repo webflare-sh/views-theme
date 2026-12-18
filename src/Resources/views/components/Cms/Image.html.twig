@@ -12,14 +12,24 @@
 {% set mode = config.displayMode.value|default('standard') %}
 {% set decorative = config.isDecorative.value %}
 {% do vi_define_cva({
-    image: { base: 'cms-image', variants: { logo: { true: 'product-detail-manufacturer-logo' } } },
-    link: { base: 'cms-image-link', variants: { logo: { true: 'product-detail-manufacturer-link' } } },
+    image: {
+        base: 'cms-image d-block mw-100',
+        variants: {
+            mode: {
+                cover: 'position-absolute top-0 start-0 w-100 h-100 object-fit-cover',
+                contain: 'object-fit-contain',
+                stretch: 'w-100',
+            },
+            logo: { true: 'product-detail-manufacturer-logo' },
+        },
+    },
+    link: { base: 'cms-image-link d-block mw-100', variants: { mode: { stretch: 'w-100' }, logo: { true: 'product-detail-manufacturer-link' } } },
 }|replace_recursive(cva)) %}
 
 {% set picture %}
     {% if media.url %}
         {% set imageAttributes = {
-            class: vi_class('image', { logo: logo }),
+            class: vi_class('image', { logo: logo, mode: mode }),
             alt: decorative ? '' : alt,
             title: decorative ? '' : title,
         } %}
@@ -45,7 +55,7 @@
     {% if url %}
         <a
             href="{{ url }}"
-            class="{{ vi_class('link', { logo: logo }) }}"
+            class="{{ vi_class('link', { logo: logo, mode: mode }) }}"
             {% if logo %}title="{{ title }}"{% endif %}
             {% if config.ariaLabel.value %}aria-label="{{ config.ariaLabel.value }}"{% endif %}
             {% if config.newTab.value %}target="_blank" rel="{{ logo ? 'noreferrer noopener' : 'noopener' }}"{% endif %}

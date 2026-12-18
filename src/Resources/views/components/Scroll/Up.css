@@ -1,16 +1,16 @@
 .vi-scroll-up {
     z-index: var(--vi-scroll-up-z, 700);
-    visibility: hidden;
-    opacity: 0;
-    transform: scale(0);
-    pointer-events: none;
+    visibility: var(--vi-scroll-up-visibility, hidden);
+    opacity: var(--vi-scroll-up-opacity, 0);
+    transform: scale(var(--vi-scroll-up-scale, 0));
+    pointer-events: var(--vi-scroll-up-events, none);
 }
 
 .vi-scroll-up[data-visible='true'] {
-    visibility: visible;
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
+    --vi-scroll-up-visibility: visible;
+    --vi-scroll-up-opacity: 1;
+    --vi-scroll-up-scale: 1;
+    --vi-scroll-up-events: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -18,10 +18,10 @@
         transition:
             opacity var(--vi-scroll-up-duration, 300ms) ease,
             transform var(--vi-scroll-up-duration, 300ms) cubic-bezier(0.3, 0, 0.15, 1),
-            visibility 0s linear var(--vi-scroll-up-duration, 300ms);
+            visibility 0s linear var(--vi-scroll-up-delay, var(--vi-scroll-up-duration, 300ms));
     }
 
     .vi-scroll-up[data-visible='true'] {
-        transition-delay: 0s;
+        --vi-scroll-up-delay: 0s;
     }
 }

@@ -108,6 +108,8 @@ Admin: `app/administration/src/extension/sw-cms/elements/product-description-rev
 
 ### Chrome
 
+The panel uses `--vi-review-cols` for its tracks. The sidebar gets its own track at `lg`. The `violations` and `requiredFields` slots style validation messages in Alerts and Form respectively.
+
 | Concern | Behaviour |
 |---------|-----------|
 | Tabs | [Tabs](tabs.md) — same UI all viewports; **no** mobile offcanvas clone |

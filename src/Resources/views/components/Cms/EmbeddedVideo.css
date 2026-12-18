@@ -1,37 +1,21 @@
 .vi-cms-embedded-video {
     aspect-ratio: 16 / 9;
 
-    &:is(.is--streched, .is--stretched, .is--stretch) {
-        height: 100%;
+    & .vi-cms-embedded-video__action {
+        display: var(--vi-video-action, none);
     }
 
-    & :is(iframe, img, [data-cms-gdpr-video-element], [class$='__backdrop']) {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        border: 0;
-        object-fit: cover;
+    &:is(:hover, :focus-within) {
+        --vi-video-action: block;
     }
 
-    & .js-vimeo-link {
-        display: none;
-    }
-
-    &:is(:hover, :focus-within) .js-vimeo-link {
-        display: block;
-    }
-
-    & [class$='__backdrop'] {
-        display: grid;
-        place-items: center;
-        overflow: auto;
-        text-align: center;
+    & .vi-cms-embedded-video__backdrop {
+        justify-items: center;
 
         & > div {
-            padding: 16px;
-            background: rgb(255 255 255 / 90%);
-            color: black;
+            padding: var(--vi-video-padding, 16px);
+            background: var(--vi-video-bg, rgb(255 255 255 / 90%));
+            color: var(--vi-video-color, black);
         }
     }
 }

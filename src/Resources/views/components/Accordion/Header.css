@@ -21,12 +21,13 @@
     --vi-accordion-fw: var(--vi-accordion-active-fw, 600);
 
     .vi-accordion__caret {
-      transform: rotate(180deg);
+      --vi-accordion-caret: rotate(180deg);
     }
   }
 }
 
 .vi-accordion__caret {
+  transform: var(--vi-accordion-caret, none);
   transition: transform var(--vi-accordion-duration, 150ms) ease;
 
   @media (prefers-reduced-motion: reduce) {

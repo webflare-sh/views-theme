@@ -9,7 +9,8 @@
    storefrontAnalytics is a page variable, so callers pass it in. A self-closing component does not see it. #}
 {% if cart and storefrontAnalytics and storefrontAnalytics.isActive() %}
     {% do vi_define_cva({
-        root: { base: 'd-none hidden-line-items-information' },
+        coupon: { base: 'hidden-line-item-coupon' },
+        root: { base: 'vi-analytics-line-items d-none hidden-line-items-information' },
         item: { base: 'hidden-line-item' },
     }|replace_recursive(cva)) %}
 
@@ -45,7 +46,7 @@
                     {{ categoryAttributes|raw }}
                 ></span>
             {% elseif lineItem.payload.code|default('') is not empty %}
-                <span class="hidden-line-item-coupon" data-code="{{ lineItem.payload.code }}"></span>
+                <span class="{{ vi_class('coupon') }}" data-code="{{ lineItem.payload.code }}"></span>
             {% endif %}
         {% endfor %}
     </div>

@@ -74,10 +74,11 @@ describe('Navigation:Bar active path', () => {
         const leaf = el('div', { 'data-navigation-id': 'leaf' }, [leafLink])
         const nav = el('nav', {}, [home, parent, leaf])
 
+        window.activeRoute = 'frontend.navigation.page'
         window.activeNavigationId = 'leaf'
-        window.activeNavigationPathIdList = ['parent']
+        window.activeNavigationPathIdList = ['root', 'parent']
 
-        const bar = new NavigationBar(nav)
+        const bar = new NavigationBar(nav, { homeId: 'root' })
         bar.init()
 
         assert.equal(leafLink.getAttribute('data-active'), 'true')

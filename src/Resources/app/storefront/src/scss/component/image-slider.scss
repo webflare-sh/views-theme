@@ -1,0 +1,59 @@
+.vi-cms-image-slider {
+    .base-slider.is-cover :is(.tns-outer, .tns-ovh, .tns-inner) {
+        height: 100%;
+    }
+
+    .has-dots-outside {
+        .tns-outer {
+            display: contents;
+        }
+
+        .tns-nav {
+            --vi-slider-nav-position: static;
+            --vi-slider-nav-padding: var(--vi-slider-dots-inset, 8px);
+        }
+    }
+
+    .tns-ovh {
+        overflow: hidden;
+    }
+
+    .tns-slider {
+        transition-property: transform;
+    }
+
+    .tns-ah {
+        transition-property: height;
+    }
+
+    .tns-liveregion {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+    }
+
+    .base-slider.image-slider .tns-nav {
+        position: var(--vi-slider-nav-position, absolute);
+        padding-block: var(--vi-slider-nav-padding, 0);
+        bottom: var(--vi-slider-dots-inset, 8px);
+        width: 100%;
+        left: 0;
+        transform: none;
+        margin: 0;
+        text-align: center;
+        z-index: 1;
+
+        button {
+            padding: var(--vi-slider-dot-padding, 6px);
+            margin-inline: var(--vi-slider-dot-margin, 4px);
+            border-radius: 50%;
+            background: var(--vi-slider-dot-bg, var(--body-bg));
+            border: 1px solid var(--body-color);
+
+            &.tns-nav-active {
+                --vi-slider-dot-bg: var(--primary);
+            }
+        }
+    }
+}

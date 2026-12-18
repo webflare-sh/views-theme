@@ -4,7 +4,6 @@
   background: var(--vi-control-bg, var(--white));
   color: var(--vi-control-color, currentColor);
   box-shadow: var(--vi-control-shadow, 0 1px 4px rgba(0, 0, 0, 0.12));
-  appearance: none;
 
   &:disabled,
   &[aria-disabled='true'] {

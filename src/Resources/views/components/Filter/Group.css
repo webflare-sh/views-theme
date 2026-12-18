@@ -22,46 +22,36 @@
 }
 
 .vi-filter-group-body[popover] {
-  inset: unset;
+  inset: var(--vi-filter-inset, auto);
+  opacity: var(--vi-filter-opacity, 0);
+  visibility: var(--vi-filter-visibility, visible);
   min-width: var(--vi-min-w, 256px);
   max-width: var(--vi-max-w, min(100vw - 24px, 400px));
   max-height: var(--vi-max-h, min(70vh, 416px));
 
   &[data-placement='bottom-start'] {
-    top: calc(anchor(bottom) + var(--vi-offset, 4px));
-    left: anchor(left);
-    right: auto;
-    bottom: auto;
+    --vi-filter-inset: calc(anchor(bottom) + var(--vi-offset, 4px)) auto auto anchor(left);
   }
 
   &[data-placement='bottom-end'] {
-    top: calc(anchor(bottom) + var(--vi-offset, 4px));
-    right: anchor(right);
-    left: auto;
-    bottom: auto;
+    --vi-filter-inset: calc(anchor(bottom) + var(--vi-offset, 4px)) anchor(right) auto auto;
   }
 
   &[data-placement='top-start'] {
-    bottom: calc(anchor(top) + var(--vi-offset, 4px));
-    left: anchor(left);
-    right: auto;
-    top: auto;
+    --vi-filter-inset: auto auto calc(anchor(top) + var(--vi-offset, 4px)) anchor(left);
   }
 
   &[data-placement='top-end'] {
-    bottom: calc(anchor(top) + var(--vi-offset, 4px));
-    right: anchor(right);
-    left: auto;
-    top: auto;
+    --vi-filter-inset: auto anchor(right) calc(anchor(top) + var(--vi-offset, 4px)) auto;
   }
 
   &:not(:popover-open) {
-    opacity: 0;
-    visibility: hidden;
+    --vi-filter-opacity: 0;
+    --vi-filter-visibility: hidden;
   }
 
   &:popover-open {
-    opacity: 1;
+    --vi-filter-opacity: 1;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -72,7 +62,7 @@
 
     @starting-style {
       &:popover-open {
-        opacity: 0;
+        --vi-filter-opacity: 0;
       }
     }
   }

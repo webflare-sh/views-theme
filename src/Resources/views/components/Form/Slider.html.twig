@@ -40,7 +40,6 @@
         'data-component-options': options|json_encode,
     }) }}
     class="{{ vi_class('root', { mode: isRange ? 'range' : 'single', disabled: disabled }) }}"
-    style="--vi-fill-start: 0%; --vi-fill-end: 100%;"
 >
     {% block track %}
         <div {{ vi_attrs('track') }} class="{{ vi_class('track') }}" aria-hidden="true">

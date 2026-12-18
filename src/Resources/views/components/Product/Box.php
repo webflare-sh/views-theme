@@ -32,6 +32,8 @@ class Box
      */
     public array $sizes = self::DEFAULT_SIZES;
 
+    public bool $sharedRows = false;
+
     public bool $showDescription = false;
 
     public bool $showVariations = true;

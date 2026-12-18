@@ -1,6 +1,6 @@
 {% props
     element,
-    mode = element.translated.config.displayMode.value|default('standard'),
+    mode = element.translated.config.displayMode.value|default('standard'), # standard | cover | contain | stretch
     alignment = element.fieldConfig.elements,
     minHeight = element.translated.config.minHeight.value|default(element.type == 'image' ? '340px' : ''),
     cva = {},
@@ -24,9 +24,9 @@
         vertical: mode != 'cover' ? alignment.verticalAlign.value|default('flex-start') : null,
     }) }}"
 >
-    {% if mode == 'cover' and height matches '/^[0-9]+([.][0-9]+)?px$/' %}
+    {% if element.id|default('') matches '/^[a-z0-9_-]+$/i' and mode == 'cover' and height matches '/^[0-9]+([.][0-9]+)?px$/' %}
         <style>
-            [data-cms-element-id="{{ element.id }}"].vi-cms-media-frame { min-height: {{ height }}; }
+            [data-cms-element-id="{{ element.id }}"].vi-cms-media-frame { --vi-frame-min-h: {{ height }}; }
         </style>
     {% endif %}
     {% block content %}{% endblock %}

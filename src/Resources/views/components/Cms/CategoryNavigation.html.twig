@@ -1,6 +1,7 @@
 {% props element, tree = element.data.tree, level = 0, cva = {} %}
 
 {% do vi_define_cva({
+    entry: { base: 'category-navigation-entry' },
     root: { base: 'vi-cms-category-navigation category-navigation list-unstyled level-' ~ level, variants: { nested: { true: 'ps-4' } } },
     link: {
         base: 'category-navigation-link d-block py-2',
@@ -13,7 +14,7 @@
         {% set category = item.category %}
         {% set active = category.id is same as(shopware.navigation.id) %}
         {% set inPath = category.id in shopware.navigation.pathIdList %}
-        <li class="category-navigation-entry">
+        <li class="{{ vi_class('entry') }}">
             {% if category.type == 'folder' %}
                 <span class="{{ vi_class('link') }}">{{ category.translated.name }}</span>
             {% else %}

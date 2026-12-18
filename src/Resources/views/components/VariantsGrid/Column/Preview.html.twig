@@ -5,6 +5,7 @@
 
 {% do vi_define_cva({
     root: { base: 'vi-variants-grid-column-preview variants-grid-column-preview' },
+    image: { base: 'vi-variants-grid-preview-image variants-grid-preview-image object-fit-cover' },
 }|replace_recursive(cva)) %}
 
 <td {{ attributes }} class="{{ vi_class('root') }}">
@@ -12,7 +13,7 @@
         <img
             src="{{ variant.cover.media|sw_encode_media_url }}"
             alt="{{ variant.translated.name|e('html_attr') }}"
-            class="vi-variants-grid-preview-image variants-grid-preview-image object-fit-cover"
+            class="{{ vi_class('image') }}"
             loading="lazy"
             width="50"
             height="50"

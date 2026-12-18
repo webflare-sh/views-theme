@@ -1,0 +1,21 @@
+{
+    root: {
+        base: 'vi-cms-embedded-video position-relative w-100 ' ~ base,
+        variants: {
+            mode: {
+                stretch: 'is--stretch h-100',
+                stretched: 'is--stretched h-100',
+                streched: 'is--streched h-100',
+                cover: 'is--cover',
+                contain: 'is--contain',
+            },
+        },
+    },
+    iframe: { base: base ~ '__video position-absolute top-0 start-0 w-100 h-100 border-0 object-fit-cover' },
+    placeholder: { base: base ~ '__placeholder position-absolute top-0 start-0 w-100 h-100 border-0 object-fit-cover' },
+    image: { base: 'position-absolute top-0 start-0 w-100 h-100 border-0 object-fit-cover' },
+    backdrop: { base: base ~ '__backdrop vi-cms-embedded-video__backdrop position-absolute top-0 start-0 w-100 h-100 border-0 object-fit-cover d-grid align-items-center overflow-auto text-center' },
+    confirm: { base: 'btn btn-outline-secondary' },
+    action: { base: 'vi-cms-embedded-video__action position-absolute top-0 end-0 m-3 js-vimeo-link' },
+    link: { base: 'btn btn-dark btn-sm' },
+}

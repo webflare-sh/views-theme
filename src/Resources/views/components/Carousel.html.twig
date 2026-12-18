@@ -1,6 +1,7 @@
 {% props
     label = null,
     controls = true,
+    controlPlacement = 'overlay', # overlay | grid
     rewind = false,
     gap = 'default', # default | none (caller styles the track gap)
     id = 'vi-carousel-' ~ random(),
@@ -37,7 +38,7 @@
 
     {% if controls %}
         {% block controls %}
-            <div {{ vi_attrs('controls') }} class="{{ vi_class('controls') }}">
+            <div {{ vi_attrs('controls') }} class="{{ vi_class('controls', { placement: controlPlacement }) }}">
                 <twig:ViewsTheme:Carousel:Control
                     direction="prev"
                     :disabled="not rewind"

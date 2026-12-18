@@ -49,7 +49,7 @@
                         {% endif %}
                     {% endif %}
 
-                    <div class="payment-method-radio">
+                    <div class="{{ vi_class('methodWrapper') }}">
                         <twig:ViewsTheme:Form:Selection
                             type="radio"
                             id="{{ 'paymentMethod' ~ payment.id }}"
@@ -63,7 +63,7 @@
                             class="{{ vi_class('method') }}"
                             {{ ...vi_attrs('method').all() }}
                         />
-                        <div class="d-none payment-method-description">
+                        <div class="{{ vi_class('methodDescription') }}">
                             <strong>{{ payment.translated.name }}</strong>
                         </div>
                     </div>

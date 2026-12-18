@@ -1,5 +1,5 @@
 .vi-gallery-fullscreen {
-  z-index: var(--vi-z, 20);
+  z-index: var(--vi-fullscreen-z, 20);
 }
 
 .vi-gallery-fullscreen__panel {

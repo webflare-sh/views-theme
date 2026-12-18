@@ -202,6 +202,23 @@ There is no auto-reload for these files: edit + hard-refresh the storefront. The
 
 ### Theme SCSS overrides
 
+The utility map includes `min-w-0` and `min-h-0` for shrinkable grid and flex children. Control appearance, media fit and static visibility classes live in the component CVA slots. The default button underline offset is 4px.
+
+Child themes using the previous component tokens can update their overrides as follows.
+
+| Previous token | Current token |
+|---|---|
+| `--vi-blur` | `--vi-backdrop-blur` |
+| `--vi-z` | `--vi-fullscreen-z` for the gallery and `--vi-search-z` for search |
+| `--vi-symbol-fs` | `--vi-currency-fs` |
+| `--vi-product-delivery-information-indicator-size` | `--vi-delivery-size` |
+| `--fade-*`, `--vi-fade-duration` | `--vi-scroll-fade-*`, `--vi-scroll-duration` |
+| `--preview-column-width`, `--swatch-size` | `--vi-variants-preview-w`, `--vi-variants-swatch-size` |
+| `--swatch-border-color`, `--swatch-color-border-color` | `--vi-variants-border`, `--vi-variants-color-border` |
+| `--loading-opacity`, `--unavailable-opacity` | `--vi-variants-loading-opacity`, `--vi-variants-unavailable-opacity` |
+
+Interactive styles use component tokens for disclosure height, caret rotation, popover placement, drawer and modal motion, scroll visibility, selected tabs and check marks. Progress uses `--vi-progress-height` with a size variant fallback and `--vi-progress-width` on the fill.
+
 Global token assigns that sit outside a single component live in `app/storefront/src/scss/_theme.scss`, imported last from `base.scss`. `theme.json` compiles that file after `@StorefrontBootstrap`, so the rules follow Bootstrap in the theme stylesheet. `.btn-light` is the pen Light Solid button: `--light` fill, `--border-color` stroke on rest, hover, and disabled, and an active stroke that follows `--btn-active-bg`. `.btn-outline-light` is the pen Light Outline button: white fill, `--border-color` stroke, `--body-color` label, `--light` hover, and `--border-color` active. It is excluded from the outline underline.
 
 Breakpoints use `$grid-breakpoints` from `override.scss` via `@include media-breakpoint-up(...)`. Footer columns that open from `data-collapse-until` up use the `vi-collapse-until` mixin (attribute selector plus `media-breakpoint-up` for each named breakpoint except `xs`).

@@ -262,8 +262,10 @@ final class NavigationSearchPolishTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('lazy 600x400', $this->renderCover($media));
 
-        $media->setMetaData(['width' => 600]);
-        self::assertStringContainsString('lazy -x-', $this->renderCover($media));
+        foreach ([['width' => 600], ['width' => 0, 'height' => 400], ['width' => 'bad', 'height' => 400]] as $metadata) {
+            $media->setMetaData($metadata);
+            self::assertStringContainsString('lazy -x-', $this->renderCover($media));
+        }
     }
 
     private function renderCover(MediaEntity $media): string

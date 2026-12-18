@@ -1,5 +1,14 @@
 {
-    root: { base: 'vi-product-box product-box d-flex flex-column gap-6 layout-' ~ layout },
+    root: {
+        base: 'vi-product-box product-box layout-' ~ layout,
+        variants: {
+            sharedRows: {
+                true: 'd-grid grid-columns-1',
+                false: 'd-flex flex-column gap-6',
+            },
+        },
+    },
+    cover: { variants: { sharedRows: { true: 'align-self-center' } } },
     content: { base: 'vi-product-box__content col d-flex flex-column gap-2' },
     header: { base: 'vi-product-box__header' },
     body: { base: 'vi-product-box__body' },

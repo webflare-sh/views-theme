@@ -101,6 +101,7 @@ Product:Box (class VM — no productUrl)
 |--------------|---------|--------|
 | `product` | required | Sales channel product (`SalesChannelProductEntity`) |
 | `layout` | `default` | Theme values: `default`, `image`, … (CVA `layout-*`). Core `standard`/empty mapped at bridge/listing only |
+| `sharedRows` | `false` | [Product carousel](carousel.md) enables the grid variant and centers the cover in the shared media row. Other cards keep their flex column. |
 | `sizes` | fixed map (`xs`…`xxl`) | Forwarded to Cover |
 | `showDescription` | `false` | Forwarded to Body |
 | `showVariations` | `true` | Forwarded to Body |
@@ -121,6 +122,7 @@ Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:�
 | `product` | `null` | When set, derives `id` / `name` / `cover` / `url` |
 | `id` / `name` / `cover` / `url` | from product or scalar override | LineItem / Search keep scalars |
 | `referrerCategoryId` / `searchTerm` | `null` | Listing URL args (`searchTerm` else request query `search`) |
+| `imageDimensions` | derived | The view model passes width and height together only when both are positive integers. |
 | `sizes` / `showLink` / `tag` / `cva` | see component | |
 
 ### `Product:Box:Header` (class-backed)

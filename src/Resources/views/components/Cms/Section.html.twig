@@ -18,7 +18,7 @@
 
 {% set bgColor = backgroundColor|default('')|trim %}
 {% set hasColor = bgColor matches '~^(?:#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})|[a-z]+|(?:rgba?|hsla?|hwb|oklch|oklab|color|var)[(][a-z0-9.,% #+()/_-]+[)])$~i' %}
-{% set viewportDecls = { mobile: hasColor ? ['background-color: ' ~ bgColor ~ ';'] : [], tablet: [], desktop: [] } %}
+{% set viewportDecls = { mobile: hasColor ? ['--vi-section-color: ' ~ bgColor ~ ';'] : [], tablet: [], desktop: [] } %}
 {% set spacingInputs = {
     '--vi-cms-section-gap': { mobile: gapMobile, tablet: gapTablet, desktop: gapDesktop },
     '--vi-cms-section-px': { mobile: paddingXMobile, tablet: paddingXTablet, desktop: paddingXDesktop },

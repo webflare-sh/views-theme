@@ -25,7 +25,6 @@
 .vi-form-slider__input {
   z-index: var(--vi-slider-z, auto);
   outline: none;
-  appearance: none;
   -webkit-appearance: none;
 
   &::-webkit-slider-runnable-track {

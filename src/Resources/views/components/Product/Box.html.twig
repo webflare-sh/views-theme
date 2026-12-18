@@ -6,10 +6,11 @@
     {{ attributes.defaults({
         'data-product-information': { id: id, name: name, brand: brand, price: price, sku: sku }|json_encode,
     }) }}
-    class="{{ vi_class('root') }}"
+    class="{{ vi_class('root', { sharedRows: sharedRows }) }}"
 >
     {% block image %}
         <twig:ViewsTheme:Product:Cover
+            class="{{ vi_class('cover', { sharedRows: sharedRows }) }}"
             :product="product"
             :sizes="sizes"
             :referrerCategoryId="referrerCategoryId"

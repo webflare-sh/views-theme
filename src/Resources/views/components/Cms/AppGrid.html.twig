@@ -1,0 +1,35 @@
+{% props block, cva = {} %}
+
+{%
+    do vi_define_cva({
+        root: {
+            base: 'vi-cms-app-grid cms-block-app-renderer-fallback-block-' ~ block.customFields.appBlockName,
+            variants: { grid: { true: 'd-grid' } },
+        },
+        slot: { base: 'min-w-0' },
+    }|replace_recursive(cva))
+%}
+
+{% set slotGrid = block.customFields.slotLayout.grid|default('auto / minmax(0, 1fr)')|trim %}
+{% if slotGrid == 'auto / auto' %}
+    {% set slotGrid = 'auto / minmax(0, 1fr)' %}
+{% endif %}
+{% set hasGrid = block.id|default('') matches '/^[a-z0-9_-]+$/i' and slotGrid matches '~^[a-z0-9.,% ()+_/\\[\\]\\x22\\x27-]+$~i' %}
+{% if hasGrid %}
+    <style>
+        [data-cms-app-block-id="{{ block.id }}"] { --vi-app-grid: {{ slotGrid|raw }}; }
+    </style>
+{% endif %}
+<div
+    {{ attributes }}
+    class="{{ vi_class('root', { grid: hasGrid }) }}"
+    {% if hasGrid %}
+        data-cms-app-block-id="{{ block.id }}"
+    {% endif %}>
+    {% for slot in block.slots %}
+        <twig:ViewsTheme:Cms:Element
+            :block="block"
+            :slotName="slot.slot"
+            class="{{ vi_class('slot') }} cms-block-app-renderer-fallback-slot-{{ block.slots.getSlot(slot.slot).type }}"></twig:ViewsTheme:Cms:Element>
+    {% endfor %}
+</div>

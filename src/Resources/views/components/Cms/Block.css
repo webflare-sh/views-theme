@@ -1,0 +1,7 @@
+.vi-cms-block.bg-color {
+    background-color: var(--vi-block-bg, transparent);
+}
+
+.vi-cms-block__container {
+    padding: var(--vi-block-padding, 0);
+}

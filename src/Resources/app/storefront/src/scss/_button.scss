@@ -1,6 +1,6 @@
 .btn {
   text-decoration-color: var(--btn-decoration-color, rgba(from currentColor r g b / var(--btn-decoration-color-opacity, 30%))) !important;
-  text-underline-offset: var(--btn-underline-offset, .25em);
+  text-underline-offset: var(--btn-underline-offset, 4px);
 
   &:focus,
   &[aria-expanded="true"] {

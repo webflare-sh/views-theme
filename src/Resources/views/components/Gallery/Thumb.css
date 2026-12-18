@@ -4,7 +4,6 @@
   border-radius: var(--vi-thumb-radius, 8px);
   background: var(--vi-thumb-bg, transparent);
   scroll-snap-align: var(--vi-thumb-snap-align, start);
-  appearance: none;
 
   &[aria-current='true'] {
     --vi-thumb-border: var(--vi-thumb-active-border, var(--primary));

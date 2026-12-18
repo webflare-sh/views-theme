@@ -87,7 +87,7 @@
 
                 {% vi_block footer %}
                     <div {{ vi_attrs('footer') }} class="{{ vi_class('footer') }}">
-                        <p class="required-fields">
+                        <p class="{{ vi_class('requiredFields') }}">
                             {{ 'viewsTheme.account.requiredFields'|trans|sw_sanitize }}
                         </p>
 

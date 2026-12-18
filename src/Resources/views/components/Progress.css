@@ -1,9 +1,14 @@
-.vi-progress-sm {
-    --progress-height: var(--vi-progress-height, 6px);
+.vi-progress {
+    --progress-height: var(--vi-progress-height, var(--vi-progress-size, 10px));
 }
-.vi-progress-md {
-    --progress-height: var(--vi-progress-height, 10px);
+
+.vi-progress-sm {
+    --vi-progress-size: 6px;
 }
 .vi-progress-lg {
-    --progress-height: var(--vi-progress-height, 16px);
+    --vi-progress-size: 16px;
+}
+
+.vi-progress__fill {
+    width: var(--vi-progress-width, 0%);
 }

@@ -4,10 +4,18 @@
         base: 'vi-carousel__track position-relative d-grid overflow-x-auto overflow-y-hidden',
         variants: {
             gap: {
-                default: 'gap-3 gap-md-4',
+                default: 'column-gap-3 column-gap-md-4',
                 none: '',
             },
         },
     },
-    controls: { base: 'vi-carousel__controls position-absolute top-0 start-0 end-0 bottom-0 z-1 d-flex align-items-center justify-content-between pe-none' },
+    controls: {
+        base: 'vi-carousel__controls z-1 d-flex align-items-center justify-content-between pe-none',
+        variants: {
+            placement: {
+                overlay: 'position-absolute top-0 start-0 end-0 bottom-0',
+                grid: '',
+            },
+        },
+    },
 }

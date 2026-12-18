@@ -1,0 +1,3 @@
+.vi-cms-app-grid {
+    grid: var(--vi-app-grid, none);
+}

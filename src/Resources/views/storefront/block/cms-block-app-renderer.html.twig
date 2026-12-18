@@ -4,27 +4,6 @@
     {% if sw_block(appTwigBlockName) is defined %}
         {{ sw_block(appTwigBlockName) }}
     {% else %}
-        {% set slotGrid = block.customFields.slotLayout.grid|default('auto / minmax(0, 1fr)')|trim %}
-        {% if slotGrid == 'auto / auto' %}
-            {% set slotGrid = 'auto / minmax(0, 1fr)' %}
-        {% endif %}
-        {% set hasGrid = block.id|default('') matches '/^[a-z0-9_-]+$/i' and slotGrid matches '~^[a-z0-9.,% ()+_/\\[\\]\\x22\\x27-]+$~i' %}
-        {% if hasGrid %}
-            <style>
-                [data-cms-app-block-id="{{ block.id }}"] { display: grid; grid: {{ slotGrid|raw }}; }
-            </style>
-        {% endif %}
-        <div
-            class="cms-block-app-renderer-fallback-block-{{ block.customFields.appBlockName }}"
-            {% if hasGrid %}data-cms-app-block-id="{{ block.id }}"{% endif %}
-        >
-            {% for slot in block.slots %}
-                <twig:ViewsTheme:Cms:Element
-                    :block="block"
-                    :slotName="slot.slot"
-                    class="min-w-0 cms-block-app-renderer-fallback-slot-{{ block.slots.getSlot(slot.slot).type }}"
-                ></twig:ViewsTheme:Cms:Element>
-            {% endfor %}
-        </div>
+        <twig:ViewsTheme:Cms:AppGrid :block="block" />
     {% endif %}
 </twig:ViewsTheme:Cms:Element>

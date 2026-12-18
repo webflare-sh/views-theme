@@ -524,12 +524,12 @@ Reusable scrollport with **axis-correct** edge fades (co-located `Scroll/Area.cs
 |------|-----------|
 | Root | `data-component="ViewsTheme:Scroll:Area"` |
 
-JS detects overflow and sets edge flags. Horizontal position uses `Math.abs(scrollLeft)` so Firefox RTL (negative `scrollLeft`) still drives start/end fades. CSS uses one dual-axis mask; edge stops stay solid until the matching flag is on (`--fade-top|bottom|start|end` 0→1). `@property` + `transition` ease those numbers (`var(--vi-fade-duration, 200ms)`). Solid defaults = no side ghosting on vertical strips.
+JS detects overflow and sets edge flags. Horizontal position uses `Math.abs(scrollLeft)` so Firefox RTL (negative `scrollLeft`) still drives start/end fades. CSS uses one dual-axis mask; edge stops stay solid until the matching flag is on (`--vi-scroll-fade-top|bottom|start|end` 0→1). `@property` + `transition` ease those numbers (`var(--vi-scroll-duration, 200ms)`). Solid defaults = no side ghosting on vertical strips.
 
 | Attr | Sets |
 |------|------|
-| `data-scroll-up` / `data-scroll-down` | `--fade-top` / `--fade-bottom` |
-| `data-scroll-start` / `data-scroll-end` | `--fade-start` / `--fade-end` |
+| `data-scroll-up` / `data-scroll-down` | `--vi-scroll-fade-top` / `--vi-scroll-fade-bottom` |
+| `data-scroll-start` / `data-scroll-end` | `--vi-scroll-fade-start` / `--vi-scroll-fade-end` |
 
 Public `sync()` re-reads edges after programmatic scroll. Put content in the component’s `content` block. Used by Search results, Navigation drawer menu, and Gallery thumbnails.
 

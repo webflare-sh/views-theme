@@ -1,4 +1,4 @@
-{% do vi_define_cva(cva, ['root', 'input', 'label', 'media', 'name']) %}
+{% do vi_define_cva(cva, ['root', 'unavailable', 'input', 'label', 'media', 'name']) %}
 {% do vi_define_attrs(['input', 'label', 'media', 'name']) %}
 
 {% if optionId and face %}
@@ -62,7 +62,7 @@
 
                 <twig:block name="append">
                     {% if not combinable %}
-                        <small class="visually-hidden">({{ 'detail.unavailableTooltip'|trans|sw_sanitize }})</small>
+                        <small class="{{ vi_class('unavailable') }}">({{ 'detail.unavailableTooltip'|trans|sw_sanitize }})</small>
                     {% endif %}
                 </twig:block>
             </twig:ViewsTheme:Button>

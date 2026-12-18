@@ -49,8 +49,8 @@ final class GroupCollapseTest extends ComponentRenderTestCase
         );
         self::assertDoesNotMatchRegularExpression('/\.vi-filter-group-body\s*\{[^}]*display:\s*flex/', $group['rest']);
         self::assertDoesNotMatchRegularExpression('/display\s*:\s*flex\s*!important/', $group['rest']);
-        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*opacity:\s*0\s*;[^}]*visibility:\s*hidden\s*;/s', $group['rest']);
-        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*opacity:\s*1\s*;/s', $group['rest']);
+        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*--vi-filter-opacity:\s*0\s*;[^}]*--vi-filter-visibility:\s*hidden\s*;/s', $group['rest']);
+        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*--vi-filter-opacity:\s*1\s*;/s', $group['rest']);
         self::assertDoesNotMatchRegularExpression('/&:not\(:popover-open\)/', $group['motion']);
         self::assertMatchesRegularExpression('/transition\s*:/', $group['motion']);
         self::assertStringContainsString('@starting-style', $group['motion']);
@@ -66,8 +66,8 @@ final class GroupCollapseTest extends ComponentRenderTestCase
         $dropdown = $this->splitMotion($this->source('views/components/Dropdown.css'));
         $cva = $this->source('views/components/Dropdown.cva.twig');
 
-        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*opacity:\s*0\s*;/s', $dropdown['rest']);
-        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*opacity:\s*1\s*;/s', $dropdown['rest']);
+        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*--vi-dropdown-opacity:\s*0\s*;/s', $dropdown['rest']);
+        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*--vi-dropdown-opacity:\s*1\s*;/s', $dropdown['rest']);
         self::assertDoesNotMatchRegularExpression('/&:not\(:popover-open\)/', $dropdown['motion']);
         self::assertMatchesRegularExpression('/transition\s*:/', $dropdown['motion']);
         self::assertStringContainsString('@starting-style', $dropdown['motion']);

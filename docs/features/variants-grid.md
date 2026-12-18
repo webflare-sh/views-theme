@@ -33,6 +33,10 @@ Both column options apply to the table header and every row, including AJAX-pagi
 
 See [Configuration](../configuration.md).
 
+## Styling
+
+`Container.cva.twig` owns the table, headings, status and submit classes. The quantity memory uses the native `hidden` attribute. The row availability variant keeps the existing unavailable class. Color swatches use a validated hex fill and a title. The shared stylesheet exposes `--vi-variants-preview-w`, `--vi-variants-swatch-size`, `--vi-variants-border`, `--vi-variants-color-border`, `--vi-variants-loading-opacity` and `--vi-variants-unavailable-opacity`.
+
 ## How it works
 
 ### Buy container integration

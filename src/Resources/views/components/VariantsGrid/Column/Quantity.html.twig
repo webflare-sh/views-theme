@@ -7,6 +7,8 @@
 
 {% do vi_define_cva({
     root: { base: 'vi-variants-grid-column-quantity variants-grid-column-quantity' },
+    quantity: { base: 'variants-grid-quantity-group' },
+    unavailable: { base: 'variants-grid-unavailable text-muted small' },
 }|replace_recursive(cva)) %}
 
 <td {{ attributes }} class="{{ vi_class('root') }}">
@@ -18,7 +20,7 @@
             :minQuantity="0"
             :maxQuantity="variant.calculatedMaxPurchase"
             :purchaseSteps="variant.purchaseSteps"
-            class="variants-grid-quantity-group"
+            class="{{ vi_class('quantity') }}"
         />
 
         <input type="hidden" name="lineItems[{{ variant.id }}][id]" value="{{ variant.id }}">
@@ -27,7 +29,7 @@
         <input type="hidden" name="lineItems[{{ variant.id }}][stackable]" value="1">
         <input type="hidden" name="lineItems[{{ variant.id }}][removable]" value="1">
     {% else %}
-        <span class="variants-grid-unavailable text-muted small">
+        <span class="{{ vi_class('unavailable') }}">
             {{ 'detail.unavailable'|trans|sw_sanitize }}
         </span>
     {% endif %}

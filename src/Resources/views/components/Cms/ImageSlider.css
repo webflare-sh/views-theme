@@ -1,90 +1,29 @@
 .vi-cms-image-slider {
-    min-width: 0;
+    min-inline-size: 0;
+}
 
-    & :is(.tns-outer, .tns-ovh, .tns-inner, .image-slider-container):has(.is-cover) {
-        height: 100%;
+.vi-cms-image-slider__item {
+    min-height: var(--vi-slider-min-h, auto);
+}
+
+.vi-cms-image-slider .vi-cms-image-slider__slider {
+    padding-inline: var(--vi-slider-padding-x, 0);
+    grid-template-rows: var(--vi-slider-rows, none);
+
+    &.has-nav-outside {
+        --vi-slider-padding-x: var(--vi-slider-control-size, 44px);
     }
 
-    & .tns-ovh {
-        overflow: hidden;
+    &.has-dots-outside {
+        --vi-slider-rows: 1fr auto;
     }
+}
 
-    & .tns-slider {
-        transition-property: transform;
-    }
+.vi-cms-image-slider__controls {
+    grid-row: 1 / 2;
+}
 
-    & .tns-ah {
-        transition-property: height;
-    }
-
-    & .tns-liveregion {
-        position: absolute;
-        clip-path: inset(50%);
-        width: 1px;
-        height: 1px;
-    }
-
-    & .image-slider-item-container {
-        width: 100%;
-
-        &.is-cover img {
-            position: absolute;
-            inset: 0;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        &.is-contain img {
-            object-fit: contain;
-        }
-    }
-
-    & .has-nav-outside {
-        padding-inline: 44px;
-    }
-
-    & .has-dots-outside {
-        padding-bottom: 36px;
-    }
-
-    & .base-slider-controls {
-        position: absolute;
-        inset: 50% 0 auto;
-        display: flex;
-        justify-content: space-between;
-        transform: translateY(-50%);
-        pointer-events: none;
-
-        & button {
-            pointer-events: auto;
-            width: 44px;
-            height: 44px;
-            border: 0;
-            background: var(--body-bg);
-            color: var(--body-color);
-        }
-    }
-
-    & .base-slider .tns-nav {
-        position: absolute;
-        bottom: 8px;
-        width: 100%;
-        left: 0;
-        transform: none;
-        margin: 0;
-        text-align: center;
-        z-index: 1;
-
-        & button {
-            padding: 6px;
-            margin-inline: 4px;
-            border-radius: 50%;
-            background: var(--body-bg);
-            border: 1px solid var(--body-color);
-
-            &.tns-nav-active {
-                background: var(--primary);
-            }
-        }
-    }
+.vi-cms-image-slider__control {
+    width: var(--vi-slider-control-size, 44px);
+    height: var(--vi-slider-control-size, 44px);
 }

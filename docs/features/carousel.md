@@ -56,10 +56,11 @@ Product:Carousel
 |-----------|------|---------|------|
 | `Carousel` | `label` | `null` | Region `aria-label` |
 | `Carousel` | `controls` | `true` | Render prev/next |
+| `Carousel` | `controlPlacement` | `overlay` | Full inset overlay by default. With `grid`, the composing grid places controls in a shared cell |
 | `Carousel` | `rewind` | `false` | `false`: controls are disabled at the start and end. `true`: next at the end scrolls to the start, prev at the start scrolls to the end |
-| `Carousel` | `gap` | `default` | `default`: track CVA `gap-3 gap-md-4`. `none`: no gap utility, so the caller sets the gap in its own CSS (Gallery: 1px anti-bleed via `--vi-canvas-gap`) |
+| `Carousel` | `gap` | `default` | `default`: track CVA `column-gap-3 column-gap-md-4`. `none`: no gap utility, so the caller sets the gap in its own CSS (Gallery: 1px anti-bleed via `--vi-canvas-gap`) |
 | `Carousel` | `id` | `vi-carousel-{random}` | Root id; the track is `{id}-track` (controls' `aria-controls`) |
-| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `controls`. Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*` |
+| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*` |
 | `Carousel:Item` | `index`, `total` | `null` | 0-based position and count. Both set → `aria-label` "N of M" (`viewsTheme.carousel.slideLabel`); otherwise no label |
 | `Carousel:Control` | `direction`, `disabled` | `next`, `false` | SSR state; the owner keeps it in sync |
 | `Product:Carousel` | `products` | `[]` | Product collection, array or iterable. `null` entries are dropped |
@@ -78,13 +79,14 @@ Product:Carousel
 | Concern | Where |
 |---------|-------|
 | Track layout | CVA `position-relative d-grid overflow-x-auto overflow-y-hidden`. `position-relative` makes the track the containing block, so absolutely positioned content in a slide (e.g. a `visually-hidden` rating label) is clipped by the scrollport instead of widening the page. `Carousel.css`: `grid-auto-flow: column`, `grid-auto-columns: var(--vi-carousel-item-w, 200px)`, `scroll-snap-type: x mandatory`, `overscroll-behavior-x: contain`, hidden scrollbar (same as `Gallery:Canvas` track) |
-| Gap | Track CVA variant `gap`: `default` → `gap-3 gap-md-4`; `none` → no utility (the caller styles the gap). Not a token |
+| Gap | Track CVA variant `gap`: `default` → `column-gap-3 column-gap-md-4`; `none` → no utility (the caller styles the gap). Not a token |
 | Height | Root `block-size: var(--vi-carousel-h, auto)`; track `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`, `min-block-size: 0`. A host assigns them to fill a fixed-height panel (Gallery `mode=fullscreen`: `100%` / `minmax(0, 100%)`) |
 | Item width | `Carousel:Item`: `inline-size: var(--vi-carousel-item-w, 200px)`, `scroll-snap-align: start`, `min-inline-size: 0`, `min-block-size: 0`. Assign the token per CMS slot (`itemWidth` and `slotId`), per breakpoint (`_theme.scss`) or from a composing host (`Gallery:Canvas`: `100%`) without changing the template |
 | Snap stop | `Carousel:Item`: `scroll-snap-stop: var(--vi-carousel-snap-stop, normal)`. `always` = one item per swipe (Gallery) |
-| Smooth scroll | `scroll-behavior: smooth`; `prefers-reduced-motion: reduce` → CSS `auto`, JS `behavior: 'auto'` |
+| Smooth scroll | `scroll-behavior: var(--vi-carousel-scroll, smooth)`; `prefers-reduced-motion: reduce` → CSS `auto`, JS `behavior: 'auto'` |
 | Controls | CVA overlay (`position-absolute` inset 0, `d-flex align-items-center justify-content-between`, `pe-none`, `z-1`): start/end edge, vertically centred on the carousel. `Carousel.css` adds the inset `padding-inline: var(--vi-control-inset, var(--spacing-2))`. Chrome from `Control` |
-| Control height | `Product:Carousel` sets `--vi-carousel-controls-h` to the item width (default `200px`) so arrows center on square covers regardless of text height. Gallery keeps the full-height overlay. |
+| Product controls | `Product:Carousel` selects `grid` and creates two automatic rows with `row-gap-6`. The scroll track, each item and each box span both rows with `grid-template-rows: subgrid`. Covers center themselves in row one. All card details start in row two. The controls share row one as a sibling of the scrollport, so they stay at the viewport edges while the products scroll. |
+| Mixed media | The tallest cover across the track sets the shared media row, including offscreen slides. Visible buttons also contribute their own size for very shallow media. Natural ratios, lazy loads and width changes update the row through layout. Gallery keeps its own full-height overlay. |
 | No overflow | Host `data-overflow="false"` hides its own controls (`> .vi-carousel__controls`, so nested carousels are unaffected). Not set on the server: controls show until JS has measured |
 | RTL | Logical properties. JS works on the **logical** offset (`Math.abs(scrollLeft)`) and writes `-target` in RTL |
 
@@ -204,11 +206,11 @@ Callers: the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`
 | Owner | `src/Resources/views/components/Carousel.{html.twig,cva.twig,css,js}` |
 | Item / control | `src/Resources/views/components/Carousel/{Item,Control}.*` |
 | Shared chrome | `src/Resources/views/components/Control.{html.twig,cva.twig,css}` |
-| Product shell | `src/Resources/views/components/Product/Carousel.{php,html.twig,cva.twig}` |
+| Product shell | `src/Resources/views/components/Product/Carousel.{php,html.twig,cva.twig,css}` |
 | Scroll math | `src/Resources/app/storefront/src/modules/shared/scroll.js` |
 | CMS bridges | `src/Resources/views/storefront/element/cms-element-product-slider.html.twig`, `…/cms-element-cross-selling.html.twig` |
 | Cross-selling shell | `src/Resources/views/components/Cms/CrossSelling.{php,html.twig,cva.twig}`, `src/Struct/CrossSellingTab.php` |
-| Tests | `tests/Unit/Resources/views/components/Product/CarouselTest.php`, `tests/Unit/Resources/views/components/Cms/CrossSellingTest.php`, `tests/js/modules/shared/scroll.test.mjs` |
+| Tests | `tests/Unit/Resources/views/components/MediaLayoutTest.php`, `tests/Unit/Resources/views/components/Product/CarouselTest.php`, `tests/Unit/Resources/views/components/Cms/CrossSellingTest.php`, `tests/js/modules/shared/scroll.test.mjs` |
 
 ## Out of scope
 

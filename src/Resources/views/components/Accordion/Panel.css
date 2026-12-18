@@ -1,6 +1,6 @@
 .vi-accordion__panel {
   interpolate-size: allow-keywords;
-  block-size: 0;
+  block-size: var(--vi-accordion-height, 0);
   transition: block-size var(--vi-accordion-duration, 150ms) ease;
 
   @media (prefers-reduced-motion: reduce) {
@@ -8,6 +8,6 @@
   }
 
   &:not([inert]) {
-    block-size: auto;
+    --vi-accordion-height: auto;
   }
 }

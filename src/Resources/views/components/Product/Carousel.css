@@ -1,7 +1,18 @@
 .vi-product-carousel__carousel {
-    --vi-carousel-controls-h: var(--vi-carousel-item-w, 200px);
+    grid-template-rows: auto auto;
+
+    & > .vi-carousel__track {
+        grid-column: 1;
+    }
+
+    & > .vi-carousel__controls {
+        grid-area: 1 / 1;
+    }
 }
 
-.vi-product-carousel__box > .vi-product-cover {
-    min-block-size: var(--vi-carousel-controls-h);
+.vi-product-carousel__carousel > .vi-carousel__track,
+.vi-product-carousel__item,
+.vi-product-carousel__box {
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
 }

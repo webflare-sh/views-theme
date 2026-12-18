@@ -7,6 +7,16 @@ $grid-column-counts: ();
 // `@ViewsTheme`) win per key and ViewsTheme's other entries stay.
 $utilities: () !default;
 $utilities: map-merge((
+  "min-width": (
+    property: min-width,
+    class: min-w,
+    values: (0: 0)
+  ),
+  "min-height": (
+    property: min-height,
+    class: min-h,
+    values: (0: 0)
+  ),
   "width": (
     property: width,
     class: w,

@@ -6,7 +6,10 @@
 
 {% do vi_define_cva({
     root: { base: 'vi-variants-grid-column-option variants-grid-column-option' },
-    swatch: { base: 'variants-grid-option-swatch d-inline-block rounded-circle border align-middle' },
+    swatch: {
+        base: 'vi-variants-grid__swatch variants-grid-option-swatch d-inline-block rounded-circle border align-middle',
+        variants: { color: { true: 'variants-grid-option-swatch--color' } },
+    },
 }|replace_recursive(cva)) %}
 
 {% for group in groups %}
@@ -22,12 +25,11 @@
                     height="24"
                     loading="lazy"
                 >
-            {% elseif option.colorHexCode %}
-                <span
-                    class="{{ vi_class('swatch') }} variants-grid-option-swatch--color"
-                    style="background-color: {{ option.colorHexCode }};"
-                    title="{{ option.translated.name|e('html_attr') }}"
-                ></span>
+            {% elseif option.colorHexCode matches '/^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i' %}
+                <svg class="{{ vi_class('swatch', { color: true }) }}" role="img">
+                    <title>{{ option.translated.name }}</title>
+                    <rect width="100%" height="100%" fill="{{ option.colorHexCode }}" />
+                </svg>
             {% else %}
                 {{ option.translated.name }}
             {% endif %}

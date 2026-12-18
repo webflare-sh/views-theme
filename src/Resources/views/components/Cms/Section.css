@@ -1,5 +1,8 @@
 .vi-cms-section {
-    background-color: var(--vi-cms-section-bg, transparent);
+    background-color: var(
+        --vi-section-color,
+        var(--vi-cms-section-bg, transparent)
+    );
     padding-inline: var(--vi-cms-section-px, 0);
     padding-block: var(--vi-cms-section-py, 0);
 

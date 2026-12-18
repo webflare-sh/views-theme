@@ -19,24 +19,24 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .vi-modal .vi-backdrop {
-        opacity: 0;
+        opacity: var(--vi-modal-opacity, 0);
         transition: opacity var(--vi-modal-duration, 250ms) ease;
     }
 
     .vi-modal[data-open='true'] .vi-backdrop {
-        opacity: 1;
+        --vi-modal-opacity: 1;
     }
 
     .vi-modal__panel {
-        opacity: 0;
-        transform: translateY(8px);
+        opacity: var(--vi-modal-opacity, 0);
+        transform: translateY(var(--vi-modal-y, 8px));
         transition:
             opacity var(--vi-modal-duration, 250ms) ease,
             transform var(--vi-modal-duration, 250ms) ease;
     }
 
     .vi-modal[data-open='true'] .vi-modal__panel {
-        opacity: 1;
-        transform: translateY(0);
+        --vi-modal-opacity: 1;
+        --vi-modal-y: 0;
     }
 }
