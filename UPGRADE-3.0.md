@@ -20,7 +20,7 @@ This guide covers **2.2.2 to 3.0.0**. From an earlier 2.x release, also review t
 
 The package `webflare/views-theme`, plugin class `Webflare\ViewsTheme\ViewsTheme`, PHP namespace, PSR-4 mapping and `@ViewsTheme` remain unchanged. There is no new explicit PHP constraint. `twig/html-extra` stays at `^3.12`.
 
-There are no PHP class removals or renames, service definition changes, database migrations or removed theme Twig functions, filters or tags in this update. Do not repeat the 1.x plugin-row SQL migration.
+There are no PHP class removals or renames, database migrations or removed theme Twig functions, filters or tags in this update. The only service definition changes are additive: `services.xml` registers two new services, `BuyBoxHeaderResolver` and `BuyBoxVariantSwitchSubscriber`; no existing service is removed or renamed. Do not repeat the 1.x plugin-row SQL migration.
 
 ## Upgrade steps
 
