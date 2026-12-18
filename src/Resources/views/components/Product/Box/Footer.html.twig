@@ -20,6 +20,7 @@
                         {{ ...vi_attrs('price').defaults({
                             product: product,
                             showPrice: priceShowPrice,
+                            showSavingsPercentage: false,
                         }).all() }}
                     />
                     {% if priceShowTaxNote %}

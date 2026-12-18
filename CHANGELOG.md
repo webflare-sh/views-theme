@@ -100,6 +100,7 @@
 - Forms with reCAPTCHA now show the core message to accept the technically required cookies and open the cookie bar when that consent is missing, instead of posting an empty token (#184)
 - The basic captcha no longer triggers a browser validation error for its hidden check input (#184)
 - CMS form elements (contact, newsletter, revocation request) now show their field violations and captcha messages, style the privacy and terms links as inline links and mark a failed reCAPTCHA v2 like core (#184)
+- Product cards show the discount percentage on the image badge only. Product pages and search suggestions keep the percentage beside the price.
 - Tiered prices show the list price, saving and lowest price per tier, like core (#186)
 - The purchase unit and reference price ("Content: 0.5 Litre (€19.98 / 1 Litre)") are now shown on the product page and on product cards (#186)
 - The list price affix settings (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) are now rendered around list prices (#186)

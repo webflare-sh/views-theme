@@ -221,7 +221,7 @@ Nest: `wishlist` (PDP defaults: `showText: true`, `size: 'sm'`).
 
 Nests: `tiered`, `price`, `purchaseUnit`, `tax`.
 
-Price output follows core on the PDP and on product cards. The logic lives in `ProductPriceResolver`:
+The PDP uses `ProductPriceResolver` and keeps the default inline savings in `Product:Price`. [Product cards](product-box.md) show savings on the image badge instead.
 
 - Tiered prices (graduated prices): one row per tier with the unit price, list price and saving per row
 - List price: "Regular price" label for screen readers, the struck list price, and the saving as `detail.listPricePercentage` (for example "(20% saved)")

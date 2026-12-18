@@ -17,6 +17,8 @@ class Price
 
     public bool $showPrice = true;
 
+    public bool $showSavingsPercentage = true;
+
     /**
      * @var array<string, mixed>
      */

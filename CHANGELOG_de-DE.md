@@ -100,6 +100,7 @@
 - Formulare mit reCAPTCHA zeigen jetzt die Core-Meldung zum Akzeptieren der technisch erforderlichen Cookies und öffnen den Cookie-Hinweis, wenn diese Zustimmung fehlt, statt ein leeres Token zu senden (#184)
 - Das Basic-Captcha löst keinen Browser-Validierungsfehler mehr für sein verstecktes Prüffeld aus (#184)
 - CMS-Formularelemente (Kontakt, Newsletter, Widerrufsantrag) zeigen jetzt ihre Feldfehler und Captcha-Meldungen an, stellen Datenschutz- und AGB-Links als Inline-Links dar und markieren ein fehlgeschlagenes reCAPTCHA v2 wie der Core (#184)
+- Produktboxen zeigen den prozentualen Rabatt nur im Badge auf dem Produktbild. Auf Produktdetailseiten und in Suchvorschlägen bleibt die Prozentangabe neben dem Preis erhalten.
 - Staffelpreise zeigen pro Staffel Listenpreis, Ersparnis und niedrigsten Preis wie der Core (#186)
 - Verkaufseinheit und Grundpreis („Inhalt: 0,5 Liter (19,98 € / 1 Liter)“) werden jetzt auf der Produktseite und in Produktkarten angezeigt (#186)
 - Die Einstellungen für Listenpreis-Zusätze (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) werden jetzt um Listenpreise herum ausgegeben (#186)

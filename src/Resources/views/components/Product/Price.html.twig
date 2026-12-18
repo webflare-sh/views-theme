@@ -50,12 +50,14 @@
                     </span>
 
                     {% block percentage %}
-                        <span
-                            {{ vi_attrs('percentage') }}
-                            class="{{ vi_class('percentage') }}"
-                        >
-                            {{ 'detail.listPricePercentage'|trans({ '%price%': listPricePercentage })|sw_sanitize }}
-                        </span>
+                        {% if showSavingsPercentage %}
+                            <span
+                                {{ vi_attrs('percentage') }}
+                                class="{{ vi_class('percentage') }}"
+                            >
+                                {{ 'detail.listPricePercentage'|trans({ '%price%': listPricePercentage })|sw_sanitize }}
+                            </span>
+                        {% endif %}
                     {% endblock %}
                 {% endif %}
             {% endblock %}
@@ -78,7 +80,7 @@
                     >
                         {{ 'general.listPricePreviously'|trans({'%price%': price.regulationPrice.price|currency }) }}
                         {% block averagePercentage %}
-                            {% if regulationPricePercentage %}
+                            {% if showSavingsPercentage and regulationPricePercentage %}
                                 <span
                                     {{ vi_attrs('averagePercentage') }}
                                     class="{{ vi_class('averagePercentage') }}"
