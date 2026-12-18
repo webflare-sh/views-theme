@@ -19,7 +19,7 @@ Full guide: [UX Twig components](ux-components.md).
 Some templates still `sw_extends` core Storefront templates (register, address forms, etc.) and live under `components/`. Prefer **pure UX + thin storefront bridge** (Box, BuyContainer, Listing) over keepsake extends shells under `components/`. Extends shells must:
 
 - Not introduce new `views/storefront/` files except documented bridges
-- Compose UX children via `<twig:ViewsTheme:…>` or `@ViewsTheme/components/…` includes
+- Compose UX children via `<twig:ViewsTheme:…>`. For template includes use `@Storefront/…` so Shopware’s TemplateFinder resolves the inheritance chain. Avoid direct `@ViewsTheme/components/…` includes (#217).
 - Prefer plain `class="vi-…"` over any removed class-map API
 
 ### Deprecated (runtime)

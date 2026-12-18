@@ -43,7 +43,7 @@
             }).all() }}
         >
             <twig:block name="header">
-                {% block greeting %}
+                {% vi_block greeting %}
                     {% if context.customer %}
                         <p
                             {{ vi_attrs('greeting') }}
@@ -55,10 +55,10 @@
                             {{ context.customer.lastName }}
                         </p>
                     {% endif %}
-                {% endblock %}
+                {% endvi_block %}
             </twig:block>
             <twig:block name="footer">
-                {% block logout %}
+                {% vi_block logout %}
                     {% if context.customer %}
                         <twig:ViewsTheme:Button
                             class="{{ vi_class('logout') }}"
@@ -74,7 +74,7 @@
                             }).all() }}
                         />
                     {% endif %}
-                {% endblock %}
+                {% endvi_block %}
             </twig:block>
         </twig:ViewsTheme:Account:Actions>
     {% endblock %}

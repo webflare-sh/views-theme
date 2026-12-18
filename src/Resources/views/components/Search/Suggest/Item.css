@@ -1,8 +1,13 @@
 .vi-search-suggest-item {
-    transition: all 200ms;
+    background-color: var(--vi-search-suggest-bg, transparent);
+    transition: background-color 200ms, color 200ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 
     &:hover,
     &:focus-visible {
-        background-color: var(--vi-hover-bg, var(--light));
+        --vi-search-suggest-bg: var(--vi-search-suggest-hover-bg, var(--light));
     }
 }

@@ -14,7 +14,6 @@
                 class="{{ vi_class('login') }}"
                 {{ ...vi_attrs('login').defaults({
                     productId: productId,
-                    parentId: parentId,
                 }).all() }}
             />
         {% endblock %}
@@ -29,16 +28,16 @@
                 }).all() }}
             >
                 <twig:block name="content">
-                {% block forward %}
+                {% vi_block forward %}
                     {% if parentId %}
                         <input type="hidden" name="parentId" value="{{ parentId }}">
                     {% endif %}
                     {% if reviewId %}
                         <input type="hidden" name="id" value="{{ reviewId }}">
                     {% endif %}
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block rating %}
+                {% vi_block rating %}
                     <twig:ViewsTheme:Review:Form:Rating
                         class="{{ vi_class('rating') }}"
                         {{ ...vi_attrs('rating').defaults({
@@ -46,11 +45,12 @@
                             maxPoints: maxPoints,
                         }).all() }}
                     />
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block title %}
+                {% vi_block title %}
                     <twig:ViewsTheme:Form:Input
                         class="{{ vi_class('title') }}"
+                        label:class="{{ vi_class('label') }}"
                         {{ ...vi_attrs('title').defaults({
                             id: formId ~ '-title',
                             name: 'title',
@@ -62,14 +62,14 @@
                             maxlength: 255,
                             description: 'detail.reviewTitleMinLengthHint'|trans|sw_sanitize,
                             formViolations: formViolations,
-                            'label:class': 'fw-semibold',
                         }).all() }}
                     />
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block message %}
+                {% vi_block message %}
                     <twig:ViewsTheme:Form:Textarea
                         class="{{ vi_class('content') }}"
+                        label:class="{{ vi_class('label') }}"
                         {{ ...vi_attrs('content').defaults({
                             id: formId ~ '-content',
                             name: 'content',
@@ -81,12 +81,11 @@
                             rows: 5,
                             description: 'detail.reviewTextMinLengthHint'|trans|sw_sanitize,
                             formViolations: formViolations,
-                            'label:class': 'fw-semibold',
                         }).all() }}
                     />
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block footer %}
+                {% vi_block footer %}
                     <div {{ vi_attrs('footer') }} class="{{ vi_class('footer') }}">
                         <p class="required-fields">
                             {{ 'viewsTheme.account.requiredFields'|trans|sw_sanitize }}
@@ -100,7 +99,7 @@
                             />
                         </div>
                     </div>
-                {% endblock %}
+                {% endvi_block %}
                 </twig:block>
             </twig:ViewsTheme:Form:Handler>
         {% endblock %}

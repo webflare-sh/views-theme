@@ -29,7 +29,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 ## Data resolution (`CategoriesOverviewCmsElementResolver`)
 
 - **`collect()`:** batches unique valid category UUIDs into a single `Criteria` with the `media` association.
-- **`enrich()`:** preserves the configured order, skips missing or inactive categories, emits `NavigationRoute::buildName($categoryId)` cache tags via `CacheTagCollector`, resolves URLs through `AbstractCategoryUrlGenerator` (supporting both page and link categories, plus `linkNewTab`), and writes `CategoriesOverviewStruct` (`list<CategoriesOverviewItem>`) to `$slot->setData(...)`.
+- **`enrich()`:** preserves the configured order, skips missing or inactive categories, adds `NavigationRoute::ALL_TAG` once via `CacheTagCollector` when category IDs are configured, resolves URLs through `AbstractCategoryUrlGenerator` (supporting both page and link categories, plus `linkNewTab`), and writes `CategoriesOverviewStruct` (`list<CategoriesOverviewItem>`) to `$slot->setData(...)`.
 
 ## Storefront component (`Cms:CategoriesOverview`)
 

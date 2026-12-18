@@ -3,7 +3,6 @@
     cva = {},
 %}
 
-{# Same attribute rules as the core video utility: media title, cover image as poster (preload none), autoplay muted inline, preload metadata, empty values dropped. #}
 {% do vi_define_cva(cva) %}
 
 {% if media %}
@@ -32,11 +31,14 @@
         {% set videoAttributes = videoAttributes|merge({ preload: 'metadata' }) %}
     {% endif %}
 
-    <video
-        class="{{ vi_class('root') }}"
+    {% set videoAttrs %}
         {%- for key, value in videoAttributes|filter(value => value != '') %}
             {{ key }}{% if value is not same as(true) %}="{{ value }}"{% endif %}
         {%- endfor %}
+    {%- endset %}
+
+    <video
+        class="{{ vi_class('root') }}"{{ videoAttrs }}
     >
         <source src="{{ media|sw_encode_media_url }}#t=0.001" type="{{ media.mimeType }}">
     </video>

@@ -1,75 +1,50 @@
 .vi-form-switch__track {
-  position: relative;
-  display: block;
-  flex-shrink: 0;
   width: var(--vi-switch-w, 32px);
   height: var(--vi-switch-h, 20px);
   border-radius: var(--vi-switch-radius, 12px);
-  background-color: var(--vi-form-line, #e5dbd0);
+  background-color: var(--vi-switch-bg, var(--vi-form-line, #e5dbd0));
+  opacity: var(--vi-switch-opacity, 1);
 
   &::after {
     content: "";
     position: absolute;
     top: 50%;
-    left: var(--vi-switch-inset, 4px);
+    left: var(--vi-switch-left, var(--vi-switch-inset, 4px));
     translate: 0 -50%;
     width: var(--vi-switch-knob, 12px);
     height: var(--vi-switch-knob, 12px);
     border-radius: 50%;
-    background: var(--body-color);
+    background: var(--vi-switch-knob-bg, var(--body-color));
     pointer-events: none;
   }
 }
 
-.vi-form-switch:has(:checked) .vi-form-switch__track {
-  background-color: var(--primary);
+.vi-form-switch {
+  cursor: var(--vi-switch-cursor, auto);
 
-  &::after {
-    background: var(--white, #fff);
-    left: calc(100% - var(--vi-switch-knob, 12px) - var(--vi-switch-inset, 4px));
+  &:has(:checked) {
+    --vi-switch-bg: var(--primary);
+    --vi-switch-knob-bg: var(--white, #fff);
+    --vi-switch-left: calc(100% - var(--vi-switch-knob, 12px) - var(--vi-switch-inset, 4px));
   }
-}
 
-.vi-form-switch:has(.vi-form-switch__input:disabled) .vi-form-switch__track {
-  opacity: var(--vi-switch-disabled, 0.5);
-}
+  &:has(.vi-form-switch__input:disabled) {
+    --vi-switch-opacity: var(--vi-switch-disabled, 0.5);
+    --vi-switch-cursor: not-allowed;
+    --vi-switch-label-color: var(--vi-form-muted, #66605d);
+  }
 
-.vi-form-switch.form-switch .vi-form-switch__input {
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: 0;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: none;
-
-  &:checked {
-    background-color: transparent;
+  &.form-switch .vi-form-switch__input {
     background-image: none;
-    border-color: transparent;
-  }
-
-  &:focus,
-  &:focus-visible {
-    box-shadow: none;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
+    transition: none;
   }
 }
 
-.vi-form-switch:has(.vi-form-switch__input:disabled),
-.vi-form-switch:has(.vi-form-switch__input:disabled) .vi-form-switch__label,
-.vi-form-switch:has(.vi-form-switch__input:disabled) .vi-form-switch__input {
-  cursor: not-allowed;
+.vi-form-switch .vi-form-switch__input,
+.vi-form-switch .vi-form-switch__label {
+  cursor: var(--vi-switch-cursor, pointer);
 }
 
-.vi-form-switch:has(.vi-form-switch__input:disabled) .vi-form-switch__label {
-  color: var(--vi-form-muted, #66605d);
+.vi-form-switch__label {
+  color: var(--vi-switch-label-color, inherit);
 }

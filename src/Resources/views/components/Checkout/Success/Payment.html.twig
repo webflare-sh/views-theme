@@ -24,14 +24,15 @@
 
         {% block method %}
             <twig:ViewsTheme:Form:Selection
-                type="radio"
-                id="{{ 'paymentMethod' ~ methodId }}"
-                label="{{ name }}"
                 label:class="fw-semibold"
-                :description="description"
-                :checked="true"
                 class="{{ vi_class('method') }}"
-                {{ ...vi_attrs('method').all() }}
+                {{ ...vi_attrs('method').defaults({
+                    type: 'radio',
+                    id: 'paymentMethod' ~ methodId,
+                    label: name,
+                    description: description,
+                    checked: true,
+                }).all() }}
             />
         {% endblock %}
     </section>

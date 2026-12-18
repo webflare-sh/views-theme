@@ -41,8 +41,8 @@
                     {% if deliveryDate.active|default(false) %}
                         <twig:ViewsTheme:Checkout:DeliveryDateSelection
                             class="{{ vi_class('deliveryDate') }}"
-                            :title="''"
                             {{ ...vi_attrs('deliveryDate').defaults({
+                                title: '',
                                 deliveryDate: deliveryDate,
                             }).all() }}
                         />

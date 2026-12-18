@@ -4,10 +4,10 @@
 %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['item']) %}
 
 <twig:ViewsTheme:LineItems:Table
     class="{{ vi_class('root') }}"
+    item:class="{{ vi_class('item') }}"
     {{ ...attributes.defaults({
         cart: order,
         lineItems: order.nestedLineItems,

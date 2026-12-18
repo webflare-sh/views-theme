@@ -21,14 +21,14 @@
             }).all() }}
         >
             <twig:block name="content">
-                {% block title %}
+                {% vi_block title %}
                     <h1
                         {{ vi_attrs('title') }}
                         class="{{ vi_class('title') }}"
                     >
                         {{ 'account.orderGuestLoginTitle'|trans|sw_sanitize }}
                     </h1>
-                {% endblock %}
+                {% endvi_block %}
 
                 <p
                     {{ vi_attrs('info') }}

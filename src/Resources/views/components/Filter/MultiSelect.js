@@ -91,7 +91,7 @@ export default class FilterMultiSelect extends ShopwareComponent {
             return
         }
 
-        const existing = this.el.querySelector('[data-filter-options]')
+        const existing = this.el.querySelector('ul')
         const template = document.createElement('template')
         template.innerHTML = html.trim()
         const next = template.content.firstElementChild
@@ -167,7 +167,7 @@ export default class FilterMultiSelect extends ShopwareComponent {
     }
 
     _sortOptionsAvailableFirst() {
-        const list = this.el.querySelector('[data-filter-options]')
+        const list = this.el.querySelector('ul')
         if (!list) {
             return
         }

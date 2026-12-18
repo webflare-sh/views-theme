@@ -59,7 +59,7 @@ abstract class AbstractComponentController extends StorefrontController
 
         /** @var EntityRepository $repository */
         $repository = $this->container->get('sales_channel_analytics.repository');
-        $analytics = $repository->search(new Criteria([$analyticsId]), $context->getContext())->first();
+        $analytics = $repository->search(new Criteria([$analyticsId]), $context->getContext())->getEntities()->first();
 
         return $analytics instanceof SalesChannelAnalyticsEntity ? $analytics : null;
     }

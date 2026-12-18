@@ -319,7 +319,6 @@ describe('Product:GaranLabel', { concurrency: 1 }, () => {
         const component = new GaranLabel(root, {
             mode: 'modal',
             url,
-            modalId: 'garan-1',
             bodyId: 'garan-1-body',
         })
         component.init()
@@ -403,7 +402,12 @@ describe('Product:GaranLabel', { concurrency: 1 }, () => {
             },
         }
 
+        const { default: ModalOpen } = await import('../../../src/Resources/views/components/Modal/Open.js')
         const { trigger, modal } = mount()
+        modal.id = modal.getAttribute('id')
+        document.getElementById = (id) => id === modal.id ? modal : null
+        window.Shopware.getComponentInstanceByElement = () => ({ open() {} })
+        new ModalOpen(trigger, { modalId: modal.id }).init()
         trigger.dispatchEvent({ type: 'click', bubbles: true })
 
         await window.Shopware.emit('ViewsTheme:Modal:Open', { el: modal })
@@ -414,7 +418,7 @@ describe('Product:GaranLabel', { concurrency: 1 }, () => {
         assert.equal(focused.at(-1), modal)
 
         await window.Shopware.emit('ViewsTheme:Modal:Close', { el: modal })
-        assert.equal(focused.at(-1), trigger)
+        assert.deepEqual(focused, [modal, trigger])
     })
 
     it('expands the product-page label inline and focuses the toggle from the graphic', () => {

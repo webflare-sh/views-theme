@@ -42,7 +42,7 @@ app/storefront/src/modules/
 |-------|------------|
 | Component entry | `@views-theme/modules/*` |
 | `Product/Listing.js` | any `@views-theme/modules/listing/*` |
-| `Product/Configurator.js` | `@views-theme/modules/configurator/*`, `shared/http.js` |
+| `Product/Configurator.js` | `@views-theme/modules/configurator/*`, `shared/http.js`, `body-lock.js` |
 | `Product/Configurator/Group.js` | `@views-theme/modules/configurator/store.js` only |
 | `Shipping/Calculation/Field.js` | `@views-theme/modules/shipping/store.js` only |
 | `Review/Panel.js` | any `@views-theme/modules/review/*` |
@@ -74,7 +74,7 @@ app/storefront/src/modules/
 | `shared/history.js` | Configurable `createHistoryController` (inject keys + encode) |
 | `shared/form.js` | `setRequired` / `setFieldEnabled` / `setInvalidChrome` (WeakMap; Handler / Toggle / Address:Input:Country) |
 | `shared/focus-trap.js` | `trapFocus(event, root)` — cycles Tab inside `root`. When focus is on `root` itself (a dialog shell), Tab moves to the first control and Shift+Tab to the last. Modal, Drawer, Search Overlay, Gallery Fullscreen |
-| `shared/drawer-focus.js` | `saveDialogFocus` / `focusDialog` / `restoreDialogFocus` — core offcanvas `saveFocusState` / `setFocus` / `resumeFocusState` for a dialog shell (`tabindex="-1"`, else the first focusable control). `preventScroll` on move and restore. Optional fallback when the opener is no longer connected. Cookie drawer and cart drawer |
+| `shared/drawer-focus.js` | `saveDialogFocus` / `focusDialog` / `restoreDialogFocus` — core offcanvas `saveFocusState` / `setFocus` / `resumeFocusState` for a dialog shell (`tabindex="-1"`, else the first focusable control). `preventScroll` on move and restore. Optional fallback when the opener is no longer connected. Navigation, filter, cookie and cart drawers, address manager and modal triggers |
 | `shared/scroll.js` | Pure horizontal scrollport math on the logical (RTL-safe) offset: `scrollEdges` (overflow / start / end), `pageTarget` (item-aligned prev/next step), `nearestIndex` (snapped item) — Carousel, Scroll:Area |
 | `listing/*` | Listing owner internals — [product-listing.md](../features/product-listing.md) |
 | `listing/store.js` | **only** listing import allowed from filters / Pagination / Sorting |
@@ -82,7 +82,7 @@ app/storefront/src/modules/
 | `review/*` | Review:Panel owner internals — [review.md](../features/review.md) |
 | `review/apply.js` | façade for review controls / Pagination → Panel |
 | `lazy-shell.js` | shell mount/fetch façade (re-exports shared http/dom/component, including `mountComponents`) |
-| `body-lock.js` | ref-counted body scroll lock (Drawer, Overlay, Modal, Gallery Fullscreen) |
+| `body-lock.js` | ref-counted body scroll lock (Drawer, Overlay, Modal, Gallery Fullscreen, Configurator) |
 | `serial-queue.js` | Cart + Wishlist |
 | `shared/signal.js` | `createSignal(initial)` → `{ get, set, subscribe }`; `set` is a no-op for an identical value |
 | `shipping/store.js` | Shipping calculation signals; see [cart-drawer](../features/cart-drawer.md#shipping-store) |
@@ -154,7 +154,7 @@ Does **not** cover in-session Menu drill level HTML caches, suggest result fragm
 
 | Phase | Required |
 |-------|----------|
-| **Open** | Always mount **fresh** markup: **(re)fetch** HTML, or clone a [shell template](#shell-templates-instant-open). Never keep a string cache of a previous response for reuse. After insert, **`await mountComponents(root)`** so the shell **and nested** `[data-component]` nodes (Bar, Filter:Panel, …) are mounted, then read the shell instance. Do not poll for instances (rAF loops lose to a cold chunk). |
+| **Open** | Always mount **fresh** markup: **(re)fetch** HTML, or clone a [shell template](#shell-templates-instant-open). Never keep a string cache of a previous response for reuse. After insert, **`await mountComponents(root)`** so the shell **and nested** `[data-component]` nodes (Bar, Filter:Panel, …) are mounted, then read the shell instance. Do not poll for instances (rAF loops lose to a cold chunk). Remove the inserted root if mounting fails. |
 | **Close** | After close completes (`*:Close` event), **remove** the shell root from the DOM. Do not keep a closed mount for the next open. |
 | **Re-open** | Full fetch (or template clone) + mount again. |
 
@@ -559,7 +559,7 @@ Generic disclosure panel: HTML Popover API + CSS `position-anchor` / `anchor()` 
 | Panel | `[popover].vi-dropdown` |
 | Toggle | `Button` with `[popovertarget]` / `vi-dropdown__toggle` |
 
-JS runs on the host, resolves panel + toggle inside (`[popovertarget]`), and syncs `aria-expanded` on the toggle event. Open/close, light-dismiss, focus, and placement stay native/CSS. Root `class` / CVA apply to the **panel**; `host:class` / `host` CVA on the host; `toggle:*` on the Button. Override the whole `toggle` block for rich chrome (no multi-hop into Button). Use `host:class="vi-dropdown-host--lg-up d-none d-lg-contents"` to hide the whole control below `lg` without popover anchor jump.
+JS runs on the host, resolves panel + toggle inside (`[popovertarget]`), and syncs `aria-expanded` on the toggle event. On crossing below `lg`, it dismisses an open popover if the host becomes `display: none`. Open/close, light-dismiss, focus, and placement stay native/CSS. Root `class` / CVA apply to the **panel**; `host:class` / `host` CVA on the host; `toggle:*` on the Button. Override the whole `toggle` block for rich chrome (no multi-hop into Button). Use `host:class="vi-dropdown-host--lg-up d-none d-lg-contents"` to hide the whole control below `lg` without popover anchor jump.
 
 Closed `.vi-dropdown[popover]` sets `opacity: 0` outside `prefers-reduced-motion`. The fade (`transition`, `@starting-style`) stays inside `no-preference`. The panel root has no `d-*` display utility, so the UA `display: none` of a closed popover still applies.
 

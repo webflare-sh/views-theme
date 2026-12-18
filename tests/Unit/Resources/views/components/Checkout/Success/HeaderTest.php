@@ -20,7 +20,7 @@ final class HeaderTest extends TestCase
 {
     public function testDefaultHeadingTeaserAndMeta(): void
     {
-        $component = $this->component($this->page('10060', 'hello@blurcreative.de'));
+        $component = $this->component($this->page('10060', 'customer@example.com'));
         $component->postMount([]);
 
         self::assertSame('Thank you for your order with Demostore!', $component->heading);
@@ -28,13 +28,13 @@ final class HeaderTest extends TestCase
         self::assertSame('10060', $component->orderNumber);
         self::assertSame([
             'orderNumber' => 'Your order number: #10060',
-            'email' => 'hello@blurcreative.de',
+            'email' => 'customer@example.com',
         ], $this->labels($component->meta));
     }
 
     public function testChangedPaymentSwapsHeadingAndDescription(): void
     {
-        $page = $this->page('10061', 'hello@blurcreative.de', true);
+        $page = $this->page('10061', 'customer@example.com', true);
 
         $component = $this->component($page);
         $component->postMount([]);

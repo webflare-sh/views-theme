@@ -45,6 +45,7 @@ Product:Carousel
     :products="element.data.products"
     title="Top sellers"
     boxLayout="default"
+    :slotId="element.id"
     itemWidth="280px"
 />
 ```
@@ -64,7 +65,8 @@ Product:Carousel
 | `Product:Carousel` | `products` | `[]` | Product collection, array or iterable. `null` entries are dropped |
 | `Product:Carousel` | `title` | `null` | Optional heading. Also the carousel `label`; without it the label is core `component.cms.productGallery.ariaLabel` ("Product gallery containing N items") |
 | `Product:Carousel` | `boxLayout` | `default` | Passed to `Product:Box` (`standard` / empty → `default`, same as the listing) |
-| `Product:Carousel` | `itemWidth` | `null` | `280px`, `280` (→ px), `18rem`, `em`, `vw`. Valid → assigns `--vi-carousel-item-w` on the host with an inline `style` (precedent: `Navigation:Flyout`). Anything else (`%`, `0`, extra declarations) is ignored and the CSS fallback applies |
+| `Product:Carousel` | `slotId` | `null` | ID of the enclosing CMS element. Without it, `itemWidth` still sets image sizes but emits no width rule |
+| `Product:Carousel` | `itemWidth` | `null` | `280px`, `280` (→ px), `18rem`, `em`, `vw`. With a valid width and a `slotId`, a scoped `<style>` block sets `--vi-carousel-item-w` on `[data-cms-element-id="{{ slotId }}"]`. Anything else (`%`, `0`, extra declarations) is ignored and the CSS fallback applies |
 | `Product:Carousel` | `referrerCategoryId` | `null` | Passed through to `Product:Box` |
 
 `Product:Carousel` nests: `title`, `carousel` (`:carousel:controls="false"`, `carousel:rewind`, …), `item`, `box` (`box:showActions`, `box:sizes`, …). CVA slots: `root`, `title`, `carousel`, `item`, `box`.
@@ -78,7 +80,7 @@ Product:Carousel
 | Track layout | CVA `position-relative d-grid overflow-x-auto overflow-y-hidden`. `position-relative` makes the track the containing block, so absolutely positioned content in a slide (e.g. a `visually-hidden` rating label) is clipped by the scrollport instead of widening the page. `Carousel.css`: `grid-auto-flow: column`, `grid-auto-columns: var(--vi-carousel-item-w, 200px)`, `scroll-snap-type: x mandatory`, `overscroll-behavior-x: contain`, hidden scrollbar (same as `Gallery:Canvas` track) |
 | Gap | Track CVA variant `gap`: `default` → `gap-3 gap-md-4`; `none` → no utility (the caller styles the gap). Not a token |
 | Height | Root `block-size: var(--vi-carousel-h, auto)`; track `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`, `min-block-size: 0`. A host assigns them to fill a fixed-height panel (Gallery `mode=fullscreen`: `100%` / `minmax(0, 100%)`) |
-| Item width | `Carousel:Item`: `inline-size: var(--vi-carousel-item-w, 200px)`, `scroll-snap-align: start`, `min-inline-size: 0`, `min-block-size: 0`. Assign the token per instance (`itemWidth`, inline `style`), per breakpoint (`_theme.scss`) or from a composing host (`Gallery:Canvas`: `100%`) without changing the template |
+| Item width | `Carousel:Item`: `inline-size: var(--vi-carousel-item-w, 200px)`, `scroll-snap-align: start`, `min-inline-size: 0`, `min-block-size: 0`. Assign the token per CMS slot (`itemWidth` and `slotId`), per breakpoint (`_theme.scss`) or from a composing host (`Gallery:Canvas`: `100%`) without changing the template |
 | Snap stop | `Carousel:Item`: `scroll-snap-stop: var(--vi-carousel-snap-stop, normal)`. `always` = one item per swipe (Gallery) |
 | Smooth scroll | `scroll-behavior: smooth`; `prefers-reduced-motion: reduce` → CSS `auto`, JS `behavior: 'auto'` |
 | Controls | CVA overlay (`position-absolute` inset 0, `d-flex align-items-center justify-content-between`, `pe-none`, `z-1`): start/end edge, vertically centred on the carousel. `Carousel.css` adds the inset `padding-inline: var(--vi-control-inset, var(--spacing-2))`. Chrome from `Control` |
@@ -140,7 +142,7 @@ Wrappers forward the icon with `{% vi_block icon %}`, so `<twig:block name="icon
 
 | File | Role |
 |------|------|
-| `storefront/element/cms-element-product-slider.html.twig` | `sw_extends` core, overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `navigationArrows == 'none'` → `:carousel:controls="false"`. `element_product_slider_skip_slider` renders [`Skip:Target`](#skiptarget); `element_product_slider_target_after_slider` is the anchor. New block `element_product_slider_carousel` wraps the component |
+| `storefront/element/cms-element-product-slider.html.twig` | `sw_extends` core, overrides `element_product_slider`. `element.data.products.elements` → `products`, `sliderConfig.title` → `title`, `sliderConfig.boxLayout` → `boxLayout`, `sliderConfig.elMinWidth` → `itemWidth`, `element.id` → `slotId`, `navigationArrows == 'none'` → `:carousel:controls="false"`. `element_product_slider_skip_slider` renders [`Skip:Target`](#skiptarget); `element_product_slider_target_after_slider` is the anchor. New block `element_product_slider_carousel` wraps the component |
 | `storefront/element/cms-element-cross-selling.html.twig` | `sw_extends` core, overrides `cms_element_cross_selling_tabs_inner` → [`Cms:CrossSelling`](#cmscrossselling). No longer includes the product-slider element |
 | `cms-block-product-slider`, `cms-block-product-three-column`, `cms-block-cross-selling` | Already bridged to `Cms:Element`; they render the element above |
 
@@ -164,7 +166,7 @@ Cms:CrossSelling (class-backed; no JS)
 |------|---------|------|
 | `crossSellings` | `null` | `element.data.crossSellings` (`CrossSellingElementCollection` or iterable of `CrossSellingElement`) |
 | `boxLayout` | `default` | Element config `boxLayout`, forwarded to `Product:Carousel` |
-| `itemWidth` | `null` | Element config `elMinWidth`, forwarded to `Product:Carousel` |
+| `itemWidth` | `null` | Element config `elMinWidth`, forwarded to `Product:Carousel` for image sizes. Cross-selling passes no `slotId`, so CSS controls the item width |
 | `skipTarget` | `null` | CMS block id: [`Skip:Target`](#skiptarget) ("Skip product gallery") before the tabs + `content-after-target-{id}` anchor after them |
 
 View-model (`CrossSelling.php`): `tabs` is a list of `Struct\CrossSellingTab` (`id`, `name`, `products`, `tabId` `cross-selling-tab-{id}`, `panelId` `cross-selling-tab-{id}-pane`) for every **active** cross-selling with `total > 0`, in element order. The first tab is active (`activeTabId`). `visible` is `false` when there is no tab: the template then renders nothing, so `Cms:Element` / `Cms:Block` drop the empty block (skip link included).

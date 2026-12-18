@@ -100,7 +100,7 @@ Two config surfaces, both documented in [Configuration](configuration.md):
 - **Plugin config** (`ViewsTheme.config.*`) — Settings → Extensions → Views Theme.
 - **Theme config** (`src/Resources/theme.json`) — Theme Manager fields and compile.
 
-Theme fields with `custom.css: true` are printed as `:root` custom properties (`--vi-primary`, `--vi-font-family-base`, …). Shopware also compiles `--sw-*` and `--spacing-*`. Component chrome uses `--vi-{component}-{prop}` (and a few shared geometry tokens such as `--vi-max-w`). Init-once / assign-on-variant and naming: [CSS custom properties](conventions/css-classes.md#css-custom-properties-critical) and [token naming](conventions/css-classes.md#token-naming).
+Theme fields with `custom.css: true` are printed as `:root` custom properties (`--header-bg`, `--footer-bg`, `--page-logo`). The compiled theme supplies `--primary`, `--body-font-family` and `--spacing-*`. Component chrome uses `--vi-{component}-{prop}` (and a few shared geometry tokens such as `--vi-max-w`). Init-once / assign-on-variant and naming: [CSS custom properties](conventions/css-classes.md#css-custom-properties-critical) and [token naming](conventions/css-classes.md#token-naming).
 
 A child theme can assign tokens from its own SCSS so component rules pick them up:
 
@@ -428,7 +428,7 @@ Storefront bridges replace the outer block with a theme component and do not cal
 
 ### Core `sw-*` theme config keys
 
-`theme.json` does not duplicate `sw-color-*`, `sw-font-*`, or `sw-logo-*`. Theme fields are the semantic names (`primary`, `body-bg`, `font-family-base`, `page-logo`, and so on). `theme_config('sw-color-brand-primary')` and the other `sw-*` keys are empty here. Read the theme's own fields, or the `--vi-*` tokens they compile to. Favicon and the apple-touch icon stay on the Storefront logo fields; see [SEO](features/seo.md) and [Configuration](configuration.md).
+`theme.json` does not duplicate `sw-color-*`, `sw-font-*`, or `sw-logo-*`. Theme fields are the semantic names (`primary`, `body-bg`, `font-family-base`, `page-logo`, and so on). Read the theme field with `theme_config('primary')` or use `var(--primary)` in CSS. The breakpoint fields retain the `sw-breakpoint-*` names. Favicon and the apple-touch icon stay on the Storefront logo fields; see [SEO](features/seo.md) and [Configuration](configuration.md).
 
 ### Third-party `[data-add-to-cart]` forms
 

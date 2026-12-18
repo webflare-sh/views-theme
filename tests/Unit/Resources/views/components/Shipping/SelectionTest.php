@@ -26,7 +26,7 @@ use Shopware\Core\Checkout\Cart\Tax\Struct\CalculatedTaxCollection;
 use Shopware\Core\Checkout\Cart\Tax\Struct\TaxRuleCollection;
 use Shopware\Core\Checkout\Shipping\ShippingMethodCollection;
 use Shopware\Core\Checkout\Shipping\ShippingMethodEntity;
-use Shopware\Core\Content\Product\State;
+use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Core\System\Country\CountryEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -36,7 +36,11 @@ final class SelectionTest extends TestCase
 {
     public function testDigitalCartStaysHidden(): void
     {
-        $page = $this->page(new Cart('customer'), new ShippingMethodCollection());
+        $cart = new Cart('customer');
+        $item = new LineItem('item', LineItem::PRODUCT_LINE_ITEM_TYPE);
+        $item->setPayloadValue(LineItem::PAYLOAD_PRODUCT_TYPE, ProductDefinition::TYPE_DIGITAL);
+        $cart->add($item);
+        $page = $this->page($cart, new ShippingMethodCollection([$this->method('standard', 'Standard', null)]));
         $component = $this->component();
         $component->page = $page;
         $component->postMount([]);
@@ -53,7 +57,7 @@ final class SelectionTest extends TestCase
 
         $cart = new Cart('customer');
         $item = new LineItem('item', LineItem::PRODUCT_LINE_ITEM_TYPE);
-        $item->setStates([State::IS_PHYSICAL]);
+        $item->setPayloadValue(LineItem::PAYLOAD_PRODUCT_TYPE, ProductDefinition::TYPE_PHYSICAL);
         $cart->add($item);
         $cart->setDeliveries(new DeliveryCollection([$this->delivery($standard, 4.9)]));
 
@@ -114,7 +118,7 @@ final class SelectionTest extends TestCase
         $method = $this->method('from-context', 'Standard', null);
         $cart = new Cart('customer');
         $item = new LineItem('item', LineItem::PRODUCT_LINE_ITEM_TYPE);
-        $item->setStates([State::IS_PHYSICAL]);
+        $item->setPayloadValue(LineItem::PAYLOAD_PRODUCT_TYPE, ProductDefinition::TYPE_PHYSICAL);
         $cart->add($item);
 
         $context = $this->createStub(SalesChannelContext::class);

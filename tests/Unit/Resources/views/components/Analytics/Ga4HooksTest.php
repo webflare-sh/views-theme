@@ -27,7 +27,7 @@ use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Shipping\ShippingMethodCollection;
 use Shopware\Core\Checkout\Shipping\ShippingMethodEntity;
-use Shopware\Core\Content\Product\State;
+use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\System\Currency\CurrencyFormatter;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPage;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -294,7 +294,7 @@ final class Ga4HooksTest extends ComponentRenderTestCase
 
         $cart = new Cart('customer');
         $item = new LineItem(Uuid::randomHex(), LineItem::PRODUCT_LINE_ITEM_TYPE);
-        $item->setStates([State::IS_PHYSICAL]);
+        $item->setPayloadValue(LineItem::PAYLOAD_PRODUCT_TYPE, ProductDefinition::TYPE_PHYSICAL);
         $cart->add($item);
 
         $page = new CheckoutConfirmPage();

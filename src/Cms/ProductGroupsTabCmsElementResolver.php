@@ -22,7 +22,6 @@ use Shopware\Core\Content\ProductStream\ProductStreamDefinition;
 use Shopware\Core\Content\ProductStream\ProductStreamEntity;
 use Shopware\Core\Content\ProductStream\ProductStreamException;
 use Shopware\Core\Content\ProductStream\Service\AbstractProductStreamBuilder;
-use Shopware\Core\Content\ProductStream\Service\ProductStreamBuilderInterface;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\DataAbstractionLayer\Cache\EntityCacheKeyGenerator;
 use Shopware\Core\Framework\DataAbstractionLayer\Exception\EntityNotFoundException;
@@ -44,7 +43,7 @@ class ProductGroupsTabCmsElementResolver extends AbstractCmsElementResolver
 
     public function __construct(
         private readonly ProductListingLoader $listingLoader,
-        private readonly ProductStreamBuilderInterface|AbstractProductStreamBuilder $productStreamBuilder,
+        private readonly AbstractProductStreamBuilder $productStreamBuilder,
         private readonly CacheTagCollector $cacheTagCollector,
         private readonly LoggerInterface $logger,
     ) {
@@ -296,18 +295,11 @@ class ProductGroupsTabCmsElementResolver extends AbstractCmsElementResolver
         SalesChannelContext $salesChannelContext,
     ): bool {
         try {
-            if ($this->productStreamBuilder instanceof AbstractProductStreamBuilder) {
-                $this->productStreamBuilder->enrichCriteria(
-                    $criteria,
-                    $streamId,
-                    $salesChannelContext->getContext(),
-                );
-            } else {
-                $criteria->addFilter(...$this->productStreamBuilder->buildFilters(
-                    $streamId,
-                    $salesChannelContext->getContext(),
-                ));
-            }
+            $this->productStreamBuilder->enrichCriteria(
+                $criteria,
+                $streamId,
+                $salesChannelContext->getContext(),
+            );
 
             return true;
         } catch (EntityNotFoundException|NoFilterException|ProductStreamException $exception) {

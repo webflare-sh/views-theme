@@ -24,12 +24,13 @@
         >
             <twig:block name="panel">
                 <twig:ViewsTheme:Modal:Panel
-                    title="{{ panelTitle }}"
-                    :cva="{
-                        body: 'vi-modal__body flex-grow-1 overflow-hidden d-flex flex-column',
-                        footer: 'vi-modal__footer d-flex align-items-center justify-content-between gap-3 p-5 p-md-7 flex-shrink-0',
-                    }"
-                    {{ ...vi_attrs('panel').defaults({}).all() }}
+                    {{ ...vi_attrs('panel').defaults({
+                        title: panelTitle,
+                        cva: {
+                            body: 'vi-modal__body flex-grow-1 overflow-hidden d-flex flex-column',
+                            footer: 'vi-modal__footer d-flex align-items-center justify-content-between gap-3 p-5 p-md-7 flex-shrink-0',
+                        },
+                    }).all() }}
                 >
                     <twig:block name="content">
                         <twig:ViewsTheme:Address:Manager:View
@@ -48,8 +49,6 @@
                                 activeBillingId: activeBillingId,
                                 defaultShippingId: defaultShippingId,
                                 defaultBillingId: defaultBillingId,
-                                redirectTo: redirectTo,
-                                switchUrl: switchUrl,
                                 editorAction: editorAction,
                                 editorData: editorData,
                                 formViolations: formViolations,

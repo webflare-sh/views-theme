@@ -92,6 +92,20 @@
   margin: 0;
 }
 
+// Bootstrap's switch and focus selectors outrank the single-class utilities.
+@if not $enable-important-utilities {
+  .vi-form-switch.form-switch .vi-form-switch__input {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  .vi-form-switch .vi-form-switch__input,
+  .vi-form-checkbox .vi-form-checkbox__input,
+  .vi-form-radio .vi-form-radio__input {
+    box-shadow: none;
+  }
+}
+
 // Core shows this from the Storefront skin, which the theme does not load.
 // Checkbox and radio hints are not `.form-field-feedback`.
 .form-field-feedback .invalid-feedback,

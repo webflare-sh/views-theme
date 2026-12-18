@@ -8,43 +8,40 @@
     {% block tabs %}
         <twig:ViewsTheme:Tabs
             class="{{ vi_class('tabs') }}"
-            active="{{ activeTabId }}"
-            {{ ...vi_attrs('tabs').all() }}
+            {{ ...vi_attrs('tabs').defaults({
+                active: activeTabId,
+            }).all() }}
         >
-            <twig:block name="list">
-                <twig:ViewsTheme:Tabs:List>
-                    <twig:block name="content">
-                        {% block tabDescription %}
-                            <twig:ViewsTheme:Tabs:Tab
-                                id="{{ descriptionTabId }}"
-                                panel="{{ descriptionPaneId }}"
-                                :active="not reviewsActive"
-                            >
-                                <twig:block name="content">
-                                    {{ 'detail.tabsDescription'|trans|sw_sanitize }}
-                                </twig:block>
-                            </twig:ViewsTheme:Tabs:Tab>
-                        {% endblock %}
+            <twig:block name="tabs">
+                {% vi_block tabDescription %}
+                    <twig:ViewsTheme:Tabs:Tab
+                        id="{{ descriptionTabId }}"
+                        panel="{{ descriptionPaneId }}"
+                        :active="not reviewsActive"
+                    >
+                        <twig:block name="content">
+                            {{ 'detail.tabsDescription'|trans|sw_sanitize }}
+                        </twig:block>
+                    </twig:ViewsTheme:Tabs:Tab>
+                {% endvi_block %}
 
-                        {% block tabReviews %}
-                            {% if showReview %}
-                                <twig:ViewsTheme:Tabs:Tab
-                                    id="{{ reviewTabId }}"
-                                    panel="{{ reviewPaneId }}"
-                                    :active="reviewsActive"
-                                >
-                                    <twig:block name="content">
-                                        {{ 'detail.tabsReview'|trans|sw_sanitize }}
-                                    </twig:block>
-                                </twig:ViewsTheme:Tabs:Tab>
-                            {% endif %}
-                        {% endblock %}
-                    </twig:block>
-                </twig:ViewsTheme:Tabs:List>
+                {% vi_block tabReviews %}
+                    {% if showReview %}
+                        <twig:ViewsTheme:Tabs:Tab
+                            id="{{ reviewTabId }}"
+                            panel="{{ reviewPaneId }}"
+                            :active="reviewsActive"
+                        >
+                            <twig:block name="content">
+                                {{ 'detail.tabsReview'|trans|sw_sanitize }}
+                            </twig:block>
+                        </twig:ViewsTheme:Tabs:Tab>
+                    {% endif %}
+                {% endvi_block %}
             </twig:block>
 
             <twig:block name="panels">
-                {% block panelDescription %}
+                {% vi_block panelDescription %}
                     <twig:ViewsTheme:Tabs:Panel
                         id="{{ descriptionPaneId }}"
                         tab="{{ descriptionTabId }}"
@@ -59,9 +56,9 @@
                             {% endif %}
                         </twig:block>
                     </twig:ViewsTheme:Tabs:Panel>
-                {% endblock %}
+                {% endvi_block %}
 
-                {% block panelReviews %}
+                {% vi_block panelReviews %}
                     {% if showReview %}
                         <twig:ViewsTheme:Tabs:Panel
                             id="{{ reviewPaneId }}"
@@ -83,7 +80,7 @@
                             </twig:block>
                         </twig:ViewsTheme:Tabs:Panel>
                     {% endif %}
-                {% endblock %}
+                {% endvi_block %}
             </twig:block>
         </twig:ViewsTheme:Tabs>
     {% endblock %}

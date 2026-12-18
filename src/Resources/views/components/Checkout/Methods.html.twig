@@ -27,8 +27,8 @@
             {% block payment %}
                 <twig:ViewsTheme:Payment:Selection
                     class="{{ vi_class('payment') }}"
-                    :framed="false"
                     {{ ...vi_attrs('payment').defaults({
+                        framed: false,
                         page: page,
                     }).all() }}
                 />

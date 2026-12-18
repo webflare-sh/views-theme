@@ -47,6 +47,21 @@
                 gap: 'md',
             }).all() }}
         >
+            <twig:block name="company">
+                {% vi_block company %}
+                    <twig:ViewsTheme:Address:Input:Company
+                        class="{{ vi_class('company') }}"
+                        {{ ...vi_attrs('company').defaults({
+                            data: data,
+                            prefix: prefix,
+                            idPrefix: idPrefix,
+                            companyRequired: not optionalCompany,
+                            showVat: showVat,
+                            formViolations: formViolations,
+                        }).all() }}
+                    />
+                {% endvi_block %}
+            </twig:block>
             <twig:block name="content">
             {% vi_block prepend %}{% endvi_block %}
 
@@ -68,19 +83,7 @@
                     }).all() }}
                 >
                     <twig:block name="company">
-                        {% vi_block company %}
-                            <twig:ViewsTheme:Address:Input:Company
-                                class="{{ vi_class('company') }}"
-                                {{ ...vi_attrs('company').defaults({
-                                    data: data,
-                                    prefix: prefix,
-                                    idPrefix: idPrefix,
-                                    companyRequired: not optionalCompany,
-                                    showVat: showVat,
-                                    formViolations: formViolations,
-                                }).all() }}
-                            />
-                        {% endvi_block %}
+                        {% vi_block company %}{% endvi_block %}
                     </twig:block>
                 </twig:ViewsTheme:Address:Input:AccountType>
             {% endvi_block %}

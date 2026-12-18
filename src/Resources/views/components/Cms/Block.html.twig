@@ -6,7 +6,12 @@
     cva = {},
 %}
 
-{% set margins = [block.marginTop, block.marginRight, block.marginBottom, block.marginLeft] %}
+{% set bgColor = backgroundColor|default('')|trim %}
+{% set hasColor = bgColor matches '~^(?:#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})|[a-z]+|(?:rgba?|hsla?|hwb|oklch|oklab|color|var)[(][a-z0-9.,% #+()/_-]+[)])$~i' %}
+{% set margins = [block.marginTop, block.marginRight, block.marginBottom, block.marginLeft]|map(margin => margin|default('')|trim) %}
+{% set hasPadding = margins|filter(margin => margin)|length > 0
+    and margins|filter(margin => margin and not (margin matches '/^(?:[0-9]*[.])?[0-9]+(?:[a-z]+|%)?$/i')) is empty %}
+{% set hasStyles = block.id|default('') matches '/^[a-z0-9_-]+$/i' and (hasColor or hasPadding) %}
 {% set contentSlot = block.slots.elements|filter(slot => slot.slot == 'content' and slot.config.media.value|default(null))|first %}
 
 {% do vi_define_cva(cva) %}
@@ -17,16 +22,27 @@
 {% if body|trim is not empty %}
 <div
     {{ attributes.defaults({
-        style: backgroundColor ? 'background-color: ' ~ backgroundColor : false,
+        'data-cms-block-id': hasStyles ? block.id : false,
     }) }}
     class="{{ vi_class('root', {
         image: block.backgroundMedia is not empty,
-        color: backgroundColor is not empty,
+        color: hasColor,
         mobile: visibility.mobile,
         tablet: visibility.tablet,
         desktop: visibility.desktop,
     }) }}"
 >
+    {% if hasStyles %}
+        <style>
+            {% if hasColor %}
+            [data-cms-block-id="{{ block.id }}"] { background-color: {{ bgColor }}; }
+            {% endif %}
+            {% if hasPadding %}
+            [data-cms-block-id="{{ block.id }}"] > .vi-cms-block__container { padding: {{ margins|map(margin => margin ?: 0)|join(' ') }}; }
+            {% endif %}
+        </style>
+    {% endif %}
+
     {% block background %}
         {% if block.backgroundMedia %}
             {% sw_thumbnails 'cms-block-background' with {
@@ -46,11 +62,7 @@
     {% endblock %}
 
     <div
-        {{ vi_attrs('container').defaults({
-            style: margins|filter(margin => margin)|length
-                ? 'padding: ' ~ margins|map(margin => margin ?: 0)|join(' ') ~ ';'
-                : false,
-        }) }}
+        {{ vi_attrs('container') }}
         class="{{ vi_class('container') }}"
     >
         <twig:ViewsTheme:Grid

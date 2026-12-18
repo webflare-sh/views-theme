@@ -48,14 +48,14 @@
                     }).all() }}
                 >
                     <twig:block name="prepend">
-                        {% block services %}
+                        {% vi_block services %}
                             <twig:ViewsTheme:Page:Footer:Services
                                 class="{{ vi_class('services') }}"
                                 {{ ...vi_attrs('services').defaults({
                                     serviceMenu: footer.serviceMenu,
                                 }).all() }}
                             />
-                        {% endblock %}
+                        {% endvi_block %}
                     </twig:block>
                 </twig:ViewsTheme:Page:Footer:Bottom>
             {% endif %}

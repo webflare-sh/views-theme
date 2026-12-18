@@ -1,3 +1,7 @@
+/**
+ * @module @views-theme/modules/shared/ajax-form
+ */
+
 import { fetchResponse } from '@views-theme/modules/shared/http.js'
 import { getInstanceByElement } from '@views-theme/modules/shared/component.js'
 

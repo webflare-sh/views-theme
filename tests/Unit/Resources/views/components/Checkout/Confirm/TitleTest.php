@@ -33,12 +33,12 @@ final class TitleTest extends TestCase
 {
     public function testSameMonthArrivalIncludesEmailAndItems(): void
     {
-        $component = $this->component('hello@blurcreative.de', 2, '2026-10-23', '2026-10-25');
+        $component = $this->component('customer@example.com', 2, '2026-10-23', '2026-10-25');
         $component->postMount([]);
 
         self::assertSame('Complete order', $component->heading);
         self::assertSame([
-            'email' => 'hello@blurcreative.de',
+            'email' => 'customer@example.com',
             'items' => '2 items',
             'arrival' => 'Arrives 23–25 October',
         ], $this->labels($component->meta));
@@ -47,7 +47,7 @@ final class TitleTest extends TestCase
 
     public function testCrossMonthArrivalFormatsBothDates(): void
     {
-        $component = $this->component('hello@blurcreative.de', 1, '2026-10-30', '2026-11-02');
+        $component = $this->component('customer@example.com', 1, '2026-10-30', '2026-11-02');
         $component->postMount([]);
 
         self::assertSame(
@@ -69,11 +69,11 @@ final class TitleTest extends TestCase
 
     public function testOmitsArrivalWithoutDelivery(): void
     {
-        $component = $this->component('hello@blurcreative.de', 0, null, null);
+        $component = $this->component('customer@example.com', 0, null, null);
         $component->postMount([]);
 
         self::assertSame([
-            'email' => 'hello@blurcreative.de',
+            'email' => 'customer@example.com',
             'items' => '0 items',
         ], $this->labels($component->meta));
     }

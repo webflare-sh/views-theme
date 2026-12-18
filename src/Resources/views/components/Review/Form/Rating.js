@@ -16,8 +16,8 @@ export default class ReviewFormRating extends ShopwareComponent {
         this._onPointerLeave = this._onPointerLeave.bind(this)
 
         this._input = this.el.querySelector('input[name="points"]')
-        this._text = this.el.querySelector('[data-rating-text]')
-        this._stars = this.el.querySelector('[data-rating-stars]')
+        this._text = this.el.querySelector('output')
+        this._stars = this.el.querySelector('[data-points]')?.parentElement
 
         this.el.addEventListener('click', this._onClick)
         this._stars?.addEventListener('pointerover', this._onPointerOver)

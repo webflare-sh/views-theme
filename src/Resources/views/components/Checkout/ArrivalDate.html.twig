@@ -17,7 +17,7 @@
         class="{{ vi_class('root') }}"
     >
         {% block icon %}
-            {{ vi_icon('truck', { class: vi_class('icon') }) }}
+            {{ vi_icon('truck', { class: vi_class('icon'), attr: vi_attrs('icon').all() }) }}
         {% endblock %}
 
         {% block label %}

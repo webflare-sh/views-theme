@@ -6,21 +6,17 @@ import {
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
 import { parseHtmlFragment } from '@views-theme/modules/shared/dom.js'
-import {
-    focusDialog,
-    restoreDialogFocus,
-    saveDialogFocus,
-} from '@views-theme/modules/shared/drawer-focus.js'
 
 /**
+ * @extends {ShopwareComponent}
+ *
  * Product page expands the full label in place.
- * Line items load the storefront route into the modal and move focus with it.
+ * Line items load the storefront route into the modal on each open.
  */
 export default class ProductGaranLabel extends ShopwareComponent {
     static options = {
         mode: 'modal',
         url: '',
-        modalId: '',
         bodyId: '',
         previewId: '',
         previewButtonId: '',
@@ -36,41 +32,27 @@ export default class ProductGaranLabel extends ShopwareComponent {
 
     init() {
         this._fetch = { controller: null, seq: 0 }
-        this._trigger = null
+        if (this.options.mode === 'inline') {
+            this._onInlineClick = this._onInlineClick.bind(this)
+            this.el.addEventListener('click', this._onInlineClick)
+            return
+        }
+
         this._onOpen = this._onOpen.bind(this)
         this._onClose = this._onClose.bind(this)
-        this._onClick = this._onClick.bind(this)
-
-        const capture = this.options.mode !== 'inline'
-        this.el.addEventListener('click', this._onClick, capture)
-
-        if (capture) {
-            window.Shopware.on(this.options.openEvent, this._onOpen)
-            window.Shopware.on(this.options.closeEvent, this._onClose)
-        }
+        window.Shopware.on(this.options.openEvent, this._onOpen)
+        window.Shopware.on(this.options.closeEvent, this._onClose)
     }
 
     destroy() {
-        this.el.removeEventListener('click', this._onClick, this.options.mode !== 'inline')
+        if (this.options.mode === 'inline') {
+            this.el.removeEventListener('click', this._onInlineClick)
+            return
+        }
+
         window.Shopware.off(this.options.openEvent, this._onOpen)
         window.Shopware.off(this.options.closeEvent, this._onClose)
         abortRequest(this._fetch)
-        this._fetch.controller = null
-    }
-
-    _onClick(event) {
-        if (this.options.mode === 'inline') {
-            this._onInlineClick(event)
-            return
-        }
-
-        const opener = event.target?.closest?.('[data-component="ViewsTheme:Modal:Open"]')
-        if (!opener || !this.el.contains(opener)) {
-            return
-        }
-
-        this._trigger = opener
-        saveDialogFocus(this.options.modalId, opener)
     }
 
     _onInlineClick(event) {
@@ -113,15 +95,6 @@ export default class ProductGaranLabel extends ShopwareComponent {
             return
         }
 
-        if (!this._trigger) {
-            const active = document.activeElement
-            if (active && this.el.contains(active)) {
-                this._trigger = active
-                saveDialogFocus(this.options.modalId, active)
-            }
-        }
-
-        focusDialog(modal)
         await this._load()
     }
 
@@ -131,11 +104,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
             return
         }
 
-        const trigger = this._trigger
-        this._trigger = null
-        restoreDialogFocus(this.options.modalId, trigger, trigger)
         abortRequest(this._fetch)
-        this._fetch.controller = null
         this._clearBody()
     }
 
@@ -170,6 +139,7 @@ export default class ProductGaranLabel extends ShopwareComponent {
 
     _fill(body, html) {
         const fragment = parseHtmlFragment(html)
+        // The core pseudo-modal response includes a title already supplied by our modal header.
         fragment.querySelector('.js-pseudo-modal-template-title-element')?.remove()
         body.replaceChildren(...fragment.childNodes)
     }

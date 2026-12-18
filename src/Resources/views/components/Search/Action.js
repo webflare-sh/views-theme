@@ -91,12 +91,14 @@ export default class SearchAction extends ShopwareComponent {
 
             const overlay = this._getOverlayInstance()
             if (!overlay || typeof overlay.open !== 'function') {
-                console.error('SearchAction: Overlay component did not mount')
-                return
+                throw new Error('SearchAction: Overlay component did not mount')
             }
 
             await overlay.open({ term: this._preservedTerm })
         } catch (error) {
+            if (this._overlayEl) {
+                this._unmountOverlay()
+            }
             console.error('SearchAction: Failed to open search overlay', error)
         } finally {
             this._loading = false

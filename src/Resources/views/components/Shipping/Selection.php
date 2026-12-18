@@ -8,7 +8,7 @@ use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\Delivery\Struct\Delivery;
 use Shopware\Core\Checkout\Shipping\ShippingMethodEntity;
-use Shopware\Core\Content\Product\State;
+use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Core\System\Currency\CurrencyFormatter;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPage;
@@ -60,7 +60,7 @@ class Selection
         }
 
         $cart = $this->page->getCart();
-        if (!$cart->getLineItems()->hasLineItemWithState(State::IS_PHYSICAL)) {
+        if (!$cart->getLineItems()->hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL)) {
             return;
         }
 

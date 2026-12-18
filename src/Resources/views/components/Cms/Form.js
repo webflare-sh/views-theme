@@ -1,5 +1,8 @@
 import AjaxForm from '@views-theme/modules/shared/ajax-form.js'
 
+/**
+ * @extends {AjaxForm}
+ */
 export default class CmsForm extends AjaxForm {
     init() {
         super.init()

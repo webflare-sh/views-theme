@@ -63,6 +63,8 @@ class CategoriesOverviewCmsElementResolver extends AbstractCmsElementResolver
             return;
         }
 
+        $this->cacheTagCollector->addTag(NavigationRoute::ALL_TAG);
+
         $categories = $result->get(self::KEY_CATEGORIES . $slot->getUniqueIdentifier())?->getEntities();
         if ($categories === null) {
             return;
@@ -76,8 +78,6 @@ class CategoriesOverviewCmsElementResolver extends AbstractCmsElementResolver
             if (!$category instanceof CategoryEntity || !$category->getActive()) {
                 continue;
             }
-
-            $this->cacheTagCollector->addTag(NavigationRoute::buildName($categoryId));
 
             $linkNewTab = $category->getTranslation('linkNewTab');
             $items[] = new CategoriesOverviewItem(

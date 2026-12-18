@@ -1,4 +1,3 @@
-{# EU GARAN label. Product page expands the full label inline. Line items open the route modal. #}
 {% props
     product = null,
     lineItem = null,
@@ -155,7 +154,6 @@
         data-component-options="{{ {
             mode: 'modal',
             url: garanLabelUrl,
-            modalId: modalId,
             bodyId: bodyId,
         }|json_encode|e('html_attr') }}"
     >

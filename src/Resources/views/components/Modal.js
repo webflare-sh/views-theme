@@ -19,6 +19,7 @@ export default class Modal extends ShopwareComponent {
     init() {
         this._open = false
         this._closing = false
+        this._openFrame = null
         this._closeTimer = null
         this._lockOwner = Symbol('modal-body-lock')
         this._onKeydown = this._onKeydown.bind(this)
@@ -29,6 +30,8 @@ export default class Modal extends ShopwareComponent {
     }
 
     destroy() {
+        this._open = false
+        this._cancelOpenFrame()
         this._clearCloseWait()
         document.removeEventListener('keydown', this._onKeydown)
         this._setBodyLock(false)
@@ -53,7 +56,12 @@ export default class Modal extends ShopwareComponent {
         this.el.setAttribute(this.options.openAttr, 'false')
         void this.el.offsetWidth
 
-        requestAnimationFrame(() => {
+        this._openFrame = requestAnimationFrame(() => {
+            this._openFrame = null
+            if (!this._open) {
+                return
+            }
+
             this.el.setAttribute(this.options.openAttr, 'true')
         })
 
@@ -70,6 +78,7 @@ export default class Modal extends ShopwareComponent {
         }
 
         this._open = false
+        this._cancelOpenFrame()
         this._closing = true
         this.el.setAttribute(this.options.openAttr, 'false')
 
@@ -109,6 +118,13 @@ export default class Modal extends ShopwareComponent {
         this.el.inert = true
         this._setBodyLock(false)
         window.Shopware.emitQueued(this.options.closeEvent, { el: this.el })
+    }
+
+    _cancelOpenFrame() {
+        if (this._openFrame !== null) {
+            cancelAnimationFrame(this._openFrame)
+            this._openFrame = null
+        }
     }
 
     _clearCloseWait() {

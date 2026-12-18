@@ -6,6 +6,18 @@
     background-clip: content-box;
 }
 
+.btn.vi-variant-option--color {
+    --btn-bg: var(--vi-variant-option-bg, var(--white));
+    --btn-hover-bg: var(--btn-bg);
+    --btn-active-bg: var(--btn-bg);
+    --btn-hover-border-color: var(--secondary);
+    --btn-active-border-color: var(--dark);
+
+    .btn-check:checked + & {
+        --btn-border-width: 2px;
+    }
+}
+
 .vi-variant-option__label {
     --btn-active-bg: var(--primary);
 }

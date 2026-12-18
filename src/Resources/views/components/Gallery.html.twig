@@ -10,8 +10,8 @@
     cva = {},
 %}
 
-{% set medias = medias|filter(m => m and not m.isSpatialObject()) %}
-{% set count = medias|length %}
+{% set visibleMedias = medias|filter(m => m and not m.isSpatialObject()) %}
+{% set count = visibleMedias|length %}
 {% set activeIndex = active|default(0) %}
 {% if activeIndex < 0 %}
     {% set activeIndex = 0 %}
@@ -58,7 +58,7 @@
             <twig:ViewsTheme:Gallery:Thumbnails
                 class="{{ vi_class('thumbnails') }}"
                 {{ ...vi_attrs('thumbnails').defaults({
-                    medias: medias,
+                    medias: visibleMedias,
                     active: activeIndex,
                     align: thumbsAlign,
                 }).all() }}
@@ -71,7 +71,7 @@
             <twig:ViewsTheme:Gallery:Canvas
                 class="{{ vi_class('canvas') }}"
                 {{ ...vi_attrs('canvas').defaults({
-                    medias: medias,
+                    medias: visibleMedias,
                     active: activeIndex,
                     multi: multi,
                     rewind: rewind,

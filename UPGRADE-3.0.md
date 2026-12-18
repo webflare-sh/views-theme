@@ -52,29 +52,24 @@ Change the dependency wherever the shop or child pins the parent. Update the loc
 { "require": { "webflare/views-theme": "^3.0" } }
 ```
 
-#### BuyContainer constructor
+#### BuyContainer and variant switches (#222)
 
-Inject `EntityRepository $cmsSlotRepository` from `cms_slot.repository` after `SalesChannelContextAccessor` and `SystemConfigService` in subclasses of `components/Product/BuyContainer.php`. Update service arguments, factories and tests.
+Keep the two constructor arguments `SalesChannelContextAccessor` and `SystemConfigService`. If you adopted the pre-release third argument, remove `cms_slot.repository` from component overrides, factories and tests. Only `BuyBoxHeaderResolver` needs it.
 
-**Before**
+`BuyContainer::$showHeader` is a boolean that defaults to `true`. Direct mounts should pass a boolean or omit the prop. On variant switches, `BuyBoxVariantSwitchSubscriber` stores the resolver result in `product.extensions.viewsTheme.showHeader`. Custom buy-widget bridges should prefer an explicit non-null `showHeader`, then the extension, then `true`.
 
-```php
-parent::__construct($salesChannelContextAccessor, $systemConfigService);
-```
+#### Shopware APIs scheduled for removal in 6.8 (#222)
 
-**After**
+Check custom overrides against these replacements, available with the existing Shopware requirement.
 
-```php
-parent::__construct(
-    $salesChannelContextAccessor,
-    $systemConfigService,
-    $cmsSlotRepository,
-);
-```
+- Read search results through `getEntities()->first()` or `getEntities()->getElements()`. Use `searchResult.entities` in Twig.
+- Use `hasLineItemWithProductType(ProductDefinition::TYPE_PHYSICAL)` for shipping. Set `LineItem::PAYLOAD_PRODUCT_TYPE` in cart fixtures.
+- Add `NavigationRoute::ALL_TAG` once for configured categories.
+- Type product stream dependencies as `AbstractProductStreamBuilder` and call `enrichCriteria($criteria, $streamId, $context)`.
 
 #### Nullable properties and price data
 
-Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?string`) and `BuyContainer::$showHeader` (`bool` → `?bool`). Check callers that assume a value is always present.
+Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?string`). Check callers that assume a value is always present.
 
 `src/Struct/ProductPriceData.php` appends `?float $listPricePercentage = null`, `?float $regulationPricePercentage = null` and `bool $displaySalePrice = false`. Old positional calls still work. Update custom resolvers and serializers to match `src/Service/ProductPriceResolver.php` for the new savings and sale styling.
 
@@ -85,6 +80,17 @@ Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?str
 - Check copied view models for registration `personalData`, line-item `currency`, order `reorderable`, footer revocation state, card `sku`, manufacturer and delivery visibility, configurator `pageType` and `buyBoxElementId`, and rating `reviewsTabId`.
 
 ### 4. Update Twig overrides and component contracts
+
+#### Breaking changes in 3.0.0 — removed component props (#219)
+
+Remove these unused props from component tags and from parent defaults or spreads. Symfony UX treats undeclared inputs as HTML attributes, so stale keys can appear on the child’s root element.
+
+| Component | Remove | Keep on the parent |
+|---|---|---|
+| `Address:Manager:View` | `redirectTo`, `switchUrl` | `Address:Manager` uses both for address switching |
+| `LineItem:Header` | `nestingLevel` | `LineItem:Product` uses the level for nested rows |
+| `Navigation:Drawer:Item` | `menuUrl` | `Navigation:Drawer:Menu` passes the URL to its header |
+| `Review:Login` | `parentId` | `Review:Form` submits the parent ID |
 
 #### Block overrides and nested slots
 
@@ -232,7 +238,7 @@ Regulation price takes precedence for savings and discount badges. From-prices s
 
 - **Price affixes and reference prices.** Reference price markup now delegates to `Product:PurchaseUnit`. Tiered pricing supports list price, saving and regulation price per row. Honor `core.listing.beforeListPriceSnippetKey` and `core.listing.afterListPriceSnippetKey`, including applicable legacy snippet fallbacks.
 - **Product card tax note.** `priceShowTaxNote=false` → `null`, resolving from `core.listing.allowBuyInListing`. Pass explicit `false` to preserve the old appearance.
-- **Product header and SKU.** `showHeader=true` → `null`, resolving the CMS slot setting `viewsTheme.value.showProductHeader`, default on. New plugin setting `productDetailProductNumberActive=true`. Preserve the distinction between hiding the entire header and hiding the SKU.
+- **Product header and SKU.** `Cms:BuyBox` passes the CMS setting `viewsTheme.value.showProductHeader` as `showHeader`, defaulting to `true`. New plugin setting `productDetailProductNumberActive=true`. Preserve the distinction between hiding the entire header and hiding the SKU.
 - **Unavailable-product template and removed snippet.** The generic unavailable alert disappears. A restock alert remains only for non-closeout products below minimum purchase quantity with delivery and restock times. Remove references to **`viewsTheme.product.unavailable`**. The `alert` block still exists inside the conditional.
 - **GARAN rendering.** Eligible products gain an inline disclosure. Line items use an asynchronously loaded modal via `frontend.product.garan-label`. Preserve guarantee data, manufacturer/model information, `garanLabel` payload support, and core `sw_garan_label_duration`, `sw_garan_label_nested`, `sw_garan_label_link` usages. Check both `Product:BuyContainer` and `LineItem:Product` for `Product:GaranLabel`.
 
@@ -379,6 +385,18 @@ The child component must accept the forwarded `type` and `formId` and render the
 - **Error pages.** Under `storefront/page/error/`, both templates still extend core. In `error-404.html.twig`, `base_content` mounts `Page:NotFound`. In `error-maintenance.html.twig`, `error_maintenance_body_inner` mounts `Page:Maintenance`. Move overrides of `not_found_error_content`, `error_maintenance_header`, `error_maintenance_main`, `error_maintenance_footer` and similar inner blocks. Retain the maintenance CMS slot.
 
 ### 6. Update JavaScript and CSS integrations
+
+#### CSS and CVA overrides (#220)
+
+| Previous property | Replacement |
+|---|---|
+| `--vi-duration` | `--vi-filter-group-duration`, `--vi-filter-chip-duration` or `--vi-dropdown-duration` on the corresponding component |
+| `--vi-active-color` | `--vi-navigation-active-color` on the bar and flyout |
+| `--vi-hover-bg` | `--vi-search-suggest-hover-bg` on search suggestions |
+
+- **CVA slots.** Remove `label` from `Account:Action`, `divider` and `dividerLabel` from `Account:Menu`, `summaryFooter` from `Cart:Drawer:Footer` and `remove` from `LineItem:Header`.
+- **Component classes.** Preserve the new `vi-*` root classes when replacing `base`. Use `track:class` on `Form:Switch` and `playIcon:class` on `Cms:Video`. Replace `--vi-selection-py`, `--vi-selection-px` and `--vi-selection-radius` overrides with utilities in `Form:Selection`’s root CVA. Remove imports of the retired `component/product` stylesheet.
+- **CMS styles.** Keep the scoped `<style>` blocks and matching `data-cms-section-id`, `data-cms-block-id` and `data-cms-app-block-id` attributes in copied templates. The block background stays on the wrapper and its margins become padding on the direct `.vi-cms-block__container` child. The app grid applies only to the fallback renderer.
 
 #### Form submissions and captcha consent
 

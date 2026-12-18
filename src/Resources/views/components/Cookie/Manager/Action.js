@@ -129,13 +129,15 @@ export default class CookieManagerAction extends ShopwareComponent {
 
             const drawer = this._getDrawerInstance()
             if (!drawer || typeof drawer.open !== 'function') {
-                console.error('CookieManagerAction: Drawer component did not mount')
-                return
+                throw new Error('CookieManagerAction: Drawer component did not mount')
             }
 
             drawer.open()
             focusDialog(this._drawerEl)
         } catch (error) {
+            if (this._drawerEl) {
+                this._unmountDrawer()
+            }
             if (error?.name === 'AbortError') {
                 return
             }

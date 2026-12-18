@@ -26,7 +26,8 @@
 - Keep the review target for the new rating link when passing `reviewsTabId` (#186)
 - Move buy-box delivery overrides from `component/delivery-information.html.twig` to `Product:DeliveryInformation` (#186)
 - Outside product pages `Cms:BuyBox` switches variants via `frontend.cms.buybox.switch`. Handle `ViewsTheme:Cms:BuyBox:Replace` in custom integrations (#186)
-- Pass `cms_slot.repository` as the third `Product:BuyContainer` constructor argument. Nullable `showHeader` follows `showProductHeader` by default (#186)
+- Remove the pre-release `cms_slot.repository` argument from `Product:BuyContainer`. Its boolean `showHeader` defaults to `true`. `BuyBoxVariantSwitchSubscriber` uses `BuyBoxHeaderResolver` to preserve the CMS setting across variant switches (#186, #222)
+- Replace APIs scheduled for removal in Shopware 6.8 with search result entity collections, product type checks for shipping, `NavigationRoute::ALL_TAG` and `AbstractProductStreamBuilder::enrichCriteria()` (#222)
 - Remove `viewsTheme.product.unavailable`. Only the conditional restock hint remains (#186)
 - Enable `fullScreen` on each CMS gallery to retain fullscreen. It defaults to off (#186)
 - Check the new gallery placeholder for missing or unsupported media and forward `fallbackTitle` (#186)
@@ -47,8 +48,15 @@
 - Keep the inline GARAN label in the buy box and the line-item modal via `frontend.product.garan-label` (#200)
 - Check cookie focus, drawer trigger restoration, event ownership and skip links (#201, #205, #207)
 - Remove forced `d-flex` from filter bodies and check closed popovers with reduced motion (#211)
+- Remove unused props from child theme calls to `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) and `Review:Login` (`parentId`) (#219)
+- Replace `--vi-duration` with `--vi-filter-group-duration`, `--vi-filter-chip-duration` or `--vi-dropdown-duration`. Rename `--vi-active-color` to `--vi-navigation-active-color` and `--vi-hover-bg` to `--vi-search-suggest-hover-bg` (#220)
+- Remove CVA overrides for `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) and `LineItem:Header` (`remove`) (#220)
 
 **Changelog**
+- Dialogs focus the open shell and return focus to the trigger on close. Failed mounts and interrupted variant switches now clean up their overlays (#221)
+- Added English and German labels and help for 18 theme fields and localised the variant loading status and filter controls (#223)
+- CMS backgrounds, block padding and fallback app grids use scoped `<style>` rules. CVA roots now have `vi-*` classes. Form controls and video use utility classes, and more components respect reduced motion (#220)
+- Callers can override nested slots with `vi_block`, style child elements through CVA slots and override child defaults through attribute nests. `Form:Selection` now exposes `control:*`. Unused nests were wired up or removed (#219)
 - All core CMS elements now use theme components, including media, consent-gated videos, category navigation and listings. Plugin and app elements retain their template fallback (#198).
 - Contact, newsletter and revocation request forms in CMS pages now use theme components. If your child theme customizes these forms, move the overrides to `Cms:Form` and its field components (#194)
 - The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)

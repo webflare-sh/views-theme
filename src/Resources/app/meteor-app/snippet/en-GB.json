@@ -2,15 +2,95 @@
   "sw-theme": {
     "ViewsTheme": {
       "colors": {
-        "label": "Colors"
+        "label": "Colors",
+        "default": {
+          "default": {
+            "primary": {
+              "label": "Primary colour",
+              "helpText": "Colour for primary buttons and links."
+            },
+            "secondary": {
+              "label": "Secondary colour",
+              "helpText": "Colour for secondary actions."
+            },
+            "light": {
+              "label": "Light colour",
+              "helpText": "Light shade for backgrounds and controls."
+            },
+            "dark": {
+              "label": "Dark colour",
+              "helpText": "Dark shade for backgrounds and controls."
+            },
+            "muted": {
+              "label": "Muted text",
+              "helpText": "Colour for less prominent text."
+            },
+            "success": {
+              "label": "Success",
+              "helpText": "Colour for success messages."
+            },
+            "info": {
+              "label": "Information",
+              "helpText": "Colour for informational messages."
+            },
+            "danger": {
+              "label": "Error",
+              "helpText": "Colour for errors and destructive actions."
+            },
+            "warning": {
+              "label": "Warning",
+              "helpText": "Colour for warning messages."
+            },
+            "body-color": {
+              "label": "Text colour",
+              "helpText": "Default colour for body text."
+            },
+            "headline-color": {
+              "label": "Heading colour",
+              "helpText": "Default colour for headings."
+            },
+            "border-color": {
+              "label": "Border colour",
+              "helpText": "Default colour for borders and dividers."
+            },
+            "header-bg": {
+              "label": "Header background",
+              "helpText": "Background colour of the page header."
+            },
+            "body-bg": {
+              "label": "Page background",
+              "helpText": "Default background colour of the storefront."
+            },
+            "footer-bg": {
+              "label": "Footer background",
+              "helpText": "Background colour of the page footer."
+            }
+          }
+        }
       },
       "typography": {
-        "label": "Typography"
+        "label": "Typography",
+        "default": {
+          "default": {
+            "font-family-base": {
+              "label": "Body font",
+              "helpText": "Font family for body text, including fallback fonts."
+            },
+            "headings-font-family": {
+              "label": "Heading font",
+              "helpText": "Font family for headings, including fallback fonts."
+            }
+          }
+        }
       },
       "media": {
         "label": "Media",
         "default": {
           "default": {
+            "page-logo": {
+              "label": "Shop logo",
+              "helpText": "Logo in the page header. Leave empty to use the Views logo."
+            },
             "logo-width-mobile": {
               "label": "Logo width mobile (px)",
               "helpText": "Header logo width below Tablet."

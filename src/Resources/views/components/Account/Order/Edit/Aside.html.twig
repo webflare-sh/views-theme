@@ -17,6 +17,22 @@
         class="{{ vi_class('box') }}"
         {{ ...vi_attrs('box').all() }}
     >
+        <twig:block name="submit">
+            {% vi_block submit %}
+                <twig:ViewsTheme:Button
+                    class="{{ vi_class('submit') }}"
+                    {{ ...vi_attrs('submit').defaults({
+                        type: 'submit',
+                        color: 'primary',
+                        size: 'md',
+                        full: true,
+                        label: 'account.editOrderUpdateButton'|trans|sw_sanitize,
+                        title: 'account.editOrderUpdateButton'|trans|striptags,
+                        disabled: page.paymentChangeable == false or paymentMethodInvalid ? true : false,
+                    }).all() }}
+                />
+            {% endvi_block %}
+        </twig:block>
         <twig:block name="content">
             {% vi_block heading %}
                 <h2
@@ -48,20 +64,7 @@
                     <twig:block name="content">
                         <input type="hidden" name="paymentMethodId" value="{{ page.selectedPaymentMethodId }}">
 
-                        {% vi_block submit %}
-                            <twig:ViewsTheme:Button
-                                class="{{ vi_class('submit') }}"
-                                {{ ...vi_attrs('submit').defaults({
-                                    type: 'submit',
-                                    color: 'primary',
-                                    size: 'md',
-                                    full: true,
-                                    label: 'account.editOrderUpdateButton'|trans|sw_sanitize,
-                                    title: 'account.editOrderUpdateButton'|trans|striptags,
-                                    disabled: page.paymentChangeable == false or paymentMethodInvalid ? true : false,
-                                }).all() }}
-                            />
-                        {% endvi_block %}
+                        {% vi_block submit %}{% endvi_block %}
                     </twig:block>
                 </twig:ViewsTheme:Form:Handler>
             {% endvi_block %}

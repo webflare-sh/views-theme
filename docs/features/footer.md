@@ -2,7 +2,7 @@
 
 Theme-owned page footer. Complete chrome is ESI (`frontend.footer`); checkout and edit-order mount a **Minimal** variant inline — the same split as [`Page:Header:Main`](../conventions/ux-components.md) / [`Page:Header:Minimal`](checkout-success.md).
 
-Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). No `theme.json` footer fields. The full footer starts with a newsletter row (`Page:Footer:Newsletter`, Footer block `newsletter`) that mounts the public subscribe form [`Newsletter:Form`](newsletter.md). The row is shown while the plugin config `ViewsTheme.config.footerNewsletterActive` ("Show newsletter subscribe form in the footer", default on, sales-channel aware) is on; when it is off, the `newsletter` block renders nothing, without an empty wrapper or border. Child themes can still remove or replace the row by overriding the `newsletter` block. The minimal footer has no newsletter row.
+Content comes from the core `FooterPagelet` (footer category tree, service menu, payment/shipping methods). The `footer-bg` theme field sets the background overlay for both footers. The full footer starts with a newsletter row (`Page:Footer:Newsletter`, Footer block `newsletter`) that mounts the public subscribe form [`Newsletter:Form`](newsletter.md). The row is shown while the plugin config `ViewsTheme.config.footerNewsletterActive` ("Show newsletter subscribe form in the footer", default on, sales-channel aware) is on; when it is off, the `newsletter` block renders nothing, without an empty wrapper or border. Child themes can still remove or replace the row by overriding the `newsletter` block. The minimal footer has no newsletter row.
 
 ## Ownership
 
@@ -136,14 +136,12 @@ Footer / Minimal / Bottom / Services / Column:Logos / Column:Company have **no**
 
 ## Out of scope
 
-- Newsletter signup in the footer
-- Theme config fields for footer
 - Redesigning edit-order back-link (Header:Minimal still goes home)
 - PayPal installment / Pay Later footer banner (SwagPayPal’s `layout_footer_payment_logos` override is skipped; Column:Logos does not re-mount it)
 
 ## Files
 
-`components/Page/Footer/{Footer,Minimal,Column,Bottom,Services,Revocation}.*` · `components/Page/Footer/Column/{Company,Navigation,Logos}.*` · `app/storefront/src/scss/_theme.scss` (`vi-collapse-until` token assigns) · `src/Service/FooterCmsUrlResolver.php` · `storefront/layout/footer.html.twig` · `storefront/layout/footer/footer.html.twig` · checkout `address` / `confirm` / `finish` + `account/order` bridges
+`components/Page/Footer.*` · `components/Page/Footer/{Minimal,Newsletter,Main,Column,Bottom,Services,Revocation}.*` · `components/Page/Footer/Column/{Company,Navigation,Logos}.*` · `app/storefront/src/scss/_theme.scss` (`vi-collapse-until` token assigns) · `src/Service/FooterCmsUrlResolver.php` · `storefront/layout/footer.html.twig` · `storefront/layout/footer/footer.html.twig` · checkout `address` / `confirm` / `finish` + `account/order` bridges
 
 ## Related
 

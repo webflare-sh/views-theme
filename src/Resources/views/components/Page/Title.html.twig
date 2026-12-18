@@ -40,7 +40,7 @@
                                 class="{{ vi_class('item') }}"
                             >
                                 {% if item.icon %}
-                                    {{ vi_icon(item.icon, { class: vi_class('icon') }) }}
+                                    {{ vi_icon(item.icon, { class: vi_class('icon'), attr: vi_attrs('icon').all() }) }}
                                 {% endif %}
                                 {{ item.label }}
                             </div>

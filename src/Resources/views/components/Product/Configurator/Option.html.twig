@@ -35,30 +35,29 @@
             >
                 <twig:block name="prepend">
                     {% if face.media %}
-                        {% block media %}
+                        {% vi_block media %}
                             {% sw_thumbnails 'configurator-option-img-thumbnails' with {
                                 media: face.media,
                                 sizes: {
                                     default: '52px'
                                 },
-                                attributes: {
-                                    class: vi_class('media'),
+                                attributes: vi_attrs('media').defaults({
                                     role: 'presentation',
-                                }
+                                }).all()|merge({ class: vi_class('media') })
                             } %}
-                        {% endblock %}
+                        {% endvi_block %}
                     {% endif %}
                 </twig:block>
 
                 <twig:block name="label">
-                    {% block name %}
+                    {% vi_block name %}
                         <span
                             {{ vi_attrs('name') }}
                             class="{{ vi_class('name', { hidden: face.hidesName() ? 'yes' : 'no' }) }}"
                         >
                             {{ face.name }}
                         </span>
-                    {% endblock %}
+                    {% endvi_block %}
                 </twig:block>
 
                 <twig:block name="append">

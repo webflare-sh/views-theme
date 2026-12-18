@@ -5,20 +5,24 @@ declare(strict_types=1);
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product;
 
 use PHPUnit\Framework\TestCase;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Webflare\ViewsTheme\Resources\views\components\Product\BuyContainer;
+use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
 
 final class BuyContainerTest extends TestCase
 {
-    public function testHeaderIsShownWhenTheOptionIsMissing(): void
+    public function testHeaderDefaultsToVisibleAndRespectsExplicitOverride(): void
     {
-        self::assertTrue(BuyContainer::showHeaderFromConfig([]));
-        self::assertTrue(BuyContainer::showHeaderFromConfig(['alignment' => ['source' => 'static', 'value' => null]]));
-        self::assertTrue(BuyContainer::showHeaderFromConfig(['viewsTheme' => ['source' => 'static', 'value' => []]]));
-    }
+        $component = new BuyContainer(
+            new SalesChannelContextAccessor(new RequestStack()),
+            $this->createStub(SystemConfigService::class),
+        );
+        self::assertTrue($component->showHeader);
 
-    public function testHeaderFollowsTheOption(): void
-    {
-        self::assertTrue(BuyContainer::showHeaderFromConfig(['viewsTheme' => ['source' => 'static', 'value' => ['showProductHeader' => true]]]));
-        self::assertFalse(BuyContainer::showHeaderFromConfig(['viewsTheme' => ['source' => 'static', 'value' => ['showProductHeader' => false]]]));
+        $component->showHeader = false;
+        $component->postMount([]);
+
+        self::assertFalse($component->showHeader);
     }
 }

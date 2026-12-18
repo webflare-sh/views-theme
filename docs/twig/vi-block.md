@@ -35,9 +35,27 @@ Do **not** use `{% set x %}{% block %}{% endset %}` + `<twig:block>` capture/for
 
 Keep `{% block %}` when the slot sits on **plain HTML** in that same component (`Form:Input:Group` `append`).
 
-**One host deep only.** `vi_block` resolves the outer component's blocks from the `<twig:block>` of the **direct** nested host (Symfony `outerBlocks`). Inside a host that is itself inside another host (`Drawer` → `Drawer:Panel`, `Accordion:Item` → `Accordion:Panel`, `Tabs` → `Tabs:List`) it always renders its default. Fix the depth instead: fill a slot the outer host forwards (Drawer `content`, Tabs `tabs`), or put the `vi_block` around the inner host (`Cookie:Manager` `groups`, `Cookie:Manager:Group` `entries`). `Account:LoginRegister` fills the Tabs `tabs` slot, so its `tab_login` / `tab_register` sit one host deep.
+**One host deep only.** `vi_block` resolves the outer component's blocks from the `<twig:block>` of the **direct** nested host (Symfony `outerBlocks`). Inside a host that is itself inside another host (`Drawer` → `Drawer:Panel`, `Accordion:Item` → `Accordion:Panel`, `Tabs` → `Tabs:List`) it sees only blocks forwarded by the intermediate host. Fix the depth instead: fill a slot the outer host forwards (Drawer `content`, Tabs `tabs`), or put the `vi_block` around the inner host (`Cookie:Manager` `groups`, `Cookie:Manager:Group` `entries`). `Account:LoginRegister` fills the Tabs `tabs` slot, so its `tab_login` / `tab_register` sit one host deep.
+
+For two hosts, forward the slot one level at a time. In `Checkout:Summary`, `Summary:Box` receives a sibling `<twig:block name="submit">` containing `{% vi_block submit %}` and the default button. Inside its `content`, `Form:Handler` renders `{% vi_block submit %}{% endvi_block %}` at the button position. This preserves an empty caller override.
 
 Closer is `{% endvi_block %}` — not `{% endblock %}`. Symfony’s UX PreLexer treats `{% endblock %}` as the closer for `<twig:block>`.
+
+## Storefront slots
+
+Callers can replace or hide these slots with `<twig:block>`. The surrounding host stays mounted.
+
+| Component | Forwarded slots |
+|---|---|
+| `Account:Convert` | `captcha`, `submit` |
+| `Account:GuestAuth`, `Account:Recover`, `Account:ResetPassword` | `title` |
+| `Account:Login` | `redirect`, `error`, `description`, `username`, `password`, `actions` |
+| `Account:Register` | `personal`, `account`, `billing`, `shipping`, `captcha`, `footer`, `submit`. Replacing `footer` also replaces its submit button |
+| `Account:Sidebar` | `greeting`, `logout` |
+| `Address:Editor` | `hidden` (empty by default), `fields`, `hint`, `actions`, `back`, `submit` |
+| `Page:Footer` | `services` in the bottom section |
+| `Product:Configurator:Option` | `media` when media exists, `name` |
+| `Cms:DescriptionReviews`, `Review:Form` | See [review layouts and form slots](../features/review.md) |
 
 ## Implementation
 

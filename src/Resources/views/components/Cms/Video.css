@@ -1,22 +1,24 @@
 .cms-element-video[role='button'] {
     & .cms-video-play-icon {
-        position: absolute;
-        inset: 50% auto auto 50%;
-        transform: translate(-50%, -50%);
-        z-index: 1;
-        background: rgb(0 0 0 / 60%);
-        color: white;
-        border-radius: 50%;
-        padding: 16px;
-        pointer-events: none;
+        background: var(--vi-cms-video-icon-bg, rgb(0 0 0 / 60%));
+        opacity: var(--vi-cms-video-icon-opacity, 1);
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
     }
 
     &.is-playing .cms-video-play-icon {
-        opacity: 0;
+        --vi-cms-video-icon-opacity: 0;
     }
 
     &.is-animating .cms-video-play-icon {
         animation: vi-cms-video-tap 220ms ease-out;
+
+        @media (prefers-reduced-motion: reduce) {
+            /* The video plugin clears is-animating on animationend. */
+            animation-duration: 0s;
+        }
     }
 }
 

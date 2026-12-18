@@ -1,5 +1,6 @@
+import { setBodyLock } from '@views-theme/modules/body-lock.js'
 import { attach, commit, detach, getSnapshot } from '@views-theme/modules/configurator/store.js'
-import { fetchJson, fetchText, urlWithParams } from '@views-theme/modules/shared/http.js'
+import { abortRequest, beginRequest, fetchJson, fetchText, urlWithParams } from '@views-theme/modules/shared/http.js'
 
 const FOCUS_KEY = 'variant-switch'
 
@@ -17,6 +18,8 @@ export default class ProductConfigurator extends ShopwareComponent {
 
     init() {
         this._id = this.options.configuratorId || null
+        this._fetch = { controller: null, seq: 0 }
+        this._lockOwner = Symbol('configurator-body-lock')
         /** @type {Element|null} */
         this._loaderEl = null
         this._onSubmit = (event) => {
@@ -41,6 +44,7 @@ export default class ProductConfigurator extends ShopwareComponent {
 
     destroy() {
         this.el.removeEventListener('submit', this._onSubmit)
+        abortRequest(this._fetch)
         this._removeLoader()
         if (this._id) {
             detach(this._id, this)
@@ -81,10 +85,15 @@ export default class ProductConfigurator extends ShopwareComponent {
      * @param {Record<string, string>} params
      */
     async _switchBuyBox(focusId, params) {
+        const request = beginRequest(this._fetch)
         this._showLoader()
 
         try {
-            const html = await fetchText(urlWithParams(this.options.switchUrl, params))
+            const html = await fetchText(urlWithParams(this.options.switchUrl, params), { signal: request.signal })
+            if (!request.isCurrent()) {
+                return
+            }
+
             window.Shopware.emit(this.options.replaceEvent, {
                 elementId: this.options.elementId,
                 html,
@@ -94,9 +103,14 @@ export default class ProductConfigurator extends ShopwareComponent {
             // Clear the wait state below.
         }
 
-        this._removeLoader()
+        if (!request.isCurrent()) {
+            return
+        }
+
         if (this.el?.isConnected) {
             this._fail()
+        } else {
+            this._removeLoader()
         }
     }
 
@@ -109,10 +123,15 @@ export default class ProductConfigurator extends ShopwareComponent {
             window.focusHandler.saveFocusStatePersistent(FOCUS_KEY, `[id="${focusId}"]`)
         }
 
+        const request = beginRequest(this._fetch)
         this._showLoader()
 
         try {
-            const data = await fetchJson(urlWithParams(this.options.switchUrl, params))
+            const data = await fetchJson(urlWithParams(this.options.switchUrl, params), { signal: request.signal })
+            if (!request.isCurrent()) {
+                return
+            }
+
             const url = data && typeof data === 'object' ? /** @type {{ url?: unknown }} */ (data).url : null
             if (typeof url === 'string' && url !== '') {
                 window.location.replace(url)
@@ -122,7 +141,9 @@ export default class ProductConfigurator extends ShopwareComponent {
             // Clear the wait state below.
         }
 
-        this._fail()
+        if (request.isCurrent()) {
+            this._fail()
+        }
     }
 
     _fail() {
@@ -136,16 +157,18 @@ export default class ProductConfigurator extends ShopwareComponent {
     }
 
     _showLoader() {
-        if (this._loaderEl || document.querySelector('.modal-backdrop')) {
+        if (this._loaderEl) {
             return
         }
 
-        document.documentElement.classList.add('no-scroll')
-        document.body.insertAdjacentHTML(
-            'beforeend',
-            '<div class="modal-backdrop modal-backdrop-open"><div class="loader" role="status"><span class="visually-hidden">Loading...</span></div></div>',
-        )
-        this._loaderEl = document.body.lastElementChild
+        const source = this.el.querySelector(':scope > template')?.content.firstElementChild
+        if (!source) {
+            return
+        }
+
+        this._loaderEl = document.importNode(source, true)
+        document.body.appendChild(this._loaderEl)
+        setBodyLock('overflow-hidden', this._lockOwner, true)
     }
 
     _removeLoader() {
@@ -155,7 +178,7 @@ export default class ProductConfigurator extends ShopwareComponent {
 
         this._loaderEl.remove()
         this._loaderEl = null
-        document.documentElement.classList.remove('no-scroll')
+        setBodyLock('overflow-hidden', this._lockOwner, false)
     }
 
     /**

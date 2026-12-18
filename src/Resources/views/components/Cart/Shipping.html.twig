@@ -6,9 +6,9 @@
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['title', 'calculation']) %}
 
-{% set PHYSICAL_STATE = constant('Shopware\\Core\\Content\\Product\\State::IS_PHYSICAL') %}
+{% set PHYSICAL_TYPE = constant('Shopware\\Core\\Content\\Product\\ProductDefinition::TYPE_PHYSICAL') %}
 
-{% if page.cart.lineItems.hasLineItemWithState(PHYSICAL_STATE) %}
+{% if page.cart.lineItems.hasLineItemWithProductType(PHYSICAL_TYPE) %}
     <section
         {{ attributes.defaults({
             'data-component': 'ViewsTheme:Cart:Shipping',

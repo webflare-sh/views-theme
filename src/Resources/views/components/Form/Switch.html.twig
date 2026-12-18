@@ -47,7 +47,7 @@
     {% endif %}
 
     {% block input %}
-        <span class="vi-form-switch__track">
+        <span class="{{ vi_class('track') }}">
             <input
                 {{ vi_attrs('input').defaults({
                     type: 'checkbox',

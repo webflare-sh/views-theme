@@ -21,11 +21,11 @@ Theme-owned listing filters. Core filter plugins / `data-filter-*` / OffCanvasFi
 | `Filter:Group:Collapse` | **Body shell** (popover/accordion root only). Facets compose controls + Footer as direct children; shared `id` with Group |
 | `Filter:Group:Footer` | Footer chrome; composes `Filter:Reset` with the facet key (`color=link` `size=sm`, icon `arrow-counter-clockwise`) |
 | `Filter:Chip` | Option chip (`<label>` root / btn face); hidden checkbox/radio + optional swatch (`previewImageUrl` preferred over `previewHex`); `size` CVA (`sm` default, `md`); root `mw-100` |
-| `Filter:MultiSelect` / `Range` / `Rating` | Facet control roots + contract; compose Group → Collapse → controls + Footer (shared `id`). Range: number fields + `Form:Slider` (`mode=range`) |
+| `Filter:MultiSelect` / `Range` / `Rating` | Facet control roots + contract; compose Group → Collapse → controls + Footer (shared `id`). Range number fields and slider handles share the translated `viewsTheme.filter.rangeMin` and `rangeMax` labels |
 | `Filter:Boolean` | Inline bar chip + `Form:Switch` (no Group) |
 | `Filter:Reset` | Placement-independent reset. Root is `ViewsTheme:Button`. `keys` omitted/`null` clears every facet; a string or list clears those filter keys. Dispatches `resetFilters` on the listing store. No parent lookup |
 | `Filter:Active:Chip` | Removable active chip. Root is `ViewsTheme:Button` (`color=none` `size=sm`). Slots `swatch` / `label` (`data-active-chip-swatch` / `data-active-chip-label`). No JS. List clones it from a `<template>` and paints id, label, and swatch |
-| `Filter:Active:List` | Chip painter. Subscribes to the listing store and paints `labels`. Chip click dispatches `resetOption`. Root `d-contents` so chips share the shell flex row. Clears only its own non-`template` children. Toggles `hidden` on itself and the parent shell when `labels` is empty |
+| `Filter:Active:List` | Chip painter. The default removal label comes from `listing.filterRemoveAriaLabel`. Subscribes to the listing store and paints `labels`. Chip click dispatches `resetOption`. Root `d-contents` so chips share the shell flex row. Clears only its own non-`template` children. Toggles `hidden` on itself and the parent shell when `labels` is empty |
 | `Filter:Active` | Presentational flex shell (no JS). Forwards the `chip` attr bag into the list template; one mounted `Filter:Reset` (no `keys`, `color=link` `size=sm`) as a sibling of the list. Starts `hidden` |
 | `Product:Listing` | Executor for the listing store: control registry, apply/history, commits `labels` / `params` / `busy`. URL is the shareable selection. Drawer calls `syncControls` then `syncFilterOptions` on the store |
 | Controller | `FilterDrawerController` — `/vi/filter/drawer/…` HTML |
@@ -202,6 +202,7 @@ Popover bodies must not sit under nested `display: contents` hosts (top-layer pa
 |-------|----------------|
 | `--vi-offset` | Gap under toggle before body |
 | `--vi-min-w` / `--vi-max-w` / `--vi-max-h` | Popover shell size |
+| `--vi-filter-group-duration` / `--vi-filter-chip-duration` | Group and chip transitions respect reduced motion |
 | `--vi-chip-active-border` / `--vi-chip-active-bg` / `--vi-chip-disabled-opacity` | Option chips |
 | `--vi-swatch` / `--vi-swatch-radius` / `--vi-swatch-border` | Color preview swatch |
 
@@ -223,7 +224,7 @@ Identity hooks: only `data-component="ViewsTheme:…"`. Drawer `id` (`#vi-filter
 ## Lazy shell flow
 
 1. Click Action → always `GET` drawer URL + **current** `location.search` (full catalog; no reduce)
-2. Mount root on `document.body` → `mountComponents` (Drawer + nested Panel / facets) → `open()`
+2. Mount root on `document.body` → `mountComponents` (Drawer + nested Panel / facets) → `open()` → focus the drawer without scrolling
 3. `Listing.syncControls()` then `await syncAvailability()` (hydrate + reduced aggs)
 4. On `ViewsTheme:Drawer:Close` for **this** drawer root → unmount root → `syncControls` + `syncAvailability` → focus Action. A close from another drawer (cart, navigation) is ignored
 

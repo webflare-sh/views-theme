@@ -5,10 +5,10 @@
   background: var(--vi-thumb-bg, transparent);
   scroll-snap-align: var(--vi-thumb-snap-align, start);
   appearance: none;
-}
 
-.vi-gallery-thumb[aria-current='true'] {
-  border-color: var(--vi-thumb-active-border, var(--primary));
+  &[aria-current='true'] {
+    --vi-thumb-border: var(--vi-thumb-active-border, var(--primary));
+  }
 }
 
 .vi-gallery-thumb__image,

@@ -7,6 +7,9 @@ import {
     unmountEl,
     mountComponents,
 } from '@views-theme/modules/lazy-shell.js'
+import { focusDialog, restoreDialogFocus, saveDialogFocus } from '@views-theme/modules/shared/drawer-focus.js'
+
+const FOCUS_KEY = 'navigation-drawer'
 
 /**
  * @extends {ShopwareComponent}
@@ -107,12 +110,16 @@ export default class NavigationDrawerAction extends ShopwareComponent {
 
             const drawer = this._getDrawerInstance()
             if (!drawer || typeof drawer.open !== 'function') {
-                console.error('NavigationDrawerAction: Drawer component did not mount')
-                return
+                throw new Error('NavigationDrawerAction: Drawer component did not mount')
             }
 
+            saveDialogFocus(FOCUS_KEY, this.el)
             drawer.open()
+            focusDialog(this._drawerEl)
         } catch (error) {
+            if (this._drawerEl) {
+                this._unmountDrawer()
+            }
             if (error?.name === 'AbortError') {
                 return
             }
@@ -145,7 +152,7 @@ export default class NavigationDrawerAction extends ShopwareComponent {
         }
 
         this.el.setAttribute('aria-expanded', 'false')
-        this.el.focus()
+        restoreDialogFocus(FOCUS_KEY, this.el)
         this._unmountDrawer()
     }
 

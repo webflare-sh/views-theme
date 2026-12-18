@@ -71,7 +71,7 @@
 
 .header-action {
   --btn-border-radius: var(--border-radius-pill);
-  --btn-hover-bg: var(--sw-color-brand-light);
+  --btn-hover-bg: var(--light);
   --btn-active-bg: var(--btn-hover-bg);
   --btn-active-border-color: transparent;
 
@@ -128,6 +128,11 @@
   @include media-breakpoint-up(lg) {
     --vi-sidebar-w: 360px;
   }
+}
+
+.vi-footer,
+.vi-footer-minimal {
+  background-image: linear-gradient(var(--footer-bg, transparent), var(--footer-bg, transparent));
 }
 
 .vi-footer {

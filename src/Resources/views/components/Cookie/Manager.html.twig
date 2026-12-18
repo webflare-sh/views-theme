@@ -35,7 +35,9 @@
             {% vi_block groups %}
                 <twig:ViewsTheme:Accordion
                     class="{{ vi_class('groups') }}"
-                    :multiple="true"
+                    {{ ...vi_attrs('groups').defaults({
+                        multiple: true,
+                    }).all() }}
                 >
                     <twig:block name="items">
                         {% for group in views %}

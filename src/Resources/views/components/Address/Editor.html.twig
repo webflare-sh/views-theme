@@ -35,9 +35,9 @@
         {% if data.id|default(null) %}
             <input type="hidden" name="address[id]" value="{{ data.id }}">
         {% endif %}
-        {% block hidden %}{% endblock %}
+        {% vi_block hidden %}{% endvi_block %}
 
-        {% block fields %}
+        {% vi_block fields %}
             <div
                 {{ vi_attrs('fields') }}
                 class="{{ vi_class('fields') }}"
@@ -69,9 +69,9 @@
                     }).all() }}
                 />
             </div>
-        {% endblock %}
+        {% endvi_block %}
 
-        {% block hint %}
+        {% vi_block hint %}
             {% if showHint %}
                 <p
                     {{ vi_attrs('hint') }}
@@ -80,9 +80,9 @@
                     {{ 'viewsTheme.account.requiredFields'|trans|sw_sanitize }}
                 </p>
             {% endif %}
-        {% endblock %}
+        {% endvi_block %}
 
-        {% block actions %}
+        {% vi_block actions %}
             {% if showActions %}
                 <div
                     {{ vi_attrs('actions') }}
@@ -114,6 +114,6 @@
                     {% endvi_block %}
                 </div>
             {% endif %}
-        {% endblock %}
+        {% endvi_block %}
     </twig:block>
 </twig:ViewsTheme:Form:Handler>

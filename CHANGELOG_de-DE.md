@@ -26,7 +26,8 @@
 - Bei Übergabe von `reviewsTabId` das Ziel des neuen Bewertungslinks beibehalten (#186)
 - Anpassungen der Lieferinformationen in der Kaufbox von `component/delivery-information.html.twig` nach `Product:DeliveryInformation` verschieben (#186)
 - Außerhalb von Produktseiten wechselt `Cms:BuyBox` Varianten über `frontend.cms.buybox.switch`. In eigenen Integrationen `ViewsTheme:Cms:BuyBox:Replace` verarbeiten (#186)
-- `cms_slot.repository` als drittes Konstruktorargument von `Product:BuyContainer` übergeben. `showHeader` kann null sein und folgt standardmäßig `showProductHeader` (#186)
+- Das dritte Argument `cms_slot.repository` aus der Vorabversion von `Product:BuyContainer` entfernen. Der boolesche Wert `showHeader` ist standardmäßig `true`. Beim Variantenwechsel übernimmt der `BuyBoxVariantSwitchSubscriber` die CMS-Einstellung über den `BuyBoxHeaderResolver` (#186, #222)
+- Für Shopware 6.8 abgekündigte APIs durch Entity-Collections der Suchergebnisse, Produkttypprüfungen beim Versand, `NavigationRoute::ALL_TAG` und `AbstractProductStreamBuilder::enrichCriteria()` ersetzen (#222)
 - `viewsTheme.product.unavailable` entfernen. Nur der bedingte Nachlieferungshinweis bleibt (#186)
 - Für die bisherige Vollbildansicht `fullScreen` je CMS-Galerie aktivieren. Die Einstellung ist standardmäßig deaktiviert (#186)
 - Den neuen Galerieplatzhalter bei fehlenden oder nicht unterstützten Medien prüfen und `fallbackTitle` weiterreichen (#186)
@@ -47,8 +48,15 @@
 - Das GARAN-Label in der Kaufbox und den Dialog für Positionen über `frontend.product.garan-label` beibehalten (#200)
 - Fokus im Cookie-Dialog, Fokusrückgabe an den Drawer-Auslöser, Ereigniszuordnung und Sprunglinks prüfen (#201, #205, #207)
 - Erzwungenes `d-flex` aus Filterinhalten entfernen und geschlossene Popover bei reduzierter Bewegung prüfen (#211)
+- In Child-Themes die entfallenen Props aus den Aufrufen von `Address:Manager:View` (`redirectTo`, `switchUrl`), `LineItem:Header` (`nestingLevel`), `Navigation:Drawer:Item` (`menuUrl`) und `Review:Login` (`parentId`) entfernen (#219)
+- `--vi-duration` je nach Komponente durch `--vi-filter-group-duration`, `--vi-filter-chip-duration` oder `--vi-dropdown-duration` ersetzen. `--vi-active-color` in `--vi-navigation-active-color` und `--vi-hover-bg` in `--vi-search-suggest-hover-bg` umbenennen (#220)
+- CVA-Anpassungen für `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) und `LineItem:Header` (`remove`) entfernen (#220)
 
 **Changelog**
+- Beim Öffnen erhält der Dialog den Fokus, beim Schließen wieder der Auslöser. Nach Ladefehlern und abgebrochenen Variantenwechseln werden die Einblendungen entfernt (#221)
+- Für 18 Theme-Felder gibt es jetzt deutsche und englische Bezeichnungen und Hilfetexte. Auch der Ladehinweis beim Variantenwechsel und die Beschriftungen der Filter sind übersetzt (#223)
+- CMS-Hintergründe, Blockinnenabstände und das Ersatzraster für App-Blöcke verwenden eigene `<style>`-Regeln pro ID. CVA-Wurzelelemente haben jetzt `vi-*`-Klassen. Formularfelder und Videos nutzen Utility-Klassen. Weitere Komponenten berücksichtigen die Einstellung für reduzierte Bewegung (#220)
+- Mit `vi_block` lassen sich verschachtelte Slots überschreiben. CVA-Slots steuern die Klassen der Kindelemente, verschachtelte Attribute deren Standardwerte. `Form:Selection` unterstützt jetzt `control:*`. Ungenutzte Attributgruppen wurden angebunden oder entfernt (#219)
 - Alle CMS-Elemente des Shopware-Kerns verwenden jetzt Theme-Komponenten, darunter Medien, Videos mit Einwilligung, Kategorienavigation und Produktlisten. Für Plugins und Apps bleibt der Template-Fallback erhalten (#198).
 - Die CMS-Formulare für Kontakt, Newsletter und Widerruf nutzen jetzt Theme-Komponenten. Wenn du diese Formulare im Child-Theme angepasst hast, übertrage deine Änderungen auf `Cms:Form` und die zugehörigen Feldkomponenten (#194)
 - Die Desktop-Navigation zeigt einen Home-Link, wenn der Verkaufskanal ihn aktiviert, und hebt die aktive Kategorie sowie ihren übergeordneten Pfad in der Leiste und im Flyout hervor (#189)
