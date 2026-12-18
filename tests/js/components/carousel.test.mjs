@@ -5,7 +5,7 @@ globalThis.ShopwareComponent = class {}
 const { default: Carousel } =
     await import('../../../src/Resources/views/components/Carousel.js')
 
-function mount(t, options = {}) {
+function mount(t, options = {}, total = 3) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     const motion = Object.assign(new EventTarget(), { matches: false })
     const changes = []
@@ -23,10 +23,19 @@ function mount(t, options = {}) {
         disconnect() {}
     }
     globalThis.ResizeObserver = class {
-        observe() {}
+        constructor(callback) {
+            this.callback = callback
+        }
+        observe(target) {
+            target.resize = this.callback
+        }
         disconnect() {}
     }
-    globalThis.getComputedStyle = () => ({ direction: 'ltr' })
+    globalThis.getComputedStyle = () => ({
+        direction: 'ltr',
+        getPropertyValue: () => track.slides || '',
+        columnGap: '12px',
+    })
     let frame
     globalThis.requestAnimationFrame = (callback) => {
         frame = callback
@@ -66,13 +75,13 @@ function mount(t, options = {}) {
         tabIndex: 0,
         scrollLeft: 0,
         clientWidth: 100,
-        scrollWidth: 300,
+        scrollWidth: total * 100,
         scrollTo({ left }) {
             this.scrollLeft = left
         },
         setPointerCapture() {},
     })
-    const items = [0, 1, 2].map((i) =>
+    const items = Array.from({ length: total }, (_, i) =>
         Object.assign(element(), {
             offsetLeft: i * 100,
             offsetWidth: 100,
@@ -211,4 +220,39 @@ test('mouse drag snaps to the nearest slide and suppresses the link click', (t) 
         ),
         false,
     )
+})
+
+test('the last dot stays selected when two items share the final page', (t) => {
+    const { track, dots, changes } = mount(t)
+    track.clientWidth = 200
+    dots[2].dispatchEvent(new Event('click'))
+    assert.equal(track.scrollLeft, 100)
+    track.dispatchEvent(new Event('scrollend'))
+    assert.equal(dots[2]['aria-current'], 'true')
+    assert.deepEqual(changes, [2])
+})
+
+test('fixed pages include the separating gap and re-pin on item resize', (t) => {
+    const { carousel, items, track, dots, tick } = mount(t, {}, 5)
+    track.clientWidth = 212
+    track.scrollWidth = 548
+    track.slides = '2'
+    items.forEach((item, index) => (item.offsetLeft = index * 112))
+    carousel.next()
+    assert.equal(track.scrollLeft, 224)
+    track.dispatchEvent(new Event('scrollend'))
+    assert.equal(dots[2]['aria-current'], 'true')
+    carousel.prev()
+    assert.equal(track.scrollLeft, 0)
+    carousel.goTo(1)
+    track.slides = '3'
+    track.scrollWidth = 361
+    items.forEach((item, index) => {
+        item.offsetLeft = Math.round((index * 224) / 3)
+        item.offsetWidth = 63
+    })
+    items[0].resize()
+    tick()
+    assert.equal(track.scrollLeft, 75)
+    assert.equal(dots[1]['aria-current'], 'true')
 })

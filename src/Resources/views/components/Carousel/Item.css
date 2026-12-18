@@ -1,5 +1,5 @@
 .vi-carousel-item {
-  inline-size: var(--vi-carousel-item-w, 200px);
+  inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 0;
   scroll-snap-align: start;

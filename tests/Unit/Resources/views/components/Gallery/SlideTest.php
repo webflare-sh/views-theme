@@ -57,15 +57,15 @@ final class SlideTest extends ComponentRenderTestCase
                 'ViewsTheme:Gallery:Canvas' => ['Gallery', 'Canvas'],
                 'ViewsTheme:Gallery:Slide' => ['Gallery', 'Slide'],
                 'ViewsTheme:Media:Video' => ['Media', 'Video'],
-                'ViewsTheme:Carousel' => 'stub-carousel.html.twig',
-                'ViewsTheme:Carousel:Item' => 'stub-item.html.twig',
-            ],
-            [
-                'stub-carousel.html.twig' => '{% block content %}{% endblock %}',
-                'stub-item.html.twig' => '{% block content %}{% endblock %}',
+                'ViewsTheme:Carousel' => ['Carousel'],
+                'ViewsTheme:Carousel:Item' => ['Carousel', 'Item'],
             ],
         );
 
+        self::assertStringContainsString('--vi-carousel-slides-base: 1', $html);
+        self::assertStringContainsString('data-vi-carousel-single', $html);
+        self::assertStringNotContainsString('column-gap-', $html);
+        self::assertStringNotContainsString('tabindex=', $html);
         self::assertStringContainsString('title="Product name"', $html);
     }
 

@@ -2,7 +2,7 @@
     label = null,
     controls = true,
     controlPlacement = 'overlay', # overlay | grid | none | inside | outside
-    layout = 'default', # default | full
+    slides = 'auto', # auto | positive integer | { base, sm, md, lg, xl, xxl }
     dots = 'none', # none | inside | outside
     slideCount = 0,
     autoSlide = false,
@@ -12,7 +12,7 @@
     autoHeight = false,
     announce = false,
     rewind = false,
-    gap = layout == 'full' ? 'none' : 'default', # default | none (caller styles the track gap)
+    gap = 'default', # default | none (caller styles the track gap)
     id = 'vi-carousel-' ~ random(),
     cva = {},
 %}
@@ -23,6 +23,23 @@
 
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['track', 'controls', 'control', 'dots']) %}
+
+{% set counts = slides is mapping ? slides : { base: slides } %}
+{% set slideStyles = [] %}
+{% set slideMarkers = {} %}
+{% for point in ['base', 'sm', 'md', 'lg', 'xl', 'xxl'] %}
+    {% set count = counts[point] ?? null %}
+    {% set reset = count is same as('auto') and slideStyles is not empty %}
+    {# Preserve types so booleans and whole-valued floats cannot become integer counts. #}
+    {% if reset or count|json_encode(constant('JSON_PRESERVE_ZERO_FRACTION')) matches '/^(?:[1-9][0-9]*|"0*[1-9][0-9]*")$/' %}
+        {% set slideStyles = slideStyles|merge(['--vi-carousel-slides-' ~ point ~ ': ' ~ (reset ? 'initial' : count)]) %}
+        {% set slideMarkers = slideMarkers|merge({ ('data-vi-carousel-slides-' ~ point): true }) %}
+    {% endif %}
+{% endfor %}
+{% set trackStyle = vi_attrs('track').all().style|default('') %}
+{% if trackStyle %}
+    {% set slideStyles = slideStyles|merge([trackStyle]) %}
+{% endif %}
 
 <div
     {{ attributes.defaults({
@@ -37,18 +54,20 @@
             autoplayTimeout: autoplayTimeout,
             speed: speed,
             mouseDrag: mouseDrag,
-            keyboard: layout == 'full',
+            keyboard: slideMarkers is not empty,
             autoHeight: autoHeight,
         }|json_encode,
     }) }}
     class="{{ vi_class('root', { placement: placement, grid: showDots or placement in ['inside', 'outside'] }) }}"
 >
     <div
-        {{ vi_attrs('track').defaults({
+        {{ vi_attrs('track').without('style').defaults(slideMarkers|merge({
+            style: slideStyles ? slideStyles|join('; ') : false,
+            'data-vi-carousel-single': slides is same as(1) or slides is same as('1'),
             id: trackId,
             tabindex: '0',
-        }) }}
-        class="{{ vi_class('track', { layout: layout, gap: gap == 'none' ? 'none' : 'default' }) }}"
+        })) }}
+        class="{{ vi_class('track', { gap: gap == 'none' ? 'none' : 'default' }) }}"
     >
         {% block content %}{% endblock %}
     </div>

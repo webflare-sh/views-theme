@@ -196,7 +196,10 @@ final class ElementTest extends ComponentRenderTestCase
                         'navigationArrows' => $arrows, 'navigationDots' => $dots,
                     ]);
                     $options = $this->options($html, 'component');
-                    self::assertStringContainsString('vi-carousel__track--full', $html);
+                    self::assertStringContainsString('--vi-carousel-slides-base: 1', $html);
+                    self::assertStringNotContainsString('column-gap-', $html);
+                    self::assertStringNotContainsString('layout=', $html);
+                    self::assertTrue($options['keyboard']);
                     self::assertStringContainsString('aria-live="polite"', $html);
                     self::assertSame($dots === 'inside', str_contains($html, 'vi-carousel__dots--inside'));
                     self::assertSame($arrows === 'inside', str_contains($html, 'vi-carousel--inside'));

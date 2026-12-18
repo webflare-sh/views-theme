@@ -12,7 +12,7 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 class Carousel
 {
     /**
-     * Mirrors the `--vi-carousel-item-w` fallback in `Carousel.css` / `Carousel/Item.css`.
+     * Mirrors the `--vi-carousel-item-w` fallback in `Carousel.css`.
      */
     public const DEFAULT_ITEM_WIDTH = '200px';
 

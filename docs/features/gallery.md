@@ -9,7 +9,7 @@ PDP / CMS media gallery (images + video). Scroll-snap canvas synced with a thumb
 | `Gallery` | Owner JS: index SoT, `select` / `prev` / `next` / `setIndex` / `getIndex`, thumb+dot click delegation, control disabled state, pause inactive slide videos, `ViewsTheme:Gallery:Change`. Drives its own canvas `Carousel` (`goTo`) and adopts its user swipes (`ViewsTheme:Carousel:Change` → `setIndex`) |
 | `Gallery:Thumbnails` | Strip shell; `scrollToIndex` keeps active thumb visible (rect math + clamp); composes `Scroll:Area` as scrollport (edge fades) + `__list` flex row/column |
 | `Gallery:Thumb` | Thumb control identity + `aria-current`; `index` in options; video = poster only + play badge |
-| `Gallery:Canvas` | Thin shell, **no JS** (no `data-component`): composes [`Carousel`](carousel.md) (`controls=false`, `gap=none`, track not focusable) with one `Carousel:Item` per slide; prev/next, fullscreen action, dots; controls-on-hover gate (CSS) |
+| `Gallery:Canvas` | Thin shell, **no JS** (no `data-component`): composes [`Carousel`](carousel.md) (`controls=false`, `slides=1`, `gap=none`, track not focusable) with one `Carousel:Item` per slide; prev/next, fullscreen action, dots; controls-on-hover gate (CSS) |
 | `Carousel` | Scroll-snap track, `goTo(index)`, programmatic-scroll gate, settle → `ViewsTheme:Carousel:Change`, resize re-pin (`behavior: 'instant'`), reduced motion. See [carousel.md](carousel.md#js-behaviour) |
 | `Carousel:Item` | Snap cell + slide a11y (`role=group`, `aria-roledescription=slide`, "N of M") |
 | `Gallery:Slide` | One media slide identity (`index` for video pause); image via `sw_thumbnails`, video via `Media:Video`. No role / label (the wrapping `Carousel:Item` has them) |
@@ -28,7 +28,7 @@ Gallery (data-component owner)
 │         └─ __list            (flex; center via auto margins when thumbnailAlign=center)
 │              └─ Gallery:Thumb × N
 └─ Gallery:Canvas              (no JS)
-     ├─ Carousel                (controls=false, gap=none; track gets .vi-gallery-canvas__track)
+     ├─ Carousel                (controls=false, slides=1, gap=none; track gets .vi-gallery-canvas__track)
      │    └─ track
      │         └─ Carousel:Item × N
      │              └─ Gallery:Slide
@@ -167,7 +167,7 @@ Slide video poster/preload comes from the Storefront utility when `videoCoverMed
 | Thumb size | `.vi-gallery-thumb__image` **and** `.vi-gallery-thumb__poster` — `inline-size: var(--vi-thumb-size, 64px)`, `block-size: auto` (button has no fixed box size) |
 | Aspect ratio | Slide media: `var(--vi-media-ar, var(--vi-image-ar, 4 / 3))`; thumb: `var(--vi-image-ar, 1 / 1)`. Theme may set shared `--vi-image-ar`; fullscreen sets **only** `--vi-media-ar` so thumbs keep their box |
 | Layout | Host CVA: `d-grid gap-3 gap-md-4`; `mode=fullscreen` → `p-4 h-100 overflow-hidden`. CSS tokens for `cols` / `rows` / `areas` / heights only |
-| Canvas track | `Carousel` track (layout, snap, `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`). `layout=full` assigns `--vi-carousel-item-w: 100%` and `--vi-carousel-snap-stop: always` on the Carousel track. `Canvas.css` styles the track via its `.vi-gallery-canvas__track` class: `gap: var(--vi-canvas-gap, 1px)` anti-bleed (Carousel `gap=none` drops the utility gap), `border-radius: var(--vi-canvas-radius, 8px)`, `background: var(--vi-canvas-bg, transparent)` |
+| Canvas track | `Carousel` track (layout, snap, `block-size: var(--vi-track-h, auto)`, `grid-auto-rows: var(--vi-track-rows, auto)`). `:slides="1"` gives each slide the full track width and sets `--vi-carousel-snap-stop: always`. Gallery owns keyboard navigation (`track:tabindex` is false). `Canvas.css` styles the track via its `.vi-gallery-canvas__track` class: `--vi-carousel-gap: var(--vi-canvas-gap, 1px)` anti-bleed (Carousel `gap=none` drops the utility gap), `border-radius: var(--vi-canvas-radius, 8px)`, `background: var(--vi-canvas-bg, transparent)` |
 | `mode=default` | Content-height: token fallbacks only (no host assigns) |
 | `mode=fullscreen` | CVA variant for padding/height/overflow. Host **assigns** geometry tokens only (`--vi-min-h`, `--vi-rows`, `--vi-media-ar` / `--vi-media-fit`, `--vi-*-h`, thumbs height). Never assigns shared `--vi-image-ar` / `--vi-image-fit` (thumbs consume those). No property re-declarations, no descendant selectors |
 | Orientation breakpoint | **Only** `Gallery.css` nested `@media (min-width: 768px)` — **assigns** track/height/snap tokens on multi host. Thumb direction is CVA `flex-md-column` |

@@ -135,6 +135,7 @@
 - Server-Fehlermeldungen rendern über `Form:Violation` (dieselben Snippets, derselbe Feldname und derselbe Violation-Pfad wie in Shopware) an Theme-Feldern und am Datenschutzhinweis, und die Meldung ist sichtbar (#198)
 - Skip-Links am Produkt-Slider, am Cross-Selling, an der Kategorien-Übersicht und an den Produktgruppen-Tabs rendern über `Skip:Target` (#198)
 - Honeypot und reCAPTCHA behalten die Core-Markup-Hooks auf den Theme-Komponenten. `Captcha:Legacy` bindet keine Storefront-Captcha-Templates mehr ein (#198)
+- `ViewsTheme:Carousel` unterstützt mit `slides` eine automatische, feste oder je nach Bildschirmbreite unterschiedliche Anzahl sichtbarer Elemente. Für Bilder in voller Breite `:slides="1" gap="none"` verwenden
 - Der CMS-Bild-Slider nutzt `ViewsTheme:Carousel` mit Bildern in voller Breite, konfigurierbaren Pfeilen und Punkten sowie Autoplay, das die Einstellung für reduzierte Bewegung berücksichtigt
 - Die Pfeile zurück/weiter des Produkt-Karussells bleiben auf den Produktbildern zentriert und überdecken auf Mobilgeräten nicht mehr die Produkttitel
 - Suchvorschlagskarten unterschiedlicher Höhe beginnen in derselben Zeile an derselben Oberkante

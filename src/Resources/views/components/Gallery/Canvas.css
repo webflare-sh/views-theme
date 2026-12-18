@@ -9,7 +9,8 @@
   border-radius: var(--vi-canvas-radius, 8px);
   background: var(--vi-canvas-bg, transparent);
   /* Anti-bleed between full-width cells (Carousel `gap="none"` drops the utility gap) */
-  gap: var(--vi-canvas-gap, 1px);
+  --vi-carousel-gap: var(--vi-canvas-gap, 1px);
+  gap: var(--vi-carousel-gap);
 }
 
 .vi-gallery-canvas__fullscreen {

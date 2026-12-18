@@ -54,6 +54,28 @@ final class SeoMetaTest extends ComponentRenderTestCase
         self::assertSame('', $this->metaContent($html, 'name', 'twitter:image'));
     }
 
+    public function testCarouselBreakpoints(): void
+    {
+        $theme = json_decode(file_get_contents($this->viewsDir() . '/../theme.json'), true, flags: JSON_THROW_ON_ERROR);
+        $fields = $theme['config']['fields'];
+        self::assertSame(0, $fields['sw-breakpoint-xs']['value']);
+        $points = ['sm' => 520, 'md' => 768, 'lg' => 1024, 'xl' => 1260, 'xxl' => 1600];
+        $config = [];
+        foreach ($points as $point => $width) {
+            self::assertSame($width, $fields['sw-breakpoint-' . $point]['value']);
+            $config['breakpoint.' . $point] = (string) ($width + 10);
+        }
+
+        foreach ([0 => [], 10 => $config] as $offset => $values) {
+            $html = $this->renderMeta($values);
+            foreach ($points as $point => $width) {
+                $rule = '@media (min-width: ' . ($width + $offset) . 'px) { [data-vi-carousel-slides-' . $point . '] { --vi-carousel-slides: var(--vi-carousel-slides-' . $point . '); }';
+                self::assertStringContainsString($rule, preg_replace('/\s+/', ' ', $html));
+            }
+            self::assertStringContainsString('--vi-carousel-gap: var(--spacing-4)', $html);
+        }
+    }
+
     public function testLayoutMetaDoesNotReplaceTheProductOpenGraphBlock(): void
     {
         $source = (string) file_get_contents($this->viewsDir() . '/storefront/layout/meta.html.twig');
@@ -151,6 +173,7 @@ final class SeoMetaTest extends ComponentRenderTestCase
                     <meta property="og:image" content="{% block layout_head_meta_tags_image_og %}{% endblock %}">
                     <meta name="twitter:image" content="{% block layout_head_meta_tags_image_twitter %}{% endblock %}">
                 {% endblock %}
+                {% block layout_head_theme_css_vars %}{% endblock %}
                 TWIG,
             [],
             [

@@ -20,6 +20,14 @@
     .vi-header-main { --vi-logo-w: {{ theme_config('logo-width-mobile')|default(120)|round }}px; }
     @media (min-width: {{ theme_config('breakpoint.lg') }}px) { .vi-header-main { --vi-logo-w: {{ theme_config('logo-width-tablet')|default(120)|round }}px; } }
     @media (min-width: {{ theme_config('breakpoint.xxl') }}px) { .vi-header-main { --vi-logo-w: {{ theme_config('logo-width-desktop')|default(140)|round }}px; } }
+    {% for point, fallback in { sm: 520, md: 768, lg: 1024, xl: 1260, xxl: 1600 } %}
+      @media (min-width: {{ theme_config('breakpoint.' ~ point)|default(fallback)|round }}px) {
+        [data-vi-carousel-slides-{{ point }}] { --vi-carousel-slides: var(--vi-carousel-slides-{{ point }}); }
+        {% if point == 'md' %}
+          .vi-carousel__track.column-gap-md-4 { --vi-carousel-gap: var(--spacing-4); }
+        {% endif %}
+      }
+    {% endfor %}
   </style>
 {% endblock %}
 

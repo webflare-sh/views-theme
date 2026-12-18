@@ -48,7 +48,8 @@ export default class Carousel extends ShopwareComponent {
         this._onResize = this._onResize.bind(this)
         this._sync = this._sync.bind(this)
 
-        this._trackEl = this._items()[0]?.parentElement || null
+        this._firstItem = this._items()[0]
+        this._trackEl = this._firstItem?.parentElement || null
         if (!this._trackEl) {
             this.el.dataset.overflow = 'false'
             return
@@ -56,6 +57,7 @@ export default class Carousel extends ShopwareComponent {
 
         // Width at mount: the observer's first callback must not re-pin (0 while hidden, so showing re-pins)
         this._width = this._trackEl.clientWidth
+        this._itemWidth = this._firstItem.offsetWidth
 
         this._events = new AbortController()
         const { signal } = this._events
@@ -64,6 +66,7 @@ export default class Carousel extends ShopwareComponent {
         this._trackEl.addEventListener('scrollend', this._onScrollEnd, passive)
         this._resizeObserver = new ResizeObserver(this._onResize)
         this._resizeObserver.observe(this._trackEl)
+        this._resizeObserver.observe(this._firstItem)
 
         this._status = this.el.querySelector(':scope > [role="status"]')
         this._dots = this._own(this.options.dotComponent)
@@ -111,6 +114,7 @@ export default class Carousel extends ShopwareComponent {
         this._resizeObserver = null
 
         this._trackEl = null
+        this._firstItem = null
     }
 
     prev() {
@@ -145,6 +149,7 @@ export default class Carousel extends ShopwareComponent {
 
         // Pinned at this width: the resize observer re-pins only when it changes
         this._width = track.clientWidth
+        this._itemWidth = this._firstItem.offsetWidth
 
         const { max } = scrollEdges(track)
         const target = Math.min(max, this._itemEdges()[i].start)
@@ -173,10 +178,15 @@ export default class Carousel extends ShopwareComponent {
         }
 
         const edges = scrollEdges(track)
+        // A complete page starts one gap beyond the viewport in either direction.
+        const style = getComputedStyle(track)
+        const gap = style.getPropertyValue('--vi-carousel-slides')
+            ? parseFloat(style.columnGap) || 0
+            : 0
         const target = pageTarget({
             x: edges.x,
             max: edges.max,
-            viewport: track.clientWidth,
+            viewport: track.clientWidth + gap,
             items: this._itemEdges(),
             direction,
             rewind: this._rewind(),
@@ -482,11 +492,16 @@ export default class Carousel extends ShopwareComponent {
         this._sync()
 
         const width = this._trackEl?.clientWidth || 0
-        if (!width || width === this._width) {
+        const itemWidth = this._firstItem?.offsetWidth
+        if (
+            !width ||
+            (width === this._width && itemWidth === this._itemWidth)
+        ) {
             return
         }
 
         this._width = width
+        this._itemWidth = itemWidth
         clearTimeout(this._resizeTimer)
         this._resizeTimer = setTimeout(() => {
             this.goTo(this._index, { behavior: 'instant' })
@@ -505,8 +520,13 @@ export default class Carousel extends ShopwareComponent {
             return
         }
 
-        const { x } = scrollEdges(track)
-        const index = nearestIndex(this._itemEdges(), x)
+        const { x, max, atEnd } = scrollEdges(track)
+        const items = this._itemEdges()
+        // Several dots can target the same clamped position on the last page.
+        if (atEnd && items[this._index]?.start >= max) {
+            return
+        }
+        const index = nearestIndex(items, x)
         if (index < 0 || index === this._index) {
             return
         }

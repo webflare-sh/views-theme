@@ -135,6 +135,7 @@
 - Server-side form errors render through `Form:Violation` (same snippets, field name and violation path as Shopware) on theme fields and the privacy note, and the message is visible (#198)
 - Skip links on the product slider, cross-selling, categories overview and product groups tab render through `Skip:Target` (#198)
 - Honeypot and reCAPTCHA keep the core markup hooks on the theme components. `Captcha:Legacy` no longer includes Storefront captcha templates (#198)
+- `ViewsTheme:Carousel` accepts `slides` for automatic, fixed or responsive slide counts. Use `:slides="1" gap="none"` for full-width images
 - The CMS image slider uses `ViewsTheme:Carousel` with full-width slides, configurable arrows and dots, and autoplay that respects reduced motion
 - The previous/next arrows of the product carousel stay centered on the product images and no longer overlap product titles on mobile
 - Search suggestion cards of different heights in the same row start at the same top edge

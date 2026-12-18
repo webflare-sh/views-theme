@@ -25,10 +25,49 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertSame([], $matches);
     }
 
+    public function testSlideCountsAndTrackStyle(): void
+    {
+        $render = fn (string $props): string => $this->renderComponent(
+            '<twig:ViewsTheme:Carousel :controls="false" ' . $props . ' />',
+            [],
+            ['ViewsTheme:Carousel' => ['Carousel']],
+        );
+
+        foreach (['', 'slides="auto"', ':slides="0"', ':slides="-1"', ':slides="2.5"', ':slides="true"', 'slides="2px"'] as $props) {
+            $html = $render($props);
+            self::assertStringNotContainsString('vi-carousel-slides', $html);
+            self::assertStringNotContainsString('style=', $html);
+            self::assertStringContainsString('"keyboard":false', html_entity_decode($html));
+        }
+
+        foreach ([2 => ':slides="2"', 3 => 'slides="3"'] as $count => $props) {
+            $html = $render($props);
+            self::assertStringContainsString('style="--vi-carousel-slides-base: ' . $count . '"', $html);
+            self::assertStringContainsString('column-gap-3 column-gap-md-4', $html);
+        }
+
+        $html = $render(':slides="{ base: 1, md: 2, lg: 3 }" track:style="color: red"');
+        self::assertSame(1, substr_count($html, 'style='));
+        self::assertStringContainsString('style="--vi-carousel-slides-base: 1; --vi-carousel-slides-md: 2; --vi-carousel-slides-lg: 3; color: red"', $html);
+        foreach (['base', 'md', 'lg'] as $point) {
+            self::assertStringContainsString('data-vi-carousel-slides-' . $point, $html);
+        }
+        self::assertDoesNotMatchRegularExpression('/vi-carousel-slides-(sm|xl|xxl)/', $html);
+
+        $html = $render(':slides="{ sm: 0, md: \'2\', lg: -1, xl: \'auto\', xxl: 1.5, unknown: 9 }"');
+        self::assertStringContainsString('style="--vi-carousel-slides-md: 2; --vi-carousel-slides-xl: initial"', $html);
+        self::assertStringContainsString('data-vi-carousel-slides-xl', $html);
+        self::assertDoesNotMatchRegularExpression('/vi-carousel-slides-(base|sm|lg|xxl|unknown)/', $html);
+        self::assertStringNotContainsString('@media (min-width:', $this->css('Carousel'));
+        foreach (['html', 'cva'] as $suffix) {
+            self::assertStringNotContainsString('layout', file_get_contents(\dirname(__DIR__, 5) . '/src/Resources/views/components/Carousel.' . $suffix . '.twig'));
+        }
+    }
+
     public function testFullWidthPagination(): void
     {
         $html = $this->renderComponent(
-            '<twig:ViewsTheme:Carousel id="slides" layout="full" dots="outside" :slideCount="3" controlPlacement="none" />',
+            '<twig:ViewsTheme:Carousel id="slides" :slides="1" gap="none" dots="outside" :slideCount="3" controlPlacement="none" />',
             [],
             [
                 'ViewsTheme:Carousel' => ['Carousel'],
@@ -37,13 +76,13 @@ final class MediaLayoutTest extends ComponentRenderTestCase
             ],
         );
         self::assertStringContainsString('vi-carousel--grid', $html);
-        self::assertStringContainsString('vi-carousel__track--full', $html);
+        self::assertStringContainsString('--vi-carousel-slides-base: 1', $html);
         self::assertStringNotContainsString('column-gap-', $html);
         self::assertSame(3, substr_count($html, 'aria-controls="slides-track"'));
         self::assertSame(1, substr_count($html, 'aria-current="true"'));
         self::assertSame(2, substr_count($html, 'aria-current="false"'));
         self::assertStringContainsString('grid-area: 2 / 1', $this->css('Carousel'));
-        self::assertStringContainsString('--vi-carousel-item-w: 100%', $this->css('Carousel'));
+        self::assertStringContainsString('--vi-carousel-snap-stop: always', $this->css('Carousel'));
     }
 
     public function testGalleryKeepsItsOwnDotIdentity(): void

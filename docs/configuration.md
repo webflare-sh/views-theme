@@ -202,6 +202,8 @@ There is no auto-reload for these files: edit + hard-refresh the storefront. The
 
 ### Theme SCSS overrides
 
+In `layout_head_theme_css_vars`, the head stylesheet maps [Carousel slide counts](features/carousel.md#slide-sizing) to `theme_config('breakpoint.' ~ point)` for `sm` through `xxl`, falling back to the [theme breakpoints](conventions/css-classes.md#theme-breakpoints). Each rule targets only tracks with the corresponding `data-vi-carousel-slides-*` attribute. The `md` rule also updates the gap used for column sizing to match `column-gap-md-4`. Keep this block in custom head overrides.
+
 The [CMS image slider](features/cms.md) uses [Carousel](features/carousel.md). Configure arrow and dot placement, autoplay and speed on the CMS element. Set `--vi-slider-control-size` to change the button size and outside gutter together. Cover mode accepts a scoped pixel minimum through `--vi-slider-min-h`.
 
 The utility map includes `min-w-0` and `min-h-0` for shrinkable grid and flex children. Control appearance, media fit and static visibility classes live in the component CVA slots. The default button underline offset is 4px.

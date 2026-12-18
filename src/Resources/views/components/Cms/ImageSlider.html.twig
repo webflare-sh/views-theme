@@ -26,7 +26,8 @@
                 {{ ...vi_attrs('carousel').defaults({
                     id: 'vi-carousel-' ~ element.id,
                     label: 'component.cms.imageGallery.ariaLabel'|trans({ '%total%': total })|striptags,
-                    layout: 'full',
+                    slides: 1,
+                    gap: 'none',
                     'control:rounded': false,
                     slideCount: total,
                     controlPlacement: total > 1 ? config.navigationArrows.value|default('none') : 'none',

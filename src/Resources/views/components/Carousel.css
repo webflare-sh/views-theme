@@ -7,9 +7,28 @@
   }
 }
 
+:where(.vi-carousel__track) {
+  --vi-carousel-slides: initial;
+  --vi-carousel-gap: 0px;
+  column-gap: var(--vi-carousel-gap);
+}
+
+:where([data-vi-carousel-slides-base]) {
+  --vi-carousel-slides: var(--vi-carousel-slides-base);
+}
+
+:where(.vi-carousel__track.column-gap-3) {
+  --vi-carousel-gap: var(--spacing-3);
+}
+
 .vi-carousel__track {
+  /* An unset count invalidates the column token so auto uses the item width. */
+  --vi-carousel-column: calc(
+    (100% - (var(--vi-carousel-slides) - 1) * var(--vi-carousel-gap)) / var(--vi-carousel-slides)
+  );
+
   grid-auto-flow: column;
-  grid-auto-columns: var(--vi-carousel-item-w, 200px);
+  grid-auto-columns: var(--vi-carousel-column, var(--vi-carousel-item-w, 200px));
   grid-auto-rows: var(--vi-track-rows, auto);
   min-block-size: 0;
   block-size: var(--vi-track-h, auto);
@@ -38,8 +57,7 @@
   padding-inline: var(--vi-control-inset, var(--spacing-2));
 }
 
-.vi-carousel__track--full {
-  --vi-carousel-item-w: 100%;
+[data-vi-carousel-single] {
   --vi-carousel-snap-stop: always;
 }
 
