@@ -143,6 +143,7 @@
 - Product cards show the discount percentage on the image badge only. Product pages and search suggestions keep the percentage beside the price.
 - The product carousel lays out its controls and covers in a shared subgrid row, so the previous/next arrows stay centered on the cover area for any aspect ratio without a fixed height
 - Component styles follow the ViewsTheme conventions across the repository: Bootstrap-expressible declarations moved from component CSS into CVA slots, runtime CMS values emitted as scoped `--vi-*` tokens, generic tokens renamed to component-scoped names, and authored `em`/`rem` lengths replaced
+- The categories overview loads thumbnails that match the rendered card size and, with `object-fit: cover`, the source width needed to fill the height of the 4:3 frame for wide images. The initial `sizes` is estimated per theme breakpoint, and a ResizeObserver updates it to the measured card size when the grid changes (#229)
 
 # 2.2.2
 

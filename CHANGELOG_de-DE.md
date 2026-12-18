@@ -143,6 +143,7 @@
 - Produktboxen zeigen den prozentualen Rabatt nur im Badge auf dem Produktbild. Auf Produktdetailseiten und in Suchvorschlägen bleibt die Prozentangabe neben dem Preis erhalten.
 - Das Produkt-Karussell legt Steuerung und Produktbilder in eine gemeinsame Subgrid-Zeile, sodass die Pfeile zurück/weiter bei jedem Seitenverhältnis ohne feste Höhe auf der Bildfläche zentriert bleiben
 - Komponenten-Styles folgen im gesamten Repository den ViewsTheme-Konventionen: Mit Bootstrap ausdrückbare Deklarationen wurden aus dem Komponenten-CSS in CVA-Slots verschoben, Laufzeitwerte aus dem CMS werden als eigene `--vi-*`-Tokens ausgegeben, allgemeine Tokens wurden in komponentenbezogene Namen umbenannt und fest eingetragene `em`/`rem`-Längen ersetzt
+- Die Kategorien-Übersicht lädt Thumbnails, die zur gerenderten Kartengröße passen und bei `object-fit: cover` zur Quellbreite, die nötig ist, um bei breiten Bildern die Höhe des 4:3-Rahmens zu füllen. Die anfänglichen `sizes` werden je Theme-Breakpoint geschätzt, und ein ResizeObserver passt sie an die gemessene Kartengröße an, wenn sich das Grid ändert (#229)
 
 # 2.2.2
 
