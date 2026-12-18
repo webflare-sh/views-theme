@@ -93,19 +93,42 @@ describe('Navigation:Bar active path', () => {
         assert.equal(home.getAttribute('aria-current'), null)
     })
 
-    it('marks the home link when the active category is the navigation root', () => {
+    it('marks the home link on the homepage', () => {
         const home = el('a', { 'data-navigation-id': 'root' })
         const nav = el('nav', {}, [home])
 
+        window.activeRoute = 'frontend.home.page'
         window.activeNavigationId = 'root'
         window.activeNavigationPathIdList = []
 
-        const bar = new NavigationBar(nav)
+        const bar = new NavigationBar(nav, { homeId: 'root' })
         bar.init()
 
         assert.equal(home.getAttribute('aria-current'), 'page')
         assert.equal(home.getAttribute('data-active'), 'true')
     })
+
+    for (const route of [
+        'frontend.checkout.cart.page',
+        'frontend.account.login.page',
+        'frontend.search.page',
+        'frontend.cms.page',
+        'frontend.error.page',
+        undefined,
+    ]) {
+        it(`ignores the navigation root fallback on ${route}`, () => {
+            const home = el('a', { 'data-navigation-id': 'root' })
+            const nav = el('nav', {}, [home])
+            window.activeRoute = route
+            window.activeNavigationId = 'root'
+            window.activeNavigationPathIdList = ['root']
+
+            new NavigationBar(nav, { homeId: 'root' }).init()
+
+            assert.equal(home.getAttribute('data-active'), null)
+            assert.equal(home.getAttribute('aria-current'), null)
+        })
+    }
 
     it('marks flyout controls, including folder text, after the flyout is inserted', () => {
         const nav = el('nav')

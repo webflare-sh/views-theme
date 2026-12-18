@@ -84,6 +84,7 @@ Product:Carousel
 | Snap stop | `Carousel:Item`: `scroll-snap-stop: var(--vi-carousel-snap-stop, normal)`. `always` = one item per swipe (Gallery) |
 | Smooth scroll | `scroll-behavior: smooth`; `prefers-reduced-motion: reduce` → CSS `auto`, JS `behavior: 'auto'` |
 | Controls | CVA overlay (`position-absolute` inset 0, `d-flex align-items-center justify-content-between`, `pe-none`, `z-1`): start/end edge, vertically centred on the carousel. `Carousel.css` adds the inset `padding-inline: var(--vi-control-inset, var(--spacing-2))`. Chrome from `Control` |
+| Control height | `Product:Carousel` sets `--vi-carousel-controls-h` to the item width (default `200px`) so arrows center on square covers regardless of text height. Gallery keeps the full-height overlay. |
 | No overflow | Host `data-overflow="false"` hides its own controls (`> .vi-carousel__controls`, so nested carousels are unaffected). Not set on the server: controls show until JS has measured |
 | RTL | Logical properties. JS works on the **logical** offset (`Math.abs(scrollLeft)`) and writes `-target` in RTL |
 

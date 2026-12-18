@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components;
 
+use Shopware\Core\Content\Media\MediaEntity;
+use Shopware\Core\Content\Media\MediaType\ImageType;
+use Shopware\Core\Content\Seo\SeoUrlPlaceholderHandlerInterface;
+use Webflare\ViewsTheme\Resources\views\components\Product\Cover;
+use Webflare\ViewsTheme\Service\ProductDetailUrlBuilder;
 use Webflare\ViewsTheme\Resources\views\components\Currency\Action as CurrencyAction;
 use Webflare\ViewsTheme\Resources\views\components\Language\Action as LanguageAction;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
@@ -29,6 +34,7 @@ final class NavigationSearchPolishTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('href="/seo/frontend.home.page"', $html);
         self::assertStringContainsString('data-navigation-id="root-id"', $html);
+        self::assertStringContainsString('"homeId":"root-id"', html_entity_decode($html));
         self::assertStringContainsString('>Start<', $html);
         self::assertStringContainsString('title="Start"', $html);
     }
@@ -227,6 +233,57 @@ final class NavigationSearchPolishTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('searchPagePath', $html);
         self::assertStringContainsString('frontend.search.page', $html);
+    }
+
+    public function testSearchSuggestionAlignsItsContentsAtTheTop(): void
+    {
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Search:Suggest:Item :product="product" />',
+            ['product' => ['id' => 'p', 'translated' => ['name' => 'Product']]],
+            [
+                'ViewsTheme:Search:Suggest:Item' => ['Search', 'Suggest', 'Item'],
+                'ViewsTheme:Product:Cover' => 'stub',
+                'ViewsTheme:Product:Name' => 'stub',
+                'ViewsTheme:Product:Price' => 'stub',
+            ],
+            ['stub' => '<span></span>'],
+        );
+
+        self::assertStringContainsString('align-items-start', $html);
+        self::assertStringNotContainsString('align-items-center', $html);
+    }
+
+    public function testCoverPassesOnlyCompleteDimensionsToLazyThumbnails(): void
+    {
+        $media = new MediaEntity();
+        $media->setUrl('/image.jpg');
+        $media->setMediaType(new ImageType());
+        $media->setMetaData(['width' => 600, 'height' => 400]);
+
+        self::assertStringContainsString('lazy 600x400', $this->renderCover($media));
+
+        $media->setMetaData(['width' => 600]);
+        self::assertStringContainsString('lazy -x-', $this->renderCover($media));
+    }
+
+    private function renderCover(MediaEntity $media): string
+    {
+        $builder = new ProductDetailUrlBuilder($this->createStub(SeoUrlPlaceholderHandlerInterface::class), new RequestStack());
+
+        return $this->renderComponent(
+            '<twig:ViewsTheme:Product:Cover :cover="media" />',
+            ['media' => $media],
+            [],
+            ['product-image-thumbnails' => "{{ attributes.loading }} {{ attributes.width|default('-') }}x{{ attributes.height|default('-') }}"],
+            [
+                'ViewsTheme:Product:Cover' => [
+                    'class' => Cover::class,
+                    'factory' => static fn () => new Cover($builder),
+                    'template' => ['Product', 'Cover'],
+                    'post_mount' => ['postMount'],
+                ],
+            ],
+        );
     }
 
     protected function extendEnvironment(Environment $twig): void

@@ -36,6 +36,10 @@
                     class: vi_class('image'),
                 }) %}
 
+                {% if cover.metaData.width|default(0) > 0 and cover.metaData.height|default(0) > 0 %}
+                    {% set mediaAttrs = mediaAttrs|merge({ width: cover.metaData.width, height: cover.metaData.height }) %}
+                {% endif %}
+
                 {% block image %}
                     {% sw_thumbnails 'product-image-thumbnails' with {
                         media: cover,

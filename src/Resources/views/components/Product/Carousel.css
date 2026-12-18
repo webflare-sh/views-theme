@@ -1,0 +1,7 @@
+.vi-product-carousel__carousel {
+    --vi-carousel-controls-h: var(--vi-carousel-item-w, 200px);
+}
+
+.vi-product-carousel__box > .vi-product-cover {
+    min-block-size: var(--vi-carousel-controls-h);
+}

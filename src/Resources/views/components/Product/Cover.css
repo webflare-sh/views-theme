@@ -1,6 +1,9 @@
 .vi-product-cover__image {
-    aspect-ratio: var(--vi-image-ar, 1 / 1);
     object-fit: var(--vi-image-fit, cover);
+
+    &:not(:is([data-product-display-mode='standard'].vi-product-box, [data-product-display-mode='standard'] .vi-product-box):not(.layout-image) [width][height]) {
+        aspect-ratio: var(--vi-image-ar, 1 / 1);
+    }
 }
 
 [data-product-display-mode='contain'] .vi-product-cover__image {
@@ -16,5 +19,5 @@
 }
 
 :is([data-product-display-mode='standard'].vi-product-box, [data-product-display-mode='standard'] .vi-product-box):not(.layout-image) .vi-product-cover__image {
-    --vi-image-ar: auto;
+    --vi-image-ar: auto 1 / 1;
 }

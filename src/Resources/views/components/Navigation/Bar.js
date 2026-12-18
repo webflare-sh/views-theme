@@ -19,6 +19,7 @@ export default class NavigationBar extends ShopwareComponent {
         widthAnchor: '--vi-navigation-bar',
         triggerAttr: 'data-flyout-trigger',
         navigationIdAttr: 'data-navigation-id',
+        homeId: null,
         flyoutUrlAttr: 'data-flyout-url',
         activeAttr: 'data-active',
     }
@@ -237,6 +238,10 @@ export default class NavigationBar extends ShopwareComponent {
             }
 
             const id = el.getAttribute(this.options.navigationIdAttr)
+            if (id === this.options.homeId && window.activeRoute !== 'frontend.home.page') {
+                return
+            }
+
             if (!id || !ids.has(String(id))) {
                 return
             }

@@ -30,5 +30,6 @@
 }
 
 .vi-carousel__controls {
+  block-size: var(--vi-carousel-controls-h, auto);
   padding-inline: var(--vi-control-inset, var(--spacing-2));
 }
