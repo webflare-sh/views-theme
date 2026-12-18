@@ -100,7 +100,6 @@
 - Forms with reCAPTCHA now show the core message to accept the technically required cookies and open the cookie bar when that consent is missing, instead of posting an empty token (#184)
 - The basic captcha no longer triggers a browser validation error for its hidden check input (#184)
 - CMS form elements (contact, newsletter, revocation request) now show their field violations and captcha messages, style the privacy and terms links as inline links and mark a failed reCAPTCHA v2 like core (#184)
-- Product cards show the discount percentage on the image badge only. Product pages and search suggestions keep the percentage beside the price.
 - Tiered prices show the list price, saving and lowest price per tier, like core (#186)
 - The purchase unit and reference price ("Content: 0.5 Litre (€19.98 / 1 Litre)") are now shown on the product page and on product cards (#186)
 - The list price affix settings (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) are now rendered around list prices (#186)
@@ -135,12 +134,15 @@
 - Server-side form errors render through `Form:Violation` (same snippets, field name and violation path as Shopware) on theme fields and the privacy note, and the message is visible (#198)
 - Skip links on the product slider, cross-selling, categories overview and product groups tab render through `Skip:Target` (#198)
 - Honeypot and reCAPTCHA keep the core markup hooks on the theme components. `Captcha:Legacy` no longer includes Storefront captcha templates (#198)
-- `ViewsTheme:Carousel` accepts `slides` for automatic, fixed or responsive slide counts. Use `:slides="1" gap="none"` for full-width images
+- `ViewsTheme:Carousel` accepts `slides` for automatic, fixed or responsive slide counts (`base`, `sm`, `md`, `lg`, `xl`, `xxl`). The responsive counts are mapped to the theme breakpoints (`sw-breakpoint-*` in the theme configuration) by a `<style>` block in the document head. Use `:slides="1" gap="none"` for full-width images
 - The CMS image slider uses `ViewsTheme:Carousel` with full-width slides, configurable arrows and dots, and autoplay that respects reduced motion
 - The previous/next arrows of the product carousel stay centered on the product images and no longer overlap product titles on mobile
 - Search suggestion cards of different heights in the same row start at the same top edge
 - Lazy-loaded product card images keep their box until they load instead of collapsing to 0px, so the layout no longer shifts; in display mode "standard" the placeholder uses a square aspect ratio
 - The Home link in the desktop navigation is only marked active on the home page, no longer on cart, account, search, CMS or error pages
+- Product cards show the discount percentage on the image badge only. Product pages and search suggestions keep the percentage beside the price.
+- The product carousel lays out its controls and covers in a shared subgrid row, so the previous/next arrows stay centered on the cover area for any aspect ratio without a fixed height
+- Component styles follow the ViewsTheme conventions across the repository: Bootstrap-expressible declarations moved from component CSS into CVA slots, runtime CMS values emitted as scoped `--vi-*` tokens, generic tokens renamed to component-scoped names, and authored `em`/`rem` lengths replaced
 
 # 2.2.2
 

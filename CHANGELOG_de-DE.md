@@ -100,7 +100,6 @@
 - Formulare mit reCAPTCHA zeigen jetzt die Core-Meldung zum Akzeptieren der technisch erforderlichen Cookies und öffnen den Cookie-Hinweis, wenn diese Zustimmung fehlt, statt ein leeres Token zu senden (#184)
 - Das Basic-Captcha löst keinen Browser-Validierungsfehler mehr für sein verstecktes Prüffeld aus (#184)
 - CMS-Formularelemente (Kontakt, Newsletter, Widerrufsantrag) zeigen jetzt ihre Feldfehler und Captcha-Meldungen an, stellen Datenschutz- und AGB-Links als Inline-Links dar und markieren ein fehlgeschlagenes reCAPTCHA v2 wie der Core (#184)
-- Produktboxen zeigen den prozentualen Rabatt nur im Badge auf dem Produktbild. Auf Produktdetailseiten und in Suchvorschlägen bleibt die Prozentangabe neben dem Preis erhalten.
 - Staffelpreise zeigen pro Staffel Listenpreis, Ersparnis und niedrigsten Preis wie der Core (#186)
 - Verkaufseinheit und Grundpreis („Inhalt: 0,5 Liter (19,98 € / 1 Liter)“) werden jetzt auf der Produktseite und in Produktkarten angezeigt (#186)
 - Die Einstellungen für Listenpreis-Zusätze (`core.listing.beforeListPriceSnippetKey` / `afterListPriceSnippetKey`) werden jetzt um Listenpreise herum ausgegeben (#186)
@@ -135,12 +134,15 @@
 - Server-Fehlermeldungen rendern über `Form:Violation` (dieselben Snippets, derselbe Feldname und derselbe Violation-Pfad wie in Shopware) an Theme-Feldern und am Datenschutzhinweis, und die Meldung ist sichtbar (#198)
 - Skip-Links am Produkt-Slider, am Cross-Selling, an der Kategorien-Übersicht und an den Produktgruppen-Tabs rendern über `Skip:Target` (#198)
 - Honeypot und reCAPTCHA behalten die Core-Markup-Hooks auf den Theme-Komponenten. `Captcha:Legacy` bindet keine Storefront-Captcha-Templates mehr ein (#198)
-- `ViewsTheme:Carousel` unterstützt mit `slides` eine automatische, feste oder je nach Bildschirmbreite unterschiedliche Anzahl sichtbarer Elemente. Für Bilder in voller Breite `:slides="1" gap="none"` verwenden
+- `ViewsTheme:Carousel` unterstützt mit `slides` eine automatische, feste oder je nach Bildschirmbreite unterschiedliche Anzahl sichtbarer Elemente (`base`, `sm`, `md`, `lg`, `xl`, `xxl`). Die responsiven Werte werden über einen `<style>`-Block im Dokumentkopf auf die Theme-Breakpoints (`sw-breakpoint-*` in der Theme-Konfiguration) abgebildet. Für Bilder in voller Breite `:slides="1" gap="none"` verwenden
 - Der CMS-Bild-Slider nutzt `ViewsTheme:Carousel` mit Bildern in voller Breite, konfigurierbaren Pfeilen und Punkten sowie Autoplay, das die Einstellung für reduzierte Bewegung berücksichtigt
 - Die Pfeile zurück/weiter des Produkt-Karussells bleiben auf den Produktbildern zentriert und überdecken auf Mobilgeräten nicht mehr die Produkttitel
 - Suchvorschlagskarten unterschiedlicher Höhe beginnen in derselben Zeile an derselben Oberkante
 - Lazy geladene Bilder auf Produktkarten behalten ihre Fläche, bis sie geladen sind, statt auf 0px zusammenzufallen, sodass das Layout nicht mehr springt; im Anzeigemodus "standard" verwendet der Platzhalter ein quadratisches Seitenverhältnis
 - Der Home-Link in der Desktop-Navigation ist nur noch auf der Startseite als aktiv markiert, nicht mehr auf Warenkorb-, Konto-, Such-, CMS- oder Fehlerseiten
+- Produktboxen zeigen den prozentualen Rabatt nur im Badge auf dem Produktbild. Auf Produktdetailseiten und in Suchvorschlägen bleibt die Prozentangabe neben dem Preis erhalten.
+- Das Produkt-Karussell legt Steuerung und Produktbilder in eine gemeinsame Subgrid-Zeile, sodass die Pfeile zurück/weiter bei jedem Seitenverhältnis ohne feste Höhe auf der Bildfläche zentriert bleiben
+- Komponenten-Styles folgen im gesamten Repository den ViewsTheme-Konventionen: Mit Bootstrap ausdrückbare Deklarationen wurden aus dem Komponenten-CSS in CVA-Slots verschoben, Laufzeitwerte aus dem CMS werden als eigene `--vi-*`-Tokens ausgegeben, allgemeine Tokens wurden in komponentenbezogene Namen umbenannt und fest eingetragene `em`/`rem`-Längen ersetzt
 
 # 2.2.2
 

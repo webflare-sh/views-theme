@@ -1,7 +1,7 @@
 {
   "name": "webflare/views-theme",
   "description": "ViewsTheme - Shopware 6 storefront theme",
-  "version": "3.0.0-rc2",
+  "version": "3.0.0-rc3",
   "type": "shopware-platform-plugin",
   "license": "MIT",
   "authors": [
