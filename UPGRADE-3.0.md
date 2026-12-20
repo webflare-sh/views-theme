@@ -245,7 +245,7 @@ Regulation price takes precedence for savings and discount badges. From-prices s
 #### Gallery, videos and icons
 
 - **Gallery fallback and video.** A placeholder appears for missing or unsupported-only media. Spatial media remain unsupported. `fallbackTitle` propagates through fullscreen requests. Core `utilities/video.html.twig` overrides no longer affect these videos. Preserve `.vi-media-video`.
-- **Icon macro and selectors.** `components/icon/icon.html.twig` is the deleted template. `src/Resources/app/storefront/src/scss/_icon.scss` limits theme icon styling to `span.icon:empty` and `svg.icon`. Core `span.icon > svg` keeps core sizing. Replace old macro imports with `vi_icon` for theme icons or `sw_icon` for core icons and audit `.icon`, `--icon-size`, `--icon-color`, `--svg`.
+- **Icon macro and selectors.** Remove imports of the deleted `components/icon/icon.html.twig` template. Replace `{% sw_icon 'check' %}` with `{{ vi_icon('check') }}` for ViewsTheme or `{% sw_icon 'checkmark' %}` for Shopware core. `_icon.scss` limits theme styles to `span.icon:empty` (CSS mode) and `svg.icon` (SVG mode). Core icons (`span.icon > svg`) keep their styles. Missing core names such as `check` leave whitespace in the span, so it never matches `span.icon:empty` or appears as a filled square without `--svg`. Audit `.icon`, `--icon-size`, `--icon-color` and `--svg`.
 
 ### 5. Move Storefront overrides to theme components
 

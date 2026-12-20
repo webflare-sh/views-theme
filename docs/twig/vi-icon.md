@@ -79,7 +79,11 @@ Theme assets are registered via `theme.json` (`asset`: `app/storefront/src/asset
 
 ## Core icons
 
-The theme icon styles (`scss/_icon.scss`: size from `--icon-size`, colour from `--icon-color`, the `--svg` mask) apply only to theme icons: the empty `span.icon` of CSS mode and the `svg.icon` of SVG mode. Core `sw_icon` output (`span.icon > svg`, for example in core CMS elements, the staging banner or the basic captcha) keeps the core icon styles.
+The theme icon styles in `_icon.scss` intentionally target only `span.icon:empty` (`vi_icon` in CSS mode) and `svg.icon` (SVG mode). Both use `--icon-size` and `--icon-color`. Only the empty span uses the `--svg` mask.
+
+Use `{{ vi_icon('check') }}` for the ViewsTheme icon. `{% sw_icon %}` expects a Shopware core icon name. For example, `{% sw_icon 'checkmark' %}` renders `span.icon > svg` and keeps the core icon styles.
+
+The Shopware pack has no `check` icon, so `{% sw_icon 'check' %}` renders a span containing only whitespace. The span does not match `span.icon:empty`, preventing missing core icons without `--svg` from appearing as filled squares.
 
 ## Related
 
