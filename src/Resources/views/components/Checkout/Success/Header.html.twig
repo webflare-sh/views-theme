@@ -1,15 +1,24 @@
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['description']) %}
+{% do vi_define_attrs(['description', 'tracking']) %}
 
 <twig:ViewsTheme:Page:Title
     class="{{ vi_class('root') }}"
     {{ ...attributes.defaults({
         heading: heading,
         meta: meta,
-        'data-order-number': orderNumber,
     }).all() }}
 >
     <twig:block name="description">
+        {% if orderNumber is not empty %}
+            <div
+                {{ vi_attrs('tracking').defaults({
+                    hidden: true,
+                    'data-order-number': orderNumber,
+                }) }}
+                class="{{ vi_class('tracking') }}"
+            ></div>
+        {% endif %}
+
         {% if description %}
             <div
                 {{ vi_attrs('description') }}

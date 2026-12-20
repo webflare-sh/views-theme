@@ -42,7 +42,7 @@ The root is `data-component="ViewsTheme:Analytics:LineItems"`. Cart page and car
 | `begin_checkout` | `.begin-checkout-btn` on `Cart:Action:Checkout` (cart page and cart drawer). The cart-page listener binds once, on page load, to that element (`data-component="ViewsTheme:Cart:Action:Checkout"`). A cart-page refresh keeps the same node, so the click still fires |
 | `add_shipping_info` | `.shipping-method-input` inside `.shipping-method-radio`, with the method name in `.shipping-method-description strong`. Confirm page only. No shipping radios (digital cart) skips the event, as in core |
 | `add_payment_info` | `.payment-method-input` inside `.payment-method-radio`, with the method name in `.payment-method-description strong`. Confirm page only |
-| `purchase` | `.finish-ordernumber[data-order-number]` on the success header, plus the order's hidden line items. Requires `window.trackOrders` (`isTrackOrders()`) |
+| `purchase` | A hidden `.finish-ordernumber[data-order-number]` marker inside the success header, plus the order's hidden line items. Requires `window.trackOrders` (`isTrackOrders()`) |
 | `add_to_cart` (by number) | `Cart:AddProductForm` wraps the form in `.cart-add-product-container`. The listener is a native `submit` on `.cart-add-product-container form` and reads `input[name="number"]`. It only runs on the cart page. The form is a full POST |
 
 `checkout_progress` is not registered by core since 6.7.6. No extra markup.

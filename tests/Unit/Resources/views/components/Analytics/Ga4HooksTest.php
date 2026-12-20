@@ -381,10 +381,28 @@ final class Ga4HooksTest extends ComponentRenderTestCase
             }
         };
 
-        $html = $this->finishHeader($page, $analytics);
+        foreach ([[], ['align' => 'center'], ['description' => '']] as $props) {
+            $html = $this->finishHeader($page, $analytics, $props);
+            $centered = ($props['align'] ?? 'start') === 'center';
 
-        self::assertMatchesRegularExpression('/<div\b(?=[^>]*\bfinish-ordernumber\b)(?=[^>]*\bdata-order-number="10001")[^>]*>/', $html);
-        self::assertStringNotContainsString('user_data', $html);
+            self::assertSame(1, preg_match_all('/<\w+\b[^>]*\bclass="[^"]*\bfinish-ordernumber\b[^"]*"[^>]*>/', $html, $markers));
+            self::assertMatchesRegularExpression('/\shidden(?:="[^"]*")?(?=[\s>])/', $markers[0][0]);
+            self::assertStringContainsString('data-order-number="10001"', $markers[0][0]);
+
+            self::assertSame(1, preg_match('/<div\b[^>]*\bvi-checkout-success-header\b[^>]*>/', $html, $root));
+            self::assertStringNotContainsString('finish-ordernumber', $root[0]);
+            self::assertStringNotContainsString('data-order-number', $root[0]);
+            self::assertStringContainsString('vi-page-title', $root[0]);
+            self::assertSame($centered, str_contains($root[0], 'text-center'));
+
+            self::assertSame(1, preg_match('/<div\b[^>]*\bvi-page-title__items\b[^>]*>/', $html, $items));
+            self::assertSame($centered, str_contains($items[0], 'justify-content-center'));
+            self::assertStringNotContainsString('user_data', $html);
+        }
+
+        $withoutOrderNumber = $this->finishHeader($page, $analytics, ['orderNumber' => '']);
+        self::assertStringNotContainsString('finish-ordernumber', $withoutOrderNumber);
+        self::assertStringNotContainsString('data-order-number', $withoutOrderNumber);
 
         $finish = $this->finishPage($page, $analytics);
         self::assertStringContainsString("gtag('set', 'user_data'", $finish);
@@ -519,13 +537,21 @@ final class Ga4HooksTest extends ComponentRenderTestCase
         );
     }
 
-    private function finishHeader(object $page, object $analytics): string
+    /**
+     * @param array<string, string> $props
+     */
+    private function finishHeader(object $page, object $analytics, array $props = []): string
     {
         return $this->renderComponent(
-            '<twig:ViewsTheme:Checkout:Success:Header :page="page" orderNumber="10001" heading="Thanks" />',
+            '<twig:ViewsTheme:Checkout:Success:Header :page="page" heading="Thanks" {{ ...props }} />',
             [
                 'page' => $page,
                 'storefrontAnalytics' => $analytics,
+                'props' => $props + [
+                    'orderNumber' => '10001',
+                    'description' => 'Order confirmed',
+                    'meta' => ['orderNumber' => ['label' => 'Order']],
+                ],
             ],
             ['ViewsTheme:Page:Support' => ['Page', 'Support']],
             [],

@@ -78,9 +78,11 @@ Class view-model, same shape as `Checkout:Confirm:Title`. `#[PostMount]` needs a
 | Default | `checkout.finishHeader` (`%shop%` = `core.basicInformation.shopName` for the order’s sales channel) | `checkout.finishInfoConfirmationMail` |
 | `page.changedPayment` | `checkout.finishUpdateHeader` | `checkout.finishPaymentHeader` (`%paymentName%`) |
 
-`meta` keys: `orderNumber` (`checkout.finishInfoOrdernumber` + `page.order.orderNumber`) and `email` (order customer email via `EmailIdnConverter::decode`, omitted when empty). `data-order-number` is set on the `Page:Title` root. The description paragraph is `fs-6` (`fs-xl-5`) and is sanitized (`sw_sanitize`).
+`meta` keys: `orderNumber` (`checkout.finishInfoOrdernumber` + `page.order.orderNumber`) and `email` (order customer email via `EmailIdnConverter::decode`, omitted when empty). The description uses `fs-4` and is sanitized with `sw_sanitize`.
 
-The Google enhanced-conversions `gtag` script and the hidden GA line-item dump are not rendered.
+When `orderNumber` is nonempty, the header renders a hidden `.finish-ordernumber[data-order-number]` tracking marker inside the `description` block, even when the intro copy is empty. This keeps Shopware’s order-number styles off the `Page:Title` root so `align` controls the heading and meta alignment.
+
+With analytics active, `Checkout:Success:Page` renders the order’s hidden `Analytics:LineItems`. The finish storefront template also renders the [enhanced conversions](analytics.md#enhanced-conversions) `gtag` script when order tracking and enhanced conversions are both enabled.
 
 `paymentFailed` never reaches this template — core redirects to edit-order.
 
