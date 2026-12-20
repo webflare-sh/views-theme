@@ -124,6 +124,10 @@
   }
 }
 
+.vi-variants-grid .variants-grid-quantity-group {
+  --vi-quantity-input-field-min-w: 48px;
+}
+
 .vi-review-panel {
   @include media-breakpoint-up(lg) {
     --vi-sidebar-w: 360px;

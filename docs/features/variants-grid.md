@@ -35,6 +35,8 @@ See [Configuration](../configuration.md).
 
 ## Styling
 
+The grid uses `table-sm` for compact cells. Headings wrap at normal word boundaries, and `text-nowrap` keeps the unit price heading and each price on one line. The quantity group preserves its intrinsic minimum width with `min-width: min-content`. The grid sets `--vi-quantity-input-field-min-w` to `48px` for three-digit quantities (default `0px`, px only). If the table still exceeds the buy box width, `.table-responsive` allows horizontal scrolling.
+
 `Container.cva.twig` owns the table, headings, status and submit classes. The quantity memory uses the native `hidden` attribute. The row availability variant keeps the existing unavailable class. Color swatches use a validated hex fill and a title. The shared stylesheet exposes `--vi-variants-preview-w`, `--vi-variants-swatch-size`, `--vi-variants-border`, `--vi-variants-color-border`, `--vi-variants-loading-opacity` and `--vi-variants-unavailable-opacity`.
 
 ## How it works

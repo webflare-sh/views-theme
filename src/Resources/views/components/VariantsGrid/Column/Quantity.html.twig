@@ -8,6 +8,7 @@
 {% do vi_define_cva({
     root: { base: 'vi-variants-grid-column-quantity variants-grid-column-quantity' },
     quantity: { base: 'variants-grid-quantity-group' },
+    field: { base: 'px-1' },
     unavailable: { base: 'variants-grid-unavailable text-muted small' },
 }|replace_recursive(cva)) %}
 
@@ -21,6 +22,7 @@
             :maxQuantity="variant.calculatedMaxPurchase"
             :purchaseSteps="variant.purchaseSteps"
             class="{{ vi_class('quantity') }}"
+            input:class="{{ vi_class('field') }}"
         />
 
         <input type="hidden" name="lineItems[{{ variant.id }}][id]" value="{{ variant.id }}">

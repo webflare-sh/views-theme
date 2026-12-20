@@ -5,6 +5,29 @@
     }
 }
 
+.variants-grid-table > thead > tr > th {
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+.variants-grid-quantity-group {
+    min-width: min-content;
+}
+
+// Bootstrap's small input group overrides the field and button padding utilities.
+@if not $enable-important-utilities {
+    .variants-grid-quantity-group.input-group-sm {
+        > .vi-quantity-input__field.px-1 {
+            padding-inline: var(--spacing-1);
+        }
+
+        > .btn.vi-quantity-input__decrease,
+        > .btn.vi-quantity-input__increase {
+            padding-inline: var(--spacing-2);
+        }
+    }
+}
+
 .variants-grid-column-preview {
     width: var(--vi-variants-preview-w, 70px);
 }

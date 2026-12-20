@@ -2,6 +2,10 @@
     max-width: var(--vi-quantity-input-max-w, auto);
 }
 
+.vi-quantity-input > .vi-quantity-input__field.form-control {
+    min-width: var(--vi-quantity-input-field-min-w, 0px);
+}
+
 .vi-quantity-input__field {
     -moz-appearance: textfield;
     appearance: textfield;
