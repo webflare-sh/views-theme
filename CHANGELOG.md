@@ -144,6 +144,12 @@
 - The product carousel lays out its controls and covers in a shared subgrid row, so the previous/next arrows stay centered on the cover area for any aspect ratio without a fixed height
 - Component styles follow the ViewsTheme conventions across the repository: Bootstrap-expressible declarations moved from component CSS into CVA slots, runtime CMS values emitted as scoped `--vi-*` tokens, generic tokens renamed to component-scoped names, and authored `em`/`rem` lengths replaced
 - The categories overview loads thumbnails that match the rendered card size and, with `object-fit: cover`, the source width needed to fill the height of the 4:3 frame for wide images. The initial `sizes` is estimated per theme breakpoint, and a ResizeObserver updates it to the measured card size when the grid changes (#229)
+- In narrow buy boxes, `VariantsGrid` keeps unit prices on one line and shows three-digit quantities without clipping (#232)
+- `ViewsTheme:Analytics` replaces Shopware’s core `GoogleAnalytics` plugin and its DOM hooks. It honors all sales channel analytics settings and sends events through the Google tag (`G-`) or Google Tag Manager (`GTM-`). The checkout success header no longer contains tracking markup (#231)
+- GA4 tracking covers all Shopware 6.7.17 analytics events plus `select_item`, `add_to_wishlist`, `remove_from_wishlist`, `login` and `sign_up`. A single `add_to_cart` event reports confirmed quantity increases across all selected variants, even across pages (#231)
+- Consent Mode v2 defaults to denied even when Shopware’s cookie bar is disabled. External CMPs can call `updateConsent` on each page and whenever consent changes. Tags and events wait for analytics consent. GCLID storage and Enhanced Conversions also require advertising consent (#231)
+- The upgrade guide covers **breaking changes** for child themes and plugins. Keep the theme’s `layout_head_javascript_tracking` override and remove copied tracking markup and the inline checkout success script. Move listeners for buy form submissions and legacy search events to `ViewsTheme:Analytics:Event` (#231)
+- The icon docs clarify that `sw_icon` requires a Shopware core name such as `checkmark`. Use `vi_icon('check')` for the ViewsTheme icon (#233)
 
 # 2.2.2
 
