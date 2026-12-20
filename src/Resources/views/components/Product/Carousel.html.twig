@@ -2,6 +2,7 @@
 {% do vi_define_attrs(['title', 'carousel', 'item', 'box']) %}
 
 {% set total = items|length %}
+{% set listName = title ?: vi_attrs('carousel').all().label|default('Carousel') %}
 
 <div
     {{ attributes }}
@@ -39,6 +40,11 @@
                         {{ ...vi_attrs('box').defaults({
                             layout: boxLayout,
                             sharedRows: true,
+                            list: {
+                                item_list_id: 'carousel',
+                                item_list_name: listName,
+                                index: loop.index0,
+                            },
                             sizes: sizes,
                             referrerCategoryId: referrerCategoryId,
                         }).all() }}

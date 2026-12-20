@@ -97,7 +97,7 @@ Core may still pass `categoryId`, `category`, or `breadcrumb`. Normalize to one 
 - URLs via `SeoUrlPlaceholderHandler` → `frontend.navigation.page`
 - Separator: `vi_icon(separatorIcon)` between crumbs
 - Active and folder crumbs are non-links
-- Link and current-page label carry `breadcrumb-title` for GoogleAnalytics item categories — [analytics](analytics.md)
+- [Analytics](analytics.md) reads structured breadcrumb names from the page. The breadcrumb keeps its accessible label.
 - Structured data: leave core JSON-LD meta
 
 ## Files

@@ -26,13 +26,15 @@ Theme-owned wishlist: product toggle, header/nav badge, guest localStorage and l
 
 | Event | Payload | Direction |
 |-------|---------|-----------|
-| `ViewsTheme:Wishlist:Toggle` | `{ productId, source? }` | Product action → owner |
+| `ViewsTheme:Wishlist:Toggle` | `{ productId, source?, item?, currency? }` | Product action → owner |
 | `ViewsTheme:Wishlist:Changed` | `{ ok, count, action, productId?, products?, error?, source? }` | Owner → hearts + badges + `GuestPage` |
 | `ViewsTheme:Wishlist:Merged` | `{ count }` | Owner (`emitQueued` after successful guest merge) → `Wishlist:MergeHint` |
 
 `action`: `load` | `add` | `remove` | `prune`.
 
 Globals after each successful emit: `window.wishlistCount`, `window.wishlistProducts` (id map).
+
+The owner reports [`add_to_wishlist` and `remove_from_wishlist`](analytics.md) after a successful guest or account mutation when analytics consent held throughout. The action supplies the item from the product box or the PDP. Loading, merging and pruning stay silent.
 
 ## Storage / HTTP
 
@@ -78,7 +80,6 @@ See [product-listing.md](product-listing.md) for the shared grid shell and [prod
 
 ## Known gaps
 
-- Core GA wishlist events hook `WishlistStorage` plugin instances — may not fire until a bridge exists
 - Merge pagelet HTML into listing row is not handled (IDs merge only)
 
 ## Files

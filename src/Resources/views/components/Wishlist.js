@@ -1,5 +1,6 @@
 import { createSerialQueue } from '@views-theme/modules/serial-queue.js'
 import { getCookie } from '@views-theme/modules/cookie/storage.js'
+import { consentToken, track } from '@views-theme/modules/analytics/ga4.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -78,11 +79,21 @@ export default class Wishlist extends ShopwareComponent {
             return
         }
 
+        const token = consentToken()
         void this._enqueue(this._has(productId) ? 'remove' : 'add', async () => {
-            if (this._has(productId)) {
+            const removing = this._has(productId)
+            if (removing) {
                 await this._remove(productId)
             } else {
                 await this._add(productId)
+            }
+
+            if (token && token === consentToken() && payload.item?.item_id) {
+                track(removing ? 'remove_from_wishlist' : 'add_to_wishlist', {
+                    currency: payload.currency,
+                    value: payload.item.price,
+                    items: [payload.item],
+                })
             }
         }, payload)
     }

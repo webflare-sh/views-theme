@@ -1,34 +1,31 @@
-import { publishAddToCart } from '@views-theme/modules/analytics/add-to-cart.js'
+import { getInstanceByElement } from '@views-theme/modules/shared/component.js'
 
 /**
  * @extends {ShopwareComponent}
  */
 export default class ProductActionBuy extends ShopwareComponent {
     static options = {
+        item: null,
         addEvent: 'ViewsTheme:Cart:Add',
     }
 
     init() {
         this._onSubmit = this._onSubmit.bind(this)
-        // Capture so the core AddToCart plugin (mounted for GoogleAnalytics)
-        // does not also post the form or open OffCanvasCart.
-        this.el.addEventListener('submit', this._onSubmit, { capture: true })
+        this.el.addEventListener('submit', this._onSubmit)
     }
 
     destroy() {
-        this.el.removeEventListener('submit', this._onSubmit, { capture: true })
+        this.el.removeEventListener('submit', this._onSubmit)
     }
 
     _onSubmit(event) {
         event.preventDefault()
-        event.stopImmediatePropagation()
 
-        const formData = new FormData(this.el)
-
-        publishAddToCart(this.el, formData)
+        const box = getInstanceByElement('ViewsTheme:Product:Box', this.el.closest('[data-component="ViewsTheme:Product:Box"]'))
 
         window.Shopware.emit(this.options.addEvent, {
-            formData,
+            formData: new FormData(this.el),
+            item: box?.getItem() ?? this.options.item,
             source: this.el,
         })
     }

@@ -1,110 +1,61 @@
-import { beforeEach, describe, it } from 'node:test'
+import { afterEach, beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
+const NativeFormData = globalThis.FormData
+
 describe('Product:Action:Buy', () => {
-    let ProductActionBuy
+    let ProductActionBuy, form, emitted
 
     beforeEach(async () => {
-        globalThis.ShopwareComponent = class ShopwareComponent {
-            constructor(el, options = {}) {
+        globalThis.ShopwareComponent = class {
+            constructor(el, options) {
                 this.el = el
                 this.options = { ...this.constructor.options, ...options }
             }
         }
-        ;({ default: ProductActionBuy } = await import('../../../src/Resources/views/components/Product/Action/Buy.js'))
-    })
-
-    it('publishes beforeFormSubmit and then the cart add event', () => {
-        const form = documentCreateForm()
-        const order = []
-        form.addEventListener('beforeFormSubmit', (event) => {
-            order.push(['beforeFormSubmit', event.detail.get('lineItems[product-1][id]')])
-        })
-
-        const emitted = []
-        globalThis.window = {
-            Shopware: {
-                emit(name, payload) {
-                    emitted.push([name, payload.formData.get('brand-name'), payload.source])
-                    order.push('emit')
-                },
-            },
-        }
-
-        const buy = new ProductActionBuy(form)
-        buy.init()
-
-        let coreHandlerRan = false
-        form.addEventListener('submit', () => {
-            coreHandlerRan = true
-        })
-
-        form.querySelector('[name="lineItems[product-1][id]"]').value = 'product-1'
-        form.querySelector('[name="brand-name"]').value = 'Acme'
-
-        const event = new Event('submit', { bubbles: true, cancelable: true })
-        form.dispatchEvent(event)
-
-        assert.equal(event.defaultPrevented, true)
-        assert.equal(coreHandlerRan, false)
-        assert.deepEqual(order, [['beforeFormSubmit', 'product-1'], 'emit'])
-        assert.deepEqual(emitted, [['ViewsTheme:Cart:Add', 'Acme', form]])
-    })
-
-    it('stops listening after destroy', () => {
-        const form = documentCreateForm()
-        let published = 0
-        form.addEventListener('beforeFormSubmit', () => {
-            published += 1
-        })
-        globalThis.window = { Shopware: { emit() {} } }
-
-        const buy = new ProductActionBuy(form)
-        buy.init()
-        buy.destroy()
-
-        const event = new Event('submit', { bubbles: true, cancelable: true })
-        form.dispatchEvent(event)
-
-        assert.equal(event.defaultPrevented, false)
-        assert.equal(published, 0)
-    })
-})
-
-function documentCreateForm() {
-    const form = new EventTarget()
-    const fields = new Map([
-        ['lineItems[product-1][id]', ''],
-        ['brand-name', ''],
-    ])
-
-    form.querySelector = (selector) => {
-        const name = selector.match(/name="([^"]+)"/)?.[1]
-        if (!name || !fields.has(name)) {
-            return null
-        }
-
-        return {
-            get value() {
-                return fields.get(name)
-            },
-            set value(next) {
-                fields.set(name, next)
-            },
-        }
-    }
-
-    const NativeFormData = globalThis.FormData
-    globalThis.FormData = class FormData extends NativeFormData {
-        constructor(target) {
-            super()
-            if (target === form) {
-                for (const [name, value] of fields) {
-                    this.append(name, value)
-                }
+        globalThis.FormData = class extends NativeFormData {
+            constructor() {
+                super()
+                this.set('lineItems[a][id]', 'a')
+                this.set('lineItems[a][quantity]', '2')
             }
         }
-    }
+        ;({ default: ProductActionBuy } = await import('../../../src/Resources/views/components/Product/Action/Buy.js'))
+        emitted = []
+        form = Object.assign(new EventTarget(), { closest: () => null })
+        globalThis.window = { Shopware: { emit: (name, payload) => emitted.push({ name, ...payload }) } }
+    })
 
-    return form
-}
+    afterEach(() => {
+        globalThis.FormData = NativeFormData
+        delete globalThis.window
+    })
+
+    it('passes product data to Cart and allows other listeners to run', () => {
+        const item = { item_id: 'SKU' }
+        const buy = new ProductActionBuy(form, { item })
+        buy.init()
+        let calls = 0
+        form.addEventListener('submit', () => calls++)
+        assert.equal(form.dispatchEvent(new Event('submit', { cancelable: true })), false)
+        assert.equal(calls, 1)
+        assert.equal(emitted.length, 1)
+        assert.equal(emitted[0].name, 'ViewsTheme:Cart:Add')
+        assert.equal(emitted[0].source, form)
+        assert.equal(emitted[0].item, item)
+        assert.equal(emitted[0].formData.get('lineItems[a][quantity]'), '2')
+        buy.destroy()
+        assert.equal(form.dispatchEvent(new Event('submit', { cancelable: true })), true)
+        assert.equal(emitted.length, 1)
+    })
+
+    it('uses the current product box item for listing attribution', () => {
+        const item = { item_id: 'SKU', item_list_id: 'category', index: 24 }
+        form.closest = () => ({})
+        window.Shopware.getComponentInstanceByElement = () => ({ getItem: () => item })
+        const buy = new ProductActionBuy(form)
+        buy.init()
+        form.dispatchEvent(new Event('submit', { cancelable: true }))
+        assert.equal(emitted[0].item, item)
+    })
+})

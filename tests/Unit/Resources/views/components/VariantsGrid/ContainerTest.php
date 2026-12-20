@@ -21,6 +21,16 @@ final class ContainerTest extends ComponentRenderTestCase
     private bool $showPreview = true;
     private bool $showProductNumber = true;
 
+    public function testVariantKeysMatchAcrossInitialAndRefreshedRows(): void
+    {
+        foreach ([false, true] as $rowsOnly) {
+            $grid = $this->renderGrid(rowsOnly: $rowsOnly);
+            $id = $this->element($grid, '//input[@name="lineItems[variant][id]"]');
+            self::assertSame('variant', $id->getAttribute('value'));
+            self::assertSame('lineItems[variant][quantity]', $this->element($grid, '//input[@type="number"]')->getAttribute('name'));
+        }
+    }
+
     public function testCompactGridKeepsUnitPricesTogetherAndAllowsThreeDigitQuantities(): void
     {
         $grid = $this->renderGrid();

@@ -1,3 +1,6 @@
+import { consentToken } from '@views-theme/modules/analytics/ga4.js'
+import { trackCartDelta } from '@views-theme/modules/analytics/cart.js'
+import { fetchJson } from '@views-theme/modules/shared/http.js'
 import { createSerialQueue } from '@views-theme/modules/serial-queue.js'
 import { request as shippingRequest } from '@views-theme/modules/shipping/store.js'
 
@@ -7,6 +10,7 @@ import { request as shippingRequest } from '@views-theme/modules/shipping/store.
 export default class Cart extends ShopwareComponent {
     static options = {
         cartJsonUrl: null,
+        currency: null,
         changeQuantityPath: null,
         deletePath: null,
         addPath: null,
@@ -55,18 +59,23 @@ export default class Cart extends ShopwareComponent {
     }
 
     _onAdd(payload) {
-        void this._enqueue('add', async () => {
-            const formData = payload?.formData instanceof FormData
-                ? this._forAjax(payload.formData)
-                : this._buildAddFormData(payload)
+        const formData = payload?.formData instanceof FormData
+            ? payload.formData
+            : this._buildAddFormData(payload)
 
-            // `url` lets a form with its own add route (variants grid) keep it.
+        return this._enqueue('add', async () => {
             await this._post(payload?.url || this.options.addPath, formData)
-        }, payload)
+        }, { ...payload, formData })
+    }
+
+    addByNumber(source, formData, onComplete) {
+        return this._enqueue('add', async () => {
+            await this._post(source.action, formData, false)
+        }, { source, formData }, onComplete)
     }
 
     _onRemove(payload) {
-        void this._enqueue('remove', async () => {
+        return this._enqueue('remove', async () => {
             const id = payload?.lineItemId
             if (!id) {
                 throw new Error('lineItemId is required')
@@ -121,77 +130,74 @@ export default class Cart extends ShopwareComponent {
         }, request)
     }
 
-    async _enqueue(action, runner, payload = {}) {
-        await this._queue.enqueue({ action, runner, payload }, async (job) => {
+    async _enqueue(action, runner, payload = {}, onComplete) {
+        const token = action === 'add' || action === 'remove' ? consentToken() : null
+        await this._queue.enqueue({ action, runner, payload, token, onComplete }, async (job) => {
+            const before = job.token && job.token === consentToken() ? await this._fetchLines() : null
             try {
                 await job.runner()
-                await this._emitChanged({
-                    ok: true,
-                    action: job.action,
-                    source: job.payload?.source || null,
-                })
             } catch (error) {
                 console.error(`Cart: ${job.action} failed`, error)
-                await this._emitChanged({
-                    ok: false,
-                    action: job.action,
-                    error: error?.message || null,
-                    source: job.payload?.source || null,
-                })
+                job.onComplete?.(false)
+                this._emitChanged(job, false, error?.message)
+                return
             }
+
+            const after = await this._fetchLines()
+            if (after) {
+                window.cartCount = after.length
+                if (before && job.token === consentToken()) {
+                    try {
+                        trackCartDelta(job, before, after, this.options.currency)
+                    } catch {
+                        // A broken analytics integration must not block cart updates or navigation.
+                    }
+                }
+            }
+
+            if (job.onComplete) {
+                job.onComplete(true)
+                return
+            }
+            this._emitChanged(job, true)
         })
     }
 
-    async _emitChanged({ ok, action, error = null, source = null }) {
-        let count = window.cartCount || 0
-
-        if (ok) {
-            try {
-                count = await this._fetchCartCount()
-            } catch (fetchError) {
-                console.error('Cart: Failed to refresh cart count', fetchError)
-            }
-        }
-
-        window.cartCount = count
-
+    _emitChanged({ action, payload }, ok, error = null) {
         window.Shopware.emitQueued(this.options.changedEvent, {
             ok,
-            count,
             action,
+            count: window.cartCount || 0,
             error,
-            source,
+            source: payload.source || null,
         })
     }
 
-    async _fetchCartCount() {
+    async _fetchLines() {
         if (!this.options.cartJsonUrl) {
-            return window.cartCount || 0
+            return null
         }
 
-        const response = await fetch(this.options.cartJsonUrl, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        })
-
-        if (!response.ok) {
-            throw new Error(`Cart JSON fetch failed: ${response.status}`)
+        try {
+            const cart = await fetchJson(this.options.cartJsonUrl)
+            return Array.isArray(cart?.lineItems) ? cart.lineItems : null
+        } catch {
+            // A failed observation must never prevent or repeat the mutation.
+            return null
         }
-
-        const data = await response.json()
-        return data.lineItems ? data.lineItems.length : 0
     }
 
-    async _post(url, formData) {
+    async _post(url, formData, ajax = true) {
         if (!url) {
             throw new Error('Mutation URL is missing')
         }
 
-        const body = formData instanceof FormData ? this._forAjax(formData) : formData
+        const body = ajax ? this._forAjax(formData) : formData
 
         const response = await fetch(url, {
             method: 'POST',
             body,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            headers: ajax ? { 'X-Requested-With': 'XMLHttpRequest' } : {},
             redirect: 'manual',
         })
 

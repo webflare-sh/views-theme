@@ -14,6 +14,7 @@
             class="{{ vi_class('results') }}"
             {{ ...vi_attrs('results').defaults({
                 searchResult: searchResult,
+                searchTerm: params.search ?? null,
                 boxLayout: boxLayout,
                 referrerCategoryId: referrerCategoryId,
             }).all() }}

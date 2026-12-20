@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Checkout\Success;
 
 use Webflare\ViewsTheme\Resources\views\components\Checkout\Success\Header;
+use Webflare\ViewsTheme\Resources\views\components\Page\Title;
 use Webflare\ViewsTheme\Struct\PageTitleMeta;
-use PHPUnit\Framework\TestCase;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 use Shopware\Core\Checkout\Order\Aggregate\OrderCustomer\OrderCustomerEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
@@ -16,8 +17,39 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Shopware\Storefront\Page\Checkout\Finish\CheckoutFinishPage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-final class HeaderTest extends TestCase
+final class HeaderTest extends ComponentRenderTestCase
 {
+    public function testRendersOrderNumberOnlyOnceInVisibleTitleMetadata(): void
+    {
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Checkout:Success:Header :page="page" align="center" />',
+            ['page' => $this->page('10063', null)],
+            ['ViewsTheme:Page:Support' => ['Page', 'Support']],
+            [],
+            [
+                'ViewsTheme:Checkout:Success:Header' => [
+                    'class' => Header::class,
+                    'factory' => fn (): Header => $this->component(null),
+                    'template' => ['Checkout', 'Success', 'Header'],
+                    'post_mount' => ['postMount'],
+                ],
+                'ViewsTheme:Page:Title' => [
+                    'class' => Title::class,
+                    'factory' => static fn (): Title => new Title(),
+                    'template' => ['Page', 'Title'],
+                    'post_mount' => ['postMount'],
+                ],
+            ],
+        );
+
+        self::assertStringContainsString('Your order number: #10063', $html);
+        self::assertSame(1, substr_count($html, '10063'));
+        self::assertStringContainsString('text-center', $html);
+        self::assertStringContainsString('justify-content-center', $html);
+        self::assertStringNotContainsString('finish-ordernumber', $html);
+        self::assertStringNotContainsString('data-order-number', $html);
+    }
+
     public function testDefaultHeadingTeaserAndMeta(): void
     {
         $component = $this->component($this->page('10060', 'customer@example.com'));

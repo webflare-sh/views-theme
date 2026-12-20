@@ -1,3 +1,5 @@
+import { registerView } from '@views-theme/modules/analytics/ga4.js'
+import { cartSnapshot } from '@views-theme/modules/analytics/cart.js'
 import {
     abortRequest,
     beginRequest,
@@ -15,12 +17,13 @@ export default class CartPage extends ShopwareComponent {
         flashesComponent: 'ViewsTheme:Cart:Flashes',
         headingComponent: 'ViewsTheme:Cart:Heading',
         itemsComponent: 'ViewsTheme:LineItems:Table',
-        analyticsComponent: 'ViewsTheme:Analytics:LineItems',
+        analytics: null,
         asideComponent: 'ViewsTheme:Cart:Page:Aside',
-        checkoutComponent: 'ViewsTheme:Cart:Action:Checkout',
     }
 
     init() {
+        this.analytics = this.options.analytics
+        this._disposeView = registerView('view_cart', this.analytics, { element: this.el })
         this._busy = false
         this._queued = false
         this._fetch = { controller: null, seq: 0 }
@@ -30,6 +33,7 @@ export default class CartPage extends ShopwareComponent {
     }
 
     destroy() {
+        this._disposeView?.()
         window.Shopware.off(this.options.changedEvent, this._onCartChanged)
         abortRequest(this._fetch)
         this._queued = false
@@ -84,35 +88,13 @@ export default class CartPage extends ShopwareComponent {
      */
     _apply(html) {
         const source = parseHtmlFragment(html)
+        this.analytics = cartSnapshot(source.querySelector('[data-component="ViewsTheme:Cart:Page"]'))
+        this._disposeView?.update(this.analytics)
         this._swap(source, this.el, this.options.flashesComponent)
         this._swap(source, this.el, this.options.headingComponent)
         this._swap(source, this.el, this.options.itemsComponent)
-        this._swap(source, this.el, this.options.analyticsComponent)
-        this._retainCheckoutButton(source)
         this._swap(source, this.el, this.options.asideComponent)
         this._syncClass(source, '[data-cart-page-main]')
-    }
-
-    /**
-     * Core BeginCheckoutOnCartEvent binds a click listener to this link once, on page load.
-     * The link does not change with the cart, so the live node moves into the refreshed aside.
-     *
-     * @param {ParentNode} sourceRoot
-     */
-    _retainCheckoutButton(sourceRoot) {
-        const nextAside = sourceRoot.querySelector(`[data-component="${this.options.asideComponent}"]`)
-        const currentAside = this.el.querySelector(`[data-component="${this.options.asideComponent}"]`)
-        if (!nextAside || !currentAside) {
-            return
-        }
-
-        const live = currentAside.querySelector(`[data-component="${this.options.checkoutComponent}"]`)
-        const fresh = nextAside.querySelector(`[data-component="${this.options.checkoutComponent}"]`)
-        if (!live || !fresh) {
-            return
-        }
-
-        fresh.replaceWith(live)
     }
 
     /**

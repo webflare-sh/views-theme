@@ -1,9 +1,24 @@
+import { track } from '@views-theme/modules/analytics/ga4.js'
+import { getInstanceByElement } from '@views-theme/modules/shared/component.js'
+
 /**
- * Marker on the confirm link. Core BeginCheckoutOnCartEvent binds its click listener
- * to this element once; Cart:Page keeps the node when it refreshes the aside.
- *
  * @extends {ShopwareComponent}
  */
 export default class CartActionCheckout extends ShopwareComponent {
-    init() {}
+    init() {
+        this._onClick = this._onClick.bind(this)
+        this.el.addEventListener('click', this._onClick)
+    }
+
+    destroy() {
+        this.el.removeEventListener('click', this._onClick)
+    }
+
+    _onClick() {
+        const owner = this.el.closest('[data-component="ViewsTheme:Cart:Page"], [data-component="ViewsTheme:Cart:Drawer:Body"]')
+        const cart = owner && getInstanceByElement(owner.dataset.component, owner)?.analytics
+        if (cart?.items?.length) {
+            track('begin_checkout', cart)
+        }
+    }
 }

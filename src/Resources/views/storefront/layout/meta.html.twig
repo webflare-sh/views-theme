@@ -1,5 +1,15 @@
 {% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
 
+{% block layout_head_javascript_tracking %}
+  {% if storefrontAnalytics and storefrontAnalytics.isActive() and storefrontAnalytics.getTrackingId()|trim %}
+    <twig:ViewsTheme:Analytics
+      :analytics="storefrontAnalytics"
+      :page="page ?? null"
+      :route="activeRoute ?? null"
+    />
+  {% endif %}
+{% endblock %}
+
 {% block layout_head_meta_tags_image_og %}{{ theme_config('sw-logo-desktop') ?: theme_config('page-logo') }}{% endblock %}
 
 {% block layout_head_meta_tags_image_twitter %}{{ theme_config('sw-logo-desktop') ?: theme_config('page-logo') }}{% endblock %}

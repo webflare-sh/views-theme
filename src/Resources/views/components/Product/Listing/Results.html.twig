@@ -1,6 +1,9 @@
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['actions', 'grid', 'item', 'empty', 'paginationBottom']) %}
 
+{% set listId = searchTerm is not empty ? 'search' : (boxLayout == 'wishlist' ? 'wishlist' : 'category') %}
+{% set listName = listId == 'category' ? 'Category' : (listId ~ '.analyticsListName')|trans|striptags %}
+
 {% if showBottomPagination %}
     {% set ariaLiveText = 'listing.filterPanelAriaLivePaginated'|trans({
         '%count%': searchResult.entities|length,
@@ -13,6 +16,9 @@
 <div
     {{ attributes.defaults({
         'data-component': 'ViewsTheme:Product:Listing:Results',
+        'data-component-options': {
+            listing: vi_analytics_listing(searchResult, listId, listName, null, searchTerm),
+        }|json_encode,
         'data-aria-live-text': ariaLiveText,
     }) }}
     class="{{ vi_class('root') }}"
@@ -46,6 +52,7 @@
                                     class="{{ vi_class('item', { size: size }) }}"
                                     {{ ...vi_attrs('item').defaults({
                                         product: product,
+                                        listed: true,
                                         layout: boxLayout,
                                         referrerCategoryId: referrerCategoryId,
                                         role: 'listitem',

@@ -33,6 +33,7 @@
             class="{{ vi_class('form') }}"
             {{ ...vi_attrs('form').defaults({
                 action: path('frontend.account.convert.save'),
+                authAction: 'convert',
                 method: 'post',
             }).all() }}
         >

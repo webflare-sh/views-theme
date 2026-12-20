@@ -42,7 +42,6 @@ class CartDrawerController extends AbstractComponentController
 
         return $this->renderComponent('ViewsTheme:Cart:Drawer', [
             'page' => $page,
-            'storefrontAnalytics' => $this->loadStorefrontAnalytics($context),
         ]);
     }
 }

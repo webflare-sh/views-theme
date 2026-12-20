@@ -12,8 +12,8 @@
         method: 'post',
         id: formId,
         'data-component': 'ViewsTheme:Product:Action:Buy',
-        'data-add-to-cart': 'true',
         'data-component-options': {
+            item: vi_analytics_product(product),
             addEvent: 'ViewsTheme:Cart:Add',
         }|json_encode,
     }) }}

@@ -3,6 +3,7 @@
 {% block product_listing %}
     <twig:ViewsTheme:Cms:ProductListing
         :searchResult="searchResult"
+        :breadcrumb="page.breadcrumb ?? page.category.breadcrumb ?? []"
         :dataUrl="dataUrl ?? null"
         :filterUrl="filterUrl ?? null"
         :params="params|default({})"

@@ -111,7 +111,25 @@ describe('VariantsGrid:Container', () => {
         assert.equal(event.defaultPrevented, true)
         const payload = events.pop()
         assert.equal(payload.name, 'ViewsTheme:Cart:Add')
-        assert.deepEqual(payload.formData.getAll('lineItems[a][quantity]'), ['100'])
+        assert.equal(payload.url, '/add')
+        return payload.formData
+    }
+
+    it('submits visible and off-page quantities in one cart mutation', async () => {
+        enterQuantity('input')
+        dom.respond({ rows: 'b' })
+        await grid._loadPage(2, [], { history: false })
+        enterQuantity('change')
+        const submitted = submit()
+        assert.equal(submitted.get('lineItems[a][id]'), 'a')
+        assert.equal(submitted.get('lineItems[a][quantity]'), '100')
+        assert.equal(submitted.get('lineItems[b][quantity]'), '100')
+        assert.equal(events.length, 0)
+    })
+
+    function assertSubmission() {
+        const formData = submit()
+        assert.deepEqual(formData.getAll('lineItems[a][quantity]'), ['100'])
     }
 
     for (const type of ['input', 'change']) {
@@ -128,13 +146,13 @@ describe('VariantsGrid:Container', () => {
         await grid._loadPage(2, [], { history: false })
         assert.equal(input.name, 'lineItems[b][quantity]')
         assert.equal(input.value, '0')
-        submit()
+        assertSubmission()
 
         dom.respond({ rows: 'a' })
         await grid._loadPage(1, [], { history: false })
         assert.equal(input.name, 'lineItems[a][quantity]')
         assert.equal(input.value, '100')
-        submit()
+        assertSubmission()
         assert.equal(memory.innerHTML, '')
     })
 })

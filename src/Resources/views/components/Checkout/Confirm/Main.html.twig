@@ -1,6 +1,5 @@
 {% props
     page,
-    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -51,10 +50,6 @@
                     showQuantitySelect: false,
                 }).all() }}
             />
-
-            {% block analytics %}
-                <twig:ViewsTheme:Analytics:LineItems :cart="page.cart" :storefrontAnalytics="storefrontAnalytics" />
-            {% endblock %}
 
             {% block returns %}
                 <p

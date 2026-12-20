@@ -18,6 +18,7 @@
             class="{{ vi_class('form') }}"
             {{ ...vi_attrs('form').defaults({
                 action: formAction|default(path('frontend.account.register.save')),
+                authAction: 'register',
                 method: 'post',
             }).all() }}
         >

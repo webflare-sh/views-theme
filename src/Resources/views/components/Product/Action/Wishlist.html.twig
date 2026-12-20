@@ -1,5 +1,6 @@
 {% props
     productId,
+    item = null,
     showText = false,
     size = 'md', # Button size: sm | md | lg
     # Button color, see Button.html.twig
@@ -33,6 +34,8 @@
             'data-component': 'ViewsTheme:Product:Action:Wishlist',
             'data-component-options': {
                 productId: productId,
+                item: item,
+                currency: context.currency.isoCode ?? null,
                 showText: showText is same as(true),
                 removeCard: removeCard is same as(true),
                 texts: {

@@ -93,6 +93,7 @@ Options (Twig `data-component-options`): `resultsUrl`, `aggregationsUrl`, `filte
 | Prop | Notes |
 |------|--------|
 | `searchResult` | Initial SSR result |
+| `breadcrumb` | Category path from the page. The listing keeps its category names across results swaps |
 | `resultsUrl` / `aggregationsUrl` / `filterOptionsUrl` | Theme routes from bridge `path()` only (not resolved in PHP) |
 | `params` | Always-merged query (e.g. `{ search }`) |
 | `sidebar` | Listing context flag (bridge / layout; not Results layout) |
@@ -100,13 +101,14 @@ Options (Twig `data-component-options`): `resultsUrl`, `aggregationsUrl`, `filte
 | `ariaLiveUpdates` | Default `true` — Results island aria-live announcements |
 | `disableEmptyFilter` | Config default; enables `syncAvailability` (reduced aggs) |
 
-Search pagelet bridge (`storefront/page/search/search-pagelet.html.twig`) mounts Listing with `boxLayout="minimal"` and a hidden `.header-search-input` for GoogleAnalytics `view_search_results`. The listing root includes `cms-element-product-listing-wrapper` so `view_item_list` can run on first paint. See [Google Analytics](analytics.md).
+The search pagelet mounts Listing with `boxLayout="minimal"`. Each nonempty Results instance registers one [`view_item_list`](analytics.md) using `vi_analytics_listing`. Filter, sort, pagination and history navigation mount a fresh Results instance. Destroying the old instance cancels its pending view. Product boxes use the same items with zero-based positions including the pagination offset. Category lists use a public breadcrumb path for the list ID and the final category name for the label. Search and wishlist labels come from the corresponding storefront translations.
 
 ## Props (`Product:Listing:Results`)
 
 | Prop | Default | Notes |
 |------|---------|--------|
 | `searchResult` | — | Listing result. The visible count uses `searchResult.entities\|length` |
+| `searchTerm` | `null` | Search results receive the term from Listing or the XHR controller |
 | `boxLayout` / `referrerCategoryId` | `default` / `null` | Box |
 | `size` | `md` | Item CVA columns: `sm` denser · `md` default · `lg` sparser |
 

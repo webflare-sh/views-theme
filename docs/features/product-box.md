@@ -110,7 +110,9 @@ Product:Box (class VM — no productUrl)
 | `priceShowTaxNote` | `null` | Forwarded; Footer mounts `Product:Price:Tax` when true; defaults from `core.listing.allowBuyInListing` when null |
 | `referrerCategoryId` | `null` | Threaded to Cover / Header / Footer for detail URL args |
 | `cva` | `{}` | Multi-slot via `Box.cva.twig` |
-| `id` / `name` / `brand` / `price` / `sku` | derived | `data-product-information` only (`sku` is the product number; GoogleAnalytics `view_item_list`) |
+| `id` / `name` / `brand` / `price` / `sku` | derived | `data-product-information` stays available for wishlist consumers |
+| `listed` | `false` | Read the GA item from `Product:Listing:Results` when true |
+| `list` | Product box at index 0 | Attribution for a standalone card. Carousels supply their label and position |
 | `wishlistEnabled` | derived | `core.cart.wishlistEnabled` |
 
 Does **not** compute or pass `productUrl` / `href`. Nested overrides: `header:…`, `body:…`, `footer:…`.
@@ -248,6 +250,8 @@ Root class uses prop `layout` (`layout-default`, `layout-image`, …). Cover ima
 
 ## Behaviour notes
 
+`Box.js` handles product link clicks and middle clicks. It sends [`select_item`](analytics.md) with the same item, list and position that `getItem()` provides to Buy and Wishlist. Buttons and form controls do not select a product.
+
 - Listing buy mounts `Product:Action:Buy` via nest+defaults (`showQuantity: false`, `'button:label': false`; hidden min purchase only). The button keeps `title` from `listing.boxAddProduct`. Caller overrides: `buy:button:label` / `buy:quantityInput:*` (not parallel props like `buyLabel`)
 - `Product:Action:Detail` (class-backed) → root-host `Button` (`type="link"`, `color="light"`, label `listing.boxProductDetails`); empty when no `href`. Listing cards pass `label: false` (icon only, icon `aria-hidden`); Detail then sets `aria-label` from the same snippet. Overrides: `detail:label` / `detail:color` (not `detail:button:*`). Keeps `btn-detail` for core SpeculationRules
 - Detail URLs: `ProductDetailUrlBuilder` (`productId`, optional `search` when child + term, optional `referrerCategoryId`). Primary owners: **Cover**, **Box:Header**, **Box:Footer** (pass `href` down). **Detail** also builds when only `product` is passed (standalone). Optional `href`/`url` override still wins
@@ -269,7 +273,7 @@ Root class uses prop `layout` (`layout-default`, `layout-image`, …). Cover ima
 | Role | Path |
 |------|------|
 | Bridge | `storefront/component/product/card/box.html.twig` |
-| Box | `components/Product/Box.{php,html.twig,cva.twig}` |
+| Box | `components/Product/Box.{php,html.twig,cva.twig,js}` |
 | Parts | `components/Product/Box/{Header,Body,Footer,Actions}.{php,html.twig,cva.twig}` |
 | Cover | `components/Product/Cover.{php,html.twig,cva.twig,css}` |
 | Detail URL | `src/Service/ProductDetailUrlBuilder.php` |

@@ -11,6 +11,10 @@
                    autoconfigure="true"
                    public="false"/>
 
+        <service id="Webflare\ViewsTheme\Twig\AnalyticsExtension">
+            <argument type="service" id="Webflare\ViewsTheme\Service\SalesChannelContextAccessor"/>
+            <tag name="twig.extension"/>
+        </service>
         <service id="Webflare\ViewsTheme\Twig\ViIcon">
             <argument type="service" id="Webflare\ViewsTheme\Service\ThemeParametersResolver"/>
             <argument type="service" id="request_stack"/>

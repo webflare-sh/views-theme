@@ -13,6 +13,8 @@ class Results
 {
     public mixed $searchResult = null;
 
+    public ?string $searchTerm = null;
+
     public string $boxLayout = 'default';
 
     /**

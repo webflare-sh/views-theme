@@ -1,8 +1,4 @@
-const ANALYTICS = {
-    performed: 'product:search-performed',
-    suggestionShown: 'product:search-suggestion-shown',
-    productViewed: 'product:search-suggestion-product-viewed',
-}
+import { consentToken, track } from '@views-theme/modules/analytics/ga4.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -73,10 +69,6 @@ export default class SearchBar extends ShopwareComponent {
         this._clearResults()
     }
 
-    _emit(name, term = this.getTerm()) {
-        document.dispatchEvent(new CustomEvent(name, { detail: { term } }))
-    }
-
     _onInput() {
         clearTimeout(this._debounceTimer)
         if (this.getTerm().length < this.options.minChars) {
@@ -85,13 +77,14 @@ export default class SearchBar extends ShopwareComponent {
             return
         }
 
+        const token = consentToken()
         this._debounceTimer = setTimeout(() => {
             this._debounceTimer = null
-            this._syncSuggestFromInput()
+            this._syncSuggestFromInput(token)
         }, this.options.delay)
     }
 
-    _syncSuggestFromInput() {
+    _syncSuggestFromInput(token) {
         const term = this.getTerm()
 
         if (term.length < this.options.minChars) {
@@ -100,10 +93,10 @@ export default class SearchBar extends ShopwareComponent {
             return
         }
 
-        void this._fetchSuggest(term)
+        void this._fetchSuggest(term, token)
     }
 
-    async _fetchSuggest(term) {
+    async _fetchSuggest(term, token = consentToken()) {
         this._abortInFlight()
         const ac = new AbortController()
         this._abortController = ac
@@ -124,13 +117,16 @@ export default class SearchBar extends ShopwareComponent {
             }
 
             const html = await response.text()
-            if (ac.signal.aborted) {
+            if (ac.signal.aborted || term !== this.getTerm()) {
                 return
             }
 
             this._mountResults(html)
             this._input.setAttribute('aria-expanded', 'true')
-            this._emit(ANALYTICS.suggestionShown, term)
+            this._suggestTerm = term
+            if (token && token === consentToken()) {
+                track('search', { search_term: term })
+            }
         } catch (error) {
             if (error?.name === 'AbortError' || ac.signal.aborted) {
                 return
@@ -220,7 +216,7 @@ export default class SearchBar extends ShopwareComponent {
             return
         }
 
-        this._emit(ANALYTICS.performed, term)
+        track('search', { search_term: term })
     }
 
     /**
@@ -260,8 +256,9 @@ export default class SearchBar extends ShopwareComponent {
             return
         }
 
-        const isViewAll = Boolean(link.closest(this.options.viewAllSelector))
-        this._emit(isViewAll ? ANALYTICS.performed : ANALYTICS.productViewed)
+        if (link.closest(this.options.viewAllSelector)) {
+            track('search', { search_term: this._suggestTerm })
+        }
     }
 
     _onKeydown(event) {

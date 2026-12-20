@@ -262,6 +262,8 @@ Same states and order as core `delivery-information.html.twig`: inactive, pre-or
 
 `Product:Action:Buy` adds a visually hidden description (`component.product.quantitySelect.legend`) and links it to the quantity input with `aria-describedby`, like the core quantity select.
 
+The buy form emits `ViewsTheme:Cart:Add` with its form data and structured product item. The [cart owner](cart-drawer.md#mutation-api) confirms the quantity increase before reporting `add_to_cart`.
+
 ## Variants grid
 
 When `ViewsTheme.config.variantsGridActive` and `variantsGrid` is attached (a variant filter may leave the current page without rows; the grid stays mounted):

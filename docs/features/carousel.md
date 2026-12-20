@@ -78,6 +78,8 @@ Product:Carousel
 | `Product:Carousel` | `itemWidth` | `null` | `280px`, `280` (→ px), `18rem`, `em`, `vw`. With a valid width and a `slotId`, a scoped `<style>` block sets `--vi-carousel-item-w` on `[data-cms-element-id="{{ slotId }}"]`. Anything else (`%`, `0`, extra declarations) is ignored and the CSS fallback applies |
 | `Product:Carousel` | `referrerCategoryId` | `null` | Passed through to `Product:Box` |
 
+Each card receives `list` with the carousel title or label and its zero-based position for [product selection](analytics.md).
+
 `Product:Carousel` nests: `title`, `carousel` (`:carousel:controls="false"`, `carousel:rewind`, …), `item`, `box` (`box:showActions`, `box:sizes`, …). CVA slots: `root`, `title`, `carousel`, `item`, `box`.
 
 `Product:Carousel` passes `Product:Box` a `sizes` map with every breakpoint set to the item width (`itemWidth`, else `Carousel::DEFAULT_ITEM_WIDTH` = `200px`, which mirrors the CSS fallback), so the browser does not download listing-sized images. A theme that assigns a wider `--vi-carousel-item-w` in `_theme.scss` should pass `itemWidth` or `box:sizes` to match.

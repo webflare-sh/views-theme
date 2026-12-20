@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { setupAnalytics } from '../helpers/analytics.mjs'
+import { updateConsent } from '@views-theme/modules/analytics/ga4.js'
 
 function createStorage() {
     const map = new Map()
@@ -83,6 +85,28 @@ describe('Wishlist.pruneGuestIds', () => {
         delete globalThis.document
         delete globalThis.window
         delete globalThis.fetch
+    })
+
+    it('reports only completed consented wishlist mutations with product details', async () => {
+        const { events, destroy } = setupAnalytics()
+        const wishlist = new Wishlist({})
+        wishlist.init()
+        const item = { item_id: 'SKU', price: 10 }
+        const payload = { productId: 'internal', item, currency: 'EUR' }
+        wishlist._onToggle(payload)
+        await flush()
+        wishlist._onToggle(payload)
+        await flush()
+        assert.deepEqual(events.map(({ name }) => name), ['add_to_wishlist', 'remove_from_wishlist'])
+        assert.deepEqual(events[0].parameters, { currency: 'EUR', value: 10, items: [item] })
+
+        wishlist._onToggle(payload)
+        updateConsent({ analytics: false })
+        updateConsent({ analytics: true })
+        await flush()
+        assert.equal(events.length, 2)
+        wishlist.destroy()
+        destroy()
     })
 
     it('removes matching guest ids with one storage write and one prune Changed event', async () => {

@@ -12,7 +12,7 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 
 | `Cart` | Always-mounted mutation owner: listens for cart intents, POSTs core checkout routes, emits `Cart:Changed` |
 | `Cart:Drawer` | Thin composition — **no** JS. Overrides Drawer `panel` / header; body is `Cart:Drawer:Body`. Without `page` it renders the data-free shell (heading without count, pending Body) |
-| `Cart:Drawer:Body` | Pending (no `page`): `ViewsTheme:Spinner` + `aria-busy`, fetches drawer HTML on init and fills itself. While open: on `Cart:Changed` re-fetches drawer HTML and swaps Flashes / Heading / Items / Shipping / Footer / Analytics:LineItems roots |
+| `Cart:Drawer:Body` | Pending (no `page`): `ViewsTheme:Spinner` + `aria-busy`, fetches drawer HTML on init and fills itself. While open: on `Cart:Changed` re-fetches drawer HTML and swaps Flashes / Heading / Items / Shipping / Footer roots |
 | `Cart:Flashes` | Session flash bag (`app.flashes`) via `ViewsTheme:Alert`; shared with [cart page](cart-page.md) |
 | `Cart:Items` | Stacked line items (`layout="stacked"`, no list wrapper), or `Cart:Empty`. Register aside uses the same list. The cart page table is [`LineItems:Table`](cart-page.md). Product rows show the [GARAN label](garan-label.md) when the line item has a guarantee, the same as the core offcanvas cart |
 | `Cart:Empty` | Empty-cart message (`role="status"`); reusable outside the drawer |
@@ -64,7 +64,7 @@ Always-mounted `ViewsTheme:Cart` (header) owns HTTP against core checkout endpoi
 
 | Event (request) | Payload | HTTP |
 |-----------------|---------|------|
-| `ViewsTheme:Cart:Add` | `{ items? \| formData, url?, source? }` | `POST url` if given, else `frontend.checkout.line-item.add` |
+| `ViewsTheme:Cart:Add` | `{ items? \| formData, url?, item?, source? }` | `POST url` if given, else `frontend.checkout.line-item.add` |
 | `ViewsTheme:Cart:Remove` | `{ lineItemId, source? }` | `POST frontend.checkout.line-item.delete` |
 | `ViewsTheme:Cart:Update` | `{ lineItemId, quantity, source? }` | `POST frontend.checkout.line-item.change-quantity` |
 | `ViewsTheme:Cart:Promote` | `{ code? \| formData, source? }` | `POST frontend.checkout.promotion.add` |
@@ -78,6 +78,10 @@ AJAX POSTs **omit** `redirectTo` / `forwardTo` (and use `redirect: 'manual'`). E
 After a successful mutation, Cart refreshes `window.cartCount` from `frontend.checkout.cart.json` and emits `Changed`. Badge updates itself; Body (if mounted) re-fetches drawer HTML and swaps islands.
 
 Callers may emit `ViewsTheme:Cart:Add` / `ViewsTheme:Cart:Changed` directly. `Product:Action:Buy` emits `Cart:Add` with form `FormData`. `VariantsGrid:Container` emits it with form `FormData` plus `url` (`frontend.checkout.variants-grid.add`, which drops zero-quantity rows).
+
+With [analytics consent](analytics.md), Cart reads `frontend.checkout.cart.json` before each add or remove inside its serial queue. The regular count refresh supplies the second snapshot. `analytics/cart.js` compares quantities by line ID, limits changes to the requested goods and uses the confirmed unit price. Missing snapshots, unchanged quantities and interrupted consent skip tracking. `Product:Action:Buy` supplies the product or listing `item` for enrichment.
+
+The first populated drawer response and subsequent populated refreshes register `view_cart` when `trackOffcanvasCart` is enabled. The body replaces pending snapshots on refresh and discards them on unmount. Its `analytics` option comes from `vi_analytics_cart` in the fetched markup. The pending shell stays data-free. `Cart:Action:Checkout` reads the current owner snapshot for `begin_checkout` independently of the drawer view setting.
 
 ### In-open DOM updates
 
@@ -278,4 +282,3 @@ See [JavaScript conventions](../conventions/javascript.md).
 - Cookie offcanvas → `Drawer` (done separately: [cookie.md](cookie.md))
 - Finish page redesign (confirm is [checkout-confirm](checkout-confirm.md))
 - Add-by-number / `Cart:AddProductForm`
-- Core `OffCanvasCart` events (`view_cart` in the drawer, `begin_checkout` from the drawer). The markup is there; see [Google Analytics](analytics.md)

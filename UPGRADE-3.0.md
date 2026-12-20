@@ -13,7 +13,7 @@ This guide covers **2.2.2 to 3.0.0**. From an earlier 2.x release, also review t
 | Addresses | Fixed fields | Country-specific lines |
 | Reorder | Posted line items | Order ID in the route |
 | CMS | Core templates for many elements | Theme components behind Storefront bridges |
-| Buy forms | Bubble-phase submit handling | Capture phase and a separate analytics event |
+| Buy forms | Bubble-phase submit handling | Theme cart owner and consented events based on confirmed cart changes |
 | Shop defaults | No footer signup or buy-box SKU, fullscreen always on | Signup and SKU on, fullscreen follows each gallery |
 
 ## What stays the same
@@ -76,7 +76,7 @@ Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?str
 #### Custom controllers and form helpers
 
 - `ComponentData::field()` adds a final `mixed $formViolations = null` after `$autocomplete`. Pass violations through wrappers. Use `inputData()` and `resolveViolationPath()` in `src/Service/ComponentData.php` to match submitted values and available prefixed or unprefixed errors.
-- `AbstractComponentController` adds `protected function loadStorefrontAnalytics(SalesChannelContext $context): ?SalesChannelAnalyticsEntity`. Return analytics and cart errors in custom cart page and drawer fragments. Forward `fallbackTitle` in fullscreen requests as in `GalleryFullscreenController`.
+- Return the cart and its errors in custom cart page and drawer fragments. Analytics settings come from the page head. Forward `fallbackTitle` in fullscreen requests as in `GalleryFullscreenController`.
 - Check copied view models for registration `personalData`, line-item `currency`, order `reorderable`, footer revocation state, card `sku`, manufacturer and delivery visibility, configurator `pageType` and `buyBoxElementId`, and rating `reviewsTabId`.
 
 ### 4. Update Twig overrides and component contracts
@@ -211,9 +211,9 @@ action: path('frontend.checkout.cart.reorder', { orderId: order.id })
 - **Promotion removal.** Removable promotions now have removal controls. The price moves inside a new `footer` block. Additional props include `showRemoveButton`, `nestingLevel`, redirects and `currency`.
 - **Nested products and downloads.** Nested products render in an accordion, order downloads render for granted files, and nested items use `data-nested`. New `children` and `downloads` blocks affect custom grids and full-template copies.
 - **Currency and feature formatting.** Order currency is propagated through the component tree. Features now use typed attributes, properties, custom-field formatting, units, dates and reference prices. `hasReferencePrice`, `currency`, and `label`/`value` feature nests are relevant to overrides.
-- **Cart page CVA and DOM ownership.** The `empty` layout variant and grid sizing move from `items` to `main`. The `items` block and nest still exist inside `main`. Preserve `[data-cart-page-main]`, `analytics`, `add_product`, `addProduct` and the separate aside.
+- **Cart page CVA and DOM ownership.** The `empty` layout variant and grid sizing move from `items` to `main`. The `items` block and nest still exist inside `main`. Preserve `[data-cart-page-main]`, `add_product`, `addProduct` and the separate aside.
 - **Cart errors and drawer behavior.** AJAX refreshes surface cart errors and warnings. Gross/net tax text reads `cart.price.taxStatus`. `openOnActions` changes from unconditional `['add']` to a value derived from `core.cart.openOffcanvasAfterAddToCart`.
-- **Add by product number.** New `checkoutAddProductByNumberFormActive`, default `false`. The form posts `number` to `frontend.checkout.product.add-by-number` and uses `.cart-add-product-container`.
+- **Add by product number.** New `checkoutAddProductByNumberFormActive`, default `false`. The form posts `number` to `frontend.checkout.product.add-by-number` and mounts `Cart:AddProductForm`.
 - **Checkout comment persistence.** `localStorage` → `sessionStorage`. Legacy data is cleared, and the matching confirm-form submit clears the current comment. Preserve `formId` and the form association.
 - **Payment editing.** The selected and submitted payment method changes from `context.paymentMethod.id` to `page.selectedPaymentMethodId`. New `flashes` block for session messages.
 - **Order details and documents.** All delivery tracking codes render, with HTTP(S)-only links. Comment and tracking share the new `info` wrapper. `value` becomes optional on `Order:SummaryItem` and `content` becomes overridable. Documents sort newest first, support DocumentV2 media and document formats, and preserve the legacy filename suffix.
@@ -438,32 +438,14 @@ Read `url` from the reorder `ViewsTheme:Cart:Add` payload. It carries the form a
 
 #### Google Analytics and third-party plugins
 
-`Product:Action:Buy` adds `data-add-to-cart="true"` and a hidden `brand-name`. Its capture-phase submit handler calls `preventDefault()` and `stopImmediatePropagation()` to avoid duplicate requests. A bubbling listener can miss the submission. For an observer named `observe`, attach directly to the form.
+Keep the theme’s `layout_head_javascript_tracking` override when customizing the head. It mounts `ViewsTheme:Analytics` once. Calling the parent block or adding another Google tag can duplicate tracking. Review the [GA4 and GTM settings](docs/features/analytics.md) for each sales channel.
 
-**Before**
+- Remove copied hidden line items, tracking markers, analytics-only classes and the inline finish script. Keep the order number in the visible title metadata, the breadcrumb’s accessible label and `data-product-information` for the wishlist.
+- Preserve the component options on product boxes, listing results, the cart page and the fetched drawer body. Both checkout links can be replaced during refreshes.
+- Buy forms use normal submit handling and `ViewsTheme:Cart:Add`. Replace observers of form submissions and legacy search events with [`ViewsTheme:Analytics:Event`](docs/features/analytics.md#public-event). An add event contains the confirmed increases for all requested products, including variants on other pages.
+- With an external consent manager, [provide explicit grants](docs/features/analytics.md#consent) on each page and send changes immediately. Disabling Shopware’s cookie bar grants nothing. Enhanced Conversions also requires advertising consent.
 
-```js
-form.addEventListener('submit', () => observe(new FormData(form)))
-```
-
-**After**
-
-```js
-form.addEventListener('beforeFormSubmit', event => observe(event.detail))
-```
-
-This non-bubbling DOM event carries `FormData` in `detail`. It precedes the theme bus event `ViewsTheme:Cart:Add`. Do not submit a second request or count both events. Rebind observers when replacing forms.
-
-Keep `Analytics:LineItems` conditional on active analytics in the cart, drawer, confirm and finish views. Preserve `.hidden-line-items-information` with `data-currency`, `data-shipping`, `data-value` and `data-tax`. Keep good items in `.hidden-line-item` with product and line-item IDs, SKU, name, quantity, unit price, brand, categories and variant. Keep promotion codes separate in `.hidden-line-item-coupon`.
-
-Check these hooks in copied templates and CVA overrides.
-
-- `.breadcrumb-title`, `.product-box`, `.cms-element-product-listing-wrapper` and `sku` inside `data-product-information`
-- `.line-item-remove-button` with `data-product-id`, and `.begin-checkout-btn` with `data-component="ViewsTheme:Cart:Action:Checkout"`
-- `.payment-method-radio`, `.payment-method-input`, `.payment-method-description`, `.shipping-method-radio`, `.shipping-method-input`, `.shipping-method-description` and `input:class` forwarding in `Form:Selection`
-- `.finish-ordernumber` and `.header-search-input`
-
-Refresh hidden analytics after AJAX cart changes and keep the existing checkout link node so its listener survives. The theme drawer still lacks core offcanvas `view_cart` and `begin_checkout` tracking. Check third-party forms and plugins that expect core inner blocks or `sw-*` settings separately.
+Verify an initial listing, an AJAX replacement, cart and drawer actions, checkout method changes and a finish-page reload. Check the behavior before granting consent and after revocation.
 
 ### 7. Review plugin and CMS configuration
 
@@ -488,7 +470,7 @@ These are the three additions in `src/Resources/config/config.xml`.
 #### Core and channel settings
 
 - Review `core.listing.allowBuyInListing` for tax notes and enable `core.cart.openOffcanvasAfterAddToCart` to retain automatic opening after add.
-- Check translated `homeEnabled` and `homeName` for the newly rendered home link. Review active analytics, order tracking and consent. With enhanced conversions, the finish page normalizes and hashes the customer email. Check for duplicate tracking.
+- Check translated `homeEnabled` and `homeName` for the newly rendered home link. Review active analytics, order tracking and consent. Verify that Enhanced Conversions only sets user data for an eligible purchase with explicit advertising consent.
 
 #### Privacy, revocation and guarantees
 

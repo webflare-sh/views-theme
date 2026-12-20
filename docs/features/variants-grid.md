@@ -92,7 +92,7 @@ frontend.checkout.variants-grid.add
 
 This controller receives every row, ignores entries with `quantity <= 0`, creates the remaining line items, and adds them to the cart.
 
-On submit, `Container.js` cancels the native POST, writes hidden inputs for quantities set on other pages, and emits `ViewsTheme:Cart:Add` with the form `FormData` and `url` = the form `action`. The theme `Cart` owner posts it to `frontend.checkout.variants-grid.add` (not core `line-item.add`), then the [cart drawer](cart-drawer.md) opens and the badge updates. The form does **not** use core `data-add-to-cart`: its `AddToCart` plugin only hands off to core `OffCanvasCart`, which the theme does not render, so the submit was swallowed. `redirectTo` / `redirectParameters` stay in the form for no-JS; `Cart` strips them before the fetch.
+On submit, `Container.js` cancels the native POST, writes hidden inputs for quantities set on other pages, and emits `ViewsTheme:Cart:Add` with the form `FormData` and `url` = the form `action`. The theme `Cart` owner posts it to `frontend.checkout.variants-grid.add` (not core `line-item.add`), then the [cart drawer](cart-drawer.md) opens and the badge updates. With consent, [analytics](analytics.md) reports a single `add_to_cart` containing all submitted variants whose quantity increased in the cart, including rows on other pages. `redirectTo` / `redirectParameters` stay in the form for no-JS; `Cart` strips them before the fetch.
 
 The same controller also provides an AJAX endpoint for lazy pagination:
 

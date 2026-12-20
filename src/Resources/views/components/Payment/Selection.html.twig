@@ -49,24 +49,18 @@
                         {% endif %}
                     {% endif %}
 
-                    <div class="{{ vi_class('methodWrapper') }}">
-                        <twig:ViewsTheme:Form:Selection
-                            type="radio"
-                            id="{{ 'paymentMethod' ~ payment.id }}"
-                            name="paymentMethodId"
-                            value="{{ payment.id }}"
-                            label="{{ payment.translated.name }}"
-                            label:class="fw-semibold"
-                            input:class="payment-method-input"
-                            :description="description"
-                            :checked="payment.id is same as(selectedId)"
-                            class="{{ vi_class('method') }}"
-                            {{ ...vi_attrs('method').all() }}
-                        />
-                        <div class="{{ vi_class('methodDescription') }}">
-                            <strong>{{ payment.translated.name }}</strong>
-                        </div>
-                    </div>
+                    <twig:ViewsTheme:Form:Selection
+                        type="radio"
+                        id="{{ 'paymentMethod' ~ payment.id }}"
+                        name="paymentMethodId"
+                        value="{{ payment.id }}"
+                        label="{{ payment.translated.name }}"
+                        label:class="fw-semibold"
+                        :description="description"
+                        :checked="payment.id is same as(selectedId)"
+                        class="{{ vi_class('method') }}"
+                        {{ ...vi_attrs('method').all() }}
+                    />
                 {% endfor %}
             </twig:block>
         </twig:ViewsTheme:Checkout:Method:Form>

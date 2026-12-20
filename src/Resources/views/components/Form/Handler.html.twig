@@ -2,6 +2,7 @@
     action = null,
     method = 'post',
     preventNative = false,
+    authAction = null, # login | register | convert
     cva = {},
 %}
 
@@ -15,6 +16,7 @@
         'data-component': 'ViewsTheme:Form:Handler',
         'data-component-options': {
             preventNative: preventNative,
+            authAction: authAction,
         }|json_encode,
     }) }}
     class="{{ vi_class('root') }}"

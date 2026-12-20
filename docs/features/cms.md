@@ -85,6 +85,8 @@ With the self-closing form `sidebar-filter` gets no listing, renders blank, and 
 
 `includeVars` forwards extra variables to the element include (`gallery-buybox`: `{ startIndexThumbnails: 1, startIndexSlider: 1 }`).
 
+The product listing bridge passes the page breadcrumb through `Cms:ProductListing` for [category attribution](product-listing.md) across results updates.
+
 ## Element dispatch
 
 `Cms:Element` uses `sw_include` with `@Storefront/storefront/element/cms-element-{type}.html.twig` for every slot type. Shopware checks child theme overrides, ViewsTheme bridges and plugin or app templates in inheritance order. Naming `@ViewsTheme` explicitly would skip the theme bridge. The include forwards `includeVars` and uses `ignore missing` so a missing template leaves no empty column.

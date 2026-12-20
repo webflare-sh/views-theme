@@ -14,7 +14,7 @@ Does **not** own account edit-order / complete-payment. That page is [`Account:O
 |-------|----------------|
 | Storefront bridge | `storefront/page/checkout/finish/index.html.twig` → `base_esi_header` = `Page:Header:Minimal supportDisplay="desktop"`; `page_checkout` = `Checkout:Success:Page` |
 | `Page:Header:Minimal` | Inline header (no ESI), same as confirm: `supportDisplay="desktop"` hides `Page:Support` below `xl` (the title shows it there). `action` stays the default `home` (`frontend.home.page`, `checkout.finishButtonBackToShop`) — the order is placed, so there is no cart to go back to |
-| `Checkout:Success:Page` | Layout composer. `.grid`, 8 tracks from `xl` (12 from `xxl`), like Confirm. Flashes, the tracking blocks, `Success:Header`, `Success:Main`, `Success:Aside`. No `g-col-*` in the children’s own CVA — the page passes them in |
+| `Checkout:Success:Page` | Layout composer. `.grid`, 8 tracks from `xl` (12 from `xxl`), like Confirm. Flashes, `Success:Header`, `Success:Main`, `Success:Aside`. No `g-col-*` in the children’s own CVA — the page passes them in |
 | `Checkout:Success:Header` | Class view-model. `#[PostMount]` builds `heading`, `description` and keyed `meta` (`orderNumber`, `email`). Mounts the shared [`Page:Title`](checkout-confirm.md#pagetitle) and fills its `description` block with the intro copy plus `Page:Support` (`d-xl-none`) |
 | `Checkout:Success:Main` | Primary column (`div`; page passes `g-col-1 g-col-xl-5 g-col-xxl-8`). Addresses, methods, items. Gap is CVA: `gap-7` (32px), `gap-xl-8` (40px) |
 | `Checkout:Success:Addresses` | Class view-model that extends `Order:Addresses` (order billing / delivery shipping, 6.7 vs 6.8). Renders the read-only [`Checkout:Addresses`](address.md) panel |
@@ -80,9 +80,7 @@ Class view-model, same shape as `Checkout:Confirm:Title`. `#[PostMount]` needs a
 
 `meta` keys: `orderNumber` (`checkout.finishInfoOrdernumber` + `page.order.orderNumber`) and `email` (order customer email via `EmailIdnConverter::decode`, omitted when empty). The description uses `fs-4` and is sanitized with `sw_sanitize`.
 
-When `orderNumber` is nonempty, the header renders a hidden `.finish-ordernumber[data-order-number]` tracking marker inside the `description` block, even when the intro copy is empty. This keeps Shopware’s order-number styles off the `Page:Title` root so `align` controls the heading and meta alignment.
-
-With analytics active, `Checkout:Success:Page` renders the order’s hidden `Analytics:LineItems`. The finish storefront template also renders the [enhanced conversions](analytics.md#enhanced-conversions) `gtag` script when order tracking and enhanced conversions are both enabled.
+The header displays the order number in the title metadata only. The [analytics component](analytics.md) reads the transaction number and goods from the order in the page head. It skips changed payments and orders without a number. Enhanced Conversions requires active order tracking, the channel option and an explicit ad user data grant.
 
 `paymentFailed` never reaches this template — core redirects to edit-order.
 

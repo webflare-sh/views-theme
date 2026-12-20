@@ -1,3 +1,7 @@
 {% block element_product_listing %}
-    <twig:ViewsTheme:Cms:ProductListing :element="element" :sidebar="(section.type ?? null) == 'sidebar'" />
+    <twig:ViewsTheme:Cms:ProductListing
+        :element="element"
+        :sidebar="(section.type ?? null) == 'sidebar'"
+        :breadcrumb="page.breadcrumb ?? page.category.breadcrumb ?? []"
+    />
 {% endblock %}

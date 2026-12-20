@@ -110,7 +110,7 @@ class ListingController extends AbstractComponentController
 
         return $this->renderComponent(
             'ViewsTheme:Product:Listing:Results',
-            $this->resultsProps($request, $result),
+            $this->resultsProps($request, $result) + ['searchTerm' => $term],
         );
     }
 

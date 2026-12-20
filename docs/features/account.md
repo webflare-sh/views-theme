@@ -105,6 +105,8 @@ Edit-order desktop (`xl` / 1260px): main + sticky aside (`--vi-account-order-edi
 
 ## Scripts (theme-owned)
 
+With [analytics consent](analytics.md), valid account submits store only a pending `login` or `sign_up` marker in session storage. The next page consumes the marker and reports the event only after a redirect. Sign-up covers registrations with account creation and guest conversion.
+
 | Core (forbidden) | Theme owner |
 |------------------|--------------|
 | `FormHandler` / `data-form-handler` | `Form:Handler` |

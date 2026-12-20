@@ -30,25 +30,19 @@
             >
                 <twig:block name="content">
                     {% for row in rows %}
-                        <div class="{{ vi_class('methodWrapper') }}">
-                            <twig:ViewsTheme:Form:Selection
-                                type="radio"
-                                id="{{ 'shippingMethod' ~ row.id }}"
-                                name="shippingMethodId"
-                                value="{{ row.id }}"
-                                label="{{ row.name }}"
-                                label:class="fw-semibold"
-                                input:class="shipping-method-input"
-                                :description="row.description"
-                                :trailing="row.trailing"
-                                :checked="row.checked"
-                                class="{{ vi_class('method') }}"
-                                {{ ...vi_attrs('method').all() }}
-                            />
-                            <div class="{{ vi_class('methodDescription') }}">
-                                <strong>{{ row.name }}</strong>
-                            </div>
-                        </div>
+                        <twig:ViewsTheme:Form:Selection
+                            type="radio"
+                            id="{{ 'shippingMethod' ~ row.id }}"
+                            name="shippingMethodId"
+                            value="{{ row.id }}"
+                            label="{{ row.name }}"
+                            label:class="fw-semibold"
+                            :description="row.description"
+                            :trailing="row.trailing"
+                            :checked="row.checked"
+                            class="{{ vi_class('method') }}"
+                            {{ ...vi_attrs('method').all() }}
+                        />
                     {% endfor %}
                 </twig:block>
             </twig:ViewsTheme:Checkout:Method:Form>

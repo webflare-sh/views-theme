@@ -2,7 +2,7 @@
 
 Theme-owned cookie bar and cookie manager. They replace the core `CookiePermission` and `CookieConfiguration` PluginManager plugins, which only mount on `[data-cookie-permission]` — the theme bar does not render that attribute, so they never start. Behaviour is unchanged: same `core.basicInformation.*` config, same cookie groups (`frontend.cookie.groups`), same cookies, same `CookieConfiguration_Update` event.
 
-Everything is gated by `core.basicInformation.useDefaultCookieConsent` (`window.useDefaultCookieConsent`). When it is off nothing renders.
+Everything is gated by `core.basicInformation.useDefaultCookieConsent` (`window.useDefaultCookieConsent`). When it is off, the theme cookie controls stay hidden. [Analytics](analytics.md#consent) still requires explicit permission through the cookie contract or the external consent API.
 
 ## Ownership
 

@@ -1,6 +1,7 @@
 {% props
     element = null,
     searchResult = element.data.listing,
+    breadcrumb = [],
     sidebar = false,
     boxLayout = element.translated.config.boxLayout.value|default('default'),
     displayMode = element.translated.config.displayMode.value ?? null,
@@ -29,6 +30,7 @@
 
 <twig:ViewsTheme:Product:Listing
     :searchResult="searchResult"
+    :breadcrumb="breadcrumb"
     :resultsUrl="effectiveDataUrl"
     :aggregationsUrl="effectiveFilterUrl"
     :filterOptionsUrl="filterOptionsUrl"

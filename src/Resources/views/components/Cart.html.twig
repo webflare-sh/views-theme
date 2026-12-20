@@ -1,5 +1,8 @@
 {% props
-    cartJsonUrl = path('frontend.checkout.cart.json') ~ '?includes[cart][]=lineItems&includes[line_item][]=id',
+    cartJsonUrl = path('frontend.checkout.cart.json') ~ '?includes[cart][]=lineItems'
+        ~ '&includes[cart_line_item][]=id&includes[cart_line_item][]=quantity&includes[cart_line_item][]=referencedId'
+        ~ '&includes[cart_line_item][]=good&includes[cart_line_item][]=price&includes[cart_line_item][]=payload'
+        ~ '&includes[cart_line_item][]=label',
     changeQuantityPath = path('frontend.checkout.line-item.change-quantity', { id: '00000000000000000000000000000000' }),
     deletePath = path('frontend.checkout.line-item.delete', { id: '00000000000000000000000000000000' }),
     addPath = path('frontend.checkout.line-item.add'),
@@ -17,6 +20,7 @@
         hidden: true,
         'data-component': 'ViewsTheme:Cart',
         'data-component-options': {
+            currency: context.currency.isoCode,
             cartJsonUrl: cartJsonUrl,
             changeQuantityPath: changeQuantityPath,
             deletePath: deletePath,

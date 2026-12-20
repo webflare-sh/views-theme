@@ -51,6 +51,8 @@ Login and Register are two tabs, not stacked forms. Log in is the default; the R
 
 Class component. `Form:Handler` posts to `frontend.account.register.save`.
 
+With [analytics consent](analytics.md), a valid registration submit reports `add_shipping_info` for physical carts, including guest checkouts. The confirm page skips an already reported method. Only account creation can produce `sign_up` after the redirect.
+
 | Prop | Default | Notes |
 |------|---------|--------|
 | `guestSelectable` | `false` | Checkout: `true` — `Account:Input:Credentials` owns `Form:Switch` `createCustomerAccount` + `Form:Toggle` around password only. Email always visible. |

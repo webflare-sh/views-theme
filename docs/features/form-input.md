@@ -550,6 +550,8 @@ Callers: `Form:Input`, `Form:Input:Group`, `Form:Textarea`, `Form:Select`, `Form
 
 ## Form:Handler
 
+The optional `authAction` prop (`login`, `register` or `convert`) enables [account analytics](account.md#scripts-theme-owned) on valid native submissions. The handler checks the account creation choice without serializing form values.
+
 Is the `<form>`. Constraint Validation + `confirmFor` match + Bootstrap `is-invalid` / `aria-invalid` chrome (`setInvalidChrome`). Includes **associated** controls (`form="id"` outside the `<form>`): live chrome, `checkValidity`, and submit loading. On valid submit: `setSubmitting(true)` (`disabled` + `aria-busy` on `button[type=submit]`), emit `ViewsTheme:Form:Handler:Submit`. Invalid (or `preventNative`) calls `preventDefault`. The native path does **not** call `HTMLFormElement.prototype.submit()` — the same `submit` event continues so core captcha plugins (capture listeners that attach a token, then `form.submit()`) can run. `preventNative` callers (`Review:Form`) must call `setSubmitting(false)` when the async save finishes (or is replaced).
 
 Captcha contract (core captcha plugins, see [captcha](captcha.md#contract-with-the-core-plugins)):

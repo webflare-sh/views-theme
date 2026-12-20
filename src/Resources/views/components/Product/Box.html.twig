@@ -4,6 +4,11 @@
 
 <div
     {{ attributes.defaults({
+        'data-component': 'ViewsTheme:Product:Box',
+        'data-component-options': {
+            productId: id,
+            item: listed ? null : vi_analytics_product(product)|merge(list),
+        }|json_encode,
         'data-product-information': { id: id, name: name, brand: brand, price: price, sku: sku }|json_encode,
     }) }}
     class="{{ vi_class('root', { sharedRows: sharedRows }) }}"

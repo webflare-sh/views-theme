@@ -34,6 +34,7 @@ app/storefront/src/modules/
   review/     Review:Panel domain only
   configurator/  Product:Configurator sessions only
   shipping/   Shipping calculation signal store (Field → store → Cart)
+  analytics/  Consent, event delivery, authentication and confirmed cart changes
   cookie/     Cookie consent storage + consent logic (Cookie:Bar / Manager)
   lazy-shell.js · body-lock.js · serial-queue.js
 ```
@@ -54,6 +55,7 @@ app/storefront/src/modules/
 | `@views-theme/modules/shared/*` | other `@views-theme/modules/shared/*` |
 | Cart / Wishlist / shells | shared, `lazy-shell`, `body-lock`, `serial-queue` — **not** listing/review/configurator internals. `Cart.js` may also import `shipping/store.js` (executor); `Wishlist.js` may import `cookie/storage.js` (consent cookie read) |
 | `@views-theme/modules/shipping/*` | `@views-theme/modules/shared/*` — **not** `listing/*`, `review/*` or `configurator/*` |
+| Analytics event producers | Import `@views-theme/modules/analytics/*` from component entries. Only the analytics module manages consent and sends events. |
 | `Cookie/*` components | `@views-theme/modules/cookie/*`, `lazy-shell.js` — [cookie.md](../features/cookie.md) |
 | `@views-theme/modules/cookie/*` | `@views-theme/modules/shared/*`, `@views-theme/modules/cookie/*` |
 
@@ -86,7 +88,7 @@ app/storefront/src/modules/
 | `serial-queue.js` | Cart + Wishlist |
 | `shared/signal.js` | `createSignal(initial)` → `{ get, set, subscribe }`; `set` is a no-op for an identical value |
 | `shipping/store.js` | Shipping calculation signals; see [cart-drawer](../features/cart-drawer.md#shipping-store) |
-| `analytics/add-to-cart.js` | Core AddToCart `beforeFormSubmit` for GoogleAnalytics — [analytics](../features/analytics.md) |
+| `analytics/ga4.js`, `analytics/cart.js`, `analytics/auth.js` | Consented views and actions, cart deltas and account redirects — [analytics](../features/analytics.md) |
 | `types.js` | Shared JSDoc `@typedef`s (empty runtime export) |
 | `shopware-globals.d.ts` | Ambient `ShopwareComponent` / `window.Shopware` for IDE |
 
@@ -230,7 +232,9 @@ Do **not** use `index.js` / `index.html.twig` naming for components (import-map 
 | Cart page | `ViewsTheme:Cart:Page` | `Cart/Page.js` |
 | Cart page aside | `ViewsTheme:Cart:Page:Aside` | `Cart/Page/Aside.js` |
 | Cart checkout link | `ViewsTheme:Cart:Action:Checkout` | `Cart/Action/Checkout.js` |
-| Hidden GA line items | `ViewsTheme:Analytics:LineItems` | `Analytics/LineItems.js` |
+| Analytics configuration | `ViewsTheme:Analytics` | `Analytics.js` |
+| Add by number | `ViewsTheme:Cart:AddProductForm` | `Cart/AddProductForm.js` |
+| Product card | `ViewsTheme:Product:Box` | `Product/Box.js` |
 | Cart shipping box | `ViewsTheme:Cart:Shipping` | `Cart/Shipping.js` |
 | Cart drawer heading / footer | `ViewsTheme:Cart:Drawer:Heading` / `Footer` | `Cart/Drawer/Heading.js` etc. |
 | Quantity input | `ViewsTheme:QuantityInput` | `QuantityInput.js` — theme-owned only; do **not** set core `data-quantity-selector` / `js-btn-*` hooks |
@@ -458,7 +462,7 @@ Lazy-loaded end-side cart drawer. **Cart** owns mutations; **Body** owns in-open
 - Body first fill: the shell's Body renders pending (`pending: true`, `ViewsTheme:Spinner`, `aria-busy`), fetches the drawer HTML on `init()`, then replaces its children with the response body's children (server order) and swaps the Heading. A failed fill drops the loader and shows the alert; the next `Cart:Changed` retries
 - Intents: `ViewsTheme:Cart:Add|Remove|Update|Promote|Configure` → Cart HTTP (serial queue, per-lineItemId coalesce) → `ViewsTheme:Cart:Changed`
 - Theme owns header drawer open + in-drawer mutations; `Product:Action:Buy` → `Cart:Add` → badge + Action `open()` when `openOnActions` includes `add` (default when `core.cart.openOffcanvasAfterAddToCart` is enabled). Public `callMethod(…, 'open'|'close')`. Variants grid also → `Cart:Add` (with `url` = its own add route)
-- Body on `Changed`: re-fetch drawer HTML → swap Flashes / Items / Footer / Analytics:LineItems / Heading by `data-component` identity (shell stays mounted; flashes consume session bag)
+- Body on `Changed`: re-fetch drawer HTML → swap Flashes / Items / Shipping / Footer / Heading by `data-component` identity (shell stays mounted; flashes consume session bag)
 - Badge listens to `ViewsTheme:Cart:Changed` and updates text/`hidden` (no CSS class strings in JS)
 
 See [Cart drawer](../features/cart-drawer.md).
@@ -474,7 +478,7 @@ Storefront cart page owner. **Cart** owns mutations; **Page** owns island refres
 | Items | `data-component="ViewsTheme:LineItems:Table"` |
 | Aside | `data-component="ViewsTheme:Cart:Page:Aside"` |
 
-- Page on `Changed`: re-fetch `/vi/cart/page` → swap Flashes / Heading / LineItems:Table / Analytics:LineItems / Aside (Aside omitted when empty). The live `Cart:Action:Checkout` node moves into the refreshed aside so core's one-time `begin_checkout` listener stays on that link. Same fetch/swap pattern as drawer Body. Drawer Body also swaps `Analytics:LineItems`.
+- Page on `Changed` refreshes Flashes, Heading, LineItems:Table and Aside from `/vi/cart/page`. The refreshed checkout link mounts its own listener. Page and drawer Body each keep their current cart snapshot for checkout.
 - No full-page reload
 
 See [Cart page](../features/cart-page.md).

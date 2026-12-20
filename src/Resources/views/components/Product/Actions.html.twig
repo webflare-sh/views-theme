@@ -13,6 +13,7 @@
                 class="{{ vi_class('wishlist') }}"
                 {{ ...vi_attrs('wishlist').defaults({
                     productId: productId,
+                    item: vi_analytics_product(product),
                     showText: true,
                     size: 'sm',
                 }).all() }}

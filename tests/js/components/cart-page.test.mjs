@@ -1,5 +1,7 @@
 import { beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { setupAnalytics } from '../helpers/analytics.mjs'
+import { updateConsent } from '@views-theme/modules/analytics/ga4.js'
 
 function createMain(className) {
     return { className }
@@ -45,46 +47,31 @@ describe('Cart:Page', () => {
         assert.equal(main.className, 'vi-cart-page__main g-col-xl-5')
     })
 
-    it('swaps the hidden line items and keeps the checkout click listener', () => {
+    it('uses the latest cart for a delayed view, replacing the whole checkout aside', () => {
         installFragmentDom()
-        const checkout = el('a', {
-            'data-component': 'ViewsTheme:Cart:Action:Checkout',
-            class: 'begin-checkout-btn',
-            href: '/checkout/confirm',
-        })
-        let began = 0
-        checkout.addEventListener('click', () => {
-            began += 1
-        })
-        const aside = el('div', { 'data-component': 'ViewsTheme:Cart:Page:Aside' }, [
-            el('div', { 'data-component': 'ViewsTheme:Cart:Summary' }, ['old total']),
-            checkout,
-        ])
-        const lineItems = el('div', {
-            'data-component': 'ViewsTheme:Analytics:LineItems',
-            'data-value': '10',
-        })
-        const root = el('div', { 'data-component': 'ViewsTheme:Cart:Page' }, [lineItems, aside])
-        const page = new CartPage(root)
-
+        const analytics = setupAnalytics()
+        updateConsent({ analytics: false })
+        const checkout = el('a', { 'data-component': 'ViewsTheme:Cart:Action:Checkout' })
+        const aside = el('div', { 'data-component': 'ViewsTheme:Cart:Page:Aside' }, [checkout])
+        const root = el('div', { 'data-component': 'ViewsTheme:Cart:Page' }, [aside])
+        const page = new CartPage(root, { analytics: { value: 10, items: [{ item_id: 'SKU' }] } })
+        page.init()
+        const fresh = { value: 4, items: [{ item_id: 'SKU' }] }
         page._apply(`
-            <div data-component="ViewsTheme:Cart:Page">
-                <div data-component="ViewsTheme:Analytics:LineItems" data-value="4"></div>
+            <div data-component="ViewsTheme:Cart:Page" data-component-options='${JSON.stringify({ analytics: fresh })}'>
                 <div data-component="ViewsTheme:Cart:Page:Aside">
-                    <div data-component="ViewsTheme:Cart:Summary">new total</div>
-                    <a data-component="ViewsTheme:Cart:Action:Checkout" class="begin-checkout-btn" href="/checkout/confirm">Checkout</a>
+                    <a data-component="ViewsTheme:Cart:Action:Checkout" href="/checkout/confirm">Checkout</a>
                 </div>
             </div>
         `)
-
-        const nextItems = root.querySelector('[data-component="ViewsTheme:Analytics:LineItems"]')
         const nextCheckout = root.querySelector('[data-component="ViewsTheme:Cart:Action:Checkout"]')
-        assert.equal(nextItems.getAttribute('data-value'), '4')
-        assert.notEqual(nextItems, lineItems)
-        assert.equal(nextCheckout, checkout)
-        assert.equal(root.querySelector('[data-component="ViewsTheme:Cart:Summary"]').text, 'new total')
-        nextCheckout.dispatchEvent('click')
-        assert.equal(began, 1)
+        assert.ok(nextCheckout)
+        assert.notEqual(nextCheckout, checkout)
+        assert.deepEqual(page.analytics, fresh)
+        updateConsent({ analytics: true })
+        assert.deepEqual(analytics.events, [{ name: 'view_cart', parameters: fresh }])
+        page.destroy()
+        analytics.destroy()
     })
 })
 
@@ -103,7 +90,6 @@ function el(tag, attrs = {}, children = []) {
         parent: null,
         children: [],
         text: '',
-        listeners: {},
         content: null,
         getAttribute(name) {
             return attributes.has(name) ? attributes.get(name) : null
@@ -147,15 +133,6 @@ function el(tag, attrs = {}, children = []) {
         },
         querySelector(selector) {
             return query(this, selector)[0] ?? null
-        },
-        addEventListener(type, fn) {
-            this.listeners[type] = this.listeners[type] || []
-            this.listeners[type].push(fn)
-        },
-        dispatchEvent(type) {
-            for (const fn of this.listeners[type] || []) {
-                fn()
-            }
         },
         set innerHTML(html) {
             this.content = fragment(html)

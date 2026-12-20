@@ -1,3 +1,5 @@
+import { registerView } from '@views-theme/modules/analytics/ga4.js'
+import { cartSnapshot } from '@views-theme/modules/analytics/cart.js'
 import {
     abortRequest,
     beginRequest,
@@ -17,7 +19,7 @@ export default class CartDrawerBody extends ShopwareComponent {
         itemsComponent: 'ViewsTheme:Cart:Items',
         shippingComponent: 'ViewsTheme:Cart:Shipping',
         footerComponent: 'ViewsTheme:Cart:Drawer:Footer',
-        analyticsComponent: 'ViewsTheme:Analytics:LineItems',
+        analytics: null,
         drawerSelector: '#vi-cart-drawer',
         bodyComponent: 'ViewsTheme:Cart:Drawer:Body',
         pending: false,
@@ -36,10 +38,13 @@ export default class CartDrawerBody extends ShopwareComponent {
 
         if (this._pending) {
             void this._refresh()
+        } else {
+            this._view(this.options.analytics)
         }
     }
 
     destroy() {
+        this._disposeView?.()
         window.Shopware.off(this.options.changedEvent, this._onCartChanged)
         abortRequest(this._fetch)
         this._queued = false
@@ -99,29 +104,31 @@ export default class CartDrawerBody extends ShopwareComponent {
      */
     _apply(html) {
         const source = parseHtmlFragment(html)
-        if (this._pending) {
-            this._fill(source)
-            this._swap(source, this._drawerEl || document, this.options.headingComponent)
-            return
-        }
-
-        this._swap(source, this.el, this.options.flashesComponent)
-        this._swap(source, this.el, this.options.itemsComponent)
-        this._swap(source, this.el, this.options.shippingComponent, this.options.footerComponent)
-        this._swap(source, this.el, this.options.footerComponent)
-        this._swap(source, this.el, this.options.analyticsComponent)
-        this._swap(source, this._drawerEl || document, this.options.headingComponent)
-    }
-
-    /**
-     * @param {ParentNode} source
-     */
-    _fill(source) {
         const next = source.querySelector(`[data-component="${this.options.bodyComponent}"]`)
         if (!next) {
             throw new Error('CartDrawerBody: response has no drawer body')
         }
+        if (this._pending) {
+            this._fill(next)
+        } else {
+            this._swap(source, this.el, this.options.flashesComponent)
+            this._swap(source, this.el, this.options.itemsComponent)
+            this._swap(source, this.el, this.options.shippingComponent, this.options.footerComponent)
+            this._swap(source, this.el, this.options.footerComponent)
+        }
+        this._swap(source, this._drawerEl || document, this.options.headingComponent)
+        this._view(cartSnapshot(next))
+    }
 
+    _view(cart) {
+        this._disposeView?.()
+        this.analytics = cart
+        if (cart?.items?.length) {
+            this._disposeView = registerView('view_cart', cart, { drawer: true, element: this.el })
+        }
+    }
+
+    _fill(next) {
         this.el.replaceChildren(...next.childNodes)
         this._alertEl = this.el.querySelector(':scope > [role="alert"]')
         this._pending = false

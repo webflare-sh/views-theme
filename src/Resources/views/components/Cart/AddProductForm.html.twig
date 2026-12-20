@@ -5,17 +5,19 @@
     cva = {},
 %}
 
-{% do vi_define_cva(cva, ['root', 'container', 'field', 'submit']) %}
+{% do vi_define_cva(cva, ['root', 'field', 'submit']) %}
 {% do vi_define_attrs(['field', 'submit']) %}
 
 {% set submitTitle = 'checkout.addProductLabel'|trans|striptags %}
 
-{# Core AddToCartByNumberEvent (6.7.17) listens for submit on `.cart-add-product-container form`. #}
-<div class="{{ vi_class('container') }}">
 <form
     {{ attributes.defaults({
         action: path('frontend.checkout.product.add-by-number'),
         method: 'post',
+        'data-component': 'ViewsTheme:Cart:AddProductForm',
+        'data-component-options': {
+            returnUrl: path(redirectTo),
+        }|json_encode,
     }) }}
     class="{{ vi_class('root') }}"
 >
@@ -51,4 +53,3 @@
         </twig:ViewsTheme:Form:Input:Group>
     {% endblock %}
 </form>
-</div>

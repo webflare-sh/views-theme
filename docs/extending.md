@@ -434,7 +434,7 @@ Storefront bridges replace the outer block with a theme component and do not cal
 
 The theme cart is `Cart` plus the cart drawer. It does not render `data-off-canvas-cart` or `data-cart-widget`. Core `AddToCartPlugin` posts only when it can open `OffCanvasCart` (or, when offcanvas-after-add is off, when it posts itself and refreshes `CartWidget`). A third-party form that relies on that pair does not open the theme drawer.
 
-Theme buy forms do carry `data-add-to-cart`, but only so Shopware's GoogleAnalytics plugin can subscribe to `beforeFormSubmit`. The theme handler runs first and performs the add. See [Google Analytics](features/analytics.md).
+Theme buy forms emit `ViewsTheme:Cart:Add`. For confirmed, consented events, listen on `document` for [`ViewsTheme:Analytics:Event`](features/analytics.md#public-event). The payload is a copy of the public event parameters.
 
 ## Related
 

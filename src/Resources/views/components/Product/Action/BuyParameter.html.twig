@@ -32,8 +32,3 @@
         >
     {% endif %}
 {% endblock %}
-
-{% block meta %}
-    <input type="hidden" name="product-name" value="{{ product.translated.name }}">
-    <input type="hidden" name="brand-name" value="{{ product.manufacturer ? product.manufacturer.name : '' }}">
-{% endblock %}

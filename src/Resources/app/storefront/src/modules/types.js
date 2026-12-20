@@ -8,6 +8,7 @@
 
 /**
  * @typedef {object} ListingOptions
+ * @property {Record<string, string>} [categories]
  * @property {string|null} [resultsUrl]
  * @property {string|null} [aggregationsUrl]
  * @property {string|null} [filterOptionsUrl]
@@ -102,6 +103,8 @@
 
 /**
  * @typedef {object} CartQueueJob
+ * @property {object|null} token
+ * @property {(ok: boolean) => void} [onComplete]
  * @property {string} action
  * @property {() => Promise<void>} runner
  * @property {object} [payload]

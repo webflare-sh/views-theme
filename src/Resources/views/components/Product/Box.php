@@ -25,6 +25,11 @@ class Box
 
     public mixed $product = null;
 
+    public bool $listed = false;
+
+    /** @var array<string, string|int> */
+    public array $list = ['item_list_id' => 'product_box', 'item_list_name' => 'Product box', 'index' => 0];
+
     public string $layout = 'default';
 
     /**

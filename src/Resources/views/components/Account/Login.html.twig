@@ -18,6 +18,7 @@
     class="{{ vi_class('root', { layout: layout }) }}"
     {{ ...attributes.defaults({
         action: path(loginRoute),
+        authAction: 'login',
         method: 'post',
     }).all() }}
 >

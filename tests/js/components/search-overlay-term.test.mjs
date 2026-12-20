@@ -1,5 +1,7 @@
 import { beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { setupAnalytics } from '../helpers/analytics.mjs'
+import { updateConsent } from '@views-theme/modules/analytics/ga4.js'
 
 globalThis.ShopwareComponent = class ShopwareComponent {
     constructor(el, options = {}) {
@@ -132,6 +134,30 @@ describe('Search:Bar suggest and clear', () => {
 
         return { bar, input }
     }
+
+    it('deduplicates suggest, view-all and submit, tracking the displayed term on view-all', async (t) => {
+        const { events, destroy } = setupAnalytics()
+        t.after(destroy)
+        const { bar, input } = barWithInput('shoes')
+        bar._mountResults = () => { bar._resultsEl = { contains: () => true } }
+        globalThis.fetch = async () => ({ ok: true, text: async () => '<div></div>' })
+        await bar._fetchSuggest('shoes')
+        bar._onSubmit({})
+        input.value = 'shirts'
+        const link = { closest: () => true }
+        bar._onResultsClick({ target: { closest: () => link } })
+        assert.deepEqual(events, [{ name: 'search', parameters: { search_term: 'shoes' } }])
+        bar._onSubmit({})
+        assert.equal(events[1].parameters.search_term, 'shirts')
+        bar._onResultsClick({ target: { closest: () => link } })
+        assert.equal(events[2].parameters.search_term, 'shoes')
+
+        updateConsent({ analytics: false })
+        const pending = bar._fetchSuggest('shirts')
+        updateConsent({ analytics: true })
+        await pending
+        assert.equal(events.length, 3)
+    })
 
     it('runs suggest immediately when a restored term is long enough', async () => {
         const { bar, input } = barWithInput()

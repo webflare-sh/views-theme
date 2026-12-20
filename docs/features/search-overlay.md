@@ -58,7 +58,7 @@ Suggestion hover and keyboard focus share `--vi-search-suggest-hover-bg`. The in
 2. If term length ≥ `minChars`, `GET` theme route with `search` query param
 3. Abort previous in-flight request
 4. Mount HTML **after the form**
-5. Wire keyboard focus + analytics custom events
+5. Wire keyboard focus and report the current suggestion term when consented
 6. On Open with restored `term`, suggest runs immediately (no debounce)
 
 ```
@@ -119,4 +119,4 @@ See [JavaScript conventions](../conventions/javascript.md).
 | Scroll area | `src/Resources/views/components/Scroll/Area.*` |
 | Product pieces used by suggest | `src/Resources/views/components/Product/Cover.{php,html.twig,cva.twig}`, `Name.html.twig`, `Price.html.twig` |
 
-The overlay input is not `.header-search-input`. That hook lives on the search pagelet for `view_search_results`. Suggest does not emit core `search`. See [Google Analytics](analytics.md).
+The bar reports [`search`](analytics.md) on successful suggest, valid submit and View all. Repeated reports for the same term are deduplicated. View all uses the term associated with the displayed suggestions. The results page reports `view_search_results` from the page snapshot. Extensions listening for the former `product:search-*` analytics events should use `ViewsTheme:Analytics:Event`.

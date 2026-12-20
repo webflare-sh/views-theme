@@ -1,94 +1,86 @@
-# Google Analytics (GA4)
+# Google Analytics and Tag Manager
 
-Shopware's built-in `GoogleAnalytics` plugin tracks ecommerce events from DOM hooks and from the core `AddToCart` plugin. ViewsTheme emits those hooks. It does not ship a second tracking bridge.
+The theme owns storefront analytics. The `layout_head_javascript_tracking` override mounts `ViewsTheme:Analytics` once in the head for an active sales channel with a nonblank tracking ID. It omits the parent block so `window.gtagActive` stays unset and the core GoogleAnalytics plugin stays inactive. Keep this override in child themes.
 
-The plugin still has to be turned on for the sales channel (tracking id, and cookie consent when the default cookie manager is in use). Events below are the ones that plugin already registers.
+The component uses an inert JSON script. Escaping angle brackets prevents content from closing the script. Its co-located entry calls `configure()` in `analytics/ga4.js` on mount and removes its consent listener and pending views on destroy.
 
-## Line items
+## Settings and transport
 
-`Analytics:LineItems` prints core's hidden block when `storefrontAnalytics.isActive()`:
+| Sales channel setting | Effect |
+|---|---|
+| Active | Required for all events |
+| Tracking ID | Trimmed. `G-*` loads the Google tag and sends `gtag('event', name, parameters)`. `GTM-*` loads the Tag Manager container. Other IDs are ignored. |
+| Anonymize IP | Boolean `anonymize_ip` in tag settings |
+| Track orders | Enables `purchase` on the finish page |
+| Enhanced Conversions | Enables a normalized email hash for eligible purchases with explicit advertising consent |
+| Track offcanvas cart | Enables drawer `view_cart`. Other drawer events are independent of this setting. |
 
-```html
-<div class="d-none hidden-line-items-information"
-     data-currency data-shipping data-value data-tax>
-    <span class="hidden-line-item"
-          data-id data-line-item-id data-sku data-name data-quantity
-          data-price data-brand data-variant
-          data-category-1 … data-category-5></span>
-    <span class="hidden-line-item-coupon" data-code></span>
-</div>
+For GTM, configure the container to handle the event names below. Ecommerce events push `{ ecommerce: null }`, then `{ event: name, ecommerce: parameters }`. Search and account events use `{ event: name, ...parameters }`. Avoid a second installation of the same tag.
+
+## Consent
+
+Consent Mode v2 starts with all four signals denied before configuration. No tag loads or events fire until analytics is granted. The [cookie manager](cookie.md) publishes changes on `CookieConfiguration_Update`. Only keys present in the update change.
+
+| Cookie with value `1` | Component argument | Signals |
+|---|---|---|
+| `google-analytics-enabled` | `analytics: true` | `analytics_storage` |
+| `google-ads-enabled` | `ads: true` | `ad_storage`, `ad_user_data`, `ad_personalization` |
+
+With `useDefaultCookieConsent = false` the same rules apply. An external consent manager can use those cookies and events or call the mounted component on every page and whenever the decision changes. Pass booleans from the current decision.
+
+```js
+Shopware.callMethod('ViewsTheme:Analytics', 'updateConsent', { analytics, ads })
 ```
 
-`data-value` is `price.positionPrice` (line items, including promotion discounts, without shipping). On the order success page that is the order's `positionPrice`.
+A grant releases current page and component views once. Components dispose pending snapshots on unmount or replace them on refresh. Actions taken before consent are discarded. Cart and wishlist requests also check that consent held throughout the operation.
 
-Only line items with `good` are product rows. `data-id` is `productId`, then `referencedId`, then the line item id. `data-line-item-id` is the line item id. `data-price` is `price.unitPrice`. `data-variant` is the option labels joined with `, `. Category names are the first five `payload.categoryNames`.
+The tag uses the `_swag_ga` cookie prefix. Revoking analytics closes the event gate, updates consent, sets the tracking ID’s `ga-disable-` flag, expires `_swag_ga*` and `_gat_gtag*` cookies and clears stored analytics state. A later grant reuses the loaded tag. Revoking ads alone leaves ordinary analytics available. Losing either permission clears user data and the saved click ID. An explicit denial on a new page also clears stored data from an earlier grant.
 
-A line item that is not a good and has `payload.code` is a coupon (`hidden-line-item-coupon`, `data-code`). Automatic promotions have no code and are omitted, so they are not reported as products with a negative price.
+With both grants the tag can reuse a valid `gclid` from the URL on later pages of this sales channel. The reported page location omits fragments and limits other query parameters to campaign, pagination and sorting fields. The address bar stays untouched.
 
-`storefrontAnalytics` is a page variable. The cart, confirm, and finish templates pass it into the component. The cart-page and cart-drawer XHR responses load the sales-channel analytics entity and pass the same prop. Without an active config the block is not rendered.
+## Events
 
-Mounted with the cart on the [cart page](cart-page.md), the [cart drawer](cart-drawer.md) body (the fetched markup, not the pending shell), and [checkout confirm](checkout-confirm.md). The [order success](checkout-success.md) page mounts it with `page.order`.
+| Event | Source and conditions |
+|---|---|
+| `view_item` | Detail page product, independent of JSON-LD |
+| `view_item_list` | Each populated [listing result](product-listing.md), including filter, pagination, sorting and history replacements |
+| `select_item` | [Product box](product-box.md) link click or middle click. Includes list ID, name and zero-based position. |
+| `add_to_cart` | [Buy form](buy-container.md), listing cards, [variants grid](variants-grid.md) including off-page selections, and [add by number](cart-page.md) |
+| `remove_from_cart` | Confirmed removal from the cart page or drawer |
+| `view_cart` | Populated cart page and, when enabled, [drawer](cart-drawer.md) opens and refreshes |
+| `begin_checkout` | Checkout action on either cart surface, using its current cart |
+| `add_shipping_info` | Physical carts on valid [registration](checkout-register.md) submit or [confirmation](checkout-confirm.md) load |
+| `add_payment_info` | Selected payment method on confirmation load |
+| `purchase` | [Finish page](checkout-success.md) with order tracking, goods and a transaction number. Changed payments are excluded. |
+| `search` | [Search bar](search-overlay.md) suggest, submit and View all. Consecutive reports of the same term count once. |
+| `view_search_results` | Search results page with a term |
+| `add_to_wishlist`, `remove_from_wishlist` | Successful [wishlist](wishlist.md) mutations for guest and account lists |
+| `login`, `sign_up` | [Account](account.md) submission followed by a redirect. Sign-up includes guest conversion and excludes guest checkout. Only a pending action name crosses the redirect. |
 
-The root is `data-component="ViewsTheme:Analytics:LineItems"`. Cart page and cart drawer refreshes swap that node, so `.hidden-line-items-information` matches the cart after a promotion, quantity change, or removal without a reload.
+The serial cart queue compares `cart.json` before and after each consented add or remove. It reports the changed units of requested goods at the confirmed unit price. Failed requests, missing snapshots and zero changes stay silent. A multi-variant add sends one event.
 
-`LineItemHelper` reads the first `.hidden-line-items-information` in the document. On the cart page with the drawer open, that is the drawer block.
+Shipping and payment are counted once per method per checkout in session storage. Beginning checkout or completing a purchase resets the steps. The most recent 100 transaction numbers are retained per sales channel for purchase deduplication. Blocked storage limits persistence across page loads.
 
-## Events that use those hooks
+## Data
 
-| Event | What the theme provides |
-|-------|-------------------------|
-| `view_cart` | Hidden line items on the cart page. Fires on load when the route is `frontend.checkout.cart.page` |
-| `remove_from_cart` | `.line-item-remove-button[data-product-id]` on `LineItem:Remove` (`data-product-id` is the line item id, as in core) plus the hidden block |
-| `begin_checkout` | `.begin-checkout-btn` on `Cart:Action:Checkout` (cart page and cart drawer). The cart-page listener binds once, on page load, to that element (`data-component="ViewsTheme:Cart:Action:Checkout"`). A cart-page refresh keeps the same node, so the click still fires |
-| `add_shipping_info` | `.shipping-method-input` inside `.shipping-method-radio`, with the method name in `.shipping-method-description strong`. Confirm page only. No shipping radios (digital cart) skips the event, as in core |
-| `add_payment_info` | `.payment-method-input` inside `.payment-method-radio`, with the method name in `.payment-method-description strong`. Confirm page only |
-| `purchase` | A hidden `.finish-ordernumber[data-order-number]` marker inside the success header, plus the order's hidden line items. Requires `window.trackOrders` (`isTrackOrders()`) |
-| `add_to_cart` (by number) | `Cart:AddProductForm` wraps the form in `.cart-add-product-container`. The listener is a native `submit` on `.cart-add-product-container form` and reads `input[name="number"]`. It only runs on the cart page. The form is a full POST |
+`AnalyticsExtension` uses loaded objects and the current sales channel context without additional queries.
 
-`checkout_progress` is not registered by core since 6.7.6. No extra markup.
+- `vi_analytics_product(product, breadcrumb)` uses the SKU first and falls back to the product ID. It includes price, translated name, brand, variant and up to five category levels from the breadcrumb or loaded associations.
+- `vi_analytics_listing(searchResult, listId, listName, breadcrumb, searchTerm)` adds list details and offsets indices by the current page. Selection attribution expires after 30 minutes and is consumed by the first matching detail view, including a variant of the selected parent.
+- `vi_analytics_cart(cartOrOrder)` includes goods only. It reports position price, currency, shipping, tax and distinct explicit coupon codes. Automatic promotions affect value. Line payloads supply product and category details. Consented adds retain available category names for up to 100 items per sales channel. Checkout can fill gaps from this data for up to 30 days or until purchase.
+- `vi_analytics_page(page, route, analytics)` supplies page views and the registration shipping snapshot. For an eligible Enhanced Conversions purchase it trims and lowercases the email, removes dots from the Gmail or Googlemail local part and hashes it with SHA-256. Only the hash reaches the component. The transport sets `sha256_email_address` in `user_data` immediately before the consented purchase and clears it afterwards.
 
-## Add to cart
+## Public event
 
-`Product:Action:Buy` is a `[data-add-to-cart]` form, so the core `AddToCart` plugin mounts and GoogleAnalytics can subscribe to `beforeFormSubmit`.
+Observe events once on the document, including events from refreshed components. Register the listener before component initialization to see initial views.
 
-The theme submits in the capture phase, stops the core handler, and dispatches `beforeFormSubmit` with the form's `FormData` (`@views-theme/modules/analytics/add-to-cart.js`). GoogleAnalytics reads `lineItems[…][id]`, `lineItems[…][quantity]`, `product-name`, and `brand-name` from that `FormData`. The cart request and the drawer stay on `ViewsTheme:Cart:Add`.
+```js
+document.addEventListener('ViewsTheme:Analytics:Event', ({ detail }) => {
+    const { name, parameters } = detail
+    if (name === 'add_to_cart') {
+        observeAddedItems(parameters.items)
+    }
+})
+```
 
-The core plugin's `init` still rewrites `redirectTo` to `frontend.cart.offcanvas` and disables `redirectParameters`. `Cart` strips those fields before the XHR. Without JavaScript the plugin never runs, so the no-JS POST keeps the theme's redirect.
-
-The variants grid does not mount `AddToCart`. It posts many line items to its own route; core's event only reports one product id.
-
-Listing and CMS HTML that arrives after the first paint gets a new `AddToCart` instance from Shopware's plugin observer. GoogleAnalytics subscribes again only after core `Listing` fires `Listing/afterRenderResponse`. The theme listing does not use that plugin, so `add_to_cart` on cards inserted by a listing refresh is not tracked.
-
-## Product, listing, and search
-
-| Event | Hook | Theme |
-|-------|------|--------|
-| `view_item` | JSON-LD `Product` when `JSON_LD_DATA` is on; otherwise schema.org microdata | JSON-LD is core's, unchanged. The theme does not emit Product microdata ([SEO](seo.md)), so `view_item` needs `JSON_LD_DATA` |
-| `view_item_list` | `.cms-element-product-listing-wrapper` and `.product-box[data-product-information]` | `Product:Listing` carries the wrapper class. `Product:Box` carries `product-box` and `data-product-information` with `id`, `name`, `brand`, `price`, `sku`. Categories come from `[aria-label="breadcrumb"] .breadcrumb-title` |
-| `view_search_results` | `.header-search-input` value on `frontend.search.page` | The search pagelet renders a hidden input with that class and `page.searchTerm`. The header control is a button, not that input |
-| `search` | core `SearchWidget` `handleInputEvent` | Not emitted. Suggest uses `Search:Bar`, not `SearchWidget` |
-
-`view_item_list` runs on the first paint. Filter and pagination HTML is theme-owned, so the core `Listing` `Listing/afterRenderResponse` refresh does not run.
-
-## Cart drawer and OffCanvasCart
-
-`view_cart` for the offcanvas, and `begin_checkout` from the drawer, listen for core `OffCanvasCart` (`offCanvasOpened`, and `registerEvents` for later cart edits). The theme drawer is not that plugin, and `data-off-canvas-cart` is not rendered. The drawer still has the hidden line items, the remove button, and `.begin-checkout-btn`, so `remove_from_cart` works while the drawer is open. `begin_checkout` from the cart page does not depend on `OffCanvasCart`.
-
-`window.trackOffcanvasCart` only matters for the offcanvas `view_cart` path.
-
-## Enhanced conversions
-
-On the finish page, when analytics is active, order tracking is on, and enhanced conversions are on, `storefront/page/checkout/finish/index.html.twig` prints the same `gtag('set', 'user_data', { sha256_email_address })` block as core `finish-details.html.twig`, including Gmail and Googlemail dot-stripping before the hash. The block stays in that storefront template because `storefrontAnalytics` is a page variable, and a self-closing component does not receive it.
-
-## Related
-
-- [Cart page](cart-page.md)
-- [Cart drawer](cart-drawer.md)
-- [Checkout confirm](checkout-confirm.md)
-- [Checkout success](checkout-success.md)
-- [Buy container](buy-container.md)
-- [Product box](product-box.md)
-- [Product listing](product-listing.md)
-- [Search overlay](search-overlay.md)
-- [SEO and meta](seo.md)
-- [Extending — limits](../extending.md#limits)
+Each consented event that passes deduplication publishes a structured clone of allowed GA4 fields. The public payload excludes internal identifiers, user data, email hashes and DOM references. Products without a SKU can therefore lack a public `item_id`. Search terms that resemble email addresses or phone numbers are suppressed. Changing the copy has no effect on the Google payload. Avoid forwarding the same event back to the configured destination.

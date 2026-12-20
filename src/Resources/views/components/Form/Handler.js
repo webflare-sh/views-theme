@@ -1,5 +1,7 @@
 import { isCaptchaControl, isFormControl, setInvalidChrome } from '@views-theme/modules/shared/form.js'
 import { isRecaptchaConsentMissing } from '@views-theme/modules/cookie/consent.js'
+import { rememberAuth } from '@views-theme/modules/analytics/auth.js'
+import { isEnabled, track } from '@views-theme/modules/analytics/ga4.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -7,6 +9,7 @@ import { isRecaptchaConsentMissing } from '@views-theme/modules/cookie/consent.j
 export default class FormHandler extends ShopwareComponent {
     static options = {
         preventNative: false,
+        authAction: null,
         submitEvent: 'ViewsTheme:Form:Handler:Submit',
     }
 
@@ -91,6 +94,29 @@ export default class FormHandler extends ShopwareComponent {
 
         if (this.options.preventNative) {
             event.preventDefault()
+        }
+
+        if (this.options.authAction && !event.defaultPrevented && isEnabled()) {
+            this._trackAuth()
+        }
+    }
+
+    _trackAuth() {
+        switch (this.options.authAction) {
+            case 'login':
+                rememberAuth('login')
+                break
+            case 'convert':
+                rememberAuth('sign_up')
+                break
+            case 'register': {
+                const account = this.el.elements.namedItem('createCustomerAccount')
+                if (account?.checked || account?.type === 'hidden') {
+                    rememberAuth('sign_up')
+                }
+                track('add_shipping_info')
+                break
+            }
         }
     }
 

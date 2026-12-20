@@ -6,6 +6,8 @@ Unlike [cart page](cart-page.md), **`Checkout:Confirm` has no `data-component` /
 
 Does **not** own account edit-order / complete-payment. That page is [`Account:Order:Edit`](account.md) on checkout `_page.html.twig` (not `Checkout:Confirm`).
 
+[Analytics](analytics.md) reads the cart and the selected payment and shipping methods in the page head. Shipping requires a physical product, just like `Shipping:Selection`. A method change reloads this page. The method ID distinguishes selections with the same translated name.
+
 ## Ownership
 
 | Piece | Responsibility |

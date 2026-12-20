@@ -56,7 +56,7 @@ export default class VariantsGridContainer extends ShopwareComponent {
             this._pagination.removeEventListener('click', this._onPaginationClick);
         }
         if (this._form) {
-            this._form.removeEventListener('submit', this._onSubmit, true);
+            this._form.removeEventListener('submit', this._onSubmit);
         }
         window.Shopware.off(this.options.filterChangeEvent, this._onFilterChange);
         window.removeEventListener('popstate', this._onPopState);
@@ -73,7 +73,7 @@ export default class VariantsGridContainer extends ShopwareComponent {
 
         this._form = this.el.tagName === 'FORM' ? this.el : this.el.querySelector('form');
         if (this._form) {
-            this._form.addEventListener('submit', this._onSubmit, true);
+            this._form.addEventListener('submit', this._onSubmit);
         }
 
         window.Shopware.on(this.options.filterChangeEvent, this._onFilterChange);

@@ -1,0 +1,25 @@
+{% props
+    analytics,
+    page = null,
+    route = null,
+    cva = {},
+%}
+
+{% do vi_define_cva({
+    root: { base: 'vi-analytics' },
+}|replace_recursive(cva)) %}
+
+<script
+    type="application/json"
+    data-component="ViewsTheme:Analytics"
+    {{ attributes }}
+    class="{{ vi_class('root') }}"
+>{{ {
+    active: analytics.isActive(),
+    trackingId: analytics.getTrackingId()|trim,
+    anonymizeIp: analytics.isAnonymizeIp(),
+    trackOrders: analytics.isTrackOrders(),
+    enhancedConversions: analytics.isEnhancedConversions(),
+    trackOffcanvasCart: analytics.isTrackOffcanvasCart(),
+    views: vi_analytics_page(page, route, analytics),
+}|json_encode(constant('JSON_HEX_TAG'))|raw }}</script>

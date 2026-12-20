@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webflare\ViewsTheme\Resources\views\components\Product;
 
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
+use Webflare\ViewsTheme\Twig\AnalyticsExtension;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -14,6 +15,8 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 class Listing
 {
     public mixed $searchResult = null;
+
+    public iterable $breadcrumb = [];
 
     public ?string $resultsUrl = null;
 
@@ -93,6 +96,7 @@ class Listing
             'aggregationsUrl' => $this->aggregationsUrl,
             'filterOptionsUrl' => $this->filterOptionsUrl,
             'baseParams' => $baseParams,
+            'categories' => AnalyticsExtension::categories($this->breadcrumb),
             'display' => [
                 'boxLayout' => $this->boxLayout,
                 'referrerCategoryId' => $this->referrerCategoryId,
@@ -108,7 +112,6 @@ class Listing
             'scrollOffset' => 15,
         ];
     }
-
 
     private function navigationId(): ?string
     {

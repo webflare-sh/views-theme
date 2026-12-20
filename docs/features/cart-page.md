@@ -1,6 +1,6 @@
 # Cart page
 
-Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX components. Mutations stay on always-mounted `Cart`; the page refreshes islands on `Cart:Changed` (no full reload).
+Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX components. The always-mounted `Cart` handles cart edits. The page refreshes islands on `Cart:Changed`. Adding by product number returns to the cart page.
 
 ## Ownership
 
@@ -18,9 +18,9 @@ Theme-owned checkout cart page. Replaces core Bootstrap cart chrome with UX comp
 | `Cart:Shipping` | Dedicated card above the summary box (same chrome as [`Checkout:Additions`](checkout-confirm.md): border, `rounded-4`, `p-5`, `fs-4` title `checkout.shippingDetailsHeader`, “Shipping details”). Mounts `Shipping:Calculation`, which is always open. Omitted without a physical line item. The callers (`Cart:Page:Aside`, `Cart:Drawer:Body`) skip it when `ViewsTheme.config.checkoutShippingCalculationActive` is off — the component itself does not read the config. Island (`data-component="ViewsTheme:Cart:Shipping"`), shared with the cart drawer |
 | `Cart:Options` | Shipping pre-calc + promotion form. The page and the drawer empty the `shipping` block (shipping lives in `Cart:Shipping`), so both render the promotion form only. Both callers (`Cart:Page:Aside`, `Cart:Drawer:Footer`) skip `Cart:Options` when `ViewsTheme.config.checkoutPromotionFormActive` is off — the component itself does not read the config |
 | `Cart:Actions` | Checkout only (`cart` nest emptied) |
-| `Cart:AddProductForm` | Optional add-by-product-number form below the table inside `main` (nest `addProduct`). Native POST (no JS; the core route is not XHR-enabled) to `frontend.checkout.product.add-by-number` with `redirectTo=frontend.checkout.cart.page`, input `number` (`checkout.addProductLabel` visually hidden, `checkout.addProductPlaceholder`) and a `plus` submit `Button` in the `Form:Input:Group` append slot. Rendered only when `ViewsTheme.config.checkoutAddProductByNumberFormActive` is on (default off); the component does not read the config. Errors (unknown number) come back as session flashes in `Cart:Flashes`. Lives outside the swapped islands |
+| `Cart:AddProductForm` | Optional add-by-product-number form below the table inside `main` (nest `addProduct`). POST to `frontend.checkout.product.add-by-number` with `redirectTo=frontend.checkout.cart.page`, input `number` (`checkout.addProductLabel` visually hidden, `checkout.addProductPlaceholder`) and a `plus` submit `Button` in the `Form:Input:Group` append slot. Rendered only when `ViewsTheme.config.checkoutAddProductByNumberFormActive` is on (default off); the component does not read the config. Errors (unknown number) come back as session flashes in `Cart:Flashes`. Lives outside the swapped islands |
 | `LineItem` | `layout="table"` row inside `LineItems:Table`. Cart page shows the actions group whenever quantity can be changed or the line item can be removed, and shows remove on removable promotion rows. A product line item with a guarantee also shows [`Product:GaranLabel`](garan-label.md) |
-| `Cart` | HTTP owner (header); page does **not** reload |
+| `Cart` | HTTP owner in the header |
 
 ## Composition
 
@@ -103,10 +103,15 @@ On `ViewsTheme:Cart:Changed`:
 | `ViewsTheme:Cart:Flashes` | Page |
 | `ViewsTheme:Cart:Heading` | Page (root is `Page:Title`) |
 | `ViewsTheme:LineItems:Table` | Page |
-| `ViewsTheme:Analytics:LineItems` | Page (hidden GA block; omitted when analytics is inactive) |
-| `ViewsTheme:Cart:Page:Aside` | Page (remove when missing; append when newly present — it is the last grid child). The live `Cart:Action:Checkout` node moves into the refreshed aside so core's `begin_checkout` click listener stays bound |
+| `ViewsTheme:Cart:Page:Aside` | Page (remove when missing; append when newly present — it is the last grid child) |
 
 Busy/queue/abort + island swap match drawer Body (`parseHtmlFragment` + `data-component` identity). Swap stays scoped so drawer + page can both be open.
+
+## Analytics
+
+`Cart:Page` registers one `view_cart` for a populated cart. Each refresh reads the `analytics` option from the new page component, updates any pending view and supplies the current cart to `Cart:Action:Checkout`. The refreshed aside mounts its own checkout link and click listener. Removing a product uses the same [confirmed quantity changes](cart-drawer.md#mutation-api) as the drawer.
+
+`Cart:AddProductForm` keeps native submission when JavaScript, the cart owner or analytics consent is unavailable. With consent, `Cart.addByNumber` posts without the XHR header, keeps `redirectTo` and defers navigation until the cart comparison finishes. Only a quantity increase for the submitted SKU produces `add_to_cart`. The cart page consumes the server flashes after navigation.
 
 ## Hooks
 
@@ -116,14 +121,13 @@ Busy/queue/abort + island swap match drawer Body (`parseHtmlFragment` + `data-co
 | Flashes / Heading | `data-component="ViewsTheme:Cart:…"` |
 | Items | `data-component="ViewsTheme:LineItems:Table"` |
 | Aside | `data-component="ViewsTheme:Cart:Page:Aside"` |
-| Hidden line items | `data-component="ViewsTheme:Analytics:LineItems"` |
-| Checkout link | `data-component="ViewsTheme:Cart:Action:Checkout"` (kept across aside refresh) |
+| Add by number | `data-component="ViewsTheme:Cart:AddProductForm"` |
+| Checkout link | `data-component="ViewsTheme:Cart:Action:Checkout"` |
 
-Page options (`data-component-options`): `pageUrl`.
+Page options include `pageUrl` and `analytics`.
 
 ## Out of scope
 
-- Add-by-number / `Cart:AddProductForm`
 - Finish / success page — [checkout-success](checkout-success.md)
 - Wishlist on line items
 - PayPal express / installment (core/PayPal inner blocks are not preserved)

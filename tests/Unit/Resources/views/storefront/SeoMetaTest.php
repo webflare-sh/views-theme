@@ -76,6 +76,17 @@ final class SeoMetaTest extends ComponentRenderTestCase
         }
     }
 
+    public function testTrackingBlockReplacesCoreAnalytics(): void
+    {
+        $source = (string) file_get_contents($this->viewsDir() . '/storefront/layout/meta.html.twig');
+        self::assertSame(1, preg_match('/{% block layout_head_javascript_tracking %}(.*?){% endblock %}/s', $source, $matches));
+        self::assertStringContainsString('<twig:ViewsTheme:Analytics', $matches[1]);
+        self::assertStringContainsString('storefrontAnalytics.isActive()', $matches[1]);
+        self::assertStringContainsString('storefrontAnalytics.getTrackingId()|trim', $matches[1]);
+        self::assertStringNotContainsString('parent()', $matches[1]);
+        self::assertStringNotContainsString('gtagActive', $source);
+    }
+
     public function testLayoutMetaDoesNotReplaceTheProductOpenGraphBlock(): void
     {
         $source = (string) file_get_contents($this->viewsDir() . '/storefront/layout/meta.html.twig');

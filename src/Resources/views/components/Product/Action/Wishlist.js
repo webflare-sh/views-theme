@@ -1,9 +1,13 @@
+import { getInstanceByElement } from '@views-theme/modules/shared/component.js'
+
 /**
  * @extends {ShopwareComponent}
  */
 export default class ProductActionWishlist extends ShopwareComponent {
     static options = {
         productId: null,
+        item: null,
+        currency: null,
         showText: false,
         removeCard: false,
         texts: {
@@ -49,8 +53,11 @@ export default class ProductActionWishlist extends ShopwareComponent {
         }
 
         this._setBusy(true)
+        const box = getInstanceByElement('ViewsTheme:Product:Box', this.el.closest('[data-component="ViewsTheme:Product:Box"]'))
         window.Shopware.emit(this.options.toggleEvent, {
             productId: this.options.productId,
+            item: box?.getItem() ?? this.options.item,
+            currency: this.options.currency,
             source: this.el,
         })
     }

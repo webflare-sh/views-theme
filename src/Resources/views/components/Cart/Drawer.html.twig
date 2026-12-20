@@ -2,7 +2,6 @@
     page = null, # null → shell (Body shows the loader and fetches the cart)
     drawerUrl = path('frontend.views-theme.cart.drawer'),
     label = 'checkout.cartTitle'|trans|striptags,
-    storefrontAnalytics = null,
     cva = {},
 %}
 
@@ -37,7 +36,6 @@
             <twig:ViewsTheme:Cart:Drawer:Body
                 :page="page"
                 :drawerUrl="drawerUrl"
-                :storefrontAnalytics="storefrontAnalytics"
             />
         </twig:ViewsTheme:Drawer:Panel>
     </twig:block>

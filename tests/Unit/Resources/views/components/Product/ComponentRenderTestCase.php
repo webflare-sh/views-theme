@@ -7,6 +7,7 @@ namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\UX\TwigComponent\ComponentAttributes;
 use Symfony\UX\TwigComponent\ComponentFactory;
@@ -27,6 +28,8 @@ use Twig\TokenParser\IncludeTokenParser;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
+use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
+use Webflare\ViewsTheme\Twig\AnalyticsExtension;
 use Webflare\ViewsTheme\Twig\ViUtilities;
 
 abstract class ComponentRenderTestCase extends TestCase
@@ -115,6 +118,7 @@ abstract class ComponentRenderTestCase extends TestCase
             $stack,
         );
         $twig->addExtension(new ComponentExtension());
+        $twig->addExtension(new AnalyticsExtension(new SalesChannelContextAccessor(new RequestStack())));
         $twig->addExtension(new ViUtilities($stack, $factory));
         $twig->addRuntimeLoader(new FactoryRuntimeLoader([
             ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
