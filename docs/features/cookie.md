@@ -117,19 +117,19 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 | Property on `.vi-cookie-bar` | Default | Effect |
 |-------------------------------|---------|--------|
-| `--vi-cookie-bar-max-w` | `400px` | Caps the card width within the inline insets |
+| `--vi-cookie-bar-max-w` | `660px` | Caps the card width within the inline insets |
 | `--vi-cookie-bar-inset` | `12px`, then `16px` from `sm` | Insets both inline edges and the bottom. The bottom also includes `env(safe-area-inset-bottom, 0px)` |
 | `--vi-cookie-bar-max-h` | `75vh` | Caps the height and allows the card to scroll vertically |
 | `--vi-cookie-bar-z` | `1040` | Stacks the card below the drawer (`1045`) |
 
 While visible, the card sets the body's bottom padding to its rendered height plus its computed bottom offset. Repeated calls to `show()`, card resizes and viewport resizes recalculate this value. Both `hide()` and `destroy()` restore the previous inline padding.
 
-`Cookie/Bar.css` hides the card when `data-visible='false'`. While `data-visible='true'`, the `:has()` rules in `_theme.scss` hide each bottom-end control when it would overlap the centered card. The default breakpoints equal the card width plus twice the space each control needs on one side.
+`Cookie/Bar.css` hides the card when `data-visible='false'`. While `data-visible='true'`, the `:has()` rules in `_theme.scss` hide each bottom-end control when it would overlap the centered card. The card leaves equal space on both sides, so each control fits at a viewport width of `660px + 2 × (control width + end margin)`. Both thresholds fall between [theme breakpoints](../conventions/css-classes.md#theme-breakpoints). The media queries use `max-width` values 0.02px below each threshold.
 
 | Control | Width | End margin | Hidden below |
 |---------|-------|------------|--------------|
-| `Scroll:Up` | `46px` | `24px` | `540px` |
-| `Wishlist:MergeHint` | Up to `420px` | `16px` | `1272px` |
+| `Scroll:Up` | `46px` | `24px` | `800px` |
+| `Wishlist:MergeHint` | Up to `420px` | `16px` | `1532px` |
 
 Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with `visibility: hidden`, preserving padding and consent state until the overlay closes.
 
@@ -137,7 +137,7 @@ Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — centering and maximum width, button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
+- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, collision breakpoints, button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
 - `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on Deny and Accept, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 

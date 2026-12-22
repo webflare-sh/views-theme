@@ -4,13 +4,22 @@ import { readFileSync } from 'node:fs'
 
 const cookieDir = new URL('../../../src/Resources/views/components/Cookie/', import.meta.url)
 
-it('centers the card between its inline insets and caps its width at 400px by default', () => {
+it('centers the card between its inline insets and caps its width at 660px by default', () => {
     const css = readFileSync(new URL('Bar.css', cookieDir), 'utf8')
 
     assert.match(css, /inset-inline:\s*var\(--vi-cookie-bar-inset, 12px\)/)
     assert.match(css, /margin-inline:\s*auto;/)
-    assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 400px\)/)
+    assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 660px\)/)
     assert.doesNotMatch(css, /translateX\(/i)
+})
+
+it('hides bottom-end controls when they would overlap the visible centered card', () => {
+    const theme = readFileSync(new URL('../../../app/storefront/src/scss/_theme.scss', cookieDir), 'utf8')
+    const rules = theme.match(/body:has\(\.vi-cookie-bar\[data-visible='true'\]\)\s*\{(.*?)^\}/ms)
+
+    assert.ok(rules)
+    assert.match(rules[1], /@media \(max-width: 799\.98px\)\s*\{\s*\.vi-scroll-up\s*\{\s*display: none;/)
+    assert.match(rules[1], /@media \(max-width: 1531\.98px\)\s*\{\s*\.vi-wishlist-merge-hint\s*\{\s*display: none;/)
 })
 
 it('keeps Configure, Deny and optional Accept in reading order below the privacy text', () => {

@@ -119,14 +119,16 @@
 }
 
 body:has(.vi-cookie-bar[data-visible='true']) {
-  // The centered card leaves half the remaining width for each control and its end margin.
-  @media (max-width: 539.98px) {
+  // The centered card leaves equal space on both sides for the control and its end margin.
+  // Scroll:Up fits at 660px + 2 * (46px + 24px) = 800px.
+  @media (max-width: 799.98px) {
     .vi-scroll-up {
       display: none;
     }
   }
 
-  @media (max-width: 1271.98px) {
+  // Wishlist:MergeHint fits at 660px + 2 * (420px + 16px) = 1532px.
+  @media (max-width: 1531.98px) {
     .vi-wishlist-merge-hint {
       display: none;
     }
