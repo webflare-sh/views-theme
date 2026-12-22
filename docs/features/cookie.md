@@ -41,7 +41,7 @@ core / plugins       ──► document.$emitter.publish('CookieConfiguration/re
 
 ### Language re-consent
 
-`cookie-preference` and the cookies themselves are shared by every language of the domain; `cookie-config-hash` stores one hash per language id. When a preference exists but this language has no hash, core 6.7 shows the bar again **without** resetting (`noConsentForThisLanguage` in `CookieConfiguration._checkCookieConfigurationHash`): a reset would also wipe the consent given in the other language. The theme keeps that (`'language'`, nothing removed, no update event). Unlike core, the bar remembers the open question: closing the manager without saving re-checks the hash and shows the bar again until Deny / Accept all / Save stores the hash for this language. A **changed** hash (`'reset'`) still resets like core: required only, `cookie-preference` removed, `CookieConfiguration_Update`.
+`cookie-preference` and the cookies themselves are shared by every language of the domain; `cookie-config-hash` stores one hash per language id. When a preference exists but this language has no hash, core 6.7 shows the bar again **without** resetting (`noConsentForThisLanguage` in `CookieConfiguration._checkCookieConfigurationHash`): a reset would also wipe the consent given in the other language. The theme keeps that (`'language'`, nothing removed, no update event). Unlike core, the bar remembers the open question: closing the manager without saving re-checks the hash and shows the bar again until the visitor chooses **Necessary only**, **Accept all** or **Save** to store the hash for this language. A **changed** hash (`'reset'`) still resets like core: required only, `cookie-preference` removed, `CookieConfiguration_Update`.
 
 Consent logic lives in `@views-theme/modules/cookie/` (`cookie/*` imports only `shared/*`):
 
@@ -110,7 +110,7 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 | Action | Button variant | Behaviour |
 |--------|----------------|-----------|
 | Configure | `outline-light` | Opens the cookie manager |
-| Deny (only technically required) | `primary` | Saves required cookies only |
+| Necessary only / Nur notwendige (`cookie.deny`) | `primary` | Saves required cookies only |
 | Accept all | `primary` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
 
 `Cookie/Bar.cva.twig` supplies the white surface, body text, border, rounded corners, shadow and spacing through the `root`, `inner`, `text` and `actions` slots. Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
@@ -137,8 +137,8 @@ Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, collision breakpoints, button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
-- `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on Deny and Accept, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
+- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, collision breakpoints, button order, variants and `cookie.deny` translations, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
+- `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on `deny` and `accept`, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 
 `npm test` runs the JS tests with the Node test runner (no dependencies, no build). `tests/js/setup.mjs` resolves `@views-theme/modules/*`; `tests/js/helpers/dom.mjs` fakes `document.cookie`, `document.$emitter`, `window.location` and `fetch`.

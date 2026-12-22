@@ -104,6 +104,9 @@
             "results": "Varianten gefunden: %total%"
         }
     },
+    "cookie": {
+        "deny": "Nur notwendige"
+    },
     "checkout": {
         "beforeYouOrderHeader": "Bevor Sie bestellen",
         "shippingDetailsHeader": "Versanddetails",

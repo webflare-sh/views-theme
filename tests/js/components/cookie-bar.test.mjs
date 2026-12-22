@@ -22,7 +22,7 @@ it('hides bottom-end controls when they would overlap the visible centered card'
     assert.match(rules[1], /@media \(max-width: 1531\.98px\)\s*\{\s*\.vi-wishlist-merge-hint\s*\{\s*display: none;/)
 })
 
-it('keeps Configure, Deny and optional Accept in reading order below the privacy text', () => {
+it('keeps Configure, Necessary only and optional Accept all in reading order below the privacy text', () => {
     const template = readFileSync(new URL('Bar.html.twig', cookieDir), 'utf8')
     const cva = readFileSync(new URL('Bar.cva.twig', cookieDir), 'utf8')
     const blocks = Object.fromEntries(
@@ -34,6 +34,7 @@ it('keeps Configure, Deny and optional Accept in reading order below the privacy
     assert.match(blocks.configure, /<twig:ViewsTheme:Cookie:Manager:Action\b/)
     assert.match(blocks.configure, /color: 'outline-light'/)
     assert.match(blocks.configure, /size: 'sm'/)
+    assert.match(blocks.deny, /label: 'cookie\.deny'\|trans\b/)
     for (const name of ['deny', 'accept']) {
         assert.match(blocks[name], /<twig:ViewsTheme:Button\b/)
         assert.match(blocks[name], /size: 'sm'/)
@@ -44,6 +45,14 @@ it('keeps Configure, Deny and optional Accept in reading order below the privacy
     assert.match(cva, /inner: [^}]*\bflex-column\b/)
     assert.match(cva, /actions: [^}]*\bflex-wrap\b/)
     assert.doesNotMatch(template + cva, /ViewsTheme:Close|pill:\s*true|rounded-pill|\border-/)
+})
+
+it('labels cookie.deny as necessary cookies only in both storefront languages', () => {
+    const labels = { 'de-DE': 'Nur notwendige', 'en-GB': 'Necessary only' }
+    for (const [locale, label] of Object.entries(labels)) {
+        const file = new URL(`../../../snippet/${locale}/storefront.${locale}.json`, cookieDir)
+        assert.equal(JSON.parse(readFileSync(file, 'utf8')).cookie.deny, label, locale)
+    }
 })
 
 function createEl() {
