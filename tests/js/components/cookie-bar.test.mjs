@@ -1,5 +1,31 @@
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+it('keeps Configure, Deny and optional Accept in reading order below the privacy text', () => {
+    const cookie = new URL('../../../src/Resources/views/components/Cookie/', import.meta.url)
+    const template = readFileSync(new URL('Bar.html.twig', cookie), 'utf8')
+    const cva = readFileSync(new URL('Bar.cva.twig', cookie), 'utf8')
+    const blocks = Object.fromEntries(
+        [...template.matchAll(/{% block (\w+) %}(.*?){% endblock %}/gs)].map(([, name, body]) => [name, body]),
+    )
+
+    assert.deepEqual(Object.keys(blocks), ['text', 'configure', 'deny', 'accept'])
+    assert.match(template, /{% if acceptAll %}\s*{% block accept %}/)
+    assert.match(blocks.configure, /<twig:ViewsTheme:Cookie:Manager:Action\b/)
+    assert.match(blocks.configure, /color: 'outline-light'/)
+    assert.match(blocks.configure, /size: 'sm'/)
+    for (const name of ['deny', 'accept']) {
+        assert.match(blocks[name], /<twig:ViewsTheme:Button\b/)
+        assert.match(blocks[name], /size: 'sm'/)
+        assert.match(blocks[name], /color: 'primary'/)
+        assert.match(blocks[name], /name: 'action'/)
+        assert.ok(blocks[name].includes(`value: '${name}'`))
+    }
+    assert.match(cva, /inner: [^}]*\bflex-column\b/)
+    assert.match(cva, /actions: [^}]*\bflex-wrap\b/)
+    assert.doesNotMatch(template + cva, /ViewsTheme:Close|pill:\s*true|rounded-pill|\border-/)
+})
 
 function createEl() {
     const listeners = new Map()
@@ -7,6 +33,7 @@ function createEl() {
     return {
         dataset: {},
         offsetHeight: 48,
+        bottom: '12px',
         addEventListener(type, fn) {
             const list = listeners.get(type) ?? []
             list.push(fn)
@@ -33,9 +60,18 @@ function installDom({ href = 'https://shop.test/', cookie = '' } = {}) {
     const listeners = new Map()
     const focused = []
 
+    globalThis.getComputedStyle = (el) => ({ bottom: el.bottom })
     globalThis.ResizeObserver = class {
-        observe() {}
-        disconnect() {}
+        constructor(callback) {
+            this.callback = callback
+        }
+        observe(el) {
+            this.el = el
+            el.resize = this.callback
+        }
+        disconnect() {
+            delete this.el.resize
+        }
     }
 
     globalThis.fetch = async () => ({
@@ -45,7 +81,7 @@ function installDom({ href = 'https://shop.test/', cookie = '' } = {}) {
 
     globalThis.document = {
         cookie,
-        body: { style: {} },
+        body: { style: { paddingBottom: '' } },
         addEventListener(type, fn) {
             const list = listeners.get(type) ?? []
             list.push(fn)
@@ -64,7 +100,7 @@ function installDom({ href = 'https://shop.test/', cookie = '' } = {}) {
         },
     }
 
-    globalThis.window = {
+    globalThis.window = Object.assign(new EventTarget(), {
         location: new URL(href),
         Shopware: {
             on() {},
@@ -75,12 +111,12 @@ function installDom({ href = 'https://shop.test/', cookie = '' } = {}) {
                 focused.push({ el, options })
             },
         },
-    }
+    })
 
     return { focused }
 }
 
-describe('CookieBar focus', () => {
+describe('CookieBar', () => {
     let CookieBar
 
     beforeEach(async () => {
@@ -101,6 +137,66 @@ describe('CookieBar focus', () => {
         delete globalThis.fetch
         delete globalThis.ShopwareComponent
         delete globalThis.ResizeObserver
+        delete globalThis.getComputedStyle
+    })
+
+    it('reserves the card height and resolved bottom once across repeated shows and resizes', () => {
+        installDom()
+        const el = createEl()
+        const bar = new CookieBar(el)
+        const { style } = document.body
+        style.paddingBottom = 'var(--footer-gap)'
+
+        bar.init()
+        assert.equal(style.paddingBottom, '60px')
+        bar.show()
+        document.dispatchEvent({ type: 'showCookieBar' })
+        assert.equal(style.paddingBottom, '60px')
+
+        el.offsetHeight = 120
+        el.resize()
+        assert.equal(style.paddingBottom, '132px')
+        el.bottom = '36.5px'
+        window.dispatchEvent(new Event('resize'))
+        assert.equal(style.paddingBottom, '156.5px')
+
+        document.dispatchEvent({ type: 'hideCookieBar' })
+        assert.equal(style.paddingBottom, 'var(--footer-gap)')
+        style.paddingBottom = '8px'
+        el.resize()
+        bar.hide()
+        assert.equal(style.paddingBottom, '8px')
+
+        bar.show()
+        assert.equal(style.paddingBottom, '156.5px')
+        bar.destroy()
+        window.dispatchEvent(new Event('resize'))
+        assert.equal(style.paddingBottom, '8px')
+    })
+
+    it('falls back to the card height for an unresolved bottom and clears temporary padding', () => {
+        installDom()
+        const el = createEl()
+        el.bottom = 'auto'
+        const bar = new CookieBar(el)
+
+        bar.init()
+        assert.equal(document.body.style.paddingBottom, '48px')
+        bar.hide()
+        assert.equal(document.body.style.paddingBottom, '')
+        bar.destroy()
+    })
+
+    it('does not reapply padding if a language check finishes after destroy', async () => {
+        installDom({ cookie: 'cookie-preference=1; cookie-config-hash={"other":"same"}' })
+        document.body.style.paddingBottom = '9px'
+        const bar = new CookieBar(createEl(), { groupsUrl: '/cookie/groups' })
+
+        bar.init()
+        bar.destroy()
+        await new Promise((resolve) => setTimeout(resolve, 0))
+
+        assert.equal(document.body.style.paddingBottom, '9px')
     })
 
     it('shows the bar on a fresh visit without taking focus', async () => {

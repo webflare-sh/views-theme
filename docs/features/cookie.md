@@ -8,7 +8,7 @@ Everything is gated by `core.basicInformation.useDefaultCookieConsent` (`window.
 
 | Piece | Responsibility |
 |-------|----------------|
-| `Cookie:Bar` (anonymous + JS) | Fixed bottom bar: privacy text, **Configure**, **Only technically required** (`deny`), **Accept all** (when `acceptAllCookies`). Mounted on every page while consent is enabled, so it is also the single coordinator: shows while `cookie-preference` is unset, re-asks when the config hash changed or this language has no consent yet, and opens the manager / a consent request through **its own** nested Action (`openManager()`; core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Does **not** take focus when it appears on page load (core template `autoFocus: false`). A `showCookieBar` event still moves focus to the bar, except on the privacy page. Pads `body` by its own height while visible |
+| `Cookie:Bar` (anonymous + JS) | Floating consent card mounted on every page while consent is enabled. It appears when `cookie-preference` is unset, the config hash changes or this language has no consent yet. Its nested Action opens the manager or a consent request through `openManager()` (core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Page load preserves focus. A `showCookieBar` event moves focus to the card except on the privacy page. |
 | `Cookie:Manager:Action` (JS) | Lazy shell opener (see [Lazy shells](../conventions/javascript.md#lazy-loaded-shells-critical)). Fetches `frontend.views-theme.cookie.manager` — or `…cookie.consent` for a request — into `#vi-cookie-drawer`. On open it saves the focused element (`focusHandler.saveFocusState`) and moves focus into the drawer (`setFocus` on the dialog, or the first focusable control). The `Drawer` keeps focus inside (Tab and Shift+Tab, including when focus is on the dialog shell) and closes on Escape. On close the Action unmounts the shell and returns focus to the saved element (`resumeFocusState`). Renders a `Button` (`label`, `color`), so it can also be dropped into a footer as a "Cookie settings" button. Multi-instance: only the Action that mounted a drawer handles its Open/Close (`eventEl(payload) === own drawer`); it never adopts `#vi-cookie-drawer` by selector. Before mounting it closes a foreign drawer through its owner (Drawer Close event) and swaps its own drawer in place (a replaced manager still emits `…Manager:Close`) |
 | `Cookie:Manager` (class-backed + JS) | The drawer (`Drawer` shell, side `start`) and its form. The class turns core `CookieGroupCollection` into `CookieGroupView` / `CookieEntryView` structs (hidden entries dropped, ids, empty names/descriptions normalised) and resolves `acceptAll` / `privacyPageId` from system config. JS submits: **Save** = `selected`, **Accept all** = `all` |
 | `Cookie:Manager:Group` (JS) | One group: an `Accordion:Item` with the group switch beside the expand toggle (`aria-label` = `general.expand` + group name, so it is not a second control named like the switch), entries in the panel. A group that is a cookie itself renders as a single switch. Preselects cookies that are set; keeps the group switch checked / indeterminate in sync. The group switch is a plain checkbox (no `role="switch"`) so indeterminate is announced as "mixed"; per-cookie inputs keep `role="switch"`. Group / entry names go through `sw_sanitize` (`Form:Switch` prints `label\|raw`). The group root draws the divider (the `Accordion:Item` border is dropped) |
@@ -90,7 +90,7 @@ Child themes swap pieces without replacing the component. Bodies sit in the `Dra
 
 | Component | Slots |
 |-----------|-------|
-| `Cookie:Bar` | `text`, `deny`, `configure`, `accept` |
+| `Cookie:Bar` | `text`, `configure`, `deny`, `accept` |
 | `Cookie:Manager` | `intro`, `groups` (the whole `Accordion` — loop `views` with `Cookie:Manager:Group` to inject a group), `actions`, `accept`, `save` |
 | `Cookie:Consent` | `description`, `actions`, `accept`, `login`, `cancel`, `preferences` |
 | `Cookie:Manager:Group` | `cookie` (single-cookie group), `switch` (group switch), `entries` (the whole `Accordion:Panel`) |
@@ -103,14 +103,35 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 ## CSS
 
-`Cookie/Bar.css`: `--vi-cookie-bar-z` (1040, below the drawer's 1045); hidden while `data-visible='false'`. Everything else is CVA (`Bar.cva.twig`, `Manager.cva.twig`, `Manager/Group.cva.twig`, `Consent.cva.twig`). The old `scss/component/cookie.scss` is removed.
+### Floating cookie card
+
+`Cookie:Bar` sits at the bottom of the viewport on the inline start side. The privacy text and its standard storefront link sit above a horizontal row that wraps as needed. The visual and keyboard order follow the DOM. All buttons use the standard `sm` shape and size. The card has no separate close button.
+
+| Action | Button variant | Behaviour |
+|--------|----------------|-----------|
+| Configure | `outline-light` | Opens the cookie manager |
+| Deny (only technically required) | `primary` | Saves required cookies only |
+| Accept all | `primary` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
+
+`Cookie/Bar.cva.twig` supplies the white surface, body text, border, rounded corners, shadow and spacing through the `root`, `inner`, `text` and `actions` slots. Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
+
+| Property on `.vi-cookie-bar` | Default | Effect |
+|-------------------------------|---------|--------|
+| `--vi-cookie-bar-max-w` | `660px` | Caps the card width within the inline insets |
+| `--vi-cookie-bar-inset` | `12px`, then `16px` from `sm` | Insets both inline edges and the bottom. The bottom also includes `env(safe-area-inset-bottom, 0px)` |
+| `--vi-cookie-bar-max-h` | `75vh` | Caps the height and allows the card to scroll vertically |
+| `--vi-cookie-bar-z` | `1040` | Stacks the card below the drawer (`1045`) |
+
+While visible, the card sets the body's bottom padding to its rendered height plus its computed bottom offset. Repeated calls to `show()`, card resizes and viewport resizes recalculate this value. Both `hide()` and `destroy()` restore the previous inline padding.
+
+`Cookie/Bar.css` hides the card when `data-visible='false'`. While `data-visible='true'`, the `:has()` rules in `_theme.scss` hide `Scroll:Up` below `md` and `Wishlist:MergeHint` below `xl`. Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with `visibility: hidden`, preserving padding and consent state until the overlay closes.
 
 ## Tests
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — page load shows the bar without focusing it; `showCookieBar` focuses it; the privacy page does not take focus
-- `tests/js/components/cookie-drawer-focus.test.mjs` — opening the settings drawer moves focus inside; Tab and Shift+Tab stay inside the dialog; Escape closes it; focus returns to the bar button, a cookie link, and the control that emitted `ViewsTheme:Cookie:Manager:Request`
+- `tests/js/components/cookie-bar.test.mjs` — button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
+- `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on Deny and Accept, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 
 `npm test` runs the JS tests with the Node test runner (no dependencies, no build). `tests/js/setup.mjs` resolves `@views-theme/modules/*`; `tests/js/helpers/dom.mjs` fakes `document.cookie`, `document.$emitter`, `window.location` and `fetch`.

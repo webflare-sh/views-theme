@@ -20,7 +20,9 @@ export default class CookieBar extends ShopwareComponent {
 
     init() {
         this._busy = false
+        this._destroyed = false
         this._visible = false
+        this._previousPaddingBottom = null
         /** Preference cookie is set, but not for this language / config: the bar must still be answered */
         this._needsConsent = false
         this._onClick = this._onClick.bind(this)
@@ -32,10 +34,12 @@ export default class CookieBar extends ShopwareComponent {
         this.openManager = this.openManager.bind(this)
         this.show = this.show.bind(this)
         this.hide = this.hide.bind(this)
+        this._syncPadding = this._syncPadding.bind(this)
 
-        // The bar pushes content up while it is fixed to the viewport bottom.
-        this._resizeObserver = new ResizeObserver(() => this._syncPadding())
+        // The safe area can change without resizing the card.
+        this._resizeObserver = new ResizeObserver(this._syncPadding)
         this._resizeObserver.observe(this.el)
+        window.addEventListener('resize', this._syncPadding)
 
         this.el.addEventListener('click', this._onClick)
         document.addEventListener('click', this._onLinkClick, true)
@@ -55,7 +59,9 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     destroy() {
+        this._destroyed = true
         this._resizeObserver?.disconnect()
+        window.removeEventListener('resize', this._syncPadding)
         this.el.removeEventListener('click', this._onClick)
         document.removeEventListener('click', this._onLinkClick, true)
         document.removeEventListener('showCookieBar', this.show)
@@ -65,13 +71,17 @@ export default class CookieBar extends ShopwareComponent {
         window.Shopware.off(this.options.managerRequestEvent, this.openManager)
         window.Shopware.off(this.options.requestEvent, this._onRequest)
         document.$emitter?.unsubscribe?.(this.options.coreRequestEvent)
-        this._setPadding(0)
+        this.hide()
     }
 
     /**
      * @param {Event} [event] `showCookieBar` when opened from a link, form or external hook
      */
     show(event) {
+        if (this._destroyed) {
+            return
+        }
+
         this._visible = true
         this.el.dataset.visible = 'true'
         this._syncPadding()
@@ -86,7 +96,7 @@ export default class CookieBar extends ShopwareComponent {
     hide() {
         this._visible = false
         this.el.dataset.visible = 'false'
-        this._syncPadding()
+        this._setPadding(0)
     }
 
     /**
@@ -229,13 +239,25 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     _syncPadding() {
-        this._setPadding(this._visible ? this.el.offsetHeight : 0)
+        if (!this._visible) {
+            return
+        }
+
+        const bottom = Number.parseFloat(getComputedStyle(this.el).bottom) || 0
+        this._setPadding(this.el.offsetHeight + bottom)
     }
 
     /**
      * @param {number} height
      */
     _setPadding(height) {
-        document.body.style.paddingBottom = height ? `${height}px` : ''
+        const { style } = document.body
+        if (height > 0) {
+            this._previousPaddingBottom ??= style.paddingBottom ?? ''
+            style.paddingBottom = `${height}px`
+        } else if (this._previousPaddingBottom !== null) {
+            style.paddingBottom = this._previousPaddingBottom
+            this._previousPaddingBottom = null
+        }
     }
 }

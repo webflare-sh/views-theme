@@ -112,6 +112,32 @@
   --vi-drawer-width: min(420px, 100vw);
 }
 
+.vi-cookie-bar {
+  @include media-breakpoint-up(sm) {
+    --vi-cookie-bar-inset: 16px;
+  }
+}
+
+body:has(.vi-cookie-bar[data-visible='true']) {
+  @include media-breakpoint-down(md) {
+    .vi-scroll-up {
+      display: none;
+    }
+  }
+
+  @include media-breakpoint-down(xl) {
+    .vi-wishlist-merge-hint {
+      display: none;
+    }
+  }
+}
+
+body:has(.vi-search-overlay[aria-hidden='false'], .vi-gallery-fullscreen[aria-hidden='false']) {
+  .vi-cookie-bar[data-visible='true'] {
+    visibility: hidden;
+  }
+}
+
 .vi-product-listing {
   @include media-breakpoint-up(xxl) {
     --vi-product-basis: 320px;

@@ -36,6 +36,16 @@
             {% endblock %}
 
             <div {{ vi_attrs('actions') }} class="{{ vi_class('actions') }}">
+                {% block configure %}
+                    <twig:ViewsTheme:Cookie:Manager:Action
+                        class="{{ vi_class('configure') }}"
+                        {{ ...vi_attrs('configure').defaults({
+                            color: 'outline-light',
+                            size: 'sm',
+                        }).all() }}
+                    />
+                {% endblock %}
+
                 {% block deny %}
                     <twig:ViewsTheme:Button
                         class="{{ vi_class('deny') }}"
@@ -43,18 +53,9 @@
                             type: 'button',
                             name: 'action',
                             value: 'deny',
-                            color: 'light',
+                            color: 'primary',
                             size: 'sm',
                             label: 'cookie.deny'|trans|striptags,
-                        }).all() }}
-                    />
-                {% endblock %}
-
-                {% block configure %}
-                    <twig:ViewsTheme:Cookie:Manager:Action
-                        class="{{ vi_class('configure') }}"
-                        {{ ...vi_attrs('configure').defaults({
-                            size: 'sm',
                         }).all() }}
                     />
                 {% endblock %}
