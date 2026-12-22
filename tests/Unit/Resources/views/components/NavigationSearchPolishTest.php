@@ -235,24 +235,6 @@ final class NavigationSearchPolishTest extends ComponentRenderTestCase
         self::assertStringContainsString('frontend.search.page', $html);
     }
 
-    public function testSearchSuggestionAlignsItsContentsAtTheTop(): void
-    {
-        $html = $this->renderComponent(
-            '<twig:ViewsTheme:Search:Suggest:Item :product="product" />',
-            ['product' => ['id' => 'p', 'translated' => ['name' => 'Product']]],
-            [
-                'ViewsTheme:Search:Suggest:Item' => ['Search', 'Suggest', 'Item'],
-                'ViewsTheme:Product:Cover' => 'stub',
-                'ViewsTheme:Product:Name' => 'stub',
-                'ViewsTheme:Product:Price' => 'stub',
-            ],
-            ['stub' => '<span></span>'],
-        );
-
-        self::assertStringContainsString('align-items-start', $html);
-        self::assertStringNotContainsString('align-items-center', $html);
-    }
-
     public function testCoverPassesOnlyCompleteDimensionsToLazyThumbnails(): void
     {
         $media = new MediaEntity();

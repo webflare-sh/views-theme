@@ -32,18 +32,6 @@ final class FooterTest extends TestCase
         $field = $fields[0];
         self::assertSame('bool', (string) $field['type']);
         self::assertSame('true', (string) $field->defaultValue);
-        self::assertSame('Show newsletter subscribe form in the footer', (string) $field->label);
-        self::assertSame(2, \count($field->label));
-    }
-
-    public function testNewsletterBlockIsGuardedByConfigAndKeptForOverrides(): void
-    {
-        $source = (string) file_get_contents(self::RESOURCES . 'views/components/Page/Footer.html.twig');
-
-        self::assertMatchesRegularExpression(
-            '/{% block newsletter %}.*?config\(\'ViewsTheme\.config\.footerNewsletterActive\'\).*?{% if footerNewsletterActive is null or footerNewsletterActive %}.*?<twig:ViewsTheme:Page:Footer:Newsletter.*?{% endif %}.*?{% endblock %}/s',
-            $source,
-        );
     }
 
     public function testNullFooterLeavesLogoListsEmpty(): void

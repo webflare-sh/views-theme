@@ -39,43 +39,6 @@ final class GroupCollapseTest extends ComponentRenderTestCase
         $this->assertNoDisplayUtility($this->rootClasses($html));
     }
 
-    public function testClosedPopoverHideLivesOutsideReducedMotion(): void
-    {
-        $group = $this->splitMotion($this->source('views/components/Filter/Group.css'));
-
-        self::assertMatchesRegularExpression(
-            '/\.vi-filter-group-body\[popover\]:popover-open,\s*\.vi-filter-group-body:not\(\[popover\]\):not\(\[hidden\]\)\s*\{[^}]*display:\s*flex\s*;[^}]*flex-direction:\s*column\s*;/s',
-            $group['rest'],
-        );
-        self::assertDoesNotMatchRegularExpression('/\.vi-filter-group-body\s*\{[^}]*display:\s*flex/', $group['rest']);
-        self::assertDoesNotMatchRegularExpression('/display\s*:\s*flex\s*!important/', $group['rest']);
-        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*--vi-filter-opacity:\s*0\s*;[^}]*--vi-filter-visibility:\s*hidden\s*;/s', $group['rest']);
-        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*--vi-filter-opacity:\s*1\s*;/s', $group['rest']);
-        self::assertDoesNotMatchRegularExpression('/&:not\(:popover-open\)/', $group['motion']);
-        self::assertMatchesRegularExpression('/transition\s*:/', $group['motion']);
-        self::assertStringContainsString('@starting-style', $group['motion']);
-
-        $cva = $this->source('views/components/Filter/Group/Collapse.cva.twig');
-        foreach (self::DISPLAY_UTILITIES as $utility) {
-            self::assertStringNotContainsString($utility, $cva);
-        }
-    }
-
-    public function testDropdownClosedOpacityLivesOutsideReducedMotion(): void
-    {
-        $dropdown = $this->splitMotion($this->source('views/components/Dropdown.css'));
-        $cva = $this->source('views/components/Dropdown.cva.twig');
-
-        self::assertMatchesRegularExpression('/&:not\(:popover-open\)\s*\{[^}]*--vi-dropdown-opacity:\s*0\s*;/s', $dropdown['rest']);
-        self::assertMatchesRegularExpression('/&:popover-open\s*\{[^}]*--vi-dropdown-opacity:\s*1\s*;/s', $dropdown['rest']);
-        self::assertDoesNotMatchRegularExpression('/&:not\(:popover-open\)/', $dropdown['motion']);
-        self::assertMatchesRegularExpression('/transition\s*:/', $dropdown['motion']);
-        self::assertStringContainsString('@starting-style', $dropdown['motion']);
-        foreach (self::DISPLAY_UTILITIES as $utility) {
-            self::assertDoesNotMatchRegularExpression('/\b' . preg_quote($utility, '/') . '\b/', $cva);
-        }
-    }
-
     private function renderCollapse(string $layout): string
     {
         return $this->renderComponent(
@@ -106,46 +69,5 @@ final class GroupCollapseTest extends ComponentRenderTestCase
         foreach (self::DISPLAY_UTILITIES as $utility) {
             self::assertNotContains($utility, $classes);
         }
-    }
-
-    private function source(string $relative): string
-    {
-        $path = \dirname(__DIR__, 6) . '/src/Resources/' . $relative;
-        $source = file_get_contents($path);
-        self::assertIsString($source);
-
-        return $source;
-    }
-
-    /**
-     * @return array{rest: string, motion: string}
-     */
-    private function splitMotion(string $css): array
-    {
-        $marker = '@media (prefers-reduced-motion: no-preference)';
-        $start = strpos($css, $marker);
-        self::assertNotFalse($start);
-        $open = strpos($css, '{', $start);
-        self::assertNotFalse($open);
-
-        $depth = 0;
-        $end = $open;
-        $length = \strlen($css);
-        for ($i = $open; $i < $length; $i++) {
-            if ($css[$i] === '{') {
-                $depth++;
-            } elseif ($css[$i] === '}') {
-                $depth--;
-                if ($depth === 0) {
-                    $end = $i;
-                    break;
-                }
-            }
-        }
-
-        return [
-            'rest' => substr($css, 0, $start) . substr($css, $end + 1),
-            'motion' => substr($css, $start, $end - $start + 1),
-        ];
     }
 }

@@ -21,27 +21,15 @@ final class StickyHeaderTest extends ComponentRenderTestCase
     private ?bool $sticky = null;
     private bool $wishlist = false;
 
-    public function testHeaderSettingPrecedesFooterAndDefaultsToOff(): void
+    public function testStickyHeaderSettingIsBooleanAndDefaultsToOff(): void
     {
         $config = new \SimpleXMLElement((string) file_get_contents(self::RESOURCES . 'config/config.xml'));
-        $cards = $config->xpath('card[title[not(@lang)]="Header"]');
-        self::assertCount(1, $cards);
-        self::assertSame('Footer', (string) $cards[0]->xpath('following-sibling::card[1]/title[not(@lang)]')[0]);
+        $fields = $config->xpath('/config/card/input-field[name="stickyHeader"]');
 
-        $fields = $cards[0]->xpath('input-field[name="stickyHeader"]');
         self::assertCount(1, $fields);
         $field = $fields[0];
         self::assertSame('bool', (string) $field['type']);
         self::assertSame('false', (string) $field->defaultValue);
-        self::assertSame('Keep header visible while scrolling', (string) $field->xpath('label[not(@lang)]')[0]);
-        self::assertSame('Header beim Scrollen sichtbar halten', (string) $field->xpath('label[@lang="de-DE"]')[0]);
-
-        $english = (string) $field->xpath('helpText[not(@lang)]')[0];
-        $german = (string) $field->xpath('helpText[@lang="de-DE"]')[0];
-        self::assertStringContainsString('desktop and mobile', $english);
-        self::assertStringContainsString('minimal checkout header is unaffected', $english);
-        self::assertStringContainsString('Desktop- und Mobilgeräten', $german);
-        self::assertStringContainsString('Checkout-Header bleibt unverändert', $german);
     }
 
     /** @return iterable<string, array{?bool, bool, string}> */

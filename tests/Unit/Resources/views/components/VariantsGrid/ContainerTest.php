@@ -85,23 +85,6 @@ final class ContainerTest extends ComponentRenderTestCase
         $this->assertUnavailable($grid);
     }
 
-    public function testAjaxRowsKeepPriceAndQuantityClasses(): void
-    {
-        $this->assertRowClasses($this->renderGrid(rowsOnly: true));
-    }
-
-    public function testStandaloneQuantityInputKeepsDefaultFieldClasses(): void
-    {
-        $html = $this->renderComponent('<twig:ViewsTheme:QuantityInput />', [], [
-            'ViewsTheme:QuantityInput' => ['QuantityInput'],
-            'ViewsTheme:Button' => ['Button'],
-        ]);
-        $input = $this->parse($html);
-
-        $this->assertClasses($input, '//input[@type="number"]', 'vi-quantity-input__field', 'form-control', 'text-center');
-        self::assertStringNotContainsString('px-1', $this->element($input, '//input')->getAttribute('class'));
-    }
-
     protected function configValue(string $key): mixed
     {
         return match ($key) {

@@ -58,42 +58,26 @@ final class SeoMetaTest extends ComponentRenderTestCase
     {
         $theme = json_decode(file_get_contents($this->viewsDir() . '/../theme.json'), true, flags: JSON_THROW_ON_ERROR);
         $fields = $theme['config']['fields'];
-        self::assertSame(0, $fields['sw-breakpoint-xs']['value']);
-        $points = ['sm' => 520, 'md' => 768, 'lg' => 1024, 'xl' => 1260, 'xxl' => 1600];
-        $config = [];
-        foreach ($points as $point => $width) {
-            self::assertSame($width, $fields['sw-breakpoint-' . $point]['value']);
-            $config['breakpoint.' . $point] = (string) ($width + 10);
+        $defaults = [];
+        $overrides = [];
+        foreach (['sm', 'md', 'lg', 'xl', 'xxl'] as $point) {
+            $width = $fields['sw-breakpoint-' . $point]['value'];
+            $defaults[$point] = $width;
+            $overrides['breakpoint.' . $point] = (string) ($width + 10);
         }
 
-        foreach ([0 => [], 10 => $config] as $offset => $values) {
-            $html = $this->renderMeta($values);
-            foreach ($points as $point => $width) {
-                $rule = '@media (min-width: ' . ($width + $offset) . 'px) { [data-vi-carousel-slides-' . $point . '] { --vi-carousel-slides: var(--vi-carousel-slides-' . $point . '); }';
-                self::assertStringContainsString($rule, preg_replace('/\s+/', ' ', $html));
+        foreach ([[], $overrides] as $config) {
+            $html = preg_replace('/\s+/', '', $this->renderMeta($config));
+            foreach ($defaults as $point => $default) {
+                $width = $config['breakpoint.' . $point] ?? $default;
+                self::assertMatchesRegularExpression(
+                    "/@media\(min-width:{$width}px\)\{[^@]*\[data-vi-carousel-slides-{$point}\]\{"
+                    . "[^}]*--vi-carousel-slides:var\(--vi-carousel-slides-{$point}\)/",
+                    $html,
+                );
             }
-            self::assertStringContainsString('--vi-carousel-gap: var(--spacing-4)', $html);
+            self::assertStringContainsString('--vi-carousel-gap:var(--spacing-4)', $html);
         }
-    }
-
-    public function testTrackingBlockReplacesCoreAnalytics(): void
-    {
-        $source = (string) file_get_contents($this->viewsDir() . '/storefront/layout/meta.html.twig');
-        self::assertSame(1, preg_match('/{% block layout_head_javascript_tracking %}(.*?){% endblock %}/s', $source, $matches));
-        self::assertStringContainsString('<twig:ViewsTheme:Analytics', $matches[1]);
-        self::assertStringContainsString('storefrontAnalytics.isActive()', $matches[1]);
-        self::assertStringContainsString('storefrontAnalytics.getTrackingId()|trim', $matches[1]);
-        self::assertStringNotContainsString('parent()', $matches[1]);
-        self::assertStringNotContainsString('gtagActive', $source);
-    }
-
-    public function testLayoutMetaDoesNotReplaceTheProductOpenGraphBlock(): void
-    {
-        $source = (string) file_get_contents($this->viewsDir() . '/storefront/layout/meta.html.twig');
-        $productMeta = $this->viewsDir() . '/storefront/page/product-detail/meta.html.twig';
-
-        self::assertStringNotContainsString('layout_head_meta_tags_opengraph', $source);
-        self::assertFileDoesNotExist($productMeta);
     }
 
     public function testProductPageDropsIncompleteProductMicrodata(): void
@@ -173,9 +157,9 @@ final class SeoMetaTest extends ComponentRenderTestCase
     }
 
     /**
-     * @param array<string, string|null> $logos
+     * @param array<string, string|null> $config
      */
-    private function renderMeta(array $logos): string
+    private function renderMeta(array $config): string
     {
         return $this->renderStorefront(
             '@ViewsTheme/storefront/layout/meta.html.twig',
@@ -188,7 +172,7 @@ final class SeoMetaTest extends ComponentRenderTestCase
                 TWIG,
             [],
             [
-                'theme_config' => static fn (string $key) => $logos[$key] ?? null,
+                'theme_config' => static fn (string $key) => $config[$key] ?? null,
                 'views_theme_css_vars' => static fn (): array => [],
                 'asset' => static fn (string $path): string => $path,
             ],

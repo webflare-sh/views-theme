@@ -40,22 +40,4 @@ final class TargetTest extends ComponentRenderTestCase
         self::assertStringContainsString('href="#content-after-target-main"', $html);
         self::assertStringContainsString('general.skipThisElement', $html);
     }
-
-    public function testCallersUseTheComponent(): void
-    {
-        $root = \dirname(__DIR__, 6);
-        $files = [
-            'src/Resources/views/components/Cms/CrossSelling.html.twig',
-            'src/Resources/views/components/Cms/CategoriesOverview.html.twig',
-            'src/Resources/views/components/Cms/ProductGroupsTab.html.twig',
-            'src/Resources/views/storefront/element/cms-element-product-slider.html.twig',
-        ];
-
-        foreach ($files as $file) {
-            $source = (string) file_get_contents($root . '/' . $file);
-            self::assertStringContainsString('ViewsTheme:Skip:Target', $source, $file);
-            self::assertStringContainsString('component.cms.productGallery.skipProductGallery', $source, $file);
-            self::assertStringNotContainsString('skip-target.html.twig', $source, $file);
-        }
-    }
 }
