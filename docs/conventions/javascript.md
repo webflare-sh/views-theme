@@ -534,14 +534,14 @@ JS detects overflow and sets edge flags. Horizontal position uses `Math.abs(scro
 
 | Attr | Sets |
 |------|------|
-| `data-scroll-up` / `data-scroll-down` | `--vi-scroll-fade-top` / `--vi-scroll-fade-bottom` |
-| `data-scroll-start` / `data-scroll-end` | `--vi-scroll-fade-start` / `--vi-scroll-fade-end` |
+| `[data-scroll-area~="up"]` / `[data-scroll-area~="down"]` | `--vi-scroll-fade-top` / `--vi-scroll-fade-bottom` |
+| `[data-scroll-area~="start"]` / `[data-scroll-area~="end"]` | `--vi-scroll-fade-start` / `--vi-scroll-fade-end` |
 
 Public `sync()` re-reads edges after programmatic scroll. Put content in the component’s `content` block. Used by Search results, Navigation drawer menu, and Gallery thumbnails.
 
 ### Scroll up
 
-Theme-owned back-to-top button. `storefront/layout/scroll-up.html.twig` replaces the core template (the one include for base, single CMS page and maintenance) with `<twig:ViewsTheme:Scroll:Up />`. The core `ScrollUp` plugin and `data-scroll-up` hook are **not** used (`data-scroll-up` on `Scroll:Area` is unrelated).
+Theme-owned back-to-top button. `storefront/layout/scroll-up.html.twig` replaces the core template (the one include for base, single CMS page and maintenance) with `<twig:ViewsTheme:Scroll:Up />`. The theme does not use the core `ScrollUp` plugin or its hook.
 
 | Hook | Attribute |
 |------|-----------|

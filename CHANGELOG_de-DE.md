@@ -1,3 +1,9 @@
+# Unreleased
+
+**Behoben**
+
+- `Scroll:Area` gibt den Randzustand jetzt über ein einziges Attribut `data-scroll-area` mit leerzeichengetrennten Richtungen (`up`, `down`, `start`, `end`; entfällt, wenn nichts scrollbar ist) statt `data-scroll-*` aus. Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt. Richtungen per `[data-scroll-area~='up']` ansprechen.
+
 # 3.0.0-rc6
 
 - Der Cookie-Hinweis erscheint als schwebende Karte. Beim ersten Einblenden bleibt der Tastaturfokus erhalten.
