@@ -1,4 +1,0 @@
-.vi-wishlist-merge-hint {
-    max-width: var(--vi-max-w, min(100vw - 32px, 420px));
-    z-index: var(--vi-wishlist-z, calc(var(--vi-cookie-bar-z, 1040) + 1));
-}

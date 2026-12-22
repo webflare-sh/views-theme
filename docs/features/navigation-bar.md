@@ -12,7 +12,7 @@ By default, the standard header scrolls with the page. Enable [`ViewsTheme.confi
 
 The `base_header` override in `storefront/layout/header.html.twig` adds Bootstrap’s `sticky-top bg-body` to the outer `<header class="header-main">` when enabled. The body background spans the full width behind the inner header, whose `--header-bg` defaults to transparent. The header keeps its natural height. Existing sidebar and scroll offsets do not adjust for it.
 
-Shopware’s `base_header_inner` still renders the container and header content. The bridge includes the staging banner only when the base layout lacks `base_staging_info`. The [wishlist owner](wishlist.md#wire-up) follows `</header>` so the merge hint stays outside the sticky stacking context.
+Shopware’s `base_header_inner` still renders the container and header content. The bridge includes the staging banner only when the base layout lacks `base_staging_info`. With either setting, `Page:Header:Actions` mounts the [wishlist owner](wishlist.md#wire-up) when the wishlist is enabled.
 
 ## Ownership
 

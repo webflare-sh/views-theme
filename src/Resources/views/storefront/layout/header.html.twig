@@ -8,10 +8,6 @@
     <header class="header-main{{ config('ViewsTheme.config.stickyHeader') ? ' sticky-top bg-body' : '' }}">
         {{ sw_block('base_header_inner') }}
     </header>
-
-    {% if config('core.cart.wishlistEnabled') %}
-        <twig:ViewsTheme:Wishlist />
-    {% endif %}
 {% endblock %}
 
 {% block base_navigation %}{% endblock %}

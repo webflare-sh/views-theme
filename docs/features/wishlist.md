@@ -8,16 +8,13 @@ Theme-owned wishlist: product toggle, header/nav badge, guest localStorage and l
 |-------|----------------|
 | `Wishlist` | One owner per page when enabled (`d-contents` root). Handles loading, guest storage, logged-in HTTP, merge on login and `pruneGuestIds(ids)`. Emits `Wishlist:Changed` and `Wishlist:Merged`. |
 | `Wishlist:GuestPage` | Guest wishlist page loader: POSTs theme-stored guest IDs (newest first, max 100) to `frontend.wishlist.guestPage.pagelet`, injects and mounts cards, prunes unresolved IDs via `Wishlist.pruneGuestIds` |
-| `Wishlist:MergeHint` | Fixed post-login notice rendered inside `Wishlist` when logged in; listens for `ViewsTheme:Wishlist:Merged`, shows `wishlist.wishlistMergeHint` (`Alert` + `Close` → `close()`) |
 | `Product:Action:Wishlist` | Product heart Button; emits `Wishlist:Toggle`; syncs `aria-pressed` / label from `Changed`; optional `removeCard` removes card and reloads when empty |
 | `Wishlist:Action` | Header / nav link to wishlist page (`Button` + badge + live region) |
 | `Count` | Count pill from `Changed` (`countKey: wishlistCount` on late mount, optional live region) |
 
 ## Wire-up
 
-When `core.cart.wishlistEnabled` is on, `storefront/layout/header.html.twig` mounts `ViewsTheme:Wishlist` immediately after `</header>` regardless of the [sticky header setting](../configuration.md#header). This keeps `Wishlist:MergeHint` (1041) outside the sticky header’s stacking context (1020) so it appears above `Cookie:Bar` (1040).
-
-Checkout registration, confirmation, completion and account order editing replace the standard header with `Page:Header:Minimal`. It mounts its own owner through the `wishlist` prop, which defaults to `core.cart.wishlistEnabled`, so guest wishlists can merge immediately after login.
+`Page:Header:Actions` mounts `ViewsTheme:Wishlist` regardless of the [sticky header setting](../configuration.md#header). Checkout registration, confirmation, completion and account order editing use `Page:Header:Minimal`, which mounts its own owner. Both use the `wishlist` prop, which defaults to `core.cart.wishlistEnabled`. The owner renders no visible content and silently merges guest items into the account wishlist after login.
 
 - Header: `Wishlist:Action` via `Page:Header:Actions` nest `wishlist` (default `label: false`; classes on CVA slot `wishlist`)
 - Nav drawer title (`Navigation:Drawer:Header`): `Wishlist:Action` with drawer-scoped `badgeId` / `liveId`. Chrome is Header CVA (`wishlist`, `wishlistLabel`); override via Header `:cva` / `wishlist:class`, or forward `Wishlist:Action` CVA with `wishlist:cva`
@@ -31,7 +28,7 @@ Checkout registration, confirmation, completion and account order editing replac
 |-------|---------|-----------|
 | `ViewsTheme:Wishlist:Toggle` | `{ productId, source?, item?, currency? }` | Product action → owner |
 | `ViewsTheme:Wishlist:Changed` | `{ ok, count, action, productId?, products?, error?, source? }` | Owner → hearts + badges + `GuestPage` |
-| `ViewsTheme:Wishlist:Merged` | `{ count }` | Owner (`emitQueued` after successful guest merge) → `Wishlist:MergeHint` |
+| `ViewsTheme:Wishlist:Merged` | `{ count }` | Owner → extension listeners via `emitQueued` after a successful guest merge |
 
 `action`: `load` | `add` | `remove` | `prune`.
 
@@ -91,7 +88,6 @@ See [product-listing.md](product-listing.md) for the shared grid shell and [prod
 |------|------|
 | Owner | `components/Wishlist.html.twig` + `Wishlist.js` |
 | Guest page loader | `components/Wishlist/GuestPage.{html.twig,cva.twig,js}` |
-| Merge hint | `components/Wishlist/MergeHint.{html.twig,cva.twig,js,css}` |
 | Product toggle | `components/Product/Action/Wishlist.{html.twig,cva.twig,js,css}` |
 | Header action | `components/Wishlist/Action.html.twig` + `Action.cva.twig` |
 | Count pill | `components/Count.{html.twig,cva.twig,js}` |

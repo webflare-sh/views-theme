@@ -65,8 +65,18 @@ final class StickyHeaderTest extends ComponentRenderTestCase
         self::assertSame((int) $wishlist, substr_count($html, 'wishlist-owner'));
         self::assertSame((int) $wishlist, substr_count($html, 'wishlist-action'));
         if ($wishlist) {
-            self::assertMatchesRegularExpression('/wishlist-action.*<\/header>\s*wishlist-owner/s', $html);
+            self::assertMatchesRegularExpression('/wishlist-action.*wishlist-owner.*<\/header>/s', $html);
         }
+    }
+
+    public function testLoggedInWishlistRendersOnlyTheStateManager(): void
+    {
+        $html = $this->renderComponent('<twig:ViewsTheme:Wishlist :loggedIn="true" />', [], [
+            'ViewsTheme:Wishlist' => ['Wishlist'],
+        ]);
+
+        self::assertMatchesRegularExpression('/^<div\s+[^>]*data-component="ViewsTheme:Wishlist"[^>]*>\s*<\/div>$/', trim($html));
+        self::assertStringContainsString('frontend.wishlist.product.merge', $html);
     }
 
     public function testHeaderDoesNotRepeatTheBaseLayoutStagingBanner(): void
