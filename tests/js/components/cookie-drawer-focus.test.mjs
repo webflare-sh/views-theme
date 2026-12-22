@@ -133,7 +133,6 @@ function createEl(tag, attrs = {}) {
         inert: false,
         disabled: false,
         dataset: {},
-        offsetHeight: 48,
         offsetWidth: 320,
         classList: {
             add(...names) {
@@ -304,8 +303,7 @@ function installDom() {
     }
 
     globalThis.matchMedia = () => ({ matches: true })
-    globalThis.getComputedStyle = (el) => ({
-        bottom: el.getAttribute('data-component') === 'ViewsTheme:Cookie:Bar' ? '16px' : 'auto',
+    globalThis.getComputedStyle = () => ({
         getPropertyValue: () => '',
     })
     globalThis.cancelAnimationFrame = () => {}
@@ -509,11 +507,12 @@ describe('Cookie drawer focus', () => {
             type: 'button',
             'data-component': 'ViewsTheme:Cookie:Manager:Action',
         })
-        const barEl = createEl('section', {
+        const barEl = createEl('div', {
             'data-component': 'ViewsTheme:Cookie:Bar',
             'data-visible': 'false',
         })
-        const inner = barEl.appendChild(createEl('div'))
+        barEl.getBoundingClientRect = () => ({ height: 64 })
+        const inner = barEl.appendChild(createEl('section', { role: 'region', tabindex: '-1' }))
         inner.appendChild(createEl('div'))
         const actions = inner.appendChild(createEl('div'))
         actions.appendChild(actionEl)

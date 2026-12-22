@@ -36,10 +36,8 @@ export default class CookieBar extends ShopwareComponent {
         this.hide = this.hide.bind(this)
         this._syncPadding = this._syncPadding.bind(this)
 
-        // The safe area can change without resizing the card.
         this._resizeObserver = new ResizeObserver(this._syncPadding)
-        this._resizeObserver.observe(this.el)
-        window.addEventListener('resize', this._syncPadding)
+        this._resizeObserver.observe(this.el, { box: 'border-box' })
 
         this.el.addEventListener('click', this._onClick)
         document.addEventListener('click', this._onLinkClick, true)
@@ -61,7 +59,6 @@ export default class CookieBar extends ShopwareComponent {
     destroy() {
         this._destroyed = true
         this._resizeObserver?.disconnect()
-        window.removeEventListener('resize', this._syncPadding)
         this.el.removeEventListener('click', this._onClick)
         document.removeEventListener('click', this._onLinkClick, true)
         document.removeEventListener('showCookieBar', this.show)
@@ -89,7 +86,7 @@ export default class CookieBar extends ShopwareComponent {
         // Core sets autoFocus: false, so a page load must not take the first Tab stop
         // from the skip links. A later showCookieBar still moves focus here.
         if (event?.type === 'showCookieBar' && !this._isPrivacyPage()) {
-            window.focusHandler?.setFocus(this.el, { preventScroll: true })
+            window.focusHandler?.setFocus(this.el.querySelector('[role="region"]'), { preventScroll: true })
         }
     }
 
@@ -243,8 +240,7 @@ export default class CookieBar extends ShopwareComponent {
             return
         }
 
-        const bottom = Number.parseFloat(getComputedStyle(this.el).bottom) || 0
-        this._setPadding(this.el.offsetHeight + bottom)
+        this._setPadding(this.el.getBoundingClientRect().height)
     }
 
     /**

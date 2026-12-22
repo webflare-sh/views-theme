@@ -95,6 +95,8 @@ Canvas settle (Carousel): `scrollend` clears the programmatic gate (timeout is f
 
 ## Fullscreen flow
 
+The fullscreen shell uses `--vi-fullscreen-z` (1043) to stack above the [cookie card](cookie.md#floating-cookie-card) and search overlay, below drawers and modals.
+
 1. `Gallery:Action:Fullscreen` reads `overlayUrl` + `ids` from options
 2. Click / `open()` → if another gallery’s shell is live, **close it first** (owner restores index + unmounts) so `replaceMount` does not tear down foreign DOM without Close
 3. `GET frontend.views-theme.gallery.fullscreen?ids[]=…&active=N` (N from parent `getIndex()`)

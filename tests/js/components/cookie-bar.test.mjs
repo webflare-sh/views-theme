@@ -4,24 +4,31 @@ import { readFileSync } from 'node:fs'
 
 const cookieDir = new URL('../../../src/Resources/views/components/Cookie/', import.meta.url)
 
-it('centers the card between its inline insets and caps its width at 660px by default', () => {
+it('centers the focusable card in a fixed wrapper that lets clicks through around it', () => {
     const css = readFileSync(new URL('Bar.css', cookieDir), 'utf8')
     const cva = readFileSync(new URL('Bar.cva.twig', cookieDir), 'utf8')
+    const template = readFileSync(new URL('Bar.html.twig', cookieDir), 'utf8')
 
-    assert.match(css, /inset-inline:\s*var\(--vi-cookie-bar-inset, 12px\)/)
-    assert.match(cva, /root:\s*\{\s*base:\s*'[^']*\bmx-auto\b/)
-    assert.doesNotMatch(css, /margin-inline\s*:/)
+    assert.match(cva, /root: [^}]*position-fixed bottom-0 start-0 end-0 px-3 px-sm-4 pe-none/)
+    assert.match(cva, /inner: [^}]*mx-auto mb-3 mb-sm-4 pe-auto overflow-y-auto/)
+    assert.match(template, /<section\s+{{ vi_attrs\('inner'\)\.defaults\(\{\s*role: 'region',\s*tabindex: '-1',\s*'aria-label': label/)
+    assert.match(css, /padding-bottom:\s*env\(safe-area-inset-bottom, 0px\)/)
     assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 660px\)/)
-    assert.doesNotMatch(css, /translateX\(/i)
 })
 
-it('hides bottom-end controls when they would overlap the visible centered card', () => {
-    const theme = readFileSync(new URL('../../../app/storefront/src/scss/_theme.scss', cookieDir), 'utf8')
-    const rules = theme.match(/body:has\(\.vi-cookie-bar\[data-visible='true'\]\)\s*\{(.*?)^\}/ms)
+it('stacks search and fullscreen above the bar and wishlist hint and below drawers and modals', () => {
+    const layer = (file) => {
+        const css = readFileSync(new URL('../' + file + '.css', cookieDir), 'utf8')
+        return Number(css.match(/z-index:\s*var\(--[\w-]+,\s*(\d+)\)/)[1])
+    }
+    const bar = layer('Cookie/Bar')
+    const search = layer('Search/Overlay')
+    const fullscreen = layer('Gallery/Fullscreen')
 
-    assert.ok(rules)
-    assert.match(rules[1], /@media \(max-width: 799\.98px\)\s*\{\s*\.vi-scroll-up\s*\{\s*display: none;/)
-    assert.match(rules[1], /@media \(max-width: 1531\.98px\)\s*\{\s*\.vi-wishlist-merge-hint\s*\{\s*display: none;/)
+    assert.ok(layer('Scroll/Up') < bar)
+    assert.ok(bar + 1 < search)
+    assert.ok(search < fullscreen)
+    assert.ok(fullscreen < Math.min(layer('Drawer'), layer('Modal')))
 })
 
 it('keeps Configure, Necessary only and optional Accept all in reading order below the privacy text', () => {
@@ -77,8 +84,11 @@ function createEl() {
 
     return {
         dataset: {},
-        offsetHeight: 48,
-        bottom: '12px',
+        region: {},
+        height: 60,
+        getBoundingClientRect() {
+            return { height: this.height }
+        },
         addEventListener(type, fn) {
             const list = listeners.get(type) ?? []
             list.push(fn)
@@ -95,8 +105,8 @@ function createEl() {
         getAttribute() {
             return null
         },
-        querySelector() {
-            return null
+        querySelector(selector) {
+            return selector === '[role="region"]' ? this.region : null
         },
     }
 }
@@ -105,12 +115,12 @@ function installDom({ href = 'https://shop.test/', cookie = '' } = {}) {
     const listeners = new Map()
     const focused = []
 
-    globalThis.getComputedStyle = (el) => ({ bottom: el.bottom })
     globalThis.ResizeObserver = class {
         constructor(callback) {
             this.callback = callback
         }
-        observe(el) {
+        observe(el, options) {
+            assert.equal(options.box, 'border-box')
             this.el = el
             el.resize = this.callback
         }
@@ -182,10 +192,9 @@ describe('CookieBar', () => {
         delete globalThis.fetch
         delete globalThis.ShopwareComponent
         delete globalThis.ResizeObserver
-        delete globalThis.getComputedStyle
     })
 
-    it('reserves the card height and resolved bottom once across repeated shows and resizes', () => {
+    it('reserves the full wrapper height once across repeated shows and resizes', () => {
         installDom()
         const el = createEl()
         const bar = new CookieBar(el)
@@ -198,11 +207,11 @@ describe('CookieBar', () => {
         document.dispatchEvent({ type: 'showCookieBar' })
         assert.equal(style.paddingBottom, '60px')
 
-        el.offsetHeight = 120
+        el.height = 132
         el.resize()
         assert.equal(style.paddingBottom, '132px')
-        el.bottom = '36.5px'
-        window.dispatchEvent(new Event('resize'))
+        el.height = 156.5
+        el.resize()
         assert.equal(style.paddingBottom, '156.5px')
 
         document.dispatchEvent({ type: 'hideCookieBar' })
@@ -215,18 +224,17 @@ describe('CookieBar', () => {
         bar.show()
         assert.equal(style.paddingBottom, '156.5px')
         bar.destroy()
-        window.dispatchEvent(new Event('resize'))
+        assert.equal(el.resize, undefined)
         assert.equal(style.paddingBottom, '8px')
     })
 
-    it('falls back to the card height for an unresolved bottom and clears temporary padding', () => {
+    it('clears temporary padding when the body had no inline padding', () => {
         installDom()
         const el = createEl()
-        el.bottom = 'auto'
         const bar = new CookieBar(el)
 
         bar.init()
-        assert.equal(document.body.style.paddingBottom, '48px')
+        assert.equal(document.body.style.paddingBottom, '60px')
         bar.hide()
         assert.equal(document.body.style.paddingBottom, '')
         bar.destroy()
@@ -278,7 +286,7 @@ describe('CookieBar', () => {
 
         assert.equal(el.dataset.visible, 'true')
         assert.equal(focused.length, 1)
-        assert.equal(focused[0].el, el)
+        assert.equal(focused[0].el, el.region)
         assert.deepEqual(focused[0].options, { preventScroll: true })
         bar.destroy()
     })

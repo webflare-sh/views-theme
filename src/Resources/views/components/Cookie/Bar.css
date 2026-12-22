@@ -1,11 +1,13 @@
 .vi-cookie-bar {
-    inset-inline: var(--vi-cookie-bar-inset, 12px);
-    bottom: calc(var(--vi-cookie-bar-inset, 12px) + env(safe-area-inset-bottom, 0px));
-    max-width: var(--vi-cookie-bar-max-w, 660px);
-    max-height: var(--vi-cookie-bar-max-h, 75vh);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     z-index: var(--vi-cookie-bar-z, 1040);
 
     &[data-visible='false'] {
         display: none;
     }
+}
+
+.vi-cookie-bar__card {
+    max-width: var(--vi-cookie-bar-max-w, 660px);
+    max-height: var(--vi-cookie-bar-max-h, 75vh);
 }

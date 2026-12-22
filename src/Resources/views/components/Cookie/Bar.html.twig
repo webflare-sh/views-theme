@@ -13,11 +13,8 @@
 {% do vi_define_attrs(['inner', 'text', 'actions', 'configure', 'deny', 'accept']) %}
 
 {% if enabled %}
-    <section
+    <div
         {{ attributes.defaults({
-            role: 'region',
-            tabindex: '-1',
-            'aria-label': label,
             'data-visible': 'false',
             'data-component': 'ViewsTheme:Cookie:Bar',
             'data-component-options': {
@@ -28,7 +25,14 @@
         }) }}
         class="{{ vi_class('root') }}"
     >
-        <div {{ vi_attrs('inner') }} class="{{ vi_class('inner') }}">
+        <section
+            {{ vi_attrs('inner').defaults({
+                role: 'region',
+                tabindex: '-1',
+                'aria-label': label,
+            }) }}
+            class="{{ vi_class('inner') }}"
+        >
             {% block text %}
                 <div {{ vi_attrs('text') }} class="{{ vi_class('text') }}">
                     {{ 'cookie.messageTextPage'|trans({ '%url%': privacyUrl })|raw }}
@@ -76,6 +80,6 @@
                     {% endblock %}
                 {% endif %}
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 {% endif %}
