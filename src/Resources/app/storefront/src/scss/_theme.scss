@@ -28,6 +28,13 @@
   --btn-color: var(--white);
 }
 
+.btn-success {
+  --btn-color: var(--white);
+  --btn-hover-color: var(--white);
+  --btn-active-color: var(--white);
+  --btn-disabled-color: var(--white);
+}
+
 .btn-light {
   --btn-border-color: var(--border-color);
   --btn-hover-border-color: var(--border-color);
@@ -46,6 +53,7 @@
   --btn-hover-color: var(--body-color);
   --btn-hover-bg: var(--light);
   --btn-hover-border-color: var(--border-color);
+  --btn-focus-shadow-rgb: var(--body-color-rgb);
   --btn-active-color: var(--body-color);
   --btn-active-bg: var(--border-color);
   --btn-active-border-color: var(--border-color);

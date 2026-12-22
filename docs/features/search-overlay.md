@@ -25,6 +25,7 @@ Suggestion hover and keyboard focus share `--vi-search-suggest-hover-bg`. The in
 
 - Styling is **Bootstrap utilities first** (in sibling `*.cva.twig`). Co-located component CSS (e.g. `Bar.css`, `Overlay.css`, `Scroll/Area.css`) is last resort only — no global `search.scss`.
 - Overlay open/close toggles `d-none` / `d-flex` in `Overlay.js`.
+- `--vi-search-z` defaults to 1042, above the [cookie card](cookie.md#floating-cookie-card) and wishlist hint and below the fullscreen gallery.
 - Close is the generic `ViewsTheme:Close` (`target: ViewsTheme:Search:Overlay`); backdrop uses shared `ViewsTheme:Backdrop`.
 - Suggest is inserted as the **next sibling after the bar form**.
 - Flex scroll chain: panel (`min-h-0` + column flex) → Suggest (`flex-1 min-h-0`) → Results/`Scroll:Area` (`flex-1 min-h-0`) so long result lists scroll inside the panel.

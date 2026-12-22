@@ -83,6 +83,9 @@
             "ordersFilterEmpty": "Keine Bestellungen entsprechen Ihren Filtern.",
             "backToAccount": "Zurück zum Konto"
         },
+        "cookie": {
+            "messageTextPage": "Wir verwenden technisch notwendige Cookies, damit Shop, Warenkorb und Ihr Kundenkonto zuverlässig funktionieren. Optionale Cookies helfen bei Analyse und Personalisierung – Sie können sie akzeptieren, ablehnen oder verwalten. Mehr dazu in unserer <a href=\"%url%\">Datenschutzerklärung</a>."
+        },
         "spinner": {
             "label": "Wird geladen …"
         }
@@ -103,6 +106,9 @@
             "empty": "Keine Varianten entsprechen den gewählten Filtern.",
             "results": "Varianten gefunden: %total%"
         }
+    },
+    "cookie": {
+        "deny": "Nur notwendige"
     },
     "checkout": {
         "beforeYouOrderHeader": "Bevor Sie bestellen",

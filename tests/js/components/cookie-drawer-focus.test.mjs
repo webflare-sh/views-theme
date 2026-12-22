@@ -127,12 +127,12 @@ function createEl(tag, attrs = {}) {
     const el = Object.assign(new Element(), {
         tag,
         id: attrs.id ?? '',
+        value: attrs.value ?? '',
         parent: null,
         children: [],
         inert: false,
         disabled: false,
-        dataset: {},
-        offsetHeight: 48,
+        hidden: attrMap.has('hidden'),
         offsetWidth: 320,
         classList: {
             add(...names) {
@@ -293,7 +293,7 @@ function isFocusable(el) {
 function installDom() {
     const documentListeners = new Map()
     const body = createEl('body')
-    body.style = {}
+    body.style = { paddingBottom: '6px' }
     const focusMap = new Map()
     const focused = []
 
@@ -303,7 +303,9 @@ function installDom() {
     }
 
     globalThis.matchMedia = () => ({ matches: true })
-    globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' })
+    globalThis.getComputedStyle = () => ({
+        getPropertyValue: () => '',
+    })
     globalThis.cancelAnimationFrame = () => {}
     globalThis.requestAnimationFrame = (fn) => {
         fn()
@@ -362,7 +364,7 @@ function installDom() {
         document.activeElement = body
     }
 
-    globalThis.window = {
+    globalThis.window = Object.assign(new EventTarget(), {
         location: new URL('https://shop.test/'),
         matchMedia: globalThis.matchMedia,
         focusHandler: {
@@ -393,7 +395,7 @@ function installDom() {
                 return found
             },
         },
-    }
+    })
 
     globalThis.fetch = async (url) => {
         const href = String(url)
@@ -402,7 +404,11 @@ function installDom() {
             ok: true,
             status: 200,
             text: async () => (manager ? DRAWER_HTML : ''),
-            json: async () => ({ hash: 'same', languageId: 'lang', elements: [] }),
+            json: async () => ({
+                hash: 'same',
+                languageId: 'lang',
+                elements: [{ cookie: 'optional', value: '1', isRequired: false }],
+            }),
         }
     }
 
@@ -501,11 +507,17 @@ describe('Cookie drawer focus', () => {
             type: 'button',
             'data-component': 'ViewsTheme:Cookie:Manager:Action',
         })
-        const barEl = createEl('section', {
+        const barEl = createEl('div', {
             'data-component': 'ViewsTheme:Cookie:Bar',
-            'data-visible': 'false',
+            hidden: '',
         })
-        barEl.appendChild(actionEl)
+        barEl.getBoundingClientRect = () => ({ height: 64 })
+        const inner = barEl.appendChild(createEl('section', { role: 'region', tabindex: '-1' }))
+        inner.appendChild(createEl('div'))
+        const actions = inner.appendChild(createEl('div'))
+        actions.appendChild(actionEl)
+        actions.appendChild(createEl('button', { type: 'button', name: 'action', value: 'deny' }))
+        actions.appendChild(createEl('button', { type: 'button', name: 'action', value: 'accept' }))
         dom.body.appendChild(barEl)
 
         const action = new CookieManagerAction(actionEl, {
@@ -524,12 +536,31 @@ describe('Cookie drawer focus', () => {
         return { actionEl, action, barEl, bar }
     }
 
+    for (const choice of ['deny', 'accept']) {
+        it(`applies the ${choice} action and restores padding without opening the drawer`, async () => {
+            const dom = installDom()
+            const { barEl } = mountPair(dom)
+            const updates = []
+            document.$emitter = { publish: (name, data) => updates.push([name, data.optional]) }
+
+            const button = barEl.querySelector(`button[value="${choice}"]`)
+            button.dispatchEvent(clickEvent(button))
+            await settle()
+
+            assert.deepEqual(updates, [['CookieConfiguration_Update', choice === 'accept']])
+            assert.equal(barEl.hidden, true)
+            assert.equal(dom.body.style.paddingBottom, '6px')
+            assert.equal(document.querySelector('#vi-cookie-drawer'), null)
+        })
+    }
+
     it('does not move focus when the bar appears, then moves it into the drawer from the bar button', async () => {
         const dom = installDom()
         const { actionEl, bar } = mountPair(dom)
         await settle()
 
-        assert.equal(bar.el.dataset.visible, 'true')
+        assert.equal(bar.el.hidden, false)
+        assert.equal(dom.body.style.paddingBottom, '64px')
         assert.equal(document.activeElement, dom.body)
         assert.equal(dom.focused.length, 0)
 
@@ -539,6 +570,8 @@ describe('Cookie drawer focus', () => {
 
         const drawer = document.querySelector('#vi-cookie-drawer')
         assert.ok(drawer)
+        assert.equal(bar.el.hidden, true)
+        assert.equal(dom.body.style.paddingBottom, '6px')
         assert.equal(document.activeElement, drawer)
         assert.equal(drawer.contains(document.activeElement), true)
         assert.deepEqual(dom.focused.at(-1).options, { preventScroll: true })
@@ -572,7 +605,8 @@ describe('Cookie drawer focus', () => {
 
         assert.equal(document.querySelector('#vi-cookie-drawer'), null)
         assert.equal(document.activeElement, actionEl)
-        assert.equal(bar.el.dataset.visible, 'true')
+        assert.equal(bar.el.hidden, false)
+        assert.equal(dom.body.style.paddingBottom, '64px')
     })
 
     it('returns focus to a cookie link that opened the drawer', async () => {
@@ -589,7 +623,7 @@ describe('Cookie drawer focus', () => {
         const drawer = document.querySelector('#vi-cookie-drawer')
         assert.ok(drawer)
         assert.equal(document.activeElement, drawer)
-        assert.equal(bar.el.dataset.visible, 'false')
+        assert.equal(bar.el.hidden, true)
 
         document.dispatchEvent(keyEvent('Escape'))
         await settle()

@@ -8,7 +8,7 @@ Everything is gated by `core.basicInformation.useDefaultCookieConsent` (`window.
 
 | Piece | Responsibility |
 |-------|----------------|
-| `Cookie:Bar` (anonymous + JS) | Fixed bottom bar: privacy text, **Configure**, **Only technically required** (`deny`), **Accept all** (when `acceptAllCookies`). Mounted on every page while consent is enabled, so it is also the single coordinator: shows while `cookie-preference` is unset, re-asks when the config hash changed or this language has no consent yet, and opens the manager / a consent request through **its own** nested Action (`openManager()`; core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Does **not** take focus when it appears on page load (core template `autoFocus: false`). A `showCookieBar` event still moves focus to the bar, except on the privacy page. Pads `body` by its own height while visible |
+| `Cookie:Bar` (anonymous + JS) | Floating consent card mounted on every page while consent is enabled. It appears when `cookie-preference` is unset, the config hash changes or this language has no consent yet. Its nested Action opens the manager or a consent request through `openManager()` (core cookie links, `…Manager:Request`, `…Consent:Request`, core `CookieConfiguration/requestConsent`). Page load preserves focus. A `showCookieBar` event moves focus to the card except on the privacy page. |
 | `Cookie:Manager:Action` (JS) | Lazy shell opener (see [Lazy shells](../conventions/javascript.md#lazy-loaded-shells-critical)). Fetches `frontend.views-theme.cookie.manager` — or `…cookie.consent` for a request — into `#vi-cookie-drawer`. On open it saves the focused element (`focusHandler.saveFocusState`) and moves focus into the drawer (`setFocus` on the dialog, or the first focusable control). The `Drawer` keeps focus inside (Tab and Shift+Tab, including when focus is on the dialog shell) and closes on Escape. On close the Action unmounts the shell and returns focus to the saved element (`resumeFocusState`). Renders a `Button` (`label`, `color`), so it can also be dropped into a footer as a "Cookie settings" button. Multi-instance: only the Action that mounted a drawer handles its Open/Close (`eventEl(payload) === own drawer`); it never adopts `#vi-cookie-drawer` by selector. Before mounting it closes a foreign drawer through its owner (Drawer Close event) and swaps its own drawer in place (a replaced manager still emits `…Manager:Close`) |
 | `Cookie:Manager` (class-backed + JS) | The drawer (`Drawer` shell, side `start`) and its form. The class turns core `CookieGroupCollection` into `CookieGroupView` / `CookieEntryView` structs (hidden entries dropped, ids, empty names/descriptions normalised) and resolves `acceptAll` / `privacyPageId` from system config. JS submits: **Save** = `selected`, **Accept all** = `all` |
 | `Cookie:Manager:Group` (JS) | One group: an `Accordion:Item` with the group switch beside the expand toggle (`aria-label` = `general.expand` + group name, so it is not a second control named like the switch), entries in the panel. A group that is a cookie itself renders as a single switch. Preselects cookies that are set; keeps the group switch checked / indeterminate in sync. The group switch is a plain checkbox (no `role="switch"`) so indeterminate is announced as "mixed"; per-cookie inputs keep `role="switch"`. Group / entry names go through `sw_sanitize` (`Form:Switch` prints `label\|raw`). The group root draws the divider (the `Accordion:Item` border is dropped) |
@@ -19,7 +19,7 @@ Class-backed only where there is real view-model work (`Manager`). The bar, cons
 ## Flow
 
 ```
-page load ──► Cookie:Bar (data-visible=false)
+page load ──► Cookie:Bar (hidden)
                 ├─ no cookie-preference ──► show, pad body (no focus)
                 └─ checkConfigurationHash() ──► 'reset' | 'language' ──► show (no focus)
 
@@ -41,7 +41,7 @@ core / plugins       ──► document.$emitter.publish('CookieConfiguration/re
 
 ### Language re-consent
 
-`cookie-preference` and the cookies themselves are shared by every language of the domain; `cookie-config-hash` stores one hash per language id. When a preference exists but this language has no hash, core 6.7 shows the bar again **without** resetting (`noConsentForThisLanguage` in `CookieConfiguration._checkCookieConfigurationHash`): a reset would also wipe the consent given in the other language. The theme keeps that (`'language'`, nothing removed, no update event). Unlike core, the bar remembers the open question: closing the manager without saving re-checks the hash and shows the bar again until Deny / Accept all / Save stores the hash for this language. A **changed** hash (`'reset'`) still resets like core: required only, `cookie-preference` removed, `CookieConfiguration_Update`.
+`cookie-preference` and the cookies themselves are shared by every language of the domain; `cookie-config-hash` stores one hash per language id. When a preference exists but this language has no hash, core 6.7 shows the bar again **without** resetting (`noConsentForThisLanguage` in `CookieConfiguration._checkCookieConfigurationHash`): a reset would also wipe the consent given in the other language. The theme keeps that (`'language'`, nothing removed, no update event). Unlike core, the bar remembers the open question: closing the manager without saving re-checks the hash and shows the bar again until the visitor chooses **Necessary only**, **Accept all** or **Save** to store the hash for this language. A **changed** hash (`'reset'`) still resets like core: required only, `cookie-preference` removed, `CookieConfiguration_Update`.
 
 Consent logic lives in `@views-theme/modules/cookie/` (`cookie/*` imports only `shared/*`):
 
@@ -90,7 +90,7 @@ Child themes swap pieces without replacing the component. Bodies sit in the `Dra
 
 | Component | Slots |
 |-----------|-------|
-| `Cookie:Bar` | `text`, `deny`, `configure`, `accept` |
+| `Cookie:Bar` | `text`, `configure`, `deny`, `accept` |
 | `Cookie:Manager` | `intro`, `groups` (the whole `Accordion` — loop `views` with `Cookie:Manager:Group` to inject a group), `actions`, `accept`, `save` |
 | `Cookie:Consent` | `description`, `actions`, `accept`, `login`, `cancel`, `preferences` |
 | `Cookie:Manager:Group` | `cookie` (single-cookie group), `switch` (group switch), `entries` (the whole `Accordion:Panel`) |
@@ -103,14 +103,37 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 ## CSS
 
-`Cookie/Bar.css`: `--vi-cookie-bar-z` (1040, below the drawer's 1045); hidden while `data-visible='false'`. Everything else is CVA (`Bar.cva.twig`, `Manager.cva.twig`, `Manager/Group.cva.twig`, `Consent.cva.twig`). The old `scss/component/cookie.scss` is removed.
+### Floating cookie card
+
+`Cookie:Bar` floats at the bottom center of the viewport. In `Bar.cva.twig`, the fixed `root` wrapper supplies horizontal padding (`px-3 px-sm-4`). The `inner` card uses `mx-auto` and `mb-3 mb-sm-4` so the side and bottom gaps start at 12px and increase to 16px at `sm`. Clicks outside the card pass through the wrapper. The card itself is the labelled region with `tabindex="-1"`, so its focus ring follows the card edges.
+
+The `text` block in `Cookie/Bar.html.twig` uses `viewsTheme.cookie.messageTextPage` in both `de-DE` and `en-GB`. Keep `%url%` in the link to the configured privacy page. The manager still uses `cookie.messageTextPage`, and the necessary-only label remains a top-level `cookie.deny` override.
+
+The privacy text sits above a wrapping row of small (`sm`), non-pilled buttons. The visual and keyboard order follow the DOM. The card has no separate close button.
+
+| Action | Button variant | Behaviour |
+|--------|----------------|-----------|
+| Configure | `outline-light` | Opens the cookie manager |
+| Necessary only / Nur notwendige (`cookie.deny`) | `outline-light` | Saves required cookies only |
+| Accept all | `success` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
+
+The shared `.btn-success` rule gives **Accept all** white text by default. Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
+
+| Property on `.vi-cookie-bar` | Default | Effect |
+|-------------------------------|---------|--------|
+| `--vi-cookie-bar-max-w` | `660px` | Caps the card width within the inline insets |
+| `--vi-cookie-bar-z` | `1040` | Stacks the wrapper above `Scroll:Up` (700) and below `Wishlist:MergeHint` (1041) |
+
+The wrapper starts with the native `hidden` attribute. While visible, the bar reserves the wrapper's full height as body bottom padding. The wrapper includes the card, its bottom margin and the device's `safe-area-inset-bottom` padding. A `ResizeObserver` tracks the wrapper's border box so changes to any of these update the reserved space. Both `hide()` and `destroy()` restore the previous inline padding.
+
+`Search:Overlay` (1042) and `Gallery:Fullscreen` (1043) stack above the card and wishlist hint, below drawers and modals (1045). Opening either overlay preserves the bar's visibility state, padding and consent state.
 
 ## Tests
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — page load shows the bar without focusing it; `showCookieBar` focuses it; the privacy page does not take focus
-- `tests/js/components/cookie-drawer-focus.test.mjs` — opening the settings drawer moves focus inside; Tab and Shift+Tab stay inside the dialog; Escape closes it; focus returns to the bar button, a cookie link, and the control that emitted `ViewsTheme:Cookie:Manager:Request`
+- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, overlay stacking, button order, variants, translated banner text, privacy link and `cookie.deny` label, wrapping, padding on show and resize, restoration on hide and destroy, region focus and privacy page behaviour
+- `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on `deny` and `accept`, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 
 `npm test` runs the JS tests with the Node test runner (no dependencies, no build). `tests/js/setup.mjs` resolves `@views-theme/modules/*`; `tests/js/helpers/dom.mjs` fakes `document.cookie`, `document.$emitter`, `window.location` and `fetch`.
@@ -118,7 +141,7 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 ## Out of scope
 
 - Changing which cookies exist (`CookieGroupCollectEvent` / app scripts still own that)
-- Admin UI for cookie texts (core snippets `cookie.*`)
+- Admin UI for cookie texts
 
 ## Related
 

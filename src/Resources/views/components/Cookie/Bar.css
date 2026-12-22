@@ -1,7 +1,8 @@
 .vi-cookie-bar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     z-index: var(--vi-cookie-bar-z, 1040);
 }
 
-.vi-cookie-bar[data-visible='false'] {
-    display: none;
+.vi-cookie-bar__card {
+    max-width: var(--vi-cookie-bar-max-w, 660px);
 }

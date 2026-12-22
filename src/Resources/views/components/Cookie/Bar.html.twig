@@ -13,12 +13,9 @@
 {% do vi_define_attrs(['inner', 'text', 'actions', 'configure', 'deny', 'accept']) %}
 
 {% if enabled %}
-    <section
+    <div
         {{ attributes.defaults({
-            role: 'region',
-            tabindex: '-1',
-            'aria-label': label,
-            'data-visible': 'false',
+            hidden: true,
             'data-component': 'ViewsTheme:Cookie:Bar',
             'data-component-options': {
                 groupsUrl: groupsUrl,
@@ -28,14 +25,31 @@
         }) }}
         class="{{ vi_class('root') }}"
     >
-        <div {{ vi_attrs('inner') }} class="{{ vi_class('inner') }}">
+        <section
+            {{ vi_attrs('inner').defaults({
+                role: 'region',
+                tabindex: '-1',
+                'aria-label': label,
+            }) }}
+            class="{{ vi_class('inner') }}"
+        >
             {% block text %}
                 <div {{ vi_attrs('text') }} class="{{ vi_class('text') }}">
-                    {{ 'cookie.messageTextPage'|trans({ '%url%': privacyUrl })|raw }}
+                    {{ 'viewsTheme.cookie.messageTextPage'|trans({ '%url%': privacyUrl })|raw }}
                 </div>
             {% endblock %}
 
             <div {{ vi_attrs('actions') }} class="{{ vi_class('actions') }}">
+                {% block configure %}
+                    <twig:ViewsTheme:Cookie:Manager:Action
+                        class="{{ vi_class('configure') }}"
+                        {{ ...vi_attrs('configure').defaults({
+                            color: 'outline-light',
+                            size: 'sm',
+                        }).all() }}
+                    />
+                {% endblock %}
+
                 {% block deny %}
                     <twig:ViewsTheme:Button
                         class="{{ vi_class('deny') }}"
@@ -43,18 +57,9 @@
                             type: 'button',
                             name: 'action',
                             value: 'deny',
-                            color: 'light',
+                            color: 'outline-light',
                             size: 'sm',
                             label: 'cookie.deny'|trans|striptags,
-                        }).all() }}
-                    />
-                {% endblock %}
-
-                {% block configure %}
-                    <twig:ViewsTheme:Cookie:Manager:Action
-                        class="{{ vi_class('configure') }}"
-                        {{ ...vi_attrs('configure').defaults({
-                            size: 'sm',
                         }).all() }}
                     />
                 {% endblock %}
@@ -67,7 +72,7 @@
                                 type: 'button',
                                 name: 'action',
                                 value: 'accept',
-                                color: 'primary',
+                                color: 'success',
                                 size: 'sm',
                                 label: 'cookie.acceptAll'|trans|striptags,
                             }).all() }}
@@ -75,6 +80,6 @@
                     {% endblock %}
                 {% endif %}
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 {% endif %}

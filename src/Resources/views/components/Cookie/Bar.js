@@ -20,7 +20,8 @@ export default class CookieBar extends ShopwareComponent {
 
     init() {
         this._busy = false
-        this._visible = false
+        this._destroyed = false
+        this._previousPaddingBottom = null
         /** Preference cookie is set, but not for this language / config: the bar must still be answered */
         this._needsConsent = false
         this._onClick = this._onClick.bind(this)
@@ -32,10 +33,10 @@ export default class CookieBar extends ShopwareComponent {
         this.openManager = this.openManager.bind(this)
         this.show = this.show.bind(this)
         this.hide = this.hide.bind(this)
+        this._syncPadding = this._syncPadding.bind(this)
 
-        // The bar pushes content up while it is fixed to the viewport bottom.
-        this._resizeObserver = new ResizeObserver(() => this._syncPadding())
-        this._resizeObserver.observe(this.el)
+        this._resizeObserver = new ResizeObserver(this._syncPadding)
+        this._resizeObserver.observe(this.el, { box: 'border-box' })
 
         this.el.addEventListener('click', this._onClick)
         document.addEventListener('click', this._onLinkClick, true)
@@ -55,6 +56,7 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     destroy() {
+        this._destroyed = true
         this._resizeObserver?.disconnect()
         this.el.removeEventListener('click', this._onClick)
         document.removeEventListener('click', this._onLinkClick, true)
@@ -65,28 +67,30 @@ export default class CookieBar extends ShopwareComponent {
         window.Shopware.off(this.options.managerRequestEvent, this.openManager)
         window.Shopware.off(this.options.requestEvent, this._onRequest)
         document.$emitter?.unsubscribe?.(this.options.coreRequestEvent)
-        this._setPadding(0)
+        this.hide()
     }
 
     /**
      * @param {Event} [event] `showCookieBar` when opened from a link, form or external hook
      */
     show(event) {
-        this._visible = true
-        this.el.dataset.visible = 'true'
+        if (this._destroyed) {
+            return
+        }
+
+        this.el.hidden = false
         this._syncPadding()
 
         // Core sets autoFocus: false, so a page load must not take the first Tab stop
         // from the skip links. A later showCookieBar still moves focus here.
         if (event?.type === 'showCookieBar' && !this._isPrivacyPage()) {
-            window.focusHandler?.setFocus(this.el, { preventScroll: true })
+            window.focusHandler?.setFocus(this.el.querySelector('[role="region"]'), { preventScroll: true })
         }
     }
 
     hide() {
-        this._visible = false
-        this.el.dataset.visible = 'false'
-        this._syncPadding()
+        this.el.hidden = true
+        this._setPadding(0)
     }
 
     /**
@@ -229,13 +233,24 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     _syncPadding() {
-        this._setPadding(this._visible ? this.el.offsetHeight : 0)
+        if (this.el.hidden) {
+            return
+        }
+
+        this._setPadding(this.el.getBoundingClientRect().height)
     }
 
     /**
      * @param {number} height
      */
     _setPadding(height) {
-        document.body.style.paddingBottom = height ? `${height}px` : ''
+        const { style } = document.body
+        if (height > 0) {
+            this._previousPaddingBottom ??= style.paddingBottom ?? ''
+            style.paddingBottom = `${height}px`
+        } else if (this._previousPaddingBottom !== null) {
+            style.paddingBottom = this._previousPaddingBottom
+            this._previousPaddingBottom = null
+        }
     }
 }
