@@ -46,7 +46,7 @@ it('keeps Configure, Necessary only and optional Accept all in reading order bel
     assert.match(blocks.configure, /size: 'sm'/)
     assert.match(blocks.deny, /label: 'cookie\.deny'\|trans\b/)
     assert.match(blocks.deny, /color: 'outline-light'/)
-    assert.match(blocks.accept, /color: 'primary'/)
+    assert.match(blocks.accept, /color: 'success'/)
     for (const name of ['deny', 'accept']) {
         assert.match(blocks[name], /<twig:ViewsTheme:Button\b/)
         assert.match(blocks[name], /size: 'sm'/)

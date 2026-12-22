@@ -113,7 +113,7 @@ The privacy text and its standard storefront link sit above a wrapping row of sm
 |--------|----------------|-----------|
 | Configure | `outline-light` | Opens the cookie manager |
 | Necessary only / Nur notwendige (`cookie.deny`) | `outline-light` | Saves required cookies only |
-| Accept all | `primary` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
+| Accept all | `success` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
 
 Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
 
