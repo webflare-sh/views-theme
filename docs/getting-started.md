@@ -46,6 +46,8 @@ The bootstrap override loads the standalone checkout's dependencies. Inside a Sh
 
 Component rendering tests share [ComponentRenderTestCase](../tests/Unit/Resources/views/components/Product/ComponentRenderTestCase.php). Pass entry template variables in `context` and values needed by nested components in `globals`. The cart and cookie drawer tests share a [focus fixture](../tests/js/helpers/drawer-focus-fixture.mjs) and keep their markup and responses in each suite.
 
+[ChildThemeOverrideTest](../tests/Unit/Twig/ChildThemeOverrideTest.php) loads child fixtures ahead of the theme views to exercise nested slots and sibling CVA files. [ServicesXmlWiringTest](../tests/Unit/DependencyInjection/ServicesXmlWiringTest.php) checks explicit service definitions against constructor signatures without booting the Shopware container. It checks argument types when the referenced ID names an autoloadable class or interface.
+
 ## Asset build
 
 ### SCSS / storefront JS

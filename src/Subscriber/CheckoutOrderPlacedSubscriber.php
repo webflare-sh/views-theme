@@ -55,8 +55,8 @@ class CheckoutOrderPlacedSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $date = $request->request->get(self::FORM_FIELD);
-        if (!is_string($date) || trim($date) === '') {
+        $date = $request->request->all()[self::FORM_FIELD] ?? null;
+        if (!is_string($date) || trim($date) === '' || str_contains($date, "\0")) {
             return;
         }
 
