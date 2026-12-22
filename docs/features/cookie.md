@@ -105,7 +105,7 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 ### Floating cookie card
 
-`Cookie:Bar` sits at the bottom of the viewport on the inline start side. The privacy text and its standard storefront link sit above a horizontal row that wraps as needed. The visual and keyboard order follow the DOM. All buttons use the standard `sm` shape and size. The card has no separate close button.
+`Cookie:Bar` sits at the bottom center of the viewport. Equal inline insets and `margin-inline: auto` center the card and let it shrink on narrow screens. The privacy text and its standard storefront link sit above a horizontal row that wraps as needed. The visual and keyboard order follow the DOM. All buttons use the standard `sm` shape and size. The card has no separate close button.
 
 | Action | Button variant | Behaviour |
 |--------|----------------|-----------|
@@ -117,20 +117,27 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 | Property on `.vi-cookie-bar` | Default | Effect |
 |-------------------------------|---------|--------|
-| `--vi-cookie-bar-max-w` | `660px` | Caps the card width within the inline insets |
+| `--vi-cookie-bar-max-w` | `400px` | Caps the card width within the inline insets |
 | `--vi-cookie-bar-inset` | `12px`, then `16px` from `sm` | Insets both inline edges and the bottom. The bottom also includes `env(safe-area-inset-bottom, 0px)` |
 | `--vi-cookie-bar-max-h` | `75vh` | Caps the height and allows the card to scroll vertically |
 | `--vi-cookie-bar-z` | `1040` | Stacks the card below the drawer (`1045`) |
 
 While visible, the card sets the body's bottom padding to its rendered height plus its computed bottom offset. Repeated calls to `show()`, card resizes and viewport resizes recalculate this value. Both `hide()` and `destroy()` restore the previous inline padding.
 
-`Cookie/Bar.css` hides the card when `data-visible='false'`. While `data-visible='true'`, the `:has()` rules in `_theme.scss` hide `Scroll:Up` below `md` and `Wishlist:MergeHint` below `xl`. Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with `visibility: hidden`, preserving padding and consent state until the overlay closes.
+`Cookie/Bar.css` hides the card when `data-visible='false'`. While `data-visible='true'`, the `:has()` rules in `_theme.scss` hide each bottom-end control when it would overlap the centered card. The default breakpoints equal the card width plus twice the space each control needs on one side.
+
+| Control | Width | End margin | Hidden below |
+|---------|-------|------------|--------------|
+| `Scroll:Up` | `46px` | `24px` | `540px` |
+| `Wishlist:MergeHint` | Up to `420px` | `16px` | `1272px` |
+
+Opening `Search:Overlay` or `Gallery:Fullscreen` temporarily hides the card with `visibility: hidden`, preserving padding and consent state until the overlay closes.
 
 ## Tests
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
+- `tests/js/components/cookie-bar.test.mjs` — centering and maximum width, button order and variants, wrapping, padding on show and resize, restoration on hide and destroy, page load and privacy page focus
 - `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on Deny and Accept, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 

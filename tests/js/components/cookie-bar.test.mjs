@@ -2,10 +2,20 @@ import { afterEach, beforeEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
+const cookieDir = new URL('../../../src/Resources/views/components/Cookie/', import.meta.url)
+
+it('centers the card between its inline insets and caps its width at 400px by default', () => {
+    const css = readFileSync(new URL('Bar.css', cookieDir), 'utf8')
+
+    assert.match(css, /inset-inline:\s*var\(--vi-cookie-bar-inset, 12px\)/)
+    assert.match(css, /margin-inline:\s*auto;/)
+    assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 400px\)/)
+    assert.doesNotMatch(css, /translateX\(/i)
+})
+
 it('keeps Configure, Deny and optional Accept in reading order below the privacy text', () => {
-    const cookie = new URL('../../../src/Resources/views/components/Cookie/', import.meta.url)
-    const template = readFileSync(new URL('Bar.html.twig', cookie), 'utf8')
-    const cva = readFileSync(new URL('Bar.cva.twig', cookie), 'utf8')
+    const template = readFileSync(new URL('Bar.html.twig', cookieDir), 'utf8')
+    const cva = readFileSync(new URL('Bar.cva.twig', cookieDir), 'utf8')
     const blocks = Object.fromEntries(
         [...template.matchAll(/{% block (\w+) %}(.*?){% endblock %}/gs)].map(([, name, body]) => [name, body]),
     )

@@ -119,13 +119,14 @@
 }
 
 body:has(.vi-cookie-bar[data-visible='true']) {
-  @include media-breakpoint-down(md) {
+  // The centered card leaves half the remaining width for each control and its end margin.
+  @media (max-width: 539.98px) {
     .vi-scroll-up {
       display: none;
     }
   }
 
-  @include media-breakpoint-down(xl) {
+  @media (max-width: 1271.98px) {
     .vi-wishlist-merge-hint {
       display: none;
     }
