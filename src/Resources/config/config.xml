@@ -38,6 +38,20 @@
     </card>
 
     <card>
+        <title>Header</title>
+        <title lang="de-DE">Header</title>
+
+        <input-field type="bool">
+            <name>stickyHeader</name>
+            <label>Keep header visible while scrolling</label>
+            <label lang="de-DE">Header beim Scrollen sichtbar halten</label>
+            <helpText>Keeps the storefront header at the top of the screen on desktop and mobile. The minimal checkout header is unaffected.</helpText>
+            <helpText lang="de-DE">Der Header bleibt auf Desktop- und Mobilgeräten beim Scrollen am oberen Bildschirmrand sichtbar. Der reduzierte Checkout-Header bleibt unverändert.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
         <title>Footer</title>
         <title lang="de-DE">Footer</title>
 

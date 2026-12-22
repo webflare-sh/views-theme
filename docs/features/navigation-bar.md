@@ -6,6 +6,14 @@ All UI lives under UX components (`components/Navigation/Bar*`, `components/Navi
 
 The header override replaces core `layout_header_navigation` content with `Page:Header:Main`, which composes the theme Bar from the header pagelet. Parent `storefront/layout/header.html.twig` empties core `base_navigation` (navbar) and `base_offcanvas_navigation` so only the theme Bar / Drawer own main nav.
 
+## Sticky header
+
+By default, the standard header scrolls with the page. Enable [`ViewsTheme.config.stickyHeader`](../configuration.md#header) to keep the logo, navigation and actions together at the top of the viewport on desktop and mobile. The cart uses the standard header. Checkout registration, confirmation, completion and account order editing use `Page:Header:Minimal` and stay unchanged.
+
+The `base_header` override in `storefront/layout/header.html.twig` adds Bootstrap’s `sticky-top bg-body` to the outer `<header class="header-main">` when enabled. The body background spans the full width behind the inner header, whose `--header-bg` defaults to transparent. The header keeps its natural height. Existing sidebar and scroll offsets do not adjust for it.
+
+Shopware’s `base_header_inner` still renders the container and header content. The bridge includes the staging banner only when the base layout lacks `base_staging_info`. The [wishlist owner](wishlist.md#wire-up) follows `</header>` so the merge hint stays outside the sticky stacking context.
+
 ## Ownership
 
 | Piece | Responsibility |

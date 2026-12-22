@@ -22,6 +22,14 @@ Theme-owned contact data for the footer company column. The theme does **not** r
 
 See [Footer](features/footer.md#contact-data).
 
+### Header
+
+| Config key | Type | Default | Description |
+|------------|------|---------|-------------|
+| `ViewsTheme.config.stickyHeader` | bool | `false` | Keeps the standard header visible while scrolling on desktop and mobile, including on the cart page. |
+
+Enable **Keep header visible while scrolling** globally or per sales channel. The [sticky header](features/navigation-bar.md#sticky-header) setting leaves the minimal header used for checkout and order editing unchanged.
+
 ### Footer
 
 Controls the newsletter row at the top of the full footer. Sales-channel aware like the other plugin config values.
