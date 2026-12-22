@@ -17,7 +17,7 @@ it('centers the focusable card in a fixed wrapper that lets clicks through aroun
     assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 660px\)/)
 })
 
-it('stacks search and fullscreen above the bar and wishlist hint and below drawers and modals', () => {
+it('stacks search and fullscreen above the bar and below drawers and modals', () => {
     const layer = (file) => {
         const css = readFileSync(new URL('../' + file + '.css', cookieDir), 'utf8')
         return Number(css.match(/z-index:\s*var\(--[\w-]+,\s*(\d+)\)/)[1])
@@ -27,7 +27,7 @@ it('stacks search and fullscreen above the bar and wishlist hint and below drawe
     const fullscreen = layer('Gallery/Fullscreen')
 
     assert.ok(layer('Scroll/Up') < bar)
-    assert.ok(bar + 1 < search)
+    assert.ok(bar < search)
     assert.ok(search < fullscreen)
     assert.ok(fullscreen < Math.min(layer('Drawer'), layer('Modal')))
 })

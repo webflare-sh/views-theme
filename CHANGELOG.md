@@ -83,7 +83,7 @@
 - Account wishlist pagination now loads subsequent pages via XHR for logged-in customers (#185)
 - Wishlist product cards now display the manufacturer and delivery information, and unfavouriting a product removes its card immediately (reloading the page once the last card is removed) (#185)
 - Fixed the wishlist empty state so the empty-wishlist illustration and message render when no products are saved (#185)
-- Pages using the minimal header (such as checkout and account order pages) now mount the wishlist owner so guest wishlists merge immediately after login, and a dismissible notice informs customers when guest items have been merged into their account wishlist (#185)
+- Pages using the minimal header (such as checkout and account order pages) now mount the wishlist owner so guest wishlists merge immediately after login (#185)
 - The profile page now lists all salutations, and shows company fields only when core does (account type selection on, company-only registration or a business customer); the department is no longer shown there and the VAT ID is required when the billing country requires it (#183)
 - Registration and customer group registration now store the selected salutation, account type, company and VAT IDs; invalid VAT IDs are rejected and a failed customer group registration re-renders the customer group form (#183)
 - The account order history pagination now navigates between pages (#183)

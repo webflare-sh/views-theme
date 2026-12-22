@@ -83,7 +83,7 @@
 - Die Seitennummerierung im Merkzettel angemeldeter Kunden lädt weitere Seiten jetzt per XHR nach (#185)
 - Produktkarten auf dem Merkzettel zeigen jetzt Hersteller und Lieferinformationen an, und das Entfernen vom Merkzettel löscht die Karte direkt aus der Ansicht (sobald die letzte Karte entfernt wird, lädt die Seite neu) (#185)
 - Leerer Zustand des Merkzettels behoben: Illustration und Hinweistext werden jetzt angezeigt, wenn keine Produkte gespeichert sind (#185)
-- Seiten mit minimalem Header (wie Kasse und Bestellseiten im Kundenkonto) binden jetzt den Merkzettel-Owner ein, sodass Gast-Merkzettel direkt nach dem Login zusammengeführt werden, und ein schließbarer Hinweis informiert Kunden über übernommene Gast-Artikel (#185)
+- Seiten mit minimalem Header (wie Kasse und Bestellseiten im Kundenkonto) binden jetzt den Merkzettel-Owner ein, sodass Gast-Merkzettel direkt nach dem Login zusammengeführt werden (#185)
 - Die Profilseite listet jetzt alle Anreden auf und zeigt Firmenfelder nur noch wie im Shopware-Standard an (Kundentyp-Auswahl aktiv, reine Firmenregistrierung oder Geschäftskunde); die Abteilung wird dort nicht mehr angezeigt und die USt-IdNr. ist Pflicht, wenn das Land der Rechnungsadresse sie verlangt (#183)
 - Registrierung und Kundengruppen-Registrierung speichern jetzt die gewählte Anrede, den Kundentyp, die Firma und die USt-IdNr.; ungültige USt-IdNr. werden abgelehnt, und eine fehlgeschlagene Kundengruppen-Registrierung zeigt wieder das Kundengruppen-Formular an (#183)
 - Die Seitennummerierung der Bestellübersicht im Kundenkonto wechselt jetzt die Seite (#183)

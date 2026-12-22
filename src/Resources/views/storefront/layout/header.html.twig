@@ -1,5 +1,15 @@
 {% sw_extends '@Storefront/storefront/layout/header.html.twig' %}
 
+{% block base_header %}
+    {% if block('base_staging_info', '@Storefront/storefront/base.html.twig') is not defined %}
+        {% sw_include '@Storefront/storefront/utilities/staging-info.html.twig' %}
+    {% endif %}
+
+    <header class="header-main{{ config('ViewsTheme.config.stickyHeader') ? ' sticky-top bg-body' : '' }}">
+        {{ sw_block('base_header_inner') }}
+    </header>
+{% endblock %}
+
 {% block base_navigation %}{% endblock %}
 
 {% block base_offcanvas_navigation %}{% endblock %}
