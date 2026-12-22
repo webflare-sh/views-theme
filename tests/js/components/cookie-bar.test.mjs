@@ -45,10 +45,11 @@ it('keeps Configure, Necessary only and optional Accept all in reading order bel
     assert.match(blocks.configure, /color: 'outline-light'/)
     assert.match(blocks.configure, /size: 'sm'/)
     assert.match(blocks.deny, /label: 'cookie\.deny'\|trans\b/)
+    assert.match(blocks.deny, /color: 'outline-light'/)
+    assert.match(blocks.accept, /color: 'primary'/)
     for (const name of ['deny', 'accept']) {
         assert.match(blocks[name], /<twig:ViewsTheme:Button\b/)
         assert.match(blocks[name], /size: 'sm'/)
-        assert.match(blocks[name], /color: 'primary'/)
         assert.match(blocks[name], /name: 'action'/)
         assert.ok(blocks[name].includes(`value: '${name}'`))
     }
@@ -57,7 +58,7 @@ it('keeps Configure, Necessary only and optional Accept all in reading order bel
     assert.doesNotMatch(template + cva, /ViewsTheme:Close|pill:\s*true|rounded-pill|\border-/)
 })
 
-it('gives the outline-light Configure button at least 3:1 focus contrast on white by default', () => {
+it('gives outline-light buttons at least 3:1 focus contrast on white by default', () => {
     const theme = readFileSync(new URL('../../../app/storefront/src/scss/_theme.scss', cookieDir), 'utf8')
     const { fields } = JSON.parse(readFileSync(new URL('../../../theme.json', cookieDir), 'utf8')).config
     assert.match(theme, /\.btn-outline-light\s*\{[^}]*--btn-focus-shadow-rgb:\s*var\(--body-color-rgb\);/)
