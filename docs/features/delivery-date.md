@@ -61,11 +61,11 @@ The component renders nothing when inactive.
 
 `CheckoutOrderPlacedSubscriber` on `CheckoutOrderPlacedEvent`:
 
-1. Reads `viewsThemeDeliveryDate` from the request
-2. Validates as an ISO date within the allowed window
-3. Writes to the order custom fields via `order.repository` using the configured key
+1. Reads `viewsThemeDeliveryDate` from the main request, falling back to the current request if the main request is absent.
+2. Accepts only a valid `YYYY-MM-DD` string from today through today plus the maximum days, inclusive. Limits below one default to 30 days.
+3. Writes the date via `order.repository` under the configured key. Blank keys default to `preferred_delivery_date`.
 
-Empty or invalid values are silently ignored.
+Missing or invalid values, including arrays and strings containing null bytes, are ignored without an order write.
 
 ### Storefront JavaScript
 

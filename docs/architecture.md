@@ -204,8 +204,8 @@ XHR controllers that render UX components via `ComponentRendererInterface` **mus
 
 | Rule | Detail |
 |------|--------|
-| Use | `AbstractComponentController::renderComponent()` (Response wrapper) |
-| SoT | `ComponentHtmlRenderer` (injected) — media always, then SEO when context + storefront host are present |
+| Response | `AbstractComponentController::renderComponent()` sets `X-Robots-Tag: noindex` and `Content-Type: text/html; charset=UTF-8` |
+| Request | `ComponentHtmlRenderer` leaves HTML unchanged without a current request. Otherwise it replaces media first, then SEO when the request has a sales channel context and a non-empty storefront URL. |
 | Never | `new Response($this->components->createAndRender(…))` without replace |
 | Why | `category_url()` / `seoUrl()` emit placeholders (`{domain}/navigation/{id}#`); unresolved → 404 |
 | Replace | `MediaUrlPlaceholderHandler` then `SeoUrlPlaceholderHandler` (host = `RequestTransformer::STOREFRONT_URL`) |
