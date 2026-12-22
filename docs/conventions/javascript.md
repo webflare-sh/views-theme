@@ -71,7 +71,7 @@ app/storefront/src/modules/
 |------|------|
 | `shared/http.js` | `fetchText` / `fetchJson` / `urlWithParams` / abort helpers |
 | `shared/dom.js` | `parseHtmlRoot` / `parseHtmlFragment`, replaceMount, replaceComponentIsland, swapComponentIsland |
-| `shared/component.js` | `getInstanceByElement`, `mountComponents(root, names?)`, `eventEl`. `mountComponents` awaits each import-map chunk (`Shopware.getComponent`) and mounts in document order (`initializeComponentOnElement`, idempotent with the MutationObserver). Never poll for an instance |
+| `shared/component.js` | `getInstanceByElement`, `mountComponents(root, names?)`, `eventEl`. `mountComponents` awaits each import-map chunk (`Shopware.getComponent`) and mounts in document order (`initializeComponentOnElement`, idempotent with the MutationObserver). It logs rejected imports and skips failed or missing components so siblings can mount. Never poll for an instance |
 | `shared/object-option.js` | `objectOption` / `collectControlValues` (URL-SoT owners) |
 | `shared/history.js` | Configurable `createHistoryController` (inject keys + encode) |
 | `shared/form.js` | `setRequired` / `setFieldEnabled` / `setInvalidChrome` (WeakMap; Handler / Toggle / Address:Input:Country) |

@@ -76,6 +76,8 @@ No `data-wishlist-storage` / `data-wishlist-widget`. Listens to `Wishlist:Change
 | Listing bridge | `storefront/component/wishlist/listing.html.twig` — mounts `Wishlist:Listing`; passes core's `dataUrl` as `resultsUrl` for logged-in customers only (enabling XHR pagination without calling the login-only route on the guest pagelet) |
 | `Wishlist:Listing` | Forwards props into `Product:Listing`; clears `actions`; overrides `Product:Listing:Results` `empty` (`vi_block`) with `Product:Listing:Empty` (`assets/illustration/wishlist_empty.svg` via `theme` asset package + copy) |
 
+On the guest pagelet route, `Wishlist:Listing` passes the server's exact `data-wishlist-total` to `Product:Listing:Results`. The loader checks that each card has a unique requested ID in `data-product-information` and that the card count matches the total. Zero results require the empty state's `role="status"`. Invalid responses show the error alert and leave storage intact.
+
 See [product-listing.md](product-listing.md) for the shared grid shell and [product-box.md](product-box.md) for Box wiring (`boxLayout` default `wishlist`).
 
 ## Known gaps

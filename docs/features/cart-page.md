@@ -105,7 +105,7 @@ On `ViewsTheme:Cart:Changed`:
 | `ViewsTheme:LineItems:Table` | Page |
 | `ViewsTheme:Cart:Page:Aside` | Page (remove when missing; append when newly present — it is the last grid child) |
 
-Busy/queue/abort + island swap match drawer Body (`parseHtmlFragment` + `data-component` identity). Swap stays scoped so drawer + page can both be open.
+Like the drawer body, the page runs one queued refresh after the current request succeeds or fails. Unmounting cancels both. Island swaps use `parseHtmlFragment` and `data-component` identity so the drawer and page can both be open.
 
 ## Analytics
 

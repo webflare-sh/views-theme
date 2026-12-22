@@ -61,26 +61,28 @@ export default class CartPage extends ShopwareComponent {
         this._busy = true
         this.el.setAttribute('aria-busy', 'true')
 
-        try {
-            do {
-                this._queued = false
+        do {
+            this._queued = false
+            try {
                 const request = beginRequest(this._fetch)
                 const html = await fetchText(this.options.pageUrl, { signal: request.signal })
                 if (!request.isCurrent()) {
                     continue
                 }
                 this._apply(html)
-            } while (this._queued)
-        } catch (error) {
-            if (error?.name === 'AbortError') {
-                return
+            } catch (error) {
+                if (error?.name === 'AbortError' || this._queued) {
+                    continue
+                }
+                console.error('CartPage: Failed to refresh cart page', error)
+                this._showError()
+            } finally {
+                if (!this._queued) {
+                    this._busy = false
+                    this.el.removeAttribute('aria-busy')
+                }
             }
-            console.error('CartPage: Failed to refresh cart page', error)
-            this._showError()
-        } finally {
-            this._busy = false
-            this.el.removeAttribute('aria-busy')
-        }
+        } while (this._queued)
     }
 
     /**

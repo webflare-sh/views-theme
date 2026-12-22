@@ -73,30 +73,32 @@ export default class CartDrawerBody extends ShopwareComponent {
         this._busy = true
         this.el.setAttribute('aria-busy', 'true')
 
-        try {
-            do {
-                this._queued = false
+        do {
+            this._queued = false
+            try {
                 const request = beginRequest(this._fetch)
                 const html = await fetchText(this.options.drawerUrl, { signal: request.signal })
                 if (!request.isCurrent()) {
                     continue
                 }
                 this._apply(html)
-            } while (this._queued)
-        } catch (error) {
-            if (error?.name === 'AbortError') {
-                return
+            } catch (error) {
+                if (error?.name === 'AbortError' || this._queued) {
+                    continue
+                }
+                console.error('CartDrawerBody: Failed to refresh cart drawer', error)
+                if (this._pending && this._alertEl) {
+                    // Drop the loader; the next Cart:Changed retries the first fill
+                    this.el.replaceChildren(this._alertEl)
+                }
+                this._showError(null)
+            } finally {
+                if (!this._queued) {
+                    this._busy = false
+                    this.el.removeAttribute('aria-busy')
+                }
             }
-            console.error('CartDrawerBody: Failed to refresh cart drawer', error)
-            if (this._pending && this._alertEl) {
-                // Drop the loader; the next Cart:Changed retries the first fill
-                this.el.replaceChildren(this._alertEl)
-            }
-            this._showError(null)
-        } finally {
-            this._busy = false
-            this.el.removeAttribute('aria-busy')
-        }
+        } while (this._queued)
     }
 
     /**

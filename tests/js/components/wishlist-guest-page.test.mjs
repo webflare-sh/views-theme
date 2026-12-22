@@ -146,7 +146,11 @@ function parseSimpleHtml(html) {
         }
     }
 
-    return createFragment(rootChildren)
+    return createElement('fragment', {}, rootChildren)
+}
+
+function pagelet(total, content) {
+    return `<div data-component="ViewsTheme:Product:Listing:Results" data-wishlist-total="${total}">${content}</div>`
 }
 
 function createHost() {
@@ -283,14 +287,14 @@ describe('Wishlist:GuestPage', () => {
             ok: true,
             status: 200,
             text: async () =>
-                `<div class="col-12">
+                pagelet(2, `
                     <div data-product-information='{"id":"p-new"}'>
                         <button data-component="ViewsTheme:Product:Action:Wishlist"></button>
                     </div>
                     <div data-product-information='{"id":"p-old"}'>
                         <button data-component="ViewsTheme:Product:Action:Wishlist"></button>
                     </div>
-                </div>`,
+                `),
         })
 
         const host = createHost()
@@ -315,6 +319,7 @@ describe('Wishlist:GuestPage', () => {
             mountedComponents.map((entry) => entry.name),
             [
                 'ViewsTheme:Wishlist:GuestPage',
+                'ViewsTheme:Product:Listing:Results',
                 'ViewsTheme:Product:Action:Wishlist',
                 'ViewsTheme:Product:Action:Wishlist',
             ],
@@ -328,7 +333,7 @@ describe('Wishlist:GuestPage', () => {
         fetchHandler = async () => ({
             ok: true,
             status: 200,
-            text: async () => '<div data-product-information=\'{"id":"p1"}\'></div>',
+            text: async () => pagelet(1, `<div data-product-information='{"id":"p1"}'></div>`),
         })
 
         const host = createHost()
@@ -385,10 +390,10 @@ describe('Wishlist:GuestPage', () => {
             ok: true,
             status: 200,
             text: async () =>
-                `<div data-product-information='{"id":"p-newest"}'></div>
+                pagelet(4, `<div data-product-information='{"id":"p-newest"}'></div>
                  <div data-product-information='{"id":"p-mid"}'></div>
                  <div data-product-information='{"id":"p-old"}'></div>
-                 <div data-product-information='{"id":"p-invalid"}'></div>`,
+                 <div data-product-information='{"id":"p-invalid"}'></div>`),
         })
 
         const host = createHost()
@@ -418,9 +423,7 @@ describe('Wishlist:GuestPage', () => {
             ok: true,
             status: 200,
             text: async () =>
-                `<div class="col-12">
-                    <div data-product-information='{"id":"p1","name":"One"}'></div>
-                </div>`,
+                pagelet(1, `<div data-product-information='{"id":"p1","name":"One"}'></div>`),
         })
 
         const host = createHost()
@@ -442,6 +445,51 @@ describe('Wishlist:GuestPage', () => {
             },
         ])
 
+        component.destroy()
+    })
+
+    for (const [description, html] of [
+        ['empty response', ''],
+        ['unrelated listing', '<div data-component="ViewsTheme:Product:Listing:Results"><div role="status"></div></div>'],
+        ['missing empty state', pagelet(0, '')],
+        ['incomplete listing', pagelet(2, `<div data-product-information='{"id":"p1"}'></div>`)],
+        ['malformed product', pagelet(1, '<div data-product-information="invalid"></div>')],
+        ['unrequested product', pagelet(1, `<div data-product-information='{"id":"other"}'></div>`)],
+    ]) {
+        it(`preserves the guest wishlist on HTTP 200 (${description})`, async () => {
+            window.wishlistProducts = { p1: true, p2: true }
+            fetchHandler = async () => ({ ok: true, status: 200, text: async () => html })
+
+            const host = createHost()
+            const component = new WishlistGuestPage(host, { pageletUrl: '/wishlist/guest-pagelet' })
+            component.init()
+            await flush()
+
+            assert.deepEqual(callMethodCalls, [])
+            assert.equal(host.getAttribute('aria-busy'), null)
+            assert.ok(host.querySelector('[role="alert"]'))
+            component.destroy()
+        })
+    }
+
+    it('prunes all requested IDs when the pagelet explicitly reports an empty wishlist', async () => {
+        window.wishlistProducts = { p1: true, p2: true, p3: true }
+        fetchHandler = async () => ({
+            ok: true,
+            status: 200,
+            text: async () => pagelet(0, '<div role="status"></div>'),
+        })
+
+        const host = createHost()
+        const component = new WishlistGuestPage(host, { pageletUrl: '/wishlist/guest-pagelet', limit: 2 })
+        component.init()
+        await flush()
+
+        assert.deepEqual(callMethodCalls, [
+            { name: 'ViewsTheme:Wishlist', method: 'pruneGuestIds', args: [['p1', 'p2']] },
+        ])
+        assert.ok(host.querySelector('[role="status"]'))
+        assert.equal(host.getAttribute('aria-busy'), null)
         component.destroy()
     })
 

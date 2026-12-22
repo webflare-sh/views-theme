@@ -60,7 +60,7 @@ All UI lives under UX components (`components/Drawer/*`, `components/Cart/*`, `c
 
 ### Mutation API
 
-Always-mounted `ViewsTheme:Cart` (header) owns HTTP against core checkout endpoints. Concurrent intents use a **serial queue** with per-`lineItemId` coalesce (last write wins per line item; unkeyed intents FIFO).
+Always-mounted `ViewsTheme:Cart` (header) owns HTTP against core checkout endpoints. A **serial queue** runs mutations in submission order, including adds and removes. For each action and `lineItemId`, only the latest pending request runs. A failed mutation emits `Changed` with `ok: false` and the queue continues.
 
 | Event (request) | Payload | HTTP |
 |-----------------|---------|------|
@@ -71,7 +71,9 @@ Always-mounted `ViewsTheme:Cart` (header) owns HTTP against core checkout endpoi
 
 | Event (result) | Payload |
 |----------------|---------|
-| `ViewsTheme:Cart:Changed` | `{ ok, count, action, error?, source? }` |
+| `ViewsTheme:Cart:Changed` | `{ ok, count, action, error?, source?, quantity? }` |
+
+Quantity updates include the requested `quantity` so the originating form can retry a failed value without unlocking a newer pending edit.
 
 AJAX POSTs **omit** `redirectTo` / `forwardTo` (and use `redirect: 'manual'`). Empty `redirectTo` makes core redirect to the home page; `fetch` would follow that into a page route and get **403** (`preventPageLoadingFromXmlHttpRequest`). Twig forms still keep `redirectTo` for no-JS progressive enhancement; Cart strips those fields before POST.
 
@@ -93,7 +95,7 @@ The first populated drawer response and subsequent populated refreshes register 
     - `ViewsTheme:Cart:Shipping` (optional — a newly present island is inserted before the footer, not appended)
     - `ViewsTheme:Cart:Drawer:Footer` (optional — remove when missing in response, append when newly present)
     - `ViewsTheme:Cart:Drawer:Heading`
- 4. Parse with `<template>`; Body refresh aborts stale fetches and queues one follow-up while busy. Island swap: both → replace; existing only → remove; next only → append to target root
+ 4. Parse with `<template>`. Changes during a refresh queue one follow-up even if the current request fails. The body stays busy until the last response and aborts on unmount. Island swap: both → replace; existing only → remove; next only → append to target root
 
 Shell stays mounted (open state, focus trap). Only the islands are swapped — Body and Drawer root are not replaced. Every open mounts a fresh shell and fetches; close unmounts. Rendering flashes in the drawer prevents them from appearing in page `base_flashbags` after reload.
 

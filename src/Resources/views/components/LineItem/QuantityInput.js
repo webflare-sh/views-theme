@@ -5,6 +5,7 @@ export default class LineItemQuantityInput extends ShopwareComponent {
     static options = {
         lineItemId: null,
         updateEvent: 'ViewsTheme:Cart:Update',
+        changedEvent: 'ViewsTheme:Cart:Changed',
         delay: 800,
     }
 
@@ -14,6 +15,7 @@ export default class LineItemQuantityInput extends ShopwareComponent {
         this._onInput = this._onInput.bind(this)
         this._onChange = this._onChange.bind(this)
         this._onSubmit = this._onSubmit.bind(this)
+        this._onCartChanged = this._onCartChanged.bind(this)
 
         const input = this.el.querySelector('input[type="number"]')
         if (input) {
@@ -23,13 +25,21 @@ export default class LineItemQuantityInput extends ShopwareComponent {
         this.el.addEventListener('input', this._onInput)
         this.el.addEventListener('change', this._onChange)
         this.el.addEventListener('submit', this._onSubmit)
+        window.Shopware.on(this.options.changedEvent, this._onCartChanged)
     }
 
     destroy() {
         this.el.removeEventListener('input', this._onInput)
         this.el.removeEventListener('change', this._onChange)
         this.el.removeEventListener('submit', this._onSubmit)
+        window.Shopware.off(this.options.changedEvent, this._onCartChanged)
         this._clearTimer()
+    }
+
+    _onCartChanged(payload) {
+        if (payload?.ok === false && payload.source === this.el && payload.quantity === this._lastEmitted) {
+            this._lastEmitted = null
+        }
     }
 
     _onSubmit(event) {

@@ -35,7 +35,7 @@ function createEl(componentName, children = []) {
 
 /**
  * Fake `window.Shopware` with the core semantics `mountComponents` relies on:
- * `getComponent` awaits an import (per-name delay, `null` = failed import) and
+ * `getComponent` awaits an import (per-name delay, `null` = missing component) and
  * `initializeComponentOnElement` is idempotent per element + name.
  *
  * @param {{ delays?: Record<string, number|null>, throws?: string[] }} [options]
@@ -163,7 +163,7 @@ describe('shared/component mountComponents', () => {
         assert.deepEqual(mounted, [])
     })
 
-    it('resolves without waiting when an import fails', async () => {
+    it('skips a missing component when getComponent resolves to undefined', async () => {
         const { shopware, mounted } = installShopware({ delays: { 'Broken': null } })
         const broken = createEl('Broken')
         const root = createEl('Shell', [broken])
@@ -172,6 +172,23 @@ describe('shared/component mountComponents', () => {
 
         assert.deepEqual(mounted, ['Shell'])
         assert.equal(shopware.getComponentInstanceByElement('Broken', broken), undefined)
+        assert.equal(errors.length, 0)
+    })
+
+    it('keeps mounting siblings when a component import rejects', async () => {
+        const { shopware, mounted } = installShopware()
+        const { getComponent } = shopware
+        shopware.getComponent = (name) => name === 'Broken'
+            ? import('data:text/javascript,throw new Error("Broken module")')
+            : getComponent(name)
+        const root = createEl('Shell', [createEl('Broken'), createEl('Close')])
+
+        await mountComponents(root)
+
+        assert.deepEqual(mounted, ['Shell', 'Close'])
+        assert.equal(errors.length, 1)
+        assert.match(errors[0][0], /Broken/)
+        assert.equal(errors[0][1].message, 'Broken module')
     })
 
     it('keeps mounting siblings when one constructor throws', async () => {

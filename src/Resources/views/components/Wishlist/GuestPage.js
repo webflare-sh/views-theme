@@ -93,6 +93,7 @@ export default class WishlistGuestPage extends ShopwareComponent {
             }
 
             const fragment = parseHtmlFragment(html)
+            const missing = this._missingIds(fragment, productIds)
             this.el.replaceChildren(...fragment.childNodes)
 
             await mountComponents(this.el)
@@ -100,7 +101,9 @@ export default class WishlistGuestPage extends ShopwareComponent {
                 return
             }
 
-            this._pruneMissing(productIds)
+            if (missing.length) {
+                window.Shopware.callMethod(this.options.wishlistComponent, 'pruneGuestIds', missing)
+            }
         } catch (error) {
             if (error?.name === 'AbortError' || this._destroyed) {
                 return
@@ -145,49 +148,30 @@ export default class WishlistGuestPage extends ShopwareComponent {
     }
 
     /**
+     * @param {DocumentFragment} fragment
      * @param {string[]} sentIds
+     * @returns {string[]}
      */
-    _pruneMissing(sentIds) {
-        if (!sentIds.length) {
-            return
+    _missingIds(fragment, sentIds) {
+        const results = fragment.querySelector('[data-component="ViewsTheme:Product:Listing:Results"]')
+        const cards = results?.querySelectorAll('[data-product-information]')
+        if (
+            !results ||
+            results.getAttribute('data-wishlist-total') !== String(cards.length) ||
+            (!cards.length && !results.querySelector('[role="status"]'))
+        ) {
+            throw new Error('Invalid guest wishlist results')
         }
 
-        const rendered = this._collectRenderedIds()
-        const missing = sentIds.filter((id) => !rendered.has(id))
-        if (!missing.length) {
-            return
-        }
-
-        window.Shopware.callMethod(
-            this.options.wishlistComponent,
-            'pruneGuestIds',
-            missing,
-        )
-    }
-
-    /**
-     * @returns {Set<string>}
-     */
-    _collectRenderedIds() {
-        const ids = new Set()
-
-        for (const card of this.el.querySelectorAll('[data-product-information]')) {
-            const raw = card.getAttribute('data-product-information')
-            if (!raw) {
-                continue
-            }
-
-            try {
-                const info = JSON.parse(raw)
-                if (info?.id) {
-                    ids.add(String(info.id))
-                }
-            } catch {
-                // ignore malformed product information
+        const missing = new Set(sentIds)
+        for (const card of cards) {
+            const info = JSON.parse(card.getAttribute('data-product-information'))
+            if (!missing.delete(info?.id)) {
+                throw new Error('Unexpected guest wishlist product')
             }
         }
 
-        return ids
+        return [...missing]
     }
 
     _showError() {

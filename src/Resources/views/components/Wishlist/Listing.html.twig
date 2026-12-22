@@ -34,6 +34,7 @@
     <twig:block name="results">
         <twig:ViewsTheme:Product:Listing:Results
             :searchResult="searchResult"
+            :data-wishlist-total="(activeRoute ?? null) == 'frontend.wishlist.guestPage.pagelet' ? (searchResult.total ?? false) : false"
             :boxLayout="boxLayout"
             :referrerCategoryId="referrerCategoryId"
         >

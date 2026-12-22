@@ -205,6 +205,7 @@ export default class SearchBar extends ShopwareComponent {
     _abortInFlight() {
         this._abortController?.abort()
         this._abortController = null
+        this.el.removeAttribute('aria-busy')
     }
 
     _onSubmit(event) {
