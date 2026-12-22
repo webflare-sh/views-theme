@@ -6,9 +6,11 @@ const cookieDir = new URL('../../../src/Resources/views/components/Cookie/', imp
 
 it('centers the card between its inline insets and caps its width at 660px by default', () => {
     const css = readFileSync(new URL('Bar.css', cookieDir), 'utf8')
+    const cva = readFileSync(new URL('Bar.cva.twig', cookieDir), 'utf8')
 
     assert.match(css, /inset-inline:\s*var\(--vi-cookie-bar-inset, 12px\)/)
-    assert.match(css, /margin-inline:\s*auto;/)
+    assert.match(cva, /root:\s*\{\s*base:\s*'[^']*\bmx-auto\b/)
+    assert.doesNotMatch(css, /margin-inline\s*:/)
     assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 660px\)/)
     assert.doesNotMatch(css, /translateX\(/i)
 })
@@ -45,6 +47,21 @@ it('keeps Configure, Necessary only and optional Accept all in reading order bel
     assert.match(cva, /inner: [^}]*\bflex-column\b/)
     assert.match(cva, /actions: [^}]*\bflex-wrap\b/)
     assert.doesNotMatch(template + cva, /ViewsTheme:Close|pill:\s*true|rounded-pill|\border-/)
+})
+
+it('gives the outline-light Configure button at least 3:1 focus contrast on white by default', () => {
+    const theme = readFileSync(new URL('../../../app/storefront/src/scss/_theme.scss', cookieDir), 'utf8')
+    const { fields } = JSON.parse(readFileSync(new URL('../../../theme.json', cookieDir), 'utf8')).config
+    assert.match(theme, /\.btn-outline-light\s*\{[^}]*--btn-focus-shadow-rgb:\s*var\(--body-color-rgb\);/)
+
+    // Bootstrap blends the focus shadow at 50% opacity over the white card.
+    const [r, g, b] = fields['body-color'].value.match(/[\da-f]{2}/gi).map(hex => {
+        const channel = Math.round((parseInt(hex, 16) + 255) / 2) / 255
+        return ((channel + 0.055) / 1.055) ** 2.4
+    })
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    const contrast = 1.05 / (luminance + 0.05)
+    assert.ok(contrast >= 3, 'Focus contrast was ' + contrast + ':1')
 })
 
 it('labels cookie.deny as necessary cookies only in both storefront languages', () => {

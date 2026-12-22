@@ -105,7 +105,7 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 ### Floating cookie card
 
-`Cookie:Bar` sits at the bottom center of the viewport. Equal inline insets and `margin-inline: auto` center the card and let it shrink on narrow screens. The privacy text and its standard storefront link sit above a horizontal row that wraps as needed. The visual and keyboard order follow the DOM. All buttons use the standard `sm` shape and size. The card has no separate close button.
+`Cookie:Bar` sits at the bottom center of the viewport. Equal inline insets and `mx-auto` on the root CVA slot center the card and let it shrink on narrow screens. The privacy text and its standard storefront link sit above a horizontal row that wraps as needed. The visual and keyboard order follow the DOM. All buttons use the standard `sm` shape and size. The card has no separate close button.
 
 | Action | Button variant | Behaviour |
 |--------|----------------|-----------|
