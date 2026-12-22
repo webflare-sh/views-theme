@@ -1,6 +1,6 @@
 # Agent workflow (critical)
 
-Must-follow rules for AI agents working on ViewsTheme. Human developers may still run builds and choose local shortcuts; agents must not.
+These rules apply to agents working on ViewsTheme. Human developers may still run builds and choose local shortcuts; agents must not.
 
 ## Prefer holistic refactors (critical)
 
@@ -61,17 +61,9 @@ Write a comment only when the code cannot say it: why a branch or value exists, 
 | Prop value lists ([ux-components.md](ux-components.md#annotate-possible-values)) | Architecture notes that belong in `docs/` (SoT, owner/executor, "mirrors X", "core parity"), or a note inside an empty `init() {}` |
 | Empty `catch` / fall-through reasons | Commented-out code |
 
-## MCP servers
+## Development services
 
-Claude Code loads three project servers from [`.mcp.json`](../../.mcp.json) (approve them once on first start):
-
-| Server | Transport | Notes |
-|--------|-----------|-------|
-| `chrome-devtools` | stdio (`npx chrome-devtools-mcp`) | `--isolated --headless`: throwaway profile, no visible window |
-| `shopware` | HTTP `http://localhost:8000/api/_mcp` | Shopware's built-in Admin API MCP. Needs the local shop running. [`shopware-headers.sh`](../../.claude/mcp/shopware-headers.sh) fetches a bearer token (valid 10 min, refreshed on reconnect) with `ADMIN_ACCOUNT_*` from the git-ignored `.env` |
-| `github` | HTTP `https://api.githubcopilot.com/mcp/` | [`github-headers.sh`](../../.claude/mcp/github-headers.sh) reuses the `gh auth token` login; no token is stored in the repo |
-
-If the shop runs on another URL, set `SHOPWARE_URL` for the helper and edit the `url` in `.mcp.json`.
+The source checkout includes project server settings in `.mcp.json` and authentication helpers. Release archives omit these files. Approve the services on first use. The browser uses an isolated headless profile. The shop service needs a running shop and reads `ADMIN_ACCOUNT_*` from the ignored `.env` file to request a short-lived token. For a different shop URL, update both `SHOPWARE_URL` and the service URL. The repository service reuses the current command-line login.
 
 ## Related
 

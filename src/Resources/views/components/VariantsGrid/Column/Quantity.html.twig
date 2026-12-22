@@ -1,5 +1,8 @@
 {% props
     variant,
+    minPurchase = max(1, variant.minPurchase ?? 1),
+    maxPurchase = min(variant.calculatedMaxPurchase, variant.maxPurchase ?? 10000, 10000),
+    purchaseSteps = max(1, variant.purchaseSteps ?? 1),
     isAvailable = true,
     showQuantitySelect = true,
     cva = {},
@@ -19,8 +22,10 @@
             size="sm"
             :quantity="0"
             :minQuantity="0"
-            :maxQuantity="variant.calculatedMaxPurchase"
-            :purchaseSteps="variant.purchaseSteps"
+            :maxQuantity="maxPurchase - (maxPurchase - minPurchase) % purchaseSteps"
+            :purchaseSteps="minPurchase % purchaseSteps == 0 ? purchaseSteps : 1"
+            input:data-min-purchase="{{ minPurchase }}"
+            input:data-purchase-steps="{{ purchaseSteps }}"
             class="{{ vi_class('quantity') }}"
             input:class="{{ vi_class('field') }}"
         />

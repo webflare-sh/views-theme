@@ -99,7 +99,7 @@
             <argument type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService"/>
             <argument type="service" id="Shopware\Core\Checkout\Cart\LineItemFactoryRegistry"/>
             <argument type="service" id="Webflare\ViewsTheme\Service\VariantsGridLoader"/>
-            <argument type="service" id="twig"/>
+            <argument type="service" id="Webflare\ViewsTheme\Service\ComponentHtmlRenderer"/>
             <call method="setContainer">
                 <argument type="service" id="service_container"/>
             </call>

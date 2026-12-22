@@ -7,7 +7,7 @@ Paginated variants grid on product detail pages for products with variants.
 - Automatically shows a variants grid on any product detail page that has variants (when active)
 - Dynamic columns based on the product's configurator groups
 - Variant filter: one multi-select dropdown per option group; only matching rows are shown (see [Variant filter](#variant-filter))
-- Quantity input for every variant row
+- Quantity input for each available variant
 - Single "Add all to cart" button
 - Server-side filtering of rows with zero quantity via a dedicated controller
 - Seamless lazy-loading pagination via JavaScript fetch (`VariantsGrid:Pagination` → theme `Pagination`)
@@ -59,6 +59,14 @@ The variants grid is rendered inside `Product:BuyContainer` (`components/Product
 
 A child theme that overrides the `buy` block and mounts `VariantsGrid:Container` itself must pass `selectedOptionIds` and `optionsParameter` too, otherwise a filtered URL renders the right rows but unchecked filter options.
 
+### Row quantities
+
+Each available row starts at zero (unselected). Single-purchase digital variants can switch between zero and one. A row is unavailable if Shopware marks it unavailable or its purchase limit falls below the minimum. Keep `aria-disabled="true"` and `data-product-id` on unavailable rows so a refresh clears any previous selection for that product.
+
+The first increment selects `minPurchase`. Further increments add `purchaseSteps` up to the last valid quantity within the configured maximum, calculated maximum and 10,000-unit request limit. Decreasing from the minimum clears the row. For a minimum of 3, step of 2 and maximum of 8, the choices are 0, 3, 5 and 7.
+
+Keep `data-min-purchase` and `data-purchase-steps` on the number input in child overrides. The native `min` stays at zero, so the HTML `step` falls back to one when the purchase minimum is not divisible by the step size. The stepper and grid share the same rules for typed values and quantities saved across pages. Positive values below the minimum rise to it and higher values round down to the nearest allowed quantity. The grid restores selections before mounting refreshed controls.
+
 ### Grid state (server)
 
 `VariantsGridLoader::load(parentId, request, context)` is the single source for both the PDP (`ProductPageSubscriber`) and the load XHR. It reads `variantsPage` and `variantsOptions` from the request, loads the option groups (`VariantsLoader::loadOptionGroupsByParentId`: terms aggregation on the visible variants' `options.id`, then the options with `group` and `media`, sorted like the listing property filter), counts and loads the filtered page, and clamps the page to the filtered page count.
@@ -90,7 +98,7 @@ The grid form posts to a dedicated controller:
 frontend.checkout.variants-grid.add
 ```
 
-This controller receives every row, ignores entries with `quantity <= 0`, creates the remaining line items, and adds them to the cart.
+The controller validates the whole `lineItems` collection before creating any cart items. Send 1–200 rows with a unique product `id` (32 lowercase hex digits), a matching `referencedId`, `type=product` and an integer `quantity` from 1 to 10,000. A quantity of `0` marks an unselected row and never adds an item. Malformed requests return HTTP 400. The server sets `stackable` and `removable` to true and ignores extra fields.
 
 On submit, `Container.js` cancels the native POST, writes hidden inputs for quantities set on other pages, and emits `ViewsTheme:Cart:Add` with the form `FormData` and `url` = the form `action`. The theme `Cart` owner posts it to `frontend.checkout.variants-grid.add` (not core `line-item.add`), then the [cart drawer](cart-drawer.md) opens and the badge updates. With consent, [analytics](analytics.md) reports a single `add_to_cart` containing all submitted variants whose quantity increased in the cart, including rows on other pages. `redirectTo` / `redirectParameters` stay in the form for no-JS; `Cart` strips them before the fetch.
 
@@ -100,7 +108,14 @@ The same controller also provides an AJAX endpoint for lazy pagination:
 frontend.checkout.variants-grid.load
 ```
 
-It returns JSON `{ rows, pagination, page, total }`: the rendered table rows and pagination HTML for the requested page (`variantsPage`) and filter (`variantsOptions`), the page actually rendered (clamped) and the filtered total. It accepts two optional query parameters (`rowsTemplate`, `paginationTemplate`) for custom Twig templates; both fall back to the defaults if missing or invalid.
+The JSON response `{ rows, pagination, page, total }` contains the rendered rows and pagination HTML for `variantsPage` and `variantsOptions`, the clamped page number and the filtered total. The server always renders the following UX components through `ComponentHtmlRenderer`. Omit the template parameters. For compatibility each accepts only its exact internal path. Any other value returns HTTP 400.
+
+| Component | Optional parameter | Only accepted value |
+|-----------|--------------------|---------------------|
+| `ViewsTheme:VariantsGrid:Rows` | `rowsTemplate` | `@ViewsTheme/components/VariantsGrid/Rows.html.twig` |
+| `ViewsTheme:VariantsGrid:Pagination` | `paginationTemplate` | `@ViewsTheme/components/VariantsGrid/Pagination.html.twig` |
+
+In a child theme, use a [Twig component event subscriber](../extending.md#twig-component-events) matching the component name. Call `PreRenderEvent::setTemplate()` with the child template so the initial page and subsequent AJAX loads use the same override.
 
 ### Storefront JavaScript
 

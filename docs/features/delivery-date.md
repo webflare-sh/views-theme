@@ -32,7 +32,7 @@ The confirm box passes an empty `title`. The picker renders the headline only wh
 
 The field is [`Form:Input`](form-input.md) with `type="date"`. `label` and `helpText` map to `label` and `description`. `min`, `max`, and `form="confirmOrderForm"` are nested `input:*` attributes. `name` is `viewsThemeDeliveryDate`.
 
-Self-closing `<twig:… />` compiles to `component()` and does not inherit `page`. `Checkout:Aside` passes `page` into Additions (same hand-off as the summary). Additions passes `page.extensions.viewsTheme.deliveryDate` into `deliveryDate`. Without that prop the picker reads an empty default and renders nothing.
+Self-closing `<twig:… />` compiles to `component()` and does not inherit `page`. `Checkout:Aside` passes `page` into Additions (same hand-off as the summary). Additions passes `page.extensions.viewsTheme.deliveryDate` into `deliveryDate`. When called directly, the picker falls back to the page extension or an empty map. It still renders a date input without bounds if the dates are missing.
 
 Conventions:
 
@@ -51,11 +51,11 @@ Conventions:
 | `max` | Latest selectable date |
 | `customFieldKey` | Order custom-field key |
 
-The component renders nothing when inactive.
+Custom callers must check `deliveryDate.active` before mounting the picker.
 
 ### Success page
 
-`Checkout:Success:DeliveryDate` reads `page.order.customFields[ViewsTheme.config.deliveryDateCustomFieldKey]` and prints the stored ISO date with `format_date`. `Checkout:Success:Aside` mounts it only when the field is set. No picker / no JS.
+`Checkout:Success:Aside` reads the configured order custom field (default `preferred_delivery_date`). It shows the additions box for a comment or a date and mounts `Checkout:Success:DeliveryDate` only for a nonempty date. The display component formats the supplied date with `format_date`. Custom callers must apply the same check.
 
 ### Persistence
 

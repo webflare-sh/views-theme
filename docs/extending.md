@@ -8,7 +8,13 @@ This page is a guide. The topic pages under `docs/` stay the **source of truth**
 
 PHP, Composer, and service IDs use the `Webflare\ViewsTheme` namespace (`webflare/views-theme`). See [Upgrade to 2.0](../UPGRADE-2.0.md) if you still have older class names in a child theme or plugin.
 
-Before updating a 2.x shop, review the [3.0 upgrade guide](../UPGRADE-3.0.md) and audit overrides with the [child theme migration skill](../.agents/skills/migrating-views-theme-child/SKILL.md).
+Before updating a 2.x shop, review the [3.0 upgrade guide](../UPGRADE-3.0.md) and audit your overrides.
+
+## Public API and semantic versioning
+
+After 3.0.0, patch releases fix defects and minor releases may add compatible extension points. Breaking changes to the public API require a major release. Release candidates can still change, so check the [changelog](../CHANGELOG.md) before updating.
+
+Rely on documented component props, slots and nested attributes, Twig helpers, theme tokens, configuration keys and public events with their payloads. Treat other markup, utility classes, private JavaScript methods, module paths, service constructors and internal request formats as implementation details. These can change within a major version.
 
 ## Choose a technique
 
@@ -416,7 +422,7 @@ Child-theme structure is plugin routing. UI, CSS, and JS still follow the parent
 - Symfony UX Twig Component event subscribers are allowed — [Twig component events](#twig-component-events).
 - Interactive JS is a co-located `ShopwareComponent` with `data-component="{ChildBundle}:…"`.
 - Never edit the vendor parent (`vendor/webflare/views-theme`) or a linked `custom/static-plugins/ViewsTheme` unless the task is a parent-theme change.
-- Same CVA, `px`, and surgical-edit rules as the parent docs. AI agents must not run asset or theme builds — [Agent workflow](conventions/agent-workflow.md). Humans compile as in [Getting started](getting-started.md).
+- Same CVA, `px`, and surgical-edit rules as the parent docs. See [Getting started](getting-started.md) for build instructions.
 
 ## Limits
 

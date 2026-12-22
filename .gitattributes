@@ -1,0 +1,12 @@
+*.pen export-ignore
+generated*.png export-ignore
+/.github export-ignore
+/tests export-ignore
+/.claude export-ignore
+/.cursor export-ignore
+/.agents export-ignore
+/.mcp.json export-ignore
+/AGENTS.md export-ignore
+/.env.example export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

@@ -1,3 +1,5 @@
+import { optionalQuantity } from '@views-theme/modules/shared/quantity.js'
+
 /**
  * @extends {ShopwareComponent}
  */
@@ -19,10 +21,14 @@ export default class QuantityInput extends ShopwareComponent {
         this._onDecrease = this._onDecrease.bind(this)
         this._onIncrease = this._onIncrease.bind(this)
         this._onInput = this._onInput.bind(this)
+        this._onKeyDown = this._onKeyDown.bind(this)
 
         this._decrease?.addEventListener('click', this._onDecrease)
         this._increase?.addEventListener('click', this._onIncrease)
         this._input.addEventListener('change', this._onInput)
+        if (this._input.dataset.minPurchase) {
+            this._input.addEventListener('keydown', this._onKeyDown)
+        }
         this._syncButtonState()
     }
 
@@ -30,6 +36,7 @@ export default class QuantityInput extends ShopwareComponent {
         this._decrease?.removeEventListener('click', this._onDecrease)
         this._increase?.removeEventListener('click', this._onIncrease)
         this._input?.removeEventListener('change', this._onInput)
+        this._input?.removeEventListener('keydown', this._onKeyDown)
     }
 
     _step() {
@@ -62,15 +69,26 @@ export default class QuantityInput extends ShopwareComponent {
 
     _onDecrease(event) {
         event.preventDefault()
-        this._setValue(this._value() - this._step())
+        this._setValue(this._input.dataset.minPurchase ? optionalQuantity(this._input, -1) : this._value() - this._step())
     }
 
     _onIncrease(event) {
         event.preventDefault()
-        this._setValue(this._value() + this._step())
+        this._setValue(this._input.dataset.minPurchase ? optionalQuantity(this._input, 1) : this._value() + this._step())
+    }
+
+    _onKeyDown(event) {
+        if (event.key === 'ArrowUp') {
+            this._onIncrease(event)
+        } else if (event.key === 'ArrowDown') {
+            this._onDecrease(event)
+        }
     }
 
     _onInput() {
+        if (this._input.dataset.minPurchase) {
+            this._input.value = String(optionalQuantity(this._input))
+        }
         this._syncButtonState()
     }
 

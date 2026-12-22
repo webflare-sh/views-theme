@@ -29,7 +29,7 @@ Storefront app root **must** have `package.json` with `vite` + the local modules
 views/components/**/*.js          # ShopwareComponent entries (data-component)
         │ import '@views-theme/modules/…'
 app/storefront/src/modules/
-  shared/     http · dom · component · object-option · history · form · focus-trap · drawer-focus · signal · scroll
+  shared/     http · dom · component · object-option · history · form · focus-trap · drawer-focus · signal · scroll · quantity
   listing/    Product:Listing domain only
   review/     Review:Panel domain only
   configurator/  Product:Configurator sessions only
@@ -73,6 +73,7 @@ app/storefront/src/modules/
 | `shared/dom.js` | `parseHtmlRoot` / `parseHtmlFragment`, replaceMount, replaceComponentIsland, swapComponentIsland |
 | `shared/component.js` | `getInstanceByElement`, `mountComponents(root, names?)`, `eventEl`. `mountComponents` awaits each import-map chunk (`Shopware.getComponent`) and mounts in document order (`initializeComponentOnElement`, idempotent with the MutationObserver). It logs rejected imports and skips failed or missing components so siblings can mount. Never poll for an instance |
 | `shared/object-option.js` | `objectOption` / `collectControlValues` (URL-SoT owners) |
+| `shared/quantity.js` | `optionalQuantity` keeps the stepper and [variants grid](../features/variants-grid.md#row-quantities) in sync for unselected rows and minimum purchase quantities. |
 | `shared/history.js` | Configurable `createHistoryController` (inject keys + encode) |
 | `shared/form.js` | `setRequired` / `setFieldEnabled` / `setInvalidChrome` (WeakMap; Handler / Toggle / Address:Input:Country) |
 | `shared/focus-trap.js` | `trapFocus(event, root)` — cycles Tab inside `root`. When focus is on `root` itself (a dialog shell), Tab moves to the first control and Shift+Tab to the last. Modal, Drawer, Search Overlay, Gallery Fullscreen |
@@ -459,7 +460,8 @@ Lazy-loaded end-side cart drawer. **Cart** owns mutations; **Body** owns in-open
 - Action lifecycle (critical): **clone the [shell template](#shell-templates-instant-open) + mount + open on every open** (no request before open); on `ViewsTheme:Drawer:Close` **unmount** drawer root — see [Lazy-loaded shells](#lazy-loaded-shells-critical)
 - Focus: on open, `saveDialogFocus` remembers the header cart button or the focused add-to-cart control, then `focusDialog` moves focus into the dialog (`tabindex="-1"`). On close, `restoreDialogFocus` returns it (`preventScroll`); a re-rendered opener falls back to the header cart button. See [Cart drawer](../features/cart-drawer.md)
 - Body first fill: the shell's Body renders pending (`pending: true`, `ViewsTheme:Spinner`, `aria-busy`), fetches the drawer HTML on `init()`, then replaces its children with the response body's children (server order) and swaps the Heading. A failed fill drops the loader and shows the alert; the next `Cart:Changed` retries
-- Intents: `ViewsTheme:Cart:Add|Remove|Update|Promote|Configure` → Cart HTTP (serial queue, per-lineItemId coalesce) → `ViewsTheme:Cart:Changed`
+- Cart queues `ViewsTheme:Cart:Add`, `:Remove`, `:Update` and `:Promote` events and coalesces pending requests by action and line item. The shipping store supplies `configure` requests.
+- `ViewsTheme:Cart:Changed` carries `{ ok, action, count, error, source, quantity? }`. Both `error` and `source` default to `null`. Only `update` includes the requested `quantity`.
 - Theme owns header drawer open + in-drawer mutations; `Product:Action:Buy` → `Cart:Add` → badge + Action `open()` when `openOnActions` includes `add` (default when `core.cart.openOffcanvasAfterAddToCart` is enabled). Public `callMethod(…, 'open'|'close')`. Variants grid also → `Cart:Add` (with `url` = its own add route)
 - Body on `Changed`: re-fetch drawer HTML → swap Flashes / Items / Shipping / Footer / Heading by `data-component` identity (shell stays mounted; flashes consume session bag)
 - Badge listens to `ViewsTheme:Cart:Changed` and updates text/`hidden` (no CSS class strings in JS)

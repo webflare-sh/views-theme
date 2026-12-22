@@ -4,14 +4,18 @@ A Shopware 6.7 storefront theme focused on high-fidelity ecommerce UI design.
 
 ## Requirements
 
-- Shopware 6.7.16+ (Core & Storefront; UX Twig components, Meteor Admin App)
+- Shopware 6.7.16 or later in the 6.7 series (Core & Storefront; UX Twig components, Meteor Admin App)
 
 ## Installation
 
-Place the plugin under `custom/static-plugins/ViewsTheme`, then install and activate:
+Place the plugin in `custom/static-plugins/ViewsTheme`. From the Shopware project root, register the package with Composer before refreshing and installing the plugin.
 
 ```bash
-bin/console plugin:install --activate ViewsTheme
+composer config repositories.views-theme \
+  '{"type":"path","url":"custom/static-plugins/ViewsTheme","options":{"symlink":true}}'
+composer require webflare/views-theme:@dev --no-interaction --no-scripts
+bin/console plugin:refresh
+bin/console plugin:install --activate --skip-asset-build ViewsTheme
 ```
 
 Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getting-started.md).
@@ -24,7 +28,7 @@ Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getti
 ## Upgrade guides
 
 - [1.x to 2.0](UPGRADE-2.0.md) (package `fyrst/views-theme` → `webflare/views-theme`, namespace `Fyrst` → `Webflare`)
-- [2.x to 3.0](UPGRADE-3.0.md) · [Child theme migration skill](.agents/skills/migrating-views-theme-child/SKILL.md)
+- Upgrading from 2.x? Review [the 3.0 migration guide](UPGRADE-3.0.md) before updating child theme overrides and plugin settings.
 
 ## Documentation
 
@@ -35,7 +39,8 @@ Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getti
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Configuration / design tokens | [docs/configuration.md](docs/configuration.md) |
 | UX Twig components | [docs/conventions/ux-components.md](docs/conventions/ux-components.md) |
-| CSS class API (legacy) | [docs/conventions/css-classes.md](docs/conventions/css-classes.md) |
+| Child themes and plugins | [Extending ViewsTheme](docs/extending.md) |
+| CSS class API | [docs/conventions/css-classes.md](docs/conventions/css-classes.md) |
 | JavaScript selectors | [docs/conventions/javascript.md](docs/conventions/javascript.md) |
 | Twig extensions | [docs/twig/overview.md](docs/twig/overview.md) |
 | Variants grid | [docs/features/variants-grid.md](docs/features/variants-grid.md) |
@@ -47,3 +52,7 @@ Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getti
 - **Preferred delivery date** — optional date picker on checkout confirm, stored as an order custom field.
 - **UX Twig components** — `<twig:ViewsTheme:…>` with props, CVA, and attributes.
 - **Icons** — `vi_icon` for inline SVG / CSS icons.
+
+## License
+
+ViewsTheme uses the [MIT License](LICENSE). See [third-party licenses](THIRD-PARTY-LICENSES.md) for bundled fonts, icons and flags.

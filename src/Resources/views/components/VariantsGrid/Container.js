@@ -1,4 +1,5 @@
-import { getInstanceByElement } from '@views-theme/modules/shared/component.js'
+import { getInstanceByElement, mountComponents } from '@views-theme/modules/shared/component.js'
+import { optionalQuantity } from '@views-theme/modules/shared/quantity.js'
 
 /**
  * @extends {ShopwareComponent}
@@ -8,6 +9,7 @@ export default class VariantsGridContainer extends ShopwareComponent {
         quantityInputSelector: '[data-component="ViewsTheme:QuantityInput"] input[type="number"]',
         buyButtonSelector: 'button[type="submit"]',
         gridBodySelector: 'tbody',
+        unavailableRowSelector: 'tbody tr[aria-disabled="true"]',
         paginationSelector: '[data-action="pagination"]',
         memorySelector: '[data-action="memory"]',
         errorSelector: '[role="alert"]',
@@ -88,7 +90,7 @@ export default class VariantsGridContainer extends ShopwareComponent {
 
         const variantId = this._getVariantIdFromInput(input);
         if (variantId) {
-            this._quantityMap.set(variantId, parseInt(input.value, 10) || 0);
+            this._quantityMap.set(variantId, optionalQuantity(input));
         }
 
         this._updateButtonState();
@@ -168,6 +170,9 @@ export default class VariantsGridContainer extends ShopwareComponent {
             }
 
             const data = await response.json();
+            if (controller.signal.aborted) {
+                return;
+            }
             const filterChanged = !this._isSameSelection(optionIds, this._optionIds);
 
             this._gridBody.innerHTML = data.rows || '';
@@ -184,7 +189,10 @@ export default class VariantsGridContainer extends ShopwareComponent {
             this._optionIds = optionIds;
 
             this._applyQuantitiesFromMap();
-            this._reinitializePlugins();
+            await mountComponents(this._gridBody);
+            if (controller.signal.aborted) {
+                return;
+            }
 
             if (history) {
                 this._updateUrl();
@@ -233,19 +241,26 @@ export default class VariantsGridContainer extends ShopwareComponent {
     }
 
     _applyQuantitiesFromMap() {
+        this.el.querySelectorAll(this.options.unavailableRowSelector).forEach((row) => {
+            this._quantityMap.delete(row.dataset.productId);
+        });
         this.el.querySelectorAll(this.options.quantityInputSelector).forEach((input) => {
             const variantId = this._getVariantIdFromInput(input);
             if (variantId && this._quantityMap.has(variantId)) {
                 input.value = String(this._quantityMap.get(variantId));
             }
         });
+        this._syncVisibleInputsToMap();
+        this._updateButtonState();
     }
 
     _syncVisibleInputsToMap() {
         this.el.querySelectorAll(this.options.quantityInputSelector).forEach((input) => {
             const variantId = this._getVariantIdFromInput(input);
             if (variantId) {
-                this._quantityMap.set(variantId, parseInt(input.value, 10) || 0);
+                const quantity = optionalQuantity(input);
+                input.value = String(quantity);
+                this._quantityMap.set(variantId, quantity);
             }
         });
     }
@@ -352,12 +367,6 @@ export default class VariantsGridContainer extends ShopwareComponent {
 
         getInstanceByElement(this.options.filterComponent, this._filter)?.setValues(optionIds);
         this._loadPage(page, optionIds, { history: false });
-    }
-
-    _reinitializePlugins() {
-        if (window.PluginManager && typeof window.PluginManager.initializePluginsInParentElement === 'function') {
-            window.PluginManager.initializePluginsInParentElement(this._gridBody);
-        }
     }
 
     _setFocusToGridBody() {

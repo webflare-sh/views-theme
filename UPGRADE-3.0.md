@@ -8,7 +8,7 @@ This guide covers **2.2.2 to 3.0.0**. From an earlier 2.x release, also review t
 
 | Area | 2.2.2 | 3.0 |
 |---|---|---|
-| Core and Storefront | `^6.7.14` | `^6.7.16` |
+| Core and Storefront | `^6.7.14` | `~6.7.16` |
 | Registration | Three personal fields under billing | Top-level fields |
 | Addresses | Fixed fields | Country-specific lines |
 | Reorder | Posted line items | Order ID in the route |
@@ -20,19 +20,17 @@ This guide covers **2.2.2 to 3.0.0**. From an earlier 2.x release, also review t
 
 The package `webflare/views-theme`, plugin class `Webflare\ViewsTheme\ViewsTheme`, PHP namespace, PSR-4 mapping and `@ViewsTheme` remain unchanged. There is no new explicit PHP constraint. `twig/html-extra` stays at `^3.12`.
 
-There are no PHP class removals or renames, database migrations or removed theme Twig functions, filters or tags in this update. The only service definition changes are additive: `services.xml` registers two new services, `BuyBoxHeaderResolver` and `BuyBoxVariantSwitchSubscriber`; no existing service is removed or renamed. Do not repeat the 1.x plugin-row SQL migration.
+There are no PHP class removals or renames, database migrations or removed theme Twig functions, filters or tags in this update. `services.xml` registers three new services, `BuyBoxHeaderResolver`, `BuyBoxVariantSwitchSubscriber` and `AnalyticsExtension`. Existing service IDs remain unchanged. Do not repeat the 1.x plugin-row SQL migration.
 
 ## Upgrade steps
 
 ### 1. Check Shopware and Composer requirements
 
-Resolve both `shopware/core` and `shopware/storefront` at `^6.7.16` before or alongside the theme update. The GARAN label needs the corresponding route and Twig filters. Check PHP compatibility with the resolved packages.
+Resolve both `shopware/core` and `shopware/storefront` at `~6.7.16` before or alongside the theme update. The GARAN label needs the corresponding route and Twig filters. Check PHP compatibility with the resolved packages.
 
 ### 2. Audit the child theme before updating
 
 Save the current code, dependency lock, assets, channel settings and CMS layouts. Record theme inheritance, decorated services and screenshots at 375px and 1280px or wider. Compare every override with both parent versions, including copied templates that omit new blocks.
-
-Use the [child migration skill](.agents/skills/migrating-views-theme-child/SKILL.md) or its [audit commands](.agents/skills/migrating-views-theme-child/references/audit-patterns.md). For a separate project, copy the complete skill directory including `references/` into its `.agents/skills/` if needed. Check the package contents first. Installing the parent does not guarantee skill discovery.
 
 Paths starting with `storefront/` or `components/` are relative to `src/Resources/views/`. Component names omit the `ViewsTheme:` prefix in prose.
 
@@ -75,6 +73,7 @@ Match redeclared properties to `Pagination::$ownerComponent` (`string` → `?str
 
 #### Custom controllers and form helpers
 
+- If you construct `VariantsGridController` directly, pass `ComponentHtmlRenderer` as its fourth argument. Remove custom `rowsTemplate` and `paginationTemplate` query values. Override the [grid components](docs/features/variants-grid.md#custom-controller) through Twig UX events for both initial and paginated renders.
 - `ComponentData::field()` adds a final `mixed $formViolations = null` after `$autocomplete`. Pass violations through wrappers. Use `inputData()` and `resolveViolationPath()` in `src/Service/ComponentData.php` to match submitted values and available prefixed or unprefixed errors.
 - Return the cart and its errors in custom cart page and drawer fragments. Analytics settings come from the page head. Forward `fallbackTitle` in fullscreen requests as in `GalleryFullscreenController`.
 - Check copied view models for registration `personalData`, line-item `currency`, order `reorderable`, footer revocation state, card `sku`, manufacturer and delivery visibility, configurator `pageType` and `buyBoxElementId`, and rating `reviewsTabId`.
@@ -188,7 +187,7 @@ Direct `Pagination:Item` mounts now default to `ownerComponent=null` for native 
 ```
 
 - **Wishlist root.** `.vi-wishlist[hidden]` → `.vi-wishlist.d-contents`. Remove selectors and scripts assuming the owner is always hidden.
-- **Guest wishlist lifecycle.** Guest products load through `frontend.wishlist.guestPage.pagelet`, newest first, at most 100. Missing IDs are pruned. Preserve `[data-product-information]` and product IDs.
+- **Guest wishlist lifecycle.** Guest products load through `frontend.wishlist.guestPage.pagelet`, newest first, at most 100. In `Wishlist/Listing.html.twig`, pass the exact `searchResult.total` as `data-wishlist-total` on `Product:Listing:Results` for guest pagelets. Each card needs a unique requested ID in `data-product-information`. For zero results, keep `data-wishlist-total="0"` and an empty state with `role="status"`. The loader prunes missing IDs only after validating the response.
 - **Account wishlist and minimal header.** Logged-in pagination receives a results URL. Minimal headers can mount the wishlist owner. Manufacturer and delivery blocks appear on wishlist cards. Empty illustration changes from `bundles/viewstheme/illustrations/wishlist-empty.svg` to `assets/illustration/wishlist_empty.svg` in the theme asset package.
 
 #### Cart, checkout and order history
@@ -219,6 +218,8 @@ action: path('frontend.checkout.cart.reorder', { orderId: order.id })
 - **Order details and documents.** All delivery tracking codes render, with HTTP(S)-only links. Comment and tracking share the new `info` wrapper. `value` becomes optional on `Order:SummaryItem` and `content` becomes overridable. Documents sort newest first, support DocumentV2 media and document formats, and preserve the legacy filename suffix.
 
 #### Product pricing, cards and buy boxes
+
+`Product:Action:BuyParameter` no longer includes the `meta` block or the hidden `product-name` input. Remove overrides of that block and scripts reading the field. Keep the redirect and line-item fields, including the hidden minimum quantity when `showQuantity` is false. Use [theme analytics events](docs/features/analytics.md#public-event) for tracking.
 
 `Product:Price` keeps the `listPrice` wrapper and block. Move strike-through styling to the numeric value so it does not affect the saving or accessible labels.
 
@@ -393,6 +394,10 @@ The child component must accept the forwarded `type` and `formId` and render the
 | `--vi-duration` | `--vi-filter-group-duration`, `--vi-filter-chip-duration` or `--vi-dropdown-duration` on the corresponding component |
 | `--vi-active-color` | `--vi-navigation-active-color` on the bar and flyout |
 | `--vi-hover-bg` | `--vi-search-suggest-hover-bg` on search suggestions |
+| `--vi-blur` | `--vi-backdrop-blur` |
+| `--vi-z` | `--vi-fullscreen-z` for gallery overlays or `--vi-search-z` for search |
+| `--vi-symbol-fs` | `--vi-currency-fs` |
+| `--vi-fade-duration` | `--vi-scroll-duration` |
 
 - **CVA slots.** Remove `label` from `Account:Action`, `divider` and `dividerLabel` from `Account:Menu`, `summaryFooter` from `Cart:Drawer:Footer` and `remove` from `LineItem:Header`.
 - **Component classes.** Preserve the new `vi-*` root classes when replacing `base`. Use `track:class` on `Form:Switch` and `playIcon:class` on `Cms:Video`. Replace `--vi-selection-py`, `--vi-selection-px` and `--vi-selection-radius` overrides with utilities in `Form:Selection`’s root CVA. Remove imports of the retired `component/product` stylesheet.
@@ -426,6 +431,7 @@ Read `url` from the reorder `ViewsTheme:Cart:Add` payload. It carries the form a
 
 #### Cookie and drawer focus
 
+- The floating `Cookie:Bar` uses a fixed `div.vi-cookie-bar` wrapper with `data-component="ViewsTheme:Cookie:Bar"`. Replace `data-visible` selectors with the native `hidden` attribute on that wrapper. Move the focus target to the inner `section.vi-cookie-bar__card` and retain `role="region"`, `tabindex="-1"` and its translated `aria-label`.
 - **Cookie bar focus.** `show()` → `show(event)`. Initial display no longer moves focus. A `showCookieBar` document event still requests focus except on the privacy page.
 - **Cookie manager focus.** Opening saves the trigger and focuses the dialog. The shell receives `tabindex="-1"`. Tab and Shift+Tab trap correctly from the shell. Closing restores focus.
 - **Cart drawer focus and event isolation.** Restore focus to the actual opener, falling back to the header cart control. Menu and filter actions react only to the drawer instance they own. Preserve the event element and identity checks.
@@ -453,10 +459,11 @@ Record the intended behavior per sales channel before rollout.
 
 #### New plugin settings
 
-These are the three additions in `src/Resources/config/config.xml`.
+These are the four additions in `src/Resources/config/config.xml`.
 
 | Key | Default | To keep the 2.x layout |
 |---|---|---|
+| `ViewsTheme.config.stickyHeader` | `false` | Leave off for a scrolling header. Enable to keep the standard header visible on desktop and mobile, including the cart page. |
 | `ViewsTheme.config.footerNewsletterActive` | true | Disable the new row above logos and columns. Check the `newsletter` block, CVA slot and nest in `Page:Footer`. |
 | `ViewsTheme.config.productDetailProductNumberActive` | true | Disable the SKU while retaining the header. |
 | `ViewsTheme.config.checkoutAddProductByNumberFormActive` | false | Leave off to omit the cart form. |
@@ -518,7 +525,7 @@ bin/console theme:compile
 
 ### 10. Verify the upgraded shop
 
-Run the [runtime checklist](.agents/skills/migrating-views-theme-child/references/migration-checklist.md#runtime-verification) at 375px and 1280px or wider. Compare guest and signed-in flows, failed forms, AJAX refreshes, keyboard navigation and consent states. Test all CMS mappings, error pages, pricing and order history. Verify one add request and one analytics event per tracked buy, valid structured data and no unexpected browser, network, Twig or container errors.
+Test the storefront at 375px and 1280px or wider. Compare guest and signed-in flows, failed forms, AJAX refreshes, keyboard navigation and consent states. Test all CMS mappings, error pages, pricing and order history. Verify one add request and one analytics event per tracked buy, valid structured data and no unexpected browser, network, Twig or container errors.
 
 Use the scenarios under `tests/Unit/Resources/views/`, `tests/Unit/Service/`, `tests/js/components/` and `tests/js/modules/` for targeted regressions.
 
