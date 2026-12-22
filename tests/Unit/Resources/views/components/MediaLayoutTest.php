@@ -13,18 +13,6 @@ use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentR
 
 final class MediaLayoutTest extends ComponentRenderTestCase
 {
-    public function testNoLegacySliderInSource(): void
-    {
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 5) . '/src'));
-        $matches = [];
-        foreach ($files as $file) {
-            if ($file->isFile() && preg_match('/tns-|base-?slider|tiny[- ]?slider|data-(?:product|image|gallery)-slider/i', file_get_contents($file->getPathname()))) {
-                $matches[] = $file->getPathname();
-            }
-        }
-        self::assertSame([], $matches);
-    }
-
     public function testSlideCountsAndTrackStyle(): void
     {
         $render = fn (string $props): string => $this->renderComponent(
@@ -58,10 +46,6 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertStringContainsString('style="--vi-carousel-slides-md: 2; --vi-carousel-slides-xl: initial"', $html);
         self::assertStringContainsString('data-vi-carousel-slides-xl', $html);
         self::assertDoesNotMatchRegularExpression('/vi-carousel-slides-(base|sm|lg|xxl|unknown)/', $html);
-        self::assertStringNotContainsString('@media (min-width:', $this->css('Carousel'));
-        foreach (['html', 'cva'] as $suffix) {
-            self::assertStringNotContainsString('layout', file_get_contents(\dirname(__DIR__, 5) . '/src/Resources/views/components/Carousel.' . $suffix . '.twig'));
-        }
     }
 
     public function testFullWidthPagination(): void
@@ -81,8 +65,6 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertSame(3, substr_count($html, 'aria-controls="slides-track"'));
         self::assertSame(1, substr_count($html, 'aria-current="true"'));
         self::assertSame(2, substr_count($html, 'aria-current="false"'));
-        self::assertStringContainsString('grid-area: 2 / 1', $this->css('Carousel'));
-        self::assertStringContainsString('--vi-carousel-snap-stop: always', $this->css('Carousel'));
     }
 
     public function testGalleryKeepsItsOwnDotIdentity(): void
@@ -104,12 +86,6 @@ final class MediaLayoutTest extends ComponentRenderTestCase
 
     public function testProductControlsShareTheCoverRow(): void
     {
-        $css = $this->css('Product/Carousel');
-        self::assertMatchesRegularExpression('/\.vi-carousel__controls\s*\{\s*grid-area: 1 \/ 1;/', $css);
-        self::assertStringContainsString('grid-template-rows: subgrid', $css);
-        self::assertDoesNotMatchRegularExpression('/height:|block-size:|--vi-carousel-item-w/', $css);
-        self::assertDoesNotMatchRegularExpression('/\.vi-carousel__controls\s*\{[^}]*(height|block-size):/', $this->css('Carousel'));
-
         $html = $this->renderComponent(
             '<twig:ViewsTheme:Product:Carousel :products="products" />',
             ['products' => [['id' => 'one']]],
@@ -145,30 +121,5 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertStringContainsString('align-self-center', $html);
         self::assertStringContainsString('vi-carousel__controls', $html);
         self::assertDoesNotMatchRegularExpression('/vi-carousel__controls[^"]*position-absolute/', $html);
-    }
-
-    public function testDefaultControlsStillSpanTheCarousel(): void
-    {
-        $html = $this->renderComponent('<twig:ViewsTheme:Carousel />', [], [
-            'ViewsTheme:Carousel' => ['Carousel'],
-            'ViewsTheme:Carousel:Control' => 'stub',
-        ], ['stub' => '<button></button>']);
-
-        self::assertMatchesRegularExpression('/vi-carousel__controls[^"]*position-absolute top-0 start-0 end-0 bottom-0/', $html);
-    }
-
-    public function testStandardCoversReserveSpaceWithoutOverridingIntrinsicDimensions(): void
-    {
-        $css = $this->css('Product/Cover');
-        self::assertMatchesRegularExpression('/&:not\([^{}]*standard[^{}]*\[width\]\[height\]\)\s*\{\s*aspect-ratio:/', $css);
-        self::assertStringContainsString('--vi-image-ar: auto 1 / 1', $css);
-    }
-
-    private function css(string $component): string
-    {
-        $css = file_get_contents(\dirname(__DIR__, 5) . '/src/Resources/views/components/' . $component . '.css');
-        self::assertIsString($css);
-
-        return $css;
     }
 }

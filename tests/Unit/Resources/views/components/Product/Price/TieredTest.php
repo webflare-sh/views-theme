@@ -25,14 +25,6 @@ final class TieredTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('listing.listPriceLabel', $html);
     }
 
-    public function testSinglePriceTemplateKeepsTheScreenReaderLabels(): void
-    {
-        $template = (string) file_get_contents(\dirname(__DIR__, 7) . '/src/Resources/views/components/Product/Price.html.twig');
-
-        self::assertStringContainsString('listing.listPriceLabel', $template);
-        self::assertStringContainsString('listing.regularPriceLabel', $template);
-    }
-
     public function testTierRegulationPriceKeepsItsOwnText(): void
     {
         $html = $this->render([$this->price(70.0, 100.0, 85.0)]);

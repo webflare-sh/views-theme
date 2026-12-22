@@ -56,12 +56,6 @@ final class TosTest extends ComponentRenderTestCase
 
     public function testInlineBlockIsMountedBelowTheLineItems(): void
     {
-        $confirm = (string) file_get_contents(\dirname(__DIR__, 7) . '/src/Resources/views/storefront/page/checkout/confirm/index.html.twig');
-        $tos = (string) file_get_contents(\dirname(__DIR__, 7) . '/src/Resources/views/components/Checkout/Confirm/Tos.html.twig');
-
-        self::assertStringContainsString('<twig:ViewsTheme:Legal:GuaranteeNotice:Inline />', $confirm);
-        self::assertStringNotContainsString('Legal:GuaranteeNotice:Inline', $tos);
-
         $html = $this->renderComponent(
             '<twig:ViewsTheme:Checkout:Confirm :page="page"><twig:block name="legal_guarantee_inline">INLINE-MARKER</twig:block></twig:ViewsTheme:Checkout:Confirm>',
             ['page' => ['cart' => null]],

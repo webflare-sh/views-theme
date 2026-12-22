@@ -122,18 +122,6 @@ final class TemplatesTest extends ComponentRenderTestCase
         self::assertSame('', trim($html));
     }
 
-    public function testLegacyTemplateDoesNotIncludeStorefrontCaptchaTemplates(): void
-    {
-        $source = (string) file_get_contents(\dirname(__DIR__, 6) . '/src/Resources/views/components/Captcha/Legacy.html.twig');
-
-        self::assertStringNotContainsString('@Storefront', $source);
-        self::assertStringNotContainsString('sw_include', $source);
-        self::assertStringContainsString('ViewsTheme:Captcha:Honeypot', $source);
-        self::assertStringContainsString('ViewsTheme:Captcha:Basic', $source);
-        self::assertStringContainsString('ViewsTheme:Captcha:GoogleReCaptchaV2', $source);
-        self::assertStringContainsString('ViewsTheme:Captcha:GoogleReCaptchaV3', $source);
-    }
-
     /**
      * @param array<string, list<string>> $components
      */

@@ -133,7 +133,6 @@ final class GaranLabelTest extends ComponentRenderTestCase
         );
 
         self::assertSame('', trim($html));
-        self::assertStringNotContainsString('nested-from-lookup', $html);
     }
 
     public function testProductLineItemPrintsGuaranteeLabel(): void
