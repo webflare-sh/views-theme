@@ -26,10 +26,10 @@ export default class ScrollArea extends ShopwareComponent {
         this.el.removeEventListener('scroll', this._onScroll)
         this._resizeObserver?.disconnect()
         this._resizeObserver = null
-        this.el.removeAttribute('data-scroll-up')
-        this.el.removeAttribute('data-scroll-down')
-        this.el.removeAttribute('data-scroll-start')
-        this.el.removeAttribute('data-scroll-end')
+        this.el.removeAttribute('data-can-scroll-up')
+        this.el.removeAttribute('data-can-scroll-down')
+        this.el.removeAttribute('data-can-scroll-start')
+        this.el.removeAttribute('data-can-scroll-end')
     }
 
     sync() {
@@ -46,9 +46,9 @@ export default class ScrollArea extends ShopwareComponent {
         const canStart = !atStart
         const canEnd = !atEnd
 
-        this.el.dataset.scrollUp = canUp ? 'true' : 'false'
-        this.el.dataset.scrollDown = canDown ? 'true' : 'false'
-        this.el.dataset.scrollStart = canStart ? 'true' : 'false'
-        this.el.dataset.scrollEnd = canEnd ? 'true' : 'false'
+        this.el.dataset.canScrollUp = canUp ? 'true' : 'false'
+        this.el.dataset.canScrollDown = canDown ? 'true' : 'false'
+        this.el.dataset.canScrollStart = canStart ? 'true' : 'false'
+        this.el.dataset.canScrollEnd = canEnd ? 'true' : 'false'
     }
 }

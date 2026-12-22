@@ -1,3 +1,9 @@
+# Unreleased
+
+**Behoben**
+
+- `Scroll:Area` verwendet für die Randverläufe jetzt `data-can-scroll-up`, `-down`, `-start` und `-end` (statt `data-scroll-*`). Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt.
+
 # 3.0.0-rc6
 
 - Der Cookie-Hinweis erscheint als schwebende Karte. Beim ersten Einblenden bleibt der Tastaturfokus erhalten.

@@ -1,5 +1,5 @@
 /* Edge fade amount: 0 = solid, 1 = transparent at that edge.
-   @property lets these interpolate when data-scroll-* flips. */
+   @property lets these interpolate when an edge flag changes. */
 
 @property --vi-scroll-fade-top {
   syntax: '<number>';
@@ -66,19 +66,19 @@
   mask-composite: intersect;
 }
 
-.vi-scroll-area[data-scroll-up='true'] {
+.vi-scroll-area[data-can-scroll-up='true'] {
   --vi-scroll-fade-top: 1;
 }
 
-.vi-scroll-area[data-scroll-down='true'] {
+.vi-scroll-area[data-can-scroll-down='true'] {
   --vi-scroll-fade-bottom: 1;
 }
 
-.vi-scroll-area[data-scroll-start='true'] {
+.vi-scroll-area[data-can-scroll-start='true'] {
   --vi-scroll-fade-start: 1;
 }
 
-.vi-scroll-area[data-scroll-end='true'] {
+.vi-scroll-area[data-can-scroll-end='true'] {
   --vi-scroll-fade-end: 1;
 }
 

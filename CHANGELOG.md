@@ -1,3 +1,9 @@
+# Unreleased
+
+**Fixed**
+
+- `Scroll:Area` now uses `data-can-scroll-up`, `-down`, `-start` and `-end` for its edge fades (renamed from `data-scroll-*`), preventing Shopware’s `ScrollUpPlugin` from mounting on scroll areas and throwing an error.
+
 # 3.0.0-rc6
 
 - Cookie consent now appears in a floating card. Initial display preserves keyboard focus.
