@@ -8,6 +8,7 @@
   "scripts": {
     "build:icons": "node build.icons.mts",
     "test": "node --test --import ./tests/js/setup.mjs \"tests/js/**/*.test.mjs\"",
+    "test:smoke": "node --test \"tests/smoke/**/*.test.mjs\"",
     "format": "prettier --write \"src/**/*.{js,ts,html,css,scss,json,md,twig}\"",
     "format:check": "prettier --check \"src/**/*.{js,ts,html,css,scss,json,md,twig}\""
   },
