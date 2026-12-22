@@ -2,7 +2,7 @@
 
 **Behoben**
 
-- `Scroll:Area` verwendet für die Randverläufe jetzt `data-can-scroll-up`, `-down`, `-start` und `-end` (statt `data-scroll-*`). Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt.
+- `Scroll:Area` gibt den Randzustand jetzt über ein einziges Attribut `data-scroll-area` mit leerzeichengetrennten Richtungen (`up`, `down`, `start`, `end`; entfällt, wenn nichts scrollbar ist) statt `data-scroll-*` aus. Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt. Richtungen per `[data-scroll-area~='up']` ansprechen.
 
 # 3.0.0-rc6
 

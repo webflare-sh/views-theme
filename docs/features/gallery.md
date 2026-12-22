@@ -203,7 +203,7 @@ Defaults: under + horizontal track; from `md+` start + vertical track + height l
 
 `Thumbnails.css` / `Canvas.css` / `Slide.css` / `Carousel.css` only **consume** height and media tokens. Host never re-declares those properties on variants.
 
-Thumb track is `Scroll:Area` (`.vi-gallery-thumbnails__track` + `.vi-scroll-area`) with inner `.vi-gallery-thumbnails__list` (CVA `d-flex flex-row flex-md-column gap-2`; `align=center` → `mx-auto my-auto`). Edge fades via `data-can-scroll-up|down|start|end` → `--vi-scroll-fade-*` (eased, `var(--vi-fade, 40px)` / `var(--vi-scroll-duration, 200ms)`); horizontal edges use `Math.abs(scrollLeft)` (Firefox RTL). `scrollToIndex` uses `getBoundingClientRect` + clamp; axis from computed `flex-direction` (`flex-md-column` at `md`).
+Thumb track is `Scroll:Area` (`.vi-gallery-thumbnails__track` + `.vi-scroll-area`) with inner `.vi-gallery-thumbnails__list` (CVA `d-flex flex-row flex-md-column gap-2`; `align=center` → `mx-auto my-auto`). Edge fades via `data-scroll-area` direction tokens (`up`, `down`, `start`, `end`; matched via `~=`) → `--vi-scroll-fade-*` (eased, `var(--vi-fade, 40px)` / `var(--vi-scroll-duration, 200ms)`); horizontal edges use `Math.abs(scrollLeft)` (Firefox RTL). `scrollToIndex` uses `getBoundingClientRect` + clamp; axis from computed `flex-direction` (`flex-md-column` at `md`).
 
 ## CMS bridge
 

@@ -31,7 +31,7 @@ Suggestion hover and keyboard focus share `--vi-search-suggest-hover-bg`. The in
 - Flex scroll chain: panel (`min-h-0` + column flex) → Suggest (`flex-1 min-h-0`) → Results/`Scroll:Area` (`flex-1 min-h-0`) so long result lists scroll inside the panel.
 - Product rows (`Search:Suggest:Item`) align covers and details at the top even when price lines change the row height. They compose `Product:Cover` (`showLink=false`), local manufacturer/category meta, `Product:Name` (`showLink=false`), and compact `Product:Price` (list price via shared Price / `ProductPriceResolver`). Suggestions keep inline savings because the cover has no discount badge.
 - Suggest subcomponents (Heading, Results, Item, Summary, Empty) live nested under `Search/Suggest/`. Results is `d-grid grid` with `grid-columns-4` (`repeat(4, minmax(0, 1fr))`). Items use `g-col-*`, which only matches under `.grid`.
-- Product results compose `ViewsTheme:Scroll:Area` (body → default `content` block). Fade styles live in co-located `Scroll/Area.css` (`.vi-scroll-area`, `var(--vi-fade, 40px)`); base overflow is `overflow-auto`; JS toggles `data-can-scroll-up` / `data-can-scroll-down` so each vertical edge fades only when that edge can scroll.
+- Product results compose `ViewsTheme:Scroll:Area` (body → default `content` block). Fade styles live in co-located `Scroll/Area.css` (`.vi-scroll-area`, `var(--vi-fade, 40px)`); base overflow is `overflow-auto`; JS sets `data-scroll-area` to the scrollable directions (e.g. `up down`, matched via `~=`) so each vertical edge fades only when that edge can scroll.
 
 ## How it works
 

@@ -26,10 +26,7 @@ export default class ScrollArea extends ShopwareComponent {
         this.el.removeEventListener('scroll', this._onScroll)
         this._resizeObserver?.disconnect()
         this._resizeObserver = null
-        this.el.removeAttribute('data-can-scroll-up')
-        this.el.removeAttribute('data-can-scroll-down')
-        this.el.removeAttribute('data-can-scroll-start')
-        this.el.removeAttribute('data-can-scroll-end')
+        this.el.removeAttribute('data-scroll-area')
     }
 
     sync() {
@@ -39,16 +36,19 @@ export default class ScrollArea extends ShopwareComponent {
     _syncScrollEdges() {
         const { scrollTop, clientHeight, scrollHeight } = this.el
 
-        const canUp = scrollTop > 1
-        const canDown = scrollTop + clientHeight < scrollHeight - 1
-
         const { atStart, atEnd } = scrollEdges(this.el)
-        const canStart = !atStart
-        const canEnd = !atEnd
 
-        this.el.dataset.canScrollUp = canUp ? 'true' : 'false'
-        this.el.dataset.canScrollDown = canDown ? 'true' : 'false'
-        this.el.dataset.canScrollStart = canStart ? 'true' : 'false'
-        this.el.dataset.canScrollEnd = canEnd ? 'true' : 'false'
+        const directions = [
+            scrollTop > 1 && 'up',
+            scrollTop + clientHeight < scrollHeight - 1 && 'down',
+            !atStart && 'start',
+            !atEnd && 'end',
+        ].filter(Boolean)
+
+        if (directions.length) {
+            this.el.setAttribute('data-scroll-area', directions.join(' '))
+        } else {
+            this.el.removeAttribute('data-scroll-area')
+        }
     }
 }

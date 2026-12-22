@@ -4,30 +4,69 @@ import assert from 'node:assert/strict'
 globalThis.ShopwareComponent = class {}
 const { default: ScrollArea } = await import('../../../src/Resources/views/components/Scroll/Area.js')
 
-test('Scroll:Area tracks vertical edges without setting data-scroll-up or data-scroll-down', () => {
+function createArea(overrides = {}) {
+    const attrs = new Map()
     const area = new ScrollArea()
     area.el = {
-        dataset: {},
         clientHeight: 100,
-        scrollHeight: 300,
+        scrollHeight: 100,
+        scrollTop: 0,
         clientWidth: 100,
         scrollWidth: 100,
         scrollLeft: 0,
+        setAttribute: (name, value) => attrs.set(name, String(value)),
+        removeAttribute: (name) => attrs.delete(name),
+        getAttribute: (name) => (attrs.has(name) ? attrs.get(name) : null),
+        hasAttribute: (name) => attrs.has(name),
+        ...overrides,
     }
+    return { area, attrs }
+}
 
-    function checkEdges(scrollTop, up, down) {
+function assertNoCoreAttrs(attrs) {
+    assert.equal(attrs.has('data-scroll-up'), false)
+    assert.equal(attrs.has('data-scroll-down'), false)
+}
+
+test('Scroll:Area sets vertical direction tokens on data-scroll-area', () => {
+    const { area, attrs } = createArea({ scrollHeight: 300 })
+
+    const check = (scrollTop, expected) => {
         area.el.scrollTop = scrollTop
         area.sync()
-        const { dataset } = area.el
-        assert.equal('scrollUp' in dataset, false)
-        assert.equal('scrollDown' in dataset, false)
-        assert.equal(dataset.canScrollUp, up)
-        assert.equal(dataset.canScrollDown, down)
+        assertNoCoreAttrs(attrs)
+        assert.equal(area.el.getAttribute('data-scroll-area'), expected)
     }
 
-    checkEdges(0, 'false', 'true')
-    checkEdges(100, 'true', 'true')
-    checkEdges(200, 'true', 'false')
+    check(0, 'down')
+    check(100, 'up down')
+    check(200, 'up')
+})
+
+test('Scroll:Area sets horizontal direction tokens on data-scroll-area', () => {
+    const { area, attrs } = createArea({ scrollWidth: 300 })
+
+    const check = (scrollLeft, expected) => {
+        area.el.scrollLeft = scrollLeft
+        area.sync()
+        assertNoCoreAttrs(attrs)
+        assert.equal(area.el.getAttribute('data-scroll-area'), expected)
+    }
+
+    check(0, 'end')
+    check(100, 'start end')
+    check(200, 'start')
+})
+
+test('Scroll:Area removes data-scroll-area when nothing is scrollable', () => {
+    const { area, attrs } = createArea({ scrollHeight: 300 })
+    area.el.scrollTop = 100
+    area.sync()
+    assert.equal(area.el.getAttribute('data-scroll-area'), 'up down')
+
     area.el.scrollHeight = area.el.clientHeight
-    checkEdges(0, 'false', 'false')
+    area.el.scrollTop = 0
+    area.sync()
+    assert.equal(area.el.hasAttribute('data-scroll-area'), false)
+    assertNoCoreAttrs(attrs)
 })

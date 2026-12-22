@@ -2,7 +2,7 @@
 
 **Fixed**
 
-- `Scroll:Area` now uses `data-can-scroll-up`, `-down`, `-start` and `-end` for its edge fades (renamed from `data-scroll-*`), preventing Shopware’s `ScrollUpPlugin` from mounting on scroll areas and throwing an error.
+- `Scroll:Area` now exposes its edge state as one `data-scroll-area` attribute with space-separated direction tokens (`up`, `down`, `start`, `end`; removed when nothing can scroll) instead of `data-scroll-*`, preventing Shopware’s `ScrollUpPlugin` from mounting on scroll areas and throwing an error. Match directions with `[data-scroll-area~='up']`.
 
 # 3.0.0-rc6
 

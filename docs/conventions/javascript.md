@@ -534,8 +534,8 @@ JS detects overflow and sets edge flags. Horizontal position uses `Math.abs(scro
 
 | Attr | Sets |
 |------|------|
-| `data-can-scroll-up` / `data-can-scroll-down` | `--vi-scroll-fade-top` / `--vi-scroll-fade-bottom` |
-| `data-can-scroll-start` / `data-can-scroll-end` | `--vi-scroll-fade-start` / `--vi-scroll-fade-end` |
+| `[data-scroll-area~="up"]` / `[data-scroll-area~="down"]` | `--vi-scroll-fade-top` / `--vi-scroll-fade-bottom` |
+| `[data-scroll-area~="start"]` / `[data-scroll-area~="end"]` | `--vi-scroll-fade-start` / `--vi-scroll-fade-end` |
 
 Public `sync()` re-reads edges after programmatic scroll. Put content in the component’s `content` block. Used by Search results, Navigation drawer menu, and Gallery thumbnails.
 

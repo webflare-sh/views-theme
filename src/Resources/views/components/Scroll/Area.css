@@ -66,19 +66,19 @@
   mask-composite: intersect;
 }
 
-.vi-scroll-area[data-can-scroll-up='true'] {
+.vi-scroll-area[data-scroll-area~='up'] {
   --vi-scroll-fade-top: 1;
 }
 
-.vi-scroll-area[data-can-scroll-down='true'] {
+.vi-scroll-area[data-scroll-area~='down'] {
   --vi-scroll-fade-bottom: 1;
 }
 
-.vi-scroll-area[data-can-scroll-start='true'] {
+.vi-scroll-area[data-scroll-area~='start'] {
   --vi-scroll-fade-start: 1;
 }
 
-.vi-scroll-area[data-can-scroll-end='true'] {
+.vi-scroll-area[data-scroll-area~='end'] {
   --vi-scroll-fade-end: 1;
 }
 
