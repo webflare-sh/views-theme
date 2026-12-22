@@ -1,19 +1,3 @@
-# Unreleased
-
-**Behoben**
-
-- `Scroll:Area` gibt den Randzustand jetzt über ein einziges Attribut `data-scroll-area` mit leerzeichengetrennten Richtungen (`up`, `down`, `start`, `end`; entfällt, wenn nichts scrollbar ist) statt `data-scroll-*` aus. Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt. Richtungen per `[data-scroll-area~='up']` ansprechen.
-
-# 3.0.0-rc6
-
-- Der Cookie-Hinweis erscheint als schwebende Karte. Beim ersten Einblenden bleibt der Tastaturfokus erhalten.
-- Mit `ViewsTheme.config.stickyHeader` bleibt die Standard-Kopfzeile beim Scrollen auf Desktop- und Mobilgeräten sichtbar. Die Einstellung ist standardmäßig deaktiviert.
-- Die Gast-Wunschliste prüft die vollständige Antwort, bevor sie fehlende Produkte entfernt. Beim Abbruch der Suche endet der Ladezustand. Schlägt der Import einer Komponente fehl, werden die übrigen weiterhin geladen.
-- Änderungen am Warenkorb behalten ihre Reihenfolge. Warenkorbseite und Drawer lassen sich nach Ladefehlern wieder aktualisieren. Fehlgeschlagene Mengenänderungen können erneut gesendet werden.
-- Im Variantenraster lassen sich digitale Varianten mit einer Höchstbestellmenge von eins wieder auswählen. Das Raster berücksichtigt Mindestbestellmenge und Mengenstaffelung je Variante.
-- Das Variantenraster rendert ausschließlich die vorgesehenen Komponenten für Zeilen und Seitennavigation. Unbekannte Templates und ungültige Warenkorbpositionen führen zu HTTP 400. Siehe [Anfrageformat](docs/features/variants-grid.md#custom-controller).
-- Die Paketmetadaten verlangen Shopware `~6.7.16`. Die Release-Archive lassen Tests und Designdateien aus. Lizenzhinweise, Installationsanleitung und Update-Hinweise für Child-Themes wurden aktualisiert.
-
 # 3.0.0
 
 **Hinweise zum Update**
@@ -68,6 +52,14 @@
 - CVA-Anpassungen für `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) und `LineItem:Header` (`remove`) entfernen (#220)
 
 **Changelog**
+- Der Cookie-Hinweis erscheint als schwebende Karte. Beim ersten Einblenden bleibt der Tastaturfokus erhalten.
+- Mit `ViewsTheme.config.stickyHeader` bleibt die Standard-Kopfzeile beim Scrollen auf Desktop- und Mobilgeräten sichtbar. Die Einstellung ist standardmäßig deaktiviert.
+- Die Gast-Wunschliste prüft die vollständige Antwort, bevor sie fehlende Produkte entfernt. Beim Abbruch der Suche endet der Ladezustand. Schlägt der Import einer Komponente fehl, werden die übrigen weiterhin geladen.
+- Änderungen am Warenkorb behalten ihre Reihenfolge. Warenkorbseite und Drawer lassen sich nach Ladefehlern wieder aktualisieren. Fehlgeschlagene Mengenänderungen können erneut gesendet werden.
+- Im Variantenraster lassen sich digitale Varianten mit einer Höchstbestellmenge von eins wieder auswählen. Das Raster berücksichtigt Mindestbestellmenge und Mengenstaffelung je Variante.
+- Das Variantenraster rendert ausschließlich die vorgesehenen Komponenten für Zeilen und Seitennavigation. Unbekannte Templates und ungültige Warenkorbpositionen führen zu HTTP 400. Siehe [Anfrageformat](docs/features/variants-grid.md#custom-controller).
+- Die Paketmetadaten verlangen Shopware `~6.7.16`. Die Release-Archive lassen Tests und Designdateien aus. Lizenzhinweise, Installationsanleitung und Update-Hinweise für Child-Themes wurden aktualisiert.
+- `Scroll:Area` gibt den Randzustand jetzt über ein einziges Attribut `data-scroll-area` mit leerzeichengetrennten Richtungen (`up`, `down`, `start`, `end`; entfällt, wenn nichts scrollbar ist) statt `data-scroll-*` aus. Dadurch wird Shopwares `ScrollUpPlugin` nicht mehr fälschlich auf Scrollbereichen initialisiert und der Fehler entfällt. Richtungen per `[data-scroll-area~='up']` ansprechen.
 - Beim Öffnen erhält der Dialog den Fokus, beim Schließen wieder der Auslöser. Nach Ladefehlern und abgebrochenen Variantenwechseln werden die Einblendungen entfernt (#221)
 - Für 18 Theme-Felder gibt es jetzt deutsche und englische Bezeichnungen und Hilfetexte. Auch der Ladehinweis beim Variantenwechsel und die Beschriftungen der Filter sind übersetzt (#223)
 - CMS-Hintergründe, Blockinnenabstände und das Ersatzraster für App-Blöcke verwenden eigene `<style>`-Regeln pro ID. CVA-Wurzelelemente haben jetzt `vi-*`-Klassen. Formularfelder und Videos nutzen Utility-Klassen. Weitere Komponenten berücksichtigen die Einstellung für reduzierte Bewegung (#220)

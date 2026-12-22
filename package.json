@@ -1,6 +1,6 @@
 {
   "name": "viewstheme",
-  "version": "3.0.0-rc6",
+  "version": "3.0.0",
   "private": true,
   "description": "ViewsTheme storefront theme for Shopware 6.7",
   "workspaces": [
