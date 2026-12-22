@@ -83,6 +83,9 @@
             "ordersFilterEmpty": "No orders match your filters.",
             "backToAccount": "Back to account"
         },
+        "cookie": {
+            "messageTextPage": "We use essential cookies so the shop, cart, and your customer account work reliably. Optional cookies help with analytics and personalisation — you can accept, reject, or manage them. Learn more in our <a href=\"%url%\">privacy policy</a>."
+        },
         "spinner": {
             "label": "Loading…"
         }

@@ -40,6 +40,7 @@ it('keeps Configure, Necessary only and optional Accept all in reading order bel
     )
 
     assert.deepEqual(Object.keys(blocks), ['text', 'configure', 'deny', 'accept'])
+    assert.ok(blocks.text.includes("'viewsTheme.cookie.messageTextPage'|trans({ '%url%': privacyUrl })|raw"))
     assert.match(template, /{% if acceptAll %}\s*{% block accept %}/)
     assert.match(blocks.configure, /<twig:ViewsTheme:Cookie:Manager:Action\b/)
     assert.match(blocks.configure, /color: 'outline-light'/)
@@ -74,11 +75,22 @@ it('uses white text for Accept all and keeps outline-light focus contrast at lea
     assert.ok(contrast >= 3, 'Focus contrast was ' + contrast + ':1')
 })
 
-it('labels cookie.deny as necessary cookies only in both storefront languages', () => {
-    const labels = { 'de-DE': 'Nur notwendige', 'en-GB': 'Necessary only' }
-    for (const [locale, label] of Object.entries(labels)) {
+it('localises the banner message, privacy link and necessary-only label in both storefront languages', () => {
+    const expected = {
+        'de-DE': {
+            deny: 'Nur notwendige',
+            message: 'Wir verwenden technisch notwendige Cookies, damit Shop, Warenkorb und Ihr Kundenkonto zuverlässig funktionieren. Optionale Cookies helfen bei Analyse und Personalisierung – Sie können sie akzeptieren, ablehnen oder verwalten. Mehr dazu in unserer <a href="%url%">Datenschutzerklärung</a>.',
+        },
+        'en-GB': {
+            deny: 'Necessary only',
+            message: 'We use essential cookies so the shop, cart, and your customer account work reliably. Optional cookies help with analytics and personalisation — you can accept, reject, or manage them. Learn more in our <a href="%url%">privacy policy</a>.',
+        },
+    }
+    for (const [locale, { deny, message }] of Object.entries(expected)) {
         const file = new URL(`../../../snippet/${locale}/storefront.${locale}.json`, cookieDir)
-        assert.equal(JSON.parse(readFileSync(file, 'utf8')).cookie.deny, label, locale)
+        const snippets = JSON.parse(readFileSync(file, 'utf8'))
+        assert.equal(snippets.cookie.deny, deny, locale)
+        assert.equal(snippets.viewsTheme.cookie.messageTextPage, message, locale)
     }
 })
 

@@ -107,7 +107,9 @@ Native controls identify behaviour; no CSS selectors. Manager switches: `input[n
 
 `Cookie:Bar` floats at the bottom center of the viewport. In `Bar.cva.twig`, the fixed `root` wrapper supplies horizontal padding (`px-3 px-sm-4`). The `inner` card uses `mx-auto` and `mb-3 mb-sm-4` so the side and bottom gaps start at 12px and increase to 16px at `sm`. Clicks outside the card pass through the wrapper. The card itself is the labelled region with `tabindex="-1"`, so its focus ring follows the card edges.
 
-The privacy text and its standard storefront link sit above a wrapping row of small (`sm`), non-pilled buttons. The visual and keyboard order follow the DOM. The card has no separate close button.
+The `text` block in `Cookie/Bar.html.twig` uses `viewsTheme.cookie.messageTextPage` in both `de-DE` and `en-GB`. Keep `%url%` in the link to the configured privacy page. The manager still uses `cookie.messageTextPage`, and the necessary-only label remains a top-level `cookie.deny` override.
+
+The privacy text sits above a wrapping row of small (`sm`), non-pilled buttons. The visual and keyboard order follow the DOM. The card has no separate close button.
 
 | Action | Button variant | Behaviour |
 |--------|----------------|-----------|
@@ -130,7 +132,7 @@ The wrapper starts with the native `hidden` attribute. While visible, the bar re
 
 - `tests/Unit/Resources/views/components/Cookie/ManagerTest.php` — PHP view-model (hidden entries, empty groups, config defaults)
 - `tests/js/modules/cookie/consent.test.mjs` — `submitConsent` modes, required-only, selected names, `previous` diff, per-language hash, reCAPTCHA re-registration; `checkConfigurationHash` reset vs language vs same hash
-- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, overlay stacking, button order, variants and `cookie.deny` translations, wrapping, padding on show and resize, restoration on hide and destroy, region focus and privacy page behaviour
+- `tests/js/components/cookie-bar.test.mjs` — centering, maximum width, overlay stacking, button order, variants, translated banner text, privacy link and `cookie.deny` label, wrapping, padding on show and resize, restoration on hide and destroy, region focus and privacy page behaviour
 - `tests/js/components/cookie-drawer-focus.test.mjs` — consent updates on `deny` and `accept`, padding when opening and closing the manager, Tab and Shift+Tab inside the drawer, Escape and focus restoration to the opener
 - `tests/js/modules/cookie/storage.test.mjs` — round trip, cookie-name guard
 
@@ -139,7 +141,7 @@ The wrapper starts with the native `hidden` attribute. While visible, the bar re
 ## Out of scope
 
 - Changing which cookies exist (`CookieGroupCollectEvent` / app scripts still own that)
-- Admin UI for cookie texts (core snippets `cookie.*`)
+- Admin UI for cookie texts
 
 ## Related
 
