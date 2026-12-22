@@ -1,19 +1,3 @@
-# Unreleased
-
-**Fixed**
-
-- `Scroll:Area` now exposes its edge state as one `data-scroll-area` attribute with space-separated direction tokens (`up`, `down`, `start`, `end`; removed when nothing can scroll) instead of `data-scroll-*`, preventing Shopware’s `ScrollUpPlugin` from mounting on scroll areas and throwing an error. Match directions with `[data-scroll-area~='up']`.
-
-# 3.0.0-rc6
-
-- Cookie consent now appears in a floating card. Initial display preserves keyboard focus.
-- Enable `ViewsTheme.config.stickyHeader` to keep the standard header visible while scrolling on desktop and mobile. The default is off.
-- Guest wishlists validate the complete response before removing missing products. Cancelling search clears the busy state, and a failed component import no longer prevents other components from mounting.
-- Queued cart changes keep their order. The cart page and drawer recover from failed refreshes, and shoppers can retry failed quantity changes.
-- The variants grid lets shoppers select a single-purchase digital variant and applies each variant’s minimum quantity and purchase steps.
-- The grid renders only its own row and pagination components. Unknown templates and malformed cart rows return HTTP 400. See the [request contract](docs/features/variants-grid.md#custom-controller).
-- Package metadata now targets Shopware `~6.7.16`. Release archives exclude tests and design files. The license notices, installation steps and child theme upgrade guide have been updated.
-
 # 3.0.0
 
 **Upgrade notes**
@@ -68,6 +52,14 @@
 - Remove CVA overrides for `Account:Action` (`label`), `Account:Menu` (`divider`, `dividerLabel`), `Cart:Drawer:Footer` (`summaryFooter`) and `LineItem:Header` (`remove`) (#220)
 
 **Changelog**
+- Cookie consent now appears in a floating card. Initial display preserves keyboard focus.
+- Enable `ViewsTheme.config.stickyHeader` to keep the standard header visible while scrolling on desktop and mobile. The default is off.
+- Guest wishlists validate the complete response before removing missing products. Cancelling search clears the busy state, and a failed component import no longer prevents other components from mounting.
+- Queued cart changes keep their order. The cart page and drawer recover from failed refreshes, and shoppers can retry failed quantity changes.
+- The variants grid lets shoppers select a single-purchase digital variant and applies each variant’s minimum quantity and purchase steps.
+- The grid renders only its own row and pagination components. Unknown templates and malformed cart rows return HTTP 400. See the [request contract](docs/features/variants-grid.md#custom-controller).
+- Package metadata now targets Shopware `~6.7.16`. Release archives exclude tests and design files. The license notices, installation steps and child theme upgrade guide have been updated.
+- `Scroll:Area` now exposes its edge state as one `data-scroll-area` attribute with space-separated direction tokens (`up`, `down`, `start`, `end`; removed when nothing can scroll) instead of `data-scroll-*`, preventing Shopware’s `ScrollUpPlugin` from mounting on scroll areas and throwing an error. Match directions with `[data-scroll-area~='up']`.
 - Dialogs focus the open shell and return focus to the trigger on close. Failed mounts and interrupted variant switches now clean up their overlays (#221)
 - Added English and German labels and help for 18 theme fields and localised the variant loading status and filter controls (#223)
 - CMS backgrounds, block padding and fallback app grids use scoped `<style>` rules. CVA roots now have `vi-*` classes. Form controls and video use utility classes, and more components respect reduced motion (#220)
