@@ -44,9 +44,16 @@ abstract class ComponentRenderTestCase extends TestCase
      *     template: list<string>|string,
      *     post_mount?: list<string>
      * }>                                            $classComponents
+     * @param array<string, mixed>                   $globals             Twig globals visible inside nested components
      */
-    protected function renderComponent(string $template, array $context, array $anonymousComponents, array $templates = [], array $classComponents = []): string
-    {
+    protected function renderComponent(
+        string $template,
+        array $context,
+        array $anonymousComponents,
+        array $templates = [],
+        array $classComponents = [],
+        array $globals = [],
+    ): string {
         $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
         $fsLoader = new FilesystemLoader();
         $fsLoader->addPath($viewsDir, 'ViewsTheme');
@@ -70,6 +77,9 @@ abstract class ComponentRenderTestCase extends TestCase
             }
         });
 
+        foreach ($globals as $name => $value) {
+            $twig->addGlobal($name, $value);
+        }
         $this->extendEnvironment($twig);
 
         $stack = new ComponentStack();
@@ -136,10 +146,11 @@ abstract class ComponentRenderTestCase extends TestCase
     }
 
     /**
-     * Hook for tests that need additional Twig filters, functions or globals.
+     * Call parent::extendEnvironment() when adding Twig helpers that also need the default path() stub.
      */
     protected function extendEnvironment(Environment $twig): void
     {
+        $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/' . $route));
     }
 
     /**

@@ -4,32 +4,15 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Address;
 
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
 use Shopware\Core\System\Country\Aggregate\CountryState\CountryStateEntity;
 use Shopware\Core\System\Country\CountryEntity;
 use Shopware\Core\System\Salutation\SalutationEntity;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
 use Webflare\ViewsTheme\Resources\views\components\Address\Format;
-use Webflare\ViewsTheme\Twig\ViUtilities;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class FormatTest extends TestCase
+final class FormatTest extends ComponentRenderTestCase
 {
     public function testNullAddressProducesNoLines(): void
     {
@@ -529,55 +512,18 @@ final class FormatTest extends TestCase
      */
     private function renderWithComponents(string $template, array $context = []): string
     {
-        $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
-
-        $twig = new Environment(new ChainLoader([
-            new ArrayLoader(['entry.html.twig' => $template]),
-            $fsLoader,
-        ]));
-        $twig->setLexer(new ComponentLexer($twig));
-
-        $stack = new ComponentStack();
-        $components = new ServiceLocator([
-            'ViewsTheme:Address:Format' => static fn (): Format => new Format(),
-        ]);
-
-        $map = [
-            'ViewsTheme:Address:Format' => [
-                'key' => 'ViewsTheme:Address:Format',
-                'service_id' => Format::class,
-                'class' => Format::class,
-                'template' => '@ViewsTheme/components/Address/Format.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
-            ],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            $components,
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
+        return $this->renderComponent(
+            $template,
+            $context,
             [],
-            $twig,
+            classComponents: [
+                'ViewsTheme:Address:Format' => [
+                    'class' => Format::class,
+                    'factory' => static fn (): Format => new Format(),
+                    'template' => ['Address', 'Format'],
+                    'post_mount' => ['postMount'],
+                ],
+            ],
         );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
-
-        return $twig->render('entry.html.twig', $context);
     }
 }

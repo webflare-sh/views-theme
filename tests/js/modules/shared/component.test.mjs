@@ -34,13 +34,9 @@ function createEl(componentName, children = []) {
 }
 
 /**
- * Fake `window.Shopware` with the core semantics `mountComponents` relies on:
- * `getComponent` awaits an import (per-name delay, `null` = missing component) and
- * `initializeComponentOnElement` is idempotent per element + name.
- *
- * @param {{ delays?: Record<string, number|null>, throws?: string[] }} [options]
+ * @param {{ loads?: Record<string, Promise<(new () => object) | undefined>>, throws?: string[] }} [options]
  */
-function installShopware({ delays = {}, throws = [] } = {}) {
+function installShopware({ loads = {}, throws = [] } = {}) {
     const instances = new Map()
     /** @type {string[]} */
     const mounted = []
@@ -51,15 +47,9 @@ function installShopware({ delays = {}, throws = [] } = {}) {
         getComponentInstanceByElement(name, el) {
             return instances.get(el)?.get(name)
         },
-        async getComponent(name) {
+        getComponent(name) {
             imports.push(name)
-            if (delays[name] === null) {
-                return undefined
-            }
-            await new Promise((resolve) => {
-                setTimeout(resolve, delays[name] ?? 0)
-            })
-            return class {}
+            return loads[name] ?? Promise.resolve(class {})
         },
         initializeComponentOnElement(name, component, el) {
             const existing = this.getComponentInstanceByElement(name, el)
@@ -103,21 +93,35 @@ describe('shared/component mountComponents', () => {
     })
 
     it('mounts the root and nested components after a slow (cold) import', async () => {
-        const { shopware } = installShopware({ delays: { 'Shell': 60, 'Panel': 30 } })
+        const shell = Promise.resolve(class {})
+        const chunk = Promise.withResolvers()
+        const { shopware, mounted } = installShopware({ loads: { Shell: shell, Panel: chunk.promise } })
         const panel = createEl('Panel')
         const root = createEl('Shell', [createEl(null, [panel])])
 
-        await mountComponents(root)
+        const pending = mountComponents(root)
+        await shell
+        assert.deepEqual(mounted, [])
+        chunk.resolve(class {})
+        await pending
 
         assert.ok(shopware.getComponentInstanceByElement('Shell', root))
         assert.ok(shopware.getComponentInstanceByElement('Panel', panel))
     })
 
     it('instantiates in document order even when a child chunk resolves first', async () => {
-        const { mounted } = installShopware({ delays: { 'Shell': 40, 'Panel': 0, 'Close': 10 } })
+        const shell = Promise.withResolvers()
+        const panel = Promise.withResolvers()
+        const { mounted, imports } = installShopware({ loads: { Shell: shell.promise, Panel: panel.promise } })
         const root = createEl('Shell', [createEl('Panel'), createEl('Close')])
 
-        await mountComponents(root)
+        const pending = mountComponents(root)
+        assert.ok(imports.includes('Panel'))
+        panel.resolve(class {})
+        await panel.promise
+        assert.deepEqual(mounted, [])
+        shell.resolve(class {})
+        await pending
 
         assert.deepEqual(mounted, ['Shell', 'Panel', 'Close'])
     })
@@ -153,18 +157,20 @@ describe('shared/component mountComponents', () => {
     })
 
     it('skips nodes removed from the document while chunks load', async () => {
-        const { mounted } = installShopware({ delays: { 'Shell': 20 } })
+        const shell = Promise.withResolvers()
+        const { mounted } = installShopware({ loads: { Shell: shell.promise } })
         const root = createEl('Shell')
 
         const pending = mountComponents(root)
         root.isConnected = false
+        shell.resolve(class {})
         await pending
 
         assert.deepEqual(mounted, [])
     })
 
     it('skips a missing component when getComponent resolves to undefined', async () => {
-        const { shopware, mounted } = installShopware({ delays: { 'Broken': null } })
+        const { shopware, mounted } = installShopware({ loads: { Broken: Promise.resolve(undefined) } })
         const broken = createEl('Broken')
         const root = createEl('Shell', [broken])
 
@@ -176,11 +182,9 @@ describe('shared/component mountComponents', () => {
     })
 
     it('keeps mounting siblings when a component import rejects', async () => {
-        const { shopware, mounted } = installShopware()
-        const { getComponent } = shopware
-        shopware.getComponent = (name) => name === 'Broken'
-            ? import('data:text/javascript,throw new Error("Broken module")')
-            : getComponent(name)
+        const { mounted } = installShopware({
+            loads: { Broken: import('data:text/javascript,throw new Error("Broken module")') },
+        })
         const root = createEl('Shell', [createEl('Broken'), createEl('Close')])
 
         await mountComponents(root)

@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Checkout;
 
-use Webflare\ViewsTheme\Resources\views\components\Address;
-use Webflare\ViewsTheme\Resources\views\components\Address\Format;
-use Webflare\ViewsTheme\Resources\views\components\Checkout\Addresses;
-use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
-use Webflare\ViewsTheme\Twig\ViUtilities;
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
@@ -17,29 +11,17 @@ use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\Country\CountryEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPage;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
-use Twig\TwigFilter;
+use Webflare\ViewsTheme\Resources\views\components\Address;
+use Webflare\ViewsTheme\Resources\views\components\Address\Format;
+use Webflare\ViewsTheme\Resources\views\components\Checkout\Addresses;
+use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class AddressesTest extends TestCase
+final class AddressesTest extends ComponentRenderTestCase
 {
     public function testContextDefaultsBuildCards(): void
     {
@@ -288,82 +270,37 @@ final class AddressesTest extends TestCase
      */
     private function renderWithComponents(string $template, array $context = []): string
     {
-        $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
-
-        $stubs = [
-            'entry.html.twig' => $template,
-            'stub/Noop.html.twig' => '',
-        ];
-
-        $twig = new Environment(new ChainLoader([new ArrayLoader($stubs), $fsLoader]));
-        $twig->setLexer(new ComponentLexer($twig));
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
-        $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
-
-        $stack = new ComponentStack();
-        $components = new ServiceLocator([
-            'ViewsTheme:Checkout:Addresses' => fn (): Addresses => $this->component(null),
-            'ViewsTheme:Address' => static fn (): Address => new Address(),
-            'ViewsTheme:Address:Format' => static fn (): Format => new Format(),
-        ]);
-
-        $map = [
-            'ViewsTheme:Checkout:Addresses' => [
-                'key' => 'ViewsTheme:Checkout:Addresses',
-                'service_id' => Addresses::class,
-                'class' => Addresses::class,
-                'template' => '@ViewsTheme/components/Checkout/Addresses.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+        return $this->renderComponent(
+            $template,
+            $context,
+            [
+                'ViewsTheme:Address:Manager:Action' => 'stub/Noop.html.twig',
+                'ViewsTheme:Alert' => 'stub/Noop.html.twig',
             ],
-            'ViewsTheme:Address' => [
-                'key' => 'ViewsTheme:Address',
-                'service_id' => Address::class,
-                'class' => Address::class,
-                'template' => '@ViewsTheme/components/Address.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+            templates: [
+                'stub/Noop.html.twig' => '',
             ],
-            'ViewsTheme:Address:Format' => [
-                'key' => 'ViewsTheme:Address:Format',
-                'service_id' => Format::class,
-                'class' => Format::class,
-                'template' => '@ViewsTheme/components/Address/Format.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+            classComponents: [
+                'ViewsTheme:Checkout:Addresses' => [
+                    'class' => Addresses::class,
+                    'factory' => fn (): Addresses => $this->component(null),
+                    'template' => ['Checkout', 'Addresses'],
+                    'post_mount' => ['postMount'],
+                ],
+                'ViewsTheme:Address' => [
+                    'class' => Address::class,
+                    'factory' => static fn (): Address => new Address(),
+                    'template' => ['Address'],
+                    'post_mount' => ['postMount'],
+                ],
+                'ViewsTheme:Address:Format' => [
+                    'class' => Format::class,
+                    'factory' => static fn (): Format => new Format(),
+                    'template' => ['Address', 'Format'],
+                    'post_mount' => ['postMount'],
+                ],
             ],
-            'ViewsTheme:Address:Manager:Action' => ['key' => 'ViewsTheme:Address:Manager:Action', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-            'ViewsTheme:Alert' => ['key' => 'ViewsTheme:Alert', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            $components,
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
-            [],
-            $twig,
         );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
-
-        return $twig->render('entry.html.twig', $context);
     }
 
     private function component(?SalesChannelContext $context): Addresses

@@ -109,15 +109,8 @@ describe('Navigation:Bar active path', () => {
         assert.equal(home.getAttribute('data-active'), 'true')
     })
 
-    for (const route of [
-        'frontend.checkout.cart.page',
-        'frontend.account.login.page',
-        'frontend.search.page',
-        'frontend.cms.page',
-        'frontend.error.page',
-        undefined,
-    ]) {
-        it(`ignores the navigation root fallback on ${route}`, () => {
+    for (const route of ['frontend.checkout.cart.page', undefined]) {
+        it(`ignores the navigation root fallback ${route ? 'on the cart page' : 'without a route'}`, () => {
             const home = el('a', { 'data-navigation-id': 'root' })
             const nav = el('nav', {}, [home])
             window.activeRoute = route

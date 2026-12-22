@@ -4,37 +4,18 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Order;
 
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\DocumentV2\Aggregate\DocumentFile\DocumentFileCollection;
 use Shopware\Core\Checkout\DocumentV2\Aggregate\DocumentFile\DocumentFileEntity;
 use Shopware\Core\Checkout\DocumentV2\DocumentCollection;
 use Shopware\Core\Checkout\DocumentV2\DocumentEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Content\Media\MediaEntity;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
-use Symfony\UX\TwigComponent\ComponentAttributes;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
 use Twig\Environment;
 use Twig\Extra\Intl\IntlExtension;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\Runtime\EscaperRuntime;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
-use Twig\TwigFilter;
 use Twig\TwigFunction;
-use Webflare\ViewsTheme\Twig\ViUtilities;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class DocumentsTest extends TestCase
+final class DocumentsTest extends ComponentRenderTestCase
 {
     public function testLegacyDocumentIncludesFilenameSuffixAndA11yFile(): void
     {
@@ -230,67 +211,30 @@ final class DocumentsTest extends TestCase
 
     private function renderDocuments(object $order): string
     {
-        $viewsDir = \dirname(__DIR__, 6) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
+        return $this->renderComponent(
+            '<twig:ViewsTheme:Order:Documents :order="order" />',
+            [],
+            [
+                'ViewsTheme:Order:Documents' => ['Order', 'Documents'],
+                'ViewsTheme:Button' => ['Button'],
+            ],
+            globals: [
+                'app' => (object) ['request' => (object) ['locale' => 'en_GB']],
+                'order' => $order,
+            ],
+        );
+    }
 
-        $twig = new Environment(new ChainLoader([
-            new ArrayLoader([
-                'entry.html.twig' => '<twig:ViewsTheme:Order:Documents :order="order" />',
-            ]),
-            $fsLoader,
-        ]));
-        $twig->getRuntime(EscaperRuntime::class)->addSafeClass(ComponentAttributes::class, ['html']);
-        $twig->setLexer(new ComponentLexer($twig));
+    protected function translate(string $value, array $parameters = []): string
+    {
+        return 'trans:' . $value;
+    }
+
+    protected function extendEnvironment(Environment $twig): void
+    {
         $twig->addExtension(new IntlExtension());
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => 'trans:' . $v));
-        $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
         $twig->addFunction(new TwigFunction('path', static function (string $route, array $params = []): string {
             return '/' . $route . ($params !== [] ? '?' . http_build_query($params) : '');
         }));
-        $twig->addFunction(new TwigFunction('vi_icon', static fn (string $name): string => ''));
-
-        $twig->addGlobal('app', (object) [
-            'request' => (object) ['locale' => 'en_GB'],
-        ]);
-        $twig->addGlobal('order', $order);
-
-        $stack = new ComponentStack();
-        $map = [
-            'ViewsTheme:Order:Documents' => [
-                'key' => 'ViewsTheme:Order:Documents',
-                'template' => '@ViewsTheme/components/Order/Documents.html.twig',
-                'anonymous' => true,
-            ],
-            'ViewsTheme:Button' => [
-                'key' => 'ViewsTheme:Button',
-                'template' => '@ViewsTheme/components/Button.html.twig',
-                'anonymous' => true,
-            ],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            new ServiceLocator([]),
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
-            [],
-            $twig,
-        );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
-
-        return $twig->render('entry.html.twig');
     }
 }
