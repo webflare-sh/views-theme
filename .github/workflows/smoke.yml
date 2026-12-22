@@ -1,0 +1,40 @@
+name: Storefront smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      storefront_url:
+        description: Storefront home URL
+        required: true
+        type: string
+      listing_path:
+        description: Listing with filter groups
+        required: false
+        type: string
+      variant_product_path:
+        description: Product with selectable variants
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:smoke
+        env:
+          STOREFRONT_URL: ${{ inputs.storefront_url }}
+          STOREFRONT_LISTING_PATH: ${{ inputs.listing_path }}
+          STOREFRONT_VARIANT_PRODUCT_PATH: ${{ inputs.variant_product_path }}
+          STOREFRONT_BASIC_AUTH: ${{ secrets.STOREFRONT_BASIC_AUTH }}
+          STOREFRONT_COOKIE: ${{ secrets.STOREFRONT_COOKIE }}
+          STOREFRONT_EXTRA_HEADERS: ${{ secrets.STOREFRONT_EXTRA_HEADERS }}
