@@ -56,8 +56,8 @@ Suggestion hover and keyboard focus share `--vi-search-suggest-hover-bg`. The in
 `ViewsTheme:Search:Bar` (`Bar.js`):
 
 1. Debounced `input` on the search field
-2. If term length ≥ `minChars`, `GET` theme route with `search` query param
-3. Abort previous in-flight request
+2. Abort the previous request. Clearing the field or dropping below `minChars` removes `aria-busy` and suggestions immediately
+3. If term length ≥ `minChars`, `GET` the theme route with the `search` query param. The form stays `aria-busy="true"` until the current request settles or is cancelled
 4. Mount HTML **after the form**
 5. Wire keyboard focus and report the current suggestion term when consented
 6. On Open with restored `term`, suggest runs immediately (no debounce)

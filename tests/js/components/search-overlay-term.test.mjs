@@ -116,14 +116,19 @@ describe('Search:Bar suggest and clear', () => {
                 }
             },
         }
+        const attributes = new Map()
         const form = {
             querySelector() {
                 return input
             },
             addEventListener() {},
             removeEventListener() {},
-            setAttribute() {},
-            removeAttribute() {},
+            setAttribute(name, value) {
+                attributes.set(name, value)
+            },
+            removeAttribute(name) {
+                attributes.delete(name)
+            },
         }
         const bar = new SearchBar(form, {
             suggestUrl: '/vi/search/suggest',
@@ -132,8 +137,52 @@ describe('Search:Bar suggest and clear', () => {
         })
         bar.init()
 
-        return { bar, input }
+        return { bar, input, attributes }
     }
+
+    function pendingSuggestions(t) {
+        const requests = []
+        t.mock.method(globalThis, 'fetch', (_, { signal }) => {
+            const { promise, resolve, reject } = Promise.withResolvers()
+            requests.push({ signal, resolve, reject })
+            return promise
+        })
+        return requests
+    }
+
+    it('clears aria-busy immediately when the field is cleared during a request', async (t) => {
+        const { bar, input, attributes } = barWithInput('shoes')
+        const requests = pendingSuggestions(t)
+        const pending = bar._fetchSuggest(input.value)
+        assert.equal(attributes.get('aria-busy'), 'true')
+
+        input.value = ''
+        input.dispatch('input')
+        assert.equal(requests[0].signal.aborted, true)
+        assert.equal(attributes.has('aria-busy'), false)
+
+        requests[0].reject(requests[0].signal.reason)
+        await pending
+        assert.equal(attributes.has('aria-busy'), false)
+    })
+
+    it('keeps aria-busy until the newer suggestion request settles', async (t) => {
+        const { bar, input, attributes } = barWithInput('shoes')
+        const requests = pendingSuggestions(t)
+        bar._mountResults = () => {}
+        const first = bar._fetchSuggest(input.value)
+        input.value = 'shirts'
+        const second = bar._fetchSuggest(input.value)
+
+        assert.equal(requests[0].signal.aborted, true)
+        requests[0].reject(requests[0].signal.reason)
+        await first
+        assert.equal(attributes.get('aria-busy'), 'true')
+
+        requests[1].resolve(new Response('<div></div>'))
+        await second
+        assert.equal(attributes.has('aria-busy'), false)
+    })
 
     it('deduplicates suggest, view-all and submit, tracking the displayed term on view-all', async (t) => {
         const { events, destroy } = setupAnalytics()

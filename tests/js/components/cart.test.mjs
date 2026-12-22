@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, it } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { installDom, uninstallDom } from '../helpers/dom.mjs'
 import { setupAnalytics } from '../helpers/analytics.mjs'
@@ -16,30 +17,38 @@ function line(id, quantity, price = 3) {
 }
 
 describe('Cart', () => {
-    let cart, analytics, requests, snapshots, changed
+    let cart, analytics, requests, posts, snapshots, changed
 
     beforeEach(async () => {
         installDom()
         analytics = setupAnalytics()
         requests = []
+        posts = []
         snapshots = []
         changed = []
+        const listeners = new Map()
         window.Shopware = {
-            on() {},
-            off() {},
-            emitQueued(name, payload) { changed.push({ name, ...payload }) },
+            on(name, handler) { listeners.set(name, handler) },
+            off(name) { listeners.delete(name) },
+            emit(name, payload) { return listeners.get(name)?.(payload) },
+            emitQueued(name, payload) {
+                changed.push({ name, ...payload })
+                queueMicrotask(() => this.emit(name, payload))
+            },
         }
         globalThis.fetch = async (url, options) => {
             requests.push({ url, ...options })
             return options.method === 'POST'
-                ? { ok: true }
+                ? posts.shift() ?? { ok: true }
                 : { ok: true, json: async () => snapshots.shift() }
         }
         globalThis.ShopwareComponent = class {
-            options = { ...this.constructor.options, cartJsonUrl: '/cart.json', currency: 'EUR', addPath: '/add', deletePath: '/remove' }
+            options = { ...this.constructor.options, cartJsonUrl: '/cart.json', currency: 'EUR', addPath: '/add' }
         }
         const { default: Cart } = await import('../../../src/Resources/views/components/Cart.js')
         cart = new Cart()
+        cart.options.changeQuantityPath = '/update/' + cart.options.placeholderId
+        cart.options.deletePath = '/remove/' + cart.options.placeholderId
         cart.init()
     })
 
@@ -48,6 +57,118 @@ describe('Cart', () => {
         analytics.destroy()
         uninstallDom()
     })
+
+    it('coalesces pending quantities per line and waits for each count before the next mutation', async () => {
+        updateConsent({ analytics: false })
+        const first = Promise.withResolvers()
+        const count = Promise.withResolvers()
+        posts.push(first.promise)
+        snapshots.push(count.promise, { lineItems: [line('a', 2)] }, { lineItems: [line('a', 5)] })
+
+        window.Shopware.emit('ViewsTheme:Cart:Update', { lineItemId: 'a', quantity: 2 })
+        window.Shopware.emit('ViewsTheme:Cart:Update', { lineItemId: 'a', quantity: 3 })
+        window.Shopware.emit('ViewsTheme:Cart:Remove', { lineItemId: 'b' })
+        window.Shopware.emit('ViewsTheme:Cart:Update', { lineItemId: 'a', quantity: 5 })
+        assert.deepEqual(requests.map(r => r.url), ['/update/a'])
+        first.resolve({ ok: true })
+        await setImmediate()
+        assert.deepEqual(requests.map(r => r.url), ['/update/a', '/cart.json'])
+        assert.deepEqual(changed, [])
+
+        count.resolve({ lineItems: [line('a', 2), line('b', 1)] })
+        await setImmediate()
+        assert.deepEqual(requests.map(r => r.url), ['/update/a', '/cart.json', '/remove/b', '/cart.json', '/update/a', '/cart.json'])
+        assert.deepEqual(requests.filter(r => r.method === 'POST').map(r => r.body.get('quantity')), ['2', null, '5'])
+        assert.deepEqual(changed.map(r => [r.action, r.count]), [['update', 2], ['remove', 1], ['update', 1]])
+    })
+
+    it('reports a failed mutation and drains a queued remove before re-adding the same item', async (t) => {
+        updateConsent({ analytics: false })
+        t.mock.method(console, 'error', () => {})
+        const first = Promise.withResolvers()
+        posts.push(first.promise)
+        snapshots.push({ lineItems: [] }, { lineItems: [line('a', 1)] })
+        window.cartCount = 1
+        window.Shopware.emit('ViewsTheme:Cart:Update', { lineItemId: 'a', quantity: 2 })
+        window.Shopware.emit('ViewsTheme:Cart:Remove', { lineItemId: 'a' })
+        window.Shopware.emit('ViewsTheme:Cart:Add', { items: [{ id: 'a', quantity: 1 }] })
+        first.resolve({ ok: false, status: 500 })
+        await setImmediate()
+
+        assert.deepEqual(requests.map(r => r.url), ['/update/a', '/remove/a', '/cart.json', '/add', '/cart.json'])
+        assert.deepEqual(changed.map(r => [r.action, r.ok, r.count]), [
+            ['update', false, 1], ['remove', true, 0], ['add', true, 1],
+        ])
+    })
+
+    it('lets the same form retry a failed quantity without duplicating a pending update', async (t) => {
+        t.mock.method(console, 'error', () => {})
+        const { default: QuantityInput } = await import('../../../src/Resources/views/components/LineItem/QuantityInput.js')
+        const field = { value: '1' }
+        const form = new EventTarget()
+        form.querySelector = () => field
+        const control = new QuantityInput()
+        control.el = form
+        control.options.lineItemId = 'a'
+        control.init()
+
+        const first = Promise.withResolvers()
+        posts.push(first.promise)
+        field.value = '2'
+        form.dispatchEvent(new Event('change'))
+        form.dispatchEvent(new Event('submit'))
+        first.resolve({ ok: false, status: 500 })
+        await setImmediate()
+        assert.deepEqual(changed.map(event => event.ok), [false])
+
+        form.dispatchEvent(new Event('submit'))
+        await setImmediate()
+        assert.deepEqual(changed.map(event => event.ok), [false, true])
+        assert.deepEqual(requests.map(r => r.url), ['/update/a', '/update/a', '/cart.json'])
+        control.destroy()
+    })
+
+    for (const [component, option] of [['Page', 'pageUrl'], ['Drawer/Body', 'drawerUrl']]) {
+        it(`runs one queued ${component} refresh even when the previous request fails`, async (t) => {
+            const { default: View } = await import(`../../../src/Resources/views/components/Cart/${component}.js`)
+            const first = Promise.withResolvers()
+            const next = Promise.withResolvers()
+            const responses = [first.promise, next.promise]
+            const fetch = t.mock.method(globalThis, 'fetch', () => responses.shift())
+            const view = new View()
+            const attrs = new Map()
+            view.el = {
+                closest: () => view.el,
+                querySelector: () => null,
+                setAttribute: (name, value) => attrs.set(name, value),
+                removeAttribute: name => attrs.delete(name),
+            }
+            view.options[option] = '/refresh'
+            view.init()
+            const snapshot = { items: [], value: 0 }
+            const owner = { getAttribute: () => JSON.stringify({ analytics: snapshot }) }
+            const root = `[data-component="ViewsTheme:Cart:${component.replace('/', ':')}"]`
+            document.createElement = () => ({
+                content: { querySelector: selector => selector === root ? owner : null },
+            })
+
+            const refresh = window.Shopware.emit('ViewsTheme:Cart:Changed', { ok: true })
+            await window.Shopware.emit('ViewsTheme:Cart:Changed', { ok: true })
+            await window.Shopware.emit('ViewsTheme:Cart:Changed', { ok: true })
+            assert.equal(fetch.mock.callCount(), 1)
+            first.resolve(new Response(null, { status: 500 }))
+            await setImmediate()
+            assert.equal(fetch.mock.callCount(), 2)
+            assert.equal(attrs.get('aria-busy'), 'true')
+
+            next.resolve(new Response('latest'))
+            await refresh
+            assert.deepEqual(view.analytics, snapshot)
+            assert.equal(fetch.mock.callCount(), 2)
+            assert.equal(attrs.has('aria-busy'), false)
+            view.destroy()
+        })
+    }
 
     it('reports the confirmed delta at the resulting unit price with list attribution', async () => {
         snapshots.push({ lineItems: [line('a', 1)] }, { lineItems: [line('a', 3, 2)] })

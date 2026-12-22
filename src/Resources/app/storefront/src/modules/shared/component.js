@@ -54,9 +54,14 @@ export async function mountComponents(root, componentNames) {
     }
 
     const names = [...new Set(els.map((el) => el.getAttribute('data-component')))]
-    const classes = new Map(
-        await Promise.all(names.map(async (name) => [name, await shopware.getComponent(name)])),
-    )
+    const classes = new Map()
+    await Promise.all(names.map(async (name) => {
+        try {
+            classes.set(name, await shopware.getComponent(name))
+        } catch (error) {
+            console.error(`Component ${name} failed to load`, error)
+        }
+    }))
 
     for (const el of els) {
         const name = el.getAttribute('data-component')

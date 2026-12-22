@@ -168,6 +168,7 @@ export default class Cart extends ShopwareComponent {
             ok,
             action,
             count: window.cartCount || 0,
+            ...(action === 'update' ? { quantity: payload.quantity } : {}),
             error,
             source: payload.source || null,
         })
