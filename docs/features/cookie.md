@@ -115,7 +115,7 @@ The privacy text and its standard storefront link sit above a wrapping row of sm
 | Necessary only / Nur notwendige (`cookie.deny`) | `outline-light` | Saves required cookies only |
 | Accept all | `success` | Saves all cookies. Shown only when `core.basicInformation.acceptAllCookies` is enabled |
 
-Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
+The shared `.btn-success` rule gives **Accept all** white text by default. Child themes can override button defaults through `configure:*`, `deny:*` and `accept:*`.
 
 | Property on `.vi-cookie-bar` | Default | Effect |
 |-------------------------------|---------|--------|

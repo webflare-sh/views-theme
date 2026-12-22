@@ -28,6 +28,13 @@
   --btn-color: var(--white);
 }
 
+.btn-success {
+  --btn-color: var(--white);
+  --btn-hover-color: var(--white);
+  --btn-active-color: var(--white);
+  --btn-disabled-color: var(--white);
+}
+
 .btn-light {
   --btn-border-color: var(--border-color);
   --btn-hover-border-color: var(--border-color);
