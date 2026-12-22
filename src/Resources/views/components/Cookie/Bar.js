@@ -21,7 +21,6 @@ export default class CookieBar extends ShopwareComponent {
     init() {
         this._busy = false
         this._destroyed = false
-        this._visible = false
         this._previousPaddingBottom = null
         /** Preference cookie is set, but not for this language / config: the bar must still be answered */
         this._needsConsent = false
@@ -79,8 +78,7 @@ export default class CookieBar extends ShopwareComponent {
             return
         }
 
-        this._visible = true
-        this.el.dataset.visible = 'true'
+        this.el.hidden = false
         this._syncPadding()
 
         // Core sets autoFocus: false, so a page load must not take the first Tab stop
@@ -91,8 +89,7 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     hide() {
-        this._visible = false
-        this.el.dataset.visible = 'false'
+        this.el.hidden = true
         this._setPadding(0)
     }
 
@@ -236,7 +233,7 @@ export default class CookieBar extends ShopwareComponent {
     }
 
     _syncPadding() {
-        if (!this._visible) {
+        if (this.el.hidden) {
             return
         }
 

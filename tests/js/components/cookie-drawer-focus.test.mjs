@@ -132,7 +132,7 @@ function createEl(tag, attrs = {}) {
         children: [],
         inert: false,
         disabled: false,
-        dataset: {},
+        hidden: attrMap.has('hidden'),
         offsetWidth: 320,
         classList: {
             add(...names) {
@@ -509,7 +509,7 @@ describe('Cookie drawer focus', () => {
         })
         const barEl = createEl('div', {
             'data-component': 'ViewsTheme:Cookie:Bar',
-            'data-visible': 'false',
+            hidden: '',
         })
         barEl.getBoundingClientRect = () => ({ height: 64 })
         const inner = barEl.appendChild(createEl('section', { role: 'region', tabindex: '-1' }))
@@ -548,7 +548,7 @@ describe('Cookie drawer focus', () => {
             await settle()
 
             assert.deepEqual(updates, [['CookieConfiguration_Update', choice === 'accept']])
-            assert.equal(barEl.dataset.visible, 'false')
+            assert.equal(barEl.hidden, true)
             assert.equal(dom.body.style.paddingBottom, '6px')
             assert.equal(document.querySelector('#vi-cookie-drawer'), null)
         })
@@ -559,7 +559,7 @@ describe('Cookie drawer focus', () => {
         const { actionEl, bar } = mountPair(dom)
         await settle()
 
-        assert.equal(bar.el.dataset.visible, 'true')
+        assert.equal(bar.el.hidden, false)
         assert.equal(dom.body.style.paddingBottom, '64px')
         assert.equal(document.activeElement, dom.body)
         assert.equal(dom.focused.length, 0)
@@ -570,7 +570,7 @@ describe('Cookie drawer focus', () => {
 
         const drawer = document.querySelector('#vi-cookie-drawer')
         assert.ok(drawer)
-        assert.equal(bar.el.dataset.visible, 'false')
+        assert.equal(bar.el.hidden, true)
         assert.equal(dom.body.style.paddingBottom, '6px')
         assert.equal(document.activeElement, drawer)
         assert.equal(drawer.contains(document.activeElement), true)
@@ -605,7 +605,7 @@ describe('Cookie drawer focus', () => {
 
         assert.equal(document.querySelector('#vi-cookie-drawer'), null)
         assert.equal(document.activeElement, actionEl)
-        assert.equal(bar.el.dataset.visible, 'true')
+        assert.equal(bar.el.hidden, false)
         assert.equal(dom.body.style.paddingBottom, '64px')
     })
 
@@ -623,7 +623,7 @@ describe('Cookie drawer focus', () => {
         const drawer = document.querySelector('#vi-cookie-drawer')
         assert.ok(drawer)
         assert.equal(document.activeElement, drawer)
-        assert.equal(bar.el.dataset.visible, 'false')
+        assert.equal(bar.el.hidden, true)
 
         document.dispatchEvent(keyEvent('Escape'))
         await settle()

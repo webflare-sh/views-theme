@@ -10,7 +10,8 @@ it('centers the focusable card in a fixed wrapper that lets clicks through aroun
     const template = readFileSync(new URL('Bar.html.twig', cookieDir), 'utf8')
 
     assert.match(cva, /root: [^}]*position-fixed bottom-0 start-0 end-0 px-3 px-sm-4 pe-none/)
-    assert.match(cva, /inner: [^}]*mx-auto mb-3 mb-sm-4 pe-auto overflow-y-auto/)
+    assert.match(cva, /inner: [^}]*mx-auto mb-3 mb-sm-4 pe-auto/)
+    assert.match(template, /attributes\.defaults\(\{[^}]*hidden: true/)
     assert.match(template, /<section\s+{{ vi_attrs\('inner'\)\.defaults\(\{\s*role: 'region',\s*tabindex: '-1',\s*'aria-label': label/)
     assert.match(css, /padding-bottom:\s*env\(safe-area-inset-bottom, 0px\)/)
     assert.match(css, /max-width:\s*var\(--vi-cookie-bar-max-w, 660px\)/)
@@ -83,7 +84,7 @@ function createEl() {
     const listeners = new Map()
 
     return {
-        dataset: {},
+        hidden: true,
         region: {},
         height: 60,
         getBoundingClientRect() {
@@ -215,6 +216,7 @@ describe('CookieBar', () => {
         assert.equal(style.paddingBottom, '156.5px')
 
         document.dispatchEvent({ type: 'hideCookieBar' })
+        assert.equal(el.hidden, true)
         assert.equal(style.paddingBottom, 'var(--footer-gap)')
         style.paddingBottom = '8px'
         el.resize()
@@ -263,7 +265,7 @@ describe('CookieBar', () => {
         bar.init()
         await new Promise((resolve) => setTimeout(resolve, 0))
 
-        assert.equal(el.dataset.visible, 'true')
+        assert.equal(el.hidden, false)
         assert.equal(focused.length, 0)
         bar.destroy()
     })
@@ -280,11 +282,12 @@ describe('CookieBar', () => {
 
         bar.init()
         await new Promise((resolve) => setTimeout(resolve, 0))
+        assert.equal(el.hidden, true)
         assert.equal(focused.length, 0)
 
         document.dispatchEvent({ type: 'showCookieBar' })
 
-        assert.equal(el.dataset.visible, 'true')
+        assert.equal(el.hidden, false)
         assert.equal(focused.length, 1)
         assert.equal(focused[0].el, el.region)
         assert.deepEqual(focused[0].options, { preventScroll: true })
@@ -302,7 +305,7 @@ describe('CookieBar', () => {
         bar.init()
         document.dispatchEvent({ type: 'showCookieBar' })
 
-        assert.equal(el.dataset.visible, 'true')
+        assert.equal(el.hidden, false)
         assert.equal(focused.length, 0)
         bar.destroy()
     })
@@ -318,7 +321,7 @@ describe('CookieBar', () => {
         await new Promise((resolve) => setTimeout(resolve, 0))
         bar.show()
 
-        assert.equal(el.dataset.visible, 'true')
+        assert.equal(el.hidden, false)
         assert.equal(focused.length, 0)
         bar.destroy()
     })

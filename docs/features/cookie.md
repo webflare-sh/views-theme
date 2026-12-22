@@ -19,7 +19,7 @@ Class-backed only where there is real view-model work (`Manager`). The bar, cons
 ## Flow
 
 ```
-page load ──► Cookie:Bar (data-visible=false)
+page load ──► Cookie:Bar (hidden)
                 ├─ no cookie-preference ──► show, pad body (no focus)
                 └─ checkConfigurationHash() ──► 'reset' | 'language' ──► show (no focus)
 
@@ -120,10 +120,9 @@ Child themes can override button defaults through `configure:*`, `deny:*` and `a
 | Property on `.vi-cookie-bar` | Default | Effect |
 |-------------------------------|---------|--------|
 | `--vi-cookie-bar-max-w` | `660px` | Caps the card width within the inline insets |
-| `--vi-cookie-bar-max-h` | `75vh` | Caps the height and allows the card to scroll vertically |
 | `--vi-cookie-bar-z` | `1040` | Stacks the wrapper above `Scroll:Up` (700) and below `Wishlist:MergeHint` (1041) |
 
-While visible, the bar reserves the wrapper's full height as body bottom padding. The wrapper includes the card, its bottom margin and the device's `safe-area-inset-bottom` padding. A `ResizeObserver` tracks the wrapper's border box so changes to any of these update the reserved space. Both `hide()` and `destroy()` restore the previous inline padding.
+The wrapper starts with the native `hidden` attribute. While visible, the bar reserves the wrapper's full height as body bottom padding. The wrapper includes the card, its bottom margin and the device's `safe-area-inset-bottom` padding. A `ResizeObserver` tracks the wrapper's border box so changes to any of these update the reserved space. Both `hide()` and `destroy()` restore the previous inline padding.
 
 `Search:Overlay` (1042) and `Gallery:Fullscreen` (1043) stack above the card and wishlist hint, below drawers and modals (1045). Opening either overlay preserves the bar's visibility state, padding and consent state.
 
