@@ -31,6 +31,20 @@ Cursor Cloud Agents create this shop with `shopware-cli` at `/home/ubuntu/shopwa
 
 Assign **ViewsTheme** to the sales channel in the administration (Sales Channel → Theme), or via CLI if you use theme assignment tooling in your project.
 
+## Tests
+
+CI runs the JavaScript and PHP suites on pushes and pull requests to `master`. To run them in a standalone checkout, use Node.js 22 and PHP 8.4 with the Shopware extensions, including `intl`.
+
+```bash
+npm ci
+npm test
+composer validate --no-check-version --no-plugins
+composer install --no-interaction --no-plugins --no-progress
+vendor/bin/phpunit --bootstrap vendor/autoload.php
+```
+
+The bootstrap override loads the standalone checkout's dependencies. Inside a Shopware project, omit it to use the project autoloader configured in `phpunit.xml.dist`. Neither suite needs a database or an asset build.
+
 ## Asset build
 
 ### SCSS / storefront JS
