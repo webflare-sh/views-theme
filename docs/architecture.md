@@ -7,7 +7,7 @@ ViewsTheme is a Shopware 6.7 platform plugin (`webflare/views-theme`) that acts 
 | Property | Value |
 |----------|-------|
 | Technical name | `ViewsTheme` |
-| Version | `3.0.0-rc5` (`composer.json`) |
+| Version | `3.0.0-rc6` (`composer.json`) |
 | Composer package | `webflare/views-theme` |
 | PHP namespace | `Webflare\ViewsTheme` |
 | Plugin class | `Webflare\ViewsTheme\ViewsTheme` |
@@ -34,7 +34,7 @@ src/
       components/             # UX Twig (+ optional co-located Name.php class VMs)
       storefront/             # Existing page/layout overrides only
     app/administration/
-      src/                    # Strict TypeScript only — minimal core CMS overrides (`sidebar`, `product-listing`, `product-description-reviews`) + Settings → Extensions shortcut to native `sw.extension.config`
+      src/                    # Strict TypeScript only — minimal core CMS overrides (`sidebar`, `product-listing`, `product-description-reviews`, `buy-box`) + Settings → Extensions shortcut to native `sw.extension.config`
     app/meteor-app/           # Pure Meteor Admin SDK app (Vue 3 + strict TS + Meteor Component Library + shared admin snippets)
     app/storefront/
       src/                    # Theme SCSS/CSS + modules + legacy bundle entry
@@ -53,7 +53,7 @@ src/
 ### Administration (Pure Meteor App + minimal core CMS overrides)
 
 - **Pure Meteor App (`src/Resources/app/meteor-app/`):** standalone Vue 3 + strict TypeScript (`vue-tsc --noEmit`) app using `@shopware-ag/meteor-admin-sdk` and `@shopware-ag/meteor-component-library`. Registered as an npm workspace in the root `package.json` (single root `package-lock.json`), so `shopware-cli` and Shopware's `bin/build-administration.sh` automatically install and hoist its runtime dependencies into the plugin root `node_modules/`. Owns ViewsTheme-exclusive CMS elements/blocks (`views-product-groups-tab`, `views-categories-overview`) and all admin snippets (`snippet/{en-GB,de-DE}.json`, auto-discovered by Shopware's `SnippetFinder`). Zero hybrid bridges and zero classic admin modules.
-- **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews,elements/buy-box}`). The buy box override adds a product header toggle. Its `viewsTheme.showProductHeader` setting defaults to `true`. The overrides target core CMS components without SDK slots. The **Settings → Extensions → Views Theme** shortcut opens Shopware's native `sw.extension.config` (`config.xml`) screen.
+- **Core overrides & settings shortcut (`src/Resources/app/administration/src/`):** strict TypeScript only (`main.ts` + `extension/sw-cms/{sidebar,elements/product-listing,elements/product-description-reviews,elements/buy-box}`). `app/administration/src/main.ts` imports the `buy-box` extension and sets `viewsTheme.showProductHeader` to `true` by default. The overrides target core CMS components without SDK slots. The **Settings → Extensions → Views Theme** shortcut opens Shopware's native `sw.extension.config` (`config.xml`) screen.
 
 ### Storefront JS
 
@@ -209,11 +209,9 @@ XHR controllers that render UX components via `ComponentRendererInterface` **mus
 | Never | `new Response($this->components->createAndRender(…))` without replace |
 | Why | `category_url()` / `seoUrl()` emit placeholders (`{domain}/navigation/{id}#`); unresolved → 404 |
 | Replace | `MediaUrlPlaceholderHandler` then `SeoUrlPlaceholderHandler` (host = `RequestTransformer::STOREFRONT_URL`) |
-| JSON HTML | Filter-options option fragments also go through `ComponentHtmlRenderer::render()` |
+| JSON HTML | Filter options and the rows and pagination returned by `VariantsGridController` go through `ComponentHtmlRenderer::render()` |
 
 Controllers: `CartDrawerController`, `CartPageController`, `NavigationFlyoutController`, `NavigationDrawerController`, `SearchOverlayController`, `GalleryFullscreenController`, `FilterDrawerController`, `ListingController`, `ReviewController`, `AddressManagerController`, `CookieController`.
-
-Legacy debt: `VariantsGridController` JSON HTML fragments do not use this path yet (`sw_encode_media_url` / `renderView`).
 
 ## Theme XHR controllers (data, App hooks)
 

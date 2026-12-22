@@ -1,9 +1,14 @@
 {
   "name": "webflare/views-theme",
   "description": "ViewsTheme - Shopware 6 storefront theme",
-  "version": "3.0.0-rc5",
+  "version": "3.0.0-rc6",
   "type": "shopware-platform-plugin",
   "license": "MIT",
+  "homepage": "https://github.com/webflare-sh/views-theme",
+  "support": {
+    "issues": "https://github.com/webflare-sh/views-theme/issues",
+    "source": "https://github.com/webflare-sh/views-theme"
+  },
   "authors": [
     {
       "name": "Webflare",
@@ -11,8 +16,8 @@
     }
   ],
   "require": {
-    "shopware/core": "^6.7.16",
-    "shopware/storefront": "^6.7.16",
+    "shopware/core": "~6.7.16",
+    "shopware/storefront": "~6.7.16",
     "twig/html-extra": "^3.12"
   },
   "require-dev": {

@@ -1,10 +1,20 @@
+# 3.0.0-rc6
+
+- Der Cookie-Hinweis erscheint als schwebende Karte. Beim ersten Einblenden bleibt der Tastaturfokus erhalten.
+- Mit `ViewsTheme.config.stickyHeader` bleibt die Standard-Kopfzeile beim Scrollen auf Desktop- und Mobilgeräten sichtbar. Die Einstellung ist standardmäßig deaktiviert.
+- Die Gast-Wunschliste prüft die vollständige Antwort, bevor sie fehlende Produkte entfernt. Beim Abbruch der Suche endet der Ladezustand. Schlägt der Import einer Komponente fehl, werden die übrigen weiterhin geladen.
+- Änderungen am Warenkorb behalten ihre Reihenfolge. Warenkorbseite und Drawer lassen sich nach Ladefehlern wieder aktualisieren. Fehlgeschlagene Mengenänderungen können erneut gesendet werden.
+- Im Variantenraster lassen sich digitale Varianten mit einer Höchstbestellmenge von eins wieder auswählen. Das Raster berücksichtigt Mindestbestellmenge und Mengenstaffelung je Variante.
+- Das Variantenraster rendert ausschließlich die vorgesehenen Komponenten für Zeilen und Seitennavigation. Unbekannte Templates und ungültige Warenkorbpositionen führen zu HTTP 400. Siehe [Anfrageformat](docs/features/variants-grid.md#custom-controller).
+- Die Paketmetadaten verlangen Shopware `~6.7.16`. Die Release-Archive lassen Tests und Designdateien aus. Lizenzhinweise, Installationsanleitung und Update-Hinweise für Child-Themes wurden aktualisiert.
+
 # 3.0.0
 
 **Hinweise zum Update**
 
 [Anleitung zum Update auf ViewsTheme 3.0](UPGRADE-3.0.md)
 
-- Für die GARAN-Route und `sw_garan_label_link` sind `shopware/core` und `shopware/storefront` in Version `^6.7.16` erforderlich (#200)
+- Für die GARAN-Route und `sw_garan_label_link` sind `shopware/core` und `shopware/storefront` in Version `~6.7.16` erforderlich (#200)
 - `Order:Reorder` sendet an `frontend.checkout.cart.reorder` statt an `frontend.checkout.line-item.add`. Die Formularaktion als `url` verwenden, den Block `items` und versteckte `lineItems[…]` entfernen und die Nachbestellung ausblenden, wenn kein Produkt dafür infrage kommt (#182)
 - Raster und Variante `empty` in `Cart:Page` von `items` nach `main` verschieben. Getrennte Steuerelemente für Menge und Entfernen, Aktionen, verschachtelte Positionen, Downloads und Bestellwährung prüfen (#182)
 - Für Bestellkommentare `sessionStorage`, für Zahlungsänderungen `page.selectedPaymentMethodId` und für das Öffnen des Warenkorbs `core.cart.openOffcanvasAfterAddToCart` prüfen. `checkoutAddProductByNumberFormActive` ist standardmäßig deaktiviert (#182)
@@ -43,8 +53,7 @@
 - Bildanpassung und Seitenverhältnis bei `data-product-display-mode` auf CMS-Produktboxen und Listings in den Modi `contain`, `cover`, `stretch` und `standard` prüfen (#198)
 - Anpassungen an `form-violation` und `skip-target` nach `Form:Violation` und `Skip:Target` verschieben (#198)
 - Datenschutztext, `requiresTermsOfService`, den Footer-Block `revocation` und Garantiehinweise im Text und im Dialog prüfen (#187)
-- `data-navigation-id`, Suchbegriff, versteckte Analysedaten zu Positionen und das Linkelement zur Kasse bei AJAX-Aktualisierungen erhalten (#189)
-- Für GA4 fangen Kaufformulare das Absenden in der Capture-Phase mit `stopImmediatePropagation()` ab. Statt auf Bubbling zu vertrauen, `beforeFormSubmit` mit `FormData` in `detail` auswerten (#189)
+- Die Tracking-Überschreibung des Themes beibehalten und GA4-Ereignisse nach Einwilligung über `ViewsTheme:Analytics:Event` auswerten. Kaufformulare nutzen die reguläre Formularverarbeitung und `ViewsTheme:Cart:Add` (#231)
 - Das GARAN-Label in der Kaufbox und den Dialog für Positionen über `frontend.product.garan-label` beibehalten (#200)
 - Fokus im Cookie-Dialog, Fokusrückgabe an den Drawer-Auslöser, Ereigniszuordnung und Sprunglinks prüfen (#201, #205, #207)
 - Erzwungenes `d-flex` aus Filterinhalten entfernen und geschlossene Popover bei reduzierter Bewegung prüfen (#211)
@@ -62,9 +71,6 @@
 - Die Desktop-Navigation zeigt einen Home-Link, wenn der Verkaufskanal ihn aktiviert, und hebt die aktive Kategorie sowie ihren übergeordneten Pfad in der Leiste und im Flyout hervor (#189)
 - Ordner-Kategorien im mobilen Navigations-Drawer verwenden keinen `#`-Link mehr. Ordner mit Kindern öffnen weiterhin ihr Untermenü; Ordner ohne Kinder sind Text (#189)
 - Beim Öffnen der Suche auf der Suchseite steht der aktuelle Suchbegriff wieder im Eingabefeld (#189)
-- Das GoogleAnalytics-Plugin von Shopware kann den Theme-Storefront tracken: versteckte Positionen, Entfernen- und Zur-Kasse-Elemente, Versand- und Zahlungsarten, die Bestellnummer, Enhanced Conversions, Produktkarten- und Listing-Hooks, den Suchbegriff der Suchseite und das Core-Ereignis `add_to_cart` aus dem Kauf-Formular. Der Warenkorb-Drawer sendet kein Offcanvas-`view_cart` und kein `begin_checkout`, weil er nicht das Core-`OffCanvasCart` ist. Drei Plugin-Grenzen (innere Storefront-Blöcke, `sw-*`-Theme-Schlüssel, fremde Add-to-cart-Formulare) sind dokumentiert und werden nicht nachgebaut (#189)
-- Versteckte Positionen folgen Shopware 6.7.17: nur `good`-Positionen, Aktionscodes als `.hidden-line-item-coupon`, `positionPrice` und `unitPrice`, `data-variant` und `data-line-item-id`, und der Block entfällt, wenn Analytics inaktiv ist. Artikel per Nummer hinzufügen liegt in `.cart-add-product-container`, damit `add_to_cart` feuert (#189)
-- Ein Aktualisieren der Warenkorbseite tauscht den versteckten Positionsblock und behält denselben Kasse-Link, sodass `begin_checkout` nach Aktion, Mengenänderung oder Entfernen weiter feuert. Der Warenkorb-Drawer tauscht den Block ebenfalls (#189)
 - Entfernbare Rabattaktionen (wie Gutscheincodes, einschließlich Versandkosten-Gutscheinen) lassen sich jetzt direkt auf der Warenkorbseite und im Warenkorb-Drawer entfernen (#182)
 - Mengenauswahl und Entfernen-Button bei Warenkorb-Positionen werden jetzt unabhängig voneinander ausgewertet, sodass nicht stapelbare Artikel weiterhin entfernt werden können und nicht entfernbare Artikel ihre Mengenauswahl behalten (#182)
 - Positionspreise in der Bestellübersicht im Kundenkonto werden jetzt in der Währung der jeweiligen Bestellung statt in der aktiven Verkaufskanal-Währung formatiert (#182)

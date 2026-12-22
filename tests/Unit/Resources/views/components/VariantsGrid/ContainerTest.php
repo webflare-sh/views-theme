@@ -72,17 +72,62 @@ final class ContainerTest extends ComponentRenderTestCase
         $this->assertUnavailable($grid);
     }
 
-    public function testSinglePurchaseDigitalVariantHidesQuantityEvenWhenAvailable(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testSinglePurchaseDigitalVariantCanBeSelected(bool $rowsOnly): void
     {
         $grid = $this->renderGrid([
             'type' => ProductDefinition::TYPE_DIGITAL,
+            'minPurchase' => 1,
             'maxPurchase' => 1,
             'calculatedMaxPurchase' => 1,
             'purchaseSteps' => 1,
-        ]);
+        ], $rowsOnly);
 
         self::assertCount(0, $grid->query('//tr[contains(@class, "variants-grid-row--unavailable")]'));
+        $field = $this->element($grid, '//input[@type="number" and @name="lineItems[variant][quantity]"]');
+        self::assertSame('0', $field->getAttribute('value'));
+        self::assertSame('0', $field->getAttribute('min'));
+        self::assertSame('1', $field->getAttribute('max'));
+        self::assertSame('1', $field->getAttribute('step'));
+        self::assertFalse($field->hasAttribute('disabled'));
+        self::assertCount(1, $grid->query('//input[@name="lineItems[variant][referencedId]" and @value="variant"]'));
+    }
+
+    #[TestWith([false, 1, 1])]
+    #[TestWith([true, 0, 1])]
+    #[TestWith([true, 1, 0])]
+    public function testUnavailableDigitalVariantHasNoQuantityField(bool $available, int $max, int $calculatedMax): void
+    {
+        $grid = $this->renderGrid([
+            'type' => ProductDefinition::TYPE_DIGITAL,
+            'available' => $available,
+            'minPurchase' => 1,
+            'maxPurchase' => $max,
+            'calculatedMaxPurchase' => $calculatedMax,
+            'purchaseSteps' => 1,
+        ]);
+
+        $this->assertClasses($grid, '//tbody/tr', 'variants-grid-row--unavailable');
         $this->assertUnavailable($grid);
+    }
+
+    public function testQuantityCanStartAtZeroWithStepsRelativeToMinimum(): void
+    {
+        $grid = $this->renderGrid(['minPurchase' => 3, 'purchaseSteps' => 2, 'calculatedMaxPurchase' => 8]);
+
+        $field = $this->element($grid, '//input[@type="number"]');
+        self::assertSame('0', $field->getAttribute('value'));
+        self::assertSame('0', $field->getAttribute('min'));
+        self::assertSame('7', $field->getAttribute('max'));
+        self::assertSame('1', $field->getAttribute('step'));
+        self::assertSame('3', $field->getAttribute('data-min-purchase'));
+        self::assertSame('2', $field->getAttribute('data-purchase-steps'));
+    }
+
+    public function testMinimumAboveMaximumCannotBeSelected(): void
+    {
+        $this->assertUnavailable($this->renderGrid(['minPurchase' => 3, 'calculatedMaxPurchase' => 2]));
     }
 
     protected function configValue(string $key): mixed
@@ -122,6 +167,7 @@ final class ContainerTest extends ComponentRenderTestCase
             'options' => new PropertyGroupOptionCollection(),
             'calculatedPrice' => ['unitPrice' => 12.50],
             'calculatedMaxPurchase' => 250,
+            'minPurchase' => 5,
             'purchaseSteps' => 5,
         ];
 
@@ -191,7 +237,9 @@ final class ContainerTest extends ComponentRenderTestCase
 
     private function assertUnavailable(DOMXPath $grid): void
     {
+        self::assertCount(1, $grid->query('//tr[@aria-disabled="true" and @data-product-id="variant"]'));
         $this->assertClasses($grid, '//td/span[normalize-space()="Unavailable"]', 'variants-grid-unavailable');
         self::assertCount(0, $grid->query('//input[@type="number"]'));
+        self::assertCount(0, $grid->query('//input[starts-with(@name, "lineItems[")]'));
     }
 }

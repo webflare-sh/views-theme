@@ -15,12 +15,14 @@
 }|replace_recursive(cva)) %}
 
 {% for variant in variants %}
-    {% set isAvailable = variant.available and variant.calculatedMaxPurchase > 0 %}
-    {% set showQuantitySelect = not variant.type is defined
-        or variant.type != constant('Shopware\\Core\\Content\\Product\\ProductDefinition::TYPE_DIGITAL')
-        or (variant.type == constant('Shopware\\Core\\Content\\Product\\ProductDefinition::TYPE_DIGITAL') and variant.maxPurchase !== 1) %}
+    {% set minPurchase = max(1, variant.minPurchase ?? 1) %}
+    {% set maxPurchase = min(variant.calculatedMaxPurchase, variant.maxPurchase ?? 10000, 10000) %}
+    {% set isAvailable = variant.available and maxPurchase >= minPurchase %}
 
-    <tr class="{{ vi_class('root', { available: isAvailable }) }}">
+    <tr
+        class="{{ vi_class('root', { available: isAvailable }) }}"
+        {% if not isAvailable %}aria-disabled="true" data-product-id="{{ variant.id }}"{% endif %}
+    >
         {% if showPreviewColumn %}
             <twig:ViewsTheme:VariantsGrid:Column:Preview :variant="variant" />
         {% endif %}
@@ -34,7 +36,8 @@
         <twig:ViewsTheme:VariantsGrid:Column:Quantity
             :variant="variant"
             :isAvailable="isAvailable"
-            :showQuantitySelect="showQuantitySelect"
+            :minPurchase="minPurchase"
+            :maxPurchase="maxPurchase"
         />
     </tr>
 {% endfor %}

@@ -1,10 +1,20 @@
+# 3.0.0-rc6
+
+- Cookie consent now appears in a floating card. Initial display preserves keyboard focus.
+- Enable `ViewsTheme.config.stickyHeader` to keep the standard header visible while scrolling on desktop and mobile. The default is off.
+- Guest wishlists validate the complete response before removing missing products. Cancelling search clears the busy state, and a failed component import no longer prevents other components from mounting.
+- Queued cart changes keep their order. The cart page and drawer recover from failed refreshes, and shoppers can retry failed quantity changes.
+- The variants grid lets shoppers select a single-purchase digital variant and applies each variant’s minimum quantity and purchase steps.
+- The grid renders only its own row and pagination components. Unknown templates and malformed cart rows return HTTP 400. See the [request contract](docs/features/variants-grid.md#custom-controller).
+- Package metadata now targets Shopware `~6.7.16`. Release archives exclude tests and design files. The license notices, installation steps and child theme upgrade guide have been updated.
+
 # 3.0.0
 
 **Upgrade notes**
 
 [Upgrade to ViewsTheme 3.0](UPGRADE-3.0.md)
 
-- Resolve `shopware/core` and `shopware/storefront` at `^6.7.16` for the GARAN route and `sw_garan_label_link` (#200)
+- Resolve `shopware/core` and `shopware/storefront` at `~6.7.16` for the GARAN route and `sw_garan_label_link` (#200)
 - `Order:Reorder` posts to `frontend.checkout.cart.reorder` instead of `frontend.checkout.line-item.add`. Use the action as `url`, remove the `items` block and hidden `lineItems[…]`, and hide reorder when no product qualifies (#182)
 - Move the `Cart:Page` grid and `empty` variant from `items` to `main`. Check independent quantity and removal controls, promotions, nested items, downloads and order currency (#182)
 - Check `sessionStorage` for checkout comments, `page.selectedPaymentMethodId` for payment edits and `core.cart.openOffcanvasAfterAddToCart` for drawer opening. The optional `checkoutAddProductByNumberFormActive` defaults to off (#182)
@@ -43,8 +53,7 @@
 - Check image fit and aspect ratio for `data-product-display-mode` on CMS product boxes and listings in `contain`, `cover`, `stretch` and `standard` modes (#198)
 - Move `form-violation` and `skip-target` overrides to `Form:Violation` and `Skip:Target` (#198)
 - Check privacy wording, `requiresTermsOfService`, the footer `revocation` block and inline and modal guarantee notices (#187)
-- Preserve `data-navigation-id`, search term state, hidden analytics items and the checkout link node across AJAX updates (#189)
-- For GA4, buy forms intercept submit in the capture phase with `stopImmediatePropagation()`. Observe `beforeFormSubmit` with `FormData` in `detail` instead of relying on bubbling (#189)
+- Keep the theme’s tracking override and listen for `ViewsTheme:Analytics:Event` to observe consented GA4 events. Buy forms use normal submission handling and `ViewsTheme:Cart:Add` (#231)
 - Keep the inline GARAN label in the buy box and the line-item modal via `frontend.product.garan-label` (#200)
 - Check cookie focus, drawer trigger restoration, event ownership and skip links (#201, #205, #207)
 - Remove forced `d-flex` from filter bodies and check closed popovers with reduced motion (#211)
@@ -62,9 +71,6 @@
 - The desktop navigation shows a Home link when the sales channel enables it, and highlights the active category and its parent path in the bar and flyout (#189)
 - Folder categories in the mobile navigation drawer no longer use a `#` link. Folders with children still open their submenu; folders without children are text (#189)
 - Opening the search overlay on the search page restores the current search term (#189)
-- Shopware's GoogleAnalytics plugin can track the theme storefront: hidden line items, remove and begin-checkout controls, shipping and payment methods, the order number, enhanced conversions, product-box and listing hooks, the search-page term, and the core `add_to_cart` event from the buy form. The cart drawer does not emit offcanvas `view_cart` or `begin_checkout`, because it is not core `OffCanvasCart`. Three plugin limits (inner Storefront blocks, `sw-*` theme keys, third-party add-to-cart forms) are documented and not shimmed (#189)
-- Hidden line items follow Shopware 6.7.17: only `good` items, promotion codes as `.hidden-line-item-coupon`, `positionPrice` and `unitPrice`, `data-variant` and `data-line-item-id`, and the block is omitted when analytics is inactive. Add-by-number sits in `.cart-add-product-container` so `add_to_cart` fires (#189)
-- A cart-page refresh swaps the hidden line-item block and keeps the same checkout link, so `begin_checkout` still fires after a promotion, quantity change, or removal. The cart drawer swaps that block too (#189)
 - Removable promotions (such as voucher codes, including free-shipping vouchers) can now be removed directly from the cart page and cart drawer (#182)
 - Line item quantity controls and remove buttons are now evaluated independently, so non-stackable items remain removable and non-removable items keep their quantity selector (#182)
 - Line item prices in the account order history now format in the order's currency instead of the active sales channel currency (#182)

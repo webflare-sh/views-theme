@@ -103,5 +103,5 @@ Families that exist in code but are only covered lightly (or not at all) under `
 - Root [README](../README.md) — product overview and quick install
 - [Extending](extending.md) — customize from a child theme or plugin
 - [Upgrade to 2.0](../UPGRADE-2.0.md) — 1.x → 2.0 (Fyrst → Webflare package and namespace)
-- [2.x to 3.0](../UPGRADE-3.0.md) · [Child theme migration skill](../.agents/skills/migrating-views-theme-child/SKILL.md)
-- [AGENTS.md](../AGENTS.md) — AI agent routing (no convention prose)
+- [2.x to 3.0](../UPGRADE-3.0.md) — child theme migration and compatibility checks
+- [Third-party licenses](../THIRD-PARTY-LICENSES.md) — bundled fonts, icons and flags

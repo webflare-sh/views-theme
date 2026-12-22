@@ -71,15 +71,15 @@ Always-mounted `ViewsTheme:Cart` (header) owns HTTP against core checkout endpoi
 
 | Event (result) | Payload |
 |----------------|---------|
-| `ViewsTheme:Cart:Changed` | `{ ok, count, action, error?, source?, quantity? }` |
+| `ViewsTheme:Cart:Changed` | `{ ok, action, count, error, source, quantity? }` |
 
-Quantity updates include the requested `quantity` so the originating form can retry a failed value without unlocking a newer pending edit.
+`error` and `source` default to `null`. Only quantity updates include the requested `quantity` so the originating form can retry a failed value without unlocking a newer pending edit.
 
 AJAX POSTs **omit** `redirectTo` / `forwardTo` (and use `redirect: 'manual'`). Empty `redirectTo` makes core redirect to the home page; `fetch` would follow that into a page route and get **403** (`preventPageLoadingFromXmlHttpRequest`). Twig forms still keep `redirectTo` for no-JS progressive enhancement; Cart strips those fields before POST.
 
 After a successful mutation, Cart refreshes `window.cartCount` from `frontend.checkout.cart.json` and emits `Changed`. Badge updates itself; Body (if mounted) re-fetches drawer HTML and swaps islands.
 
-Callers may emit `ViewsTheme:Cart:Add` / `ViewsTheme:Cart:Changed` directly. `Product:Action:Buy` emits `Cart:Add` with form `FormData`. `VariantsGrid:Container` emits it with form `FormData` plus `url` (`frontend.checkout.variants-grid.add`, which drops zero-quantity rows).
+Callers emit `ViewsTheme:Cart:Add` and listen for `ViewsTheme:Cart:Changed`. `Product:Action:Buy` emits `Cart:Add` with form `FormData`. `VariantsGrid:Container` emits it with form `FormData` plus `url` (`frontend.checkout.variants-grid.add`, which drops zero-quantity rows).
 
 With [analytics consent](analytics.md), Cart reads `frontend.checkout.cart.json` before each add or remove inside its serial queue. The regular count refresh supplies the second snapshot. `analytics/cart.js` compares quantities by line ID, limits changes to the requested goods and uses the confirmed unit price. Missing snapshots, unchanged quantities and interrupted consent skip tracking. `Product:Action:Buy` supplies the product or listing `item` for enrichment.
 
@@ -253,8 +253,8 @@ Action options (`data-component-options`): `templateId`, `openOnActions`. Body o
 Events:
 
 - `ViewsTheme:Drawer:Open` / `:Close` (payload: drawer element)
-- `ViewsTheme:Cart:Add` / `:Remove` / `:Update` / `:Promote` / `:Configure`
-- `ViewsTheme:Cart:Changed` (payload: `{ ok, count, action, error?, source? }`)
+- `ViewsTheme:Cart:Add` / `:Remove` / `:Update` / `:Promote`
+- `ViewsTheme:Cart:Changed` carries `{ ok, action, count, error, source, quantity? }`
 
 See [JavaScript conventions](../conventions/javascript.md).
 
