@@ -4,43 +4,22 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Address\Input;
 
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
 use Shopware\Core\Framework\Validation\Exception\ConstraintViolationException;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\UX\TwigComponent\ComponentAttributes;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\Runtime\EscaperRuntime;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
-use Twig\TwigFilter;
-use Twig\TwigFunction;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Country;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Name;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Postal;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Street;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
-use Webflare\ViewsTheme\Twig\ViUtilities;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class AddressViolationsTest extends TestCase
+final class AddressViolationsTest extends ComponentRenderTestCase
 {
     public function testPostalResolvesUnprefixedAddressViolationAndRefillsZipcodeFromInputData(): void
     {
@@ -193,72 +172,22 @@ final class AddressViolationsTest extends TestCase
      */
     private function renderAddressbookForm(mixed $data, ?ConstraintViolationException $formViolations): array
     {
-        $viewsDir = \dirname(__DIR__, 7) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
-
         $editorCapture = '{% props data = null %}'
             . '{{ { id: data.id|default(null), firstName: data.firstName|default(data.get is defined ? data.get("firstName") : null), street: data.street|default(data.get is defined ? data.get("street") : null), zipcode: data.zipcode|default(data.get is defined ? data.get("zipcode") : null), countryStateId: data.countryStateId|default(data.get is defined ? data.get("countryStateId") : null) }|json_encode|raw }}';
 
-        $twig = new Environment(new ChainLoader([
-            new ArrayLoader([
-                'entry.html.twig' => '<twig:ViewsTheme:Account:Addressbook:Form title="Edit" action="/save" :data="data" :formViolations="formViolations" />',
+        $html = $this->renderComponent(
+            '<twig:ViewsTheme:Account:Addressbook:Form title="Edit" action="/save" :data="data" :formViolations="formViolations" />',
+            ['data' => $data, 'formViolations' => $formViolations],
+            [
+                'ViewsTheme:Account:Addressbook:Form' => ['Account', 'Addressbook', 'Form'],
+                'ViewsTheme:Account:Heading' => 'stub_heading.html.twig',
+                'ViewsTheme:Address:Editor' => 'stub_editor.html.twig',
+            ],
+            templates: [
                 'stub_heading.html.twig' => '',
                 'stub_editor.html.twig' => $editorCapture,
-            ]),
-            $fsLoader,
-        ]));
-        $twig->getRuntime(EscaperRuntime::class)->addSafeClass(ComponentAttributes::class, ['html']);
-        $twig->setLexer(new ComponentLexer($twig));
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
-        $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
-        $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/' . $route));
-
-        $stack = new ComponentStack();
-        $map = [
-            'ViewsTheme:Account:Addressbook:Form' => [
-                'key' => 'ViewsTheme:Account:Addressbook:Form',
-                'template' => '@ViewsTheme/components/Account/Addressbook/Form.html.twig',
-                'anonymous' => true,
             ],
-            'ViewsTheme:Account:Heading' => [
-                'key' => 'ViewsTheme:Account:Heading',
-                'template' => 'stub_heading.html.twig',
-                'anonymous' => true,
-            ],
-            'ViewsTheme:Address:Editor' => [
-                'key' => 'ViewsTheme:Address:Editor',
-                'template' => 'stub_editor.html.twig',
-                'anonymous' => true,
-            ],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            new ServiceLocator([]),
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
-            [],
-            $twig,
         );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
-
-        $html = $twig->render('entry.html.twig', [
-            'data' => $data,
-            'formViolations' => $formViolations,
-        ]);
 
         preg_match('/\{.*\}/s', $html, $matches);
         self::assertNotEmpty($matches, 'Expected captured editor payload JSON in: ' . $html);

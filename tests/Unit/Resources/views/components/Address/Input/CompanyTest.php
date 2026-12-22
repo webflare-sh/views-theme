@@ -4,38 +4,21 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Address\Input;
 
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\System\Country\CountryEntity;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
-use Twig\TwigFilter;
-use Twig\TwigFunction;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\AccountType;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Company;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
-use Webflare\ViewsTheme\Twig\ViUtilities;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class CompanyTest extends TestCase
+final class CompanyTest extends ComponentRenderTestCase
 {
+    private SystemConfigService $config;
+
     public function testDefaultsMatchBackwardsCompatibleValues(): void
     {
         $component = new Company(new RequestStack());
@@ -202,103 +185,67 @@ final class CompanyTest extends TestCase
      */
     private function renderWithComponents(string $template, bool $showAccountTypeSelection, array $context = []): string
     {
-        $viewsDir = \dirname(__DIR__, 7) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
-
-        $stubs = [
-            'entry.html.twig' => $template,
-            'stub/FormHandler.html.twig' => '<form>{% block content %}{% endblock %}</form>',
-            'stub/Grid.html.twig' => '<div>{% block content %}{% endblock %}</div>',
-            'stub/Button.html.twig' => '<button></button>',
-            'stub/Noop.html.twig' => '',
-            'stub/FormSelect.html.twig' => '{% props name = "", validationRules = null %}<select name="{{ name }}"{% if validationRules and "required" in validationRules %} required{% endif %}></select>',
-            'stub/FormInput.html.twig' => '{% props name = "", validationRules = null %}<input name="{{ name }}"{% if validationRules and "required" in validationRules %} required{% endif %}>',
-        ];
-
-        $twig = new Environment(new ChainLoader([new ArrayLoader($stubs), $fsLoader]));
-        $twig->setLexer(new ComponentLexer($twig));
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
-        $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
-        $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/' . $name));
         $config = $this->createStub(SystemConfigService::class);
         $config->method('get')->willReturnCallback(
             static fn (string $key): mixed => $key === 'core.loginRegistration.showAccountTypeSelection'
                 ? $showAccountTypeSelection
                 : false,
         );
-        $twig->addFunction(new TwigFunction('config', static fn (string $key): mixed => $config->get($key)));
+        $this->config = $config;
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
-        $stack = new ComponentStack();
-        $components = new ServiceLocator([
-            'ViewsTheme:Address:Input:AccountType' => static fn (): AccountType => new AccountType(
-                $config,
-                new SalesChannelContextAccessor(new RequestStack()),
-                $translator,
-                new RequestStack(),
-            ),
-            'ViewsTheme:Address:Input:Company' => static fn (): Company => new Company(new RequestStack()),
-        ]);
-
-        $map = [
-            'ViewsTheme:Account:Profile:Personal' => ['key' => 'ViewsTheme:Account:Profile:Personal', 'template' => '@ViewsTheme/components/Account/Profile/Personal.html.twig', 'anonymous' => true],
-            'ViewsTheme:Account:Form:Personal' => ['key' => 'ViewsTheme:Account:Form:Personal', 'template' => '@ViewsTheme/components/Account/Form/Personal.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Editor' => ['key' => 'ViewsTheme:Address:Editor', 'template' => '@ViewsTheme/components/Address/Editor.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Form' => ['key' => 'ViewsTheme:Address:Form', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Input:AccountType' => [
-                'key' => 'ViewsTheme:Address:Input:AccountType',
-                'service_id' => AccountType::class,
-                'class' => AccountType::class,
-                'template' => '@ViewsTheme/components/Address/Input/AccountType.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+        return $this->renderComponent(
+            $template,
+            $context,
+            [
+                'ViewsTheme:Account:Profile:Personal' => ['Account', 'Profile', 'Personal'],
+                'ViewsTheme:Account:Form:Personal' => ['Account', 'Form', 'Personal'],
+                'ViewsTheme:Address:Editor' => ['Address', 'Editor'],
+                'ViewsTheme:Address:Form' => 'stub/Noop.html.twig',
+                'ViewsTheme:Form:Toggle' => ['Form', 'Toggle'],
+                'ViewsTheme:Form:Handler' => 'stub/FormHandler.html.twig',
+                'ViewsTheme:Grid' => 'stub/Grid.html.twig',
+                'ViewsTheme:Button' => 'stub/Button.html.twig',
+                'ViewsTheme:Form:Select' => 'stub/FormSelect.html.twig',
+                'ViewsTheme:Form:Input' => 'stub/FormInput.html.twig',
+                'ViewsTheme:Address:Input:Salutation' => 'stub/Noop.html.twig',
+                'ViewsTheme:Address:Input:Title' => 'stub/Noop.html.twig',
+                'ViewsTheme:Address:Input:Name' => 'stub/Noop.html.twig',
+                'ViewsTheme:Account:Input:Birthday' => 'stub/Noop.html.twig',
             ],
-            'ViewsTheme:Address:Input:Company' => [
-                'key' => 'ViewsTheme:Address:Input:Company',
-                'service_id' => Company::class,
-                'class' => Company::class,
-                'template' => '@ViewsTheme/components/Address/Input/Company.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+            templates: [
+                'stub/FormHandler.html.twig' => '<form>{% block content %}{% endblock %}</form>',
+                'stub/Grid.html.twig' => '<div>{% block content %}{% endblock %}</div>',
+                'stub/Button.html.twig' => '<button></button>',
+                'stub/Noop.html.twig' => '',
+                'stub/FormSelect.html.twig' => '{% props name = "", validationRules = null %}<select name="{{ name }}"{% if validationRules and "required" in validationRules %} required{% endif %}></select>',
+                'stub/FormInput.html.twig' => '{% props name = "", validationRules = null %}<input name="{{ name }}"{% if validationRules and "required" in validationRules %} required{% endif %}>',
             ],
-            'ViewsTheme:Form:Toggle' => ['key' => 'ViewsTheme:Form:Toggle', 'template' => '@ViewsTheme/components/Form/Toggle.html.twig', 'anonymous' => true],
-            'ViewsTheme:Form:Handler' => ['key' => 'ViewsTheme:Form:Handler', 'template' => 'stub/FormHandler.html.twig', 'anonymous' => true],
-            'ViewsTheme:Grid' => ['key' => 'ViewsTheme:Grid', 'template' => 'stub/Grid.html.twig', 'anonymous' => true],
-            'ViewsTheme:Button' => ['key' => 'ViewsTheme:Button', 'template' => 'stub/Button.html.twig', 'anonymous' => true],
-            'ViewsTheme:Form:Select' => ['key' => 'ViewsTheme:Form:Select', 'template' => 'stub/FormSelect.html.twig', 'anonymous' => true],
-            'ViewsTheme:Form:Input' => ['key' => 'ViewsTheme:Form:Input', 'template' => 'stub/FormInput.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Input:Salutation' => ['key' => 'ViewsTheme:Address:Input:Salutation', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Input:Title' => ['key' => 'ViewsTheme:Address:Input:Title', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-            'ViewsTheme:Address:Input:Name' => ['key' => 'ViewsTheme:Address:Input:Name', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-            'ViewsTheme:Account:Input:Birthday' => ['key' => 'ViewsTheme:Account:Input:Birthday', 'template' => 'stub/Noop.html.twig', 'anonymous' => true],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            $components,
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
-            [],
-            $twig,
+            classComponents: [
+                'ViewsTheme:Address:Input:AccountType' => [
+                    'class' => AccountType::class,
+                    'factory' => static fn (): AccountType => new AccountType(
+                        $config,
+                        new SalesChannelContextAccessor(new RequestStack()),
+                        $translator,
+                        new RequestStack(),
+                    ),
+                    'template' => ['Address', 'Input', 'AccountType'],
+                    'post_mount' => ['postMount'],
+                ],
+                'ViewsTheme:Address:Input:Company' => [
+                    'class' => Company::class,
+                    'factory' => static fn (): Company => new Company(new RequestStack()),
+                    'template' => ['Address', 'Input', 'Company'],
+                    'post_mount' => ['postMount'],
+                ],
+            ],
         );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
+    }
 
-        return $twig->render('entry.html.twig', $context);
+    protected function configValue(string $key): mixed
+    {
+        return $this->config->get($key);
     }
 }

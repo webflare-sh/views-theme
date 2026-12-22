@@ -3,20 +3,9 @@ import assert from 'node:assert/strict'
 import { setupAnalytics } from '../helpers/analytics.mjs'
 import { updateConsent } from '@views-theme/modules/analytics/ga4.js'
 
-function createMain(className) {
-    return { className }
-}
-
-function createRoot(main) {
-    return {
-        querySelector(selector) {
-            return selector === '[data-cart-page-main]' ? main : null
-        },
-    }
-}
-
 describe('Cart:Page', () => {
     let CartPage
+    let listeners
 
     beforeEach(async () => {
         globalThis.ShopwareComponent = class ShopwareComponent {
@@ -25,39 +14,60 @@ describe('Cart:Page', () => {
                 this.options = { ...this.constructor.options, ...options }
             }
         }
-        globalThis.window = { Shopware: { on() {}, off() {} } }
+        installFragmentDom()
+        listeners = new Map()
+        globalThis.window = {
+            Shopware: {
+                on: (name, handler) => listeners.set(name, handler),
+                off: (name) => listeners.delete(name),
+            },
+        }
         ;({ default: CartPage } = await import('../../../src/Resources/views/components/Cart/Page.js'))
     })
 
-    it('syncs the main wrapper classes from the refreshed markup', () => {
-        const main = createMain('vi-cart-page__main g-col-xl-5')
-        const page = new CartPage(createRoot(main))
+    async function refresh(t, html) {
+        t.mock.method(globalThis, 'fetch', async () => new Response(html))
+        await listeners.get('ViewsTheme:Cart:Changed')({ ok: true })
+    }
 
-        page._syncClass(createRoot(createMain('vi-cart-page__main g-col-xl-8')), '[data-cart-page-main]')
+    it('expands the main column and removes checkout when the cart becomes empty', async (t) => {
+        const items = el('div', { 'data-component': 'ViewsTheme:LineItems:Table' }, ['Product'])
+        const main = el('div', { 'data-cart-page-main': '', class: 'vi-cart-page__main g-col-xl-5' }, [items])
+        const aside = el('div', { 'data-component': 'ViewsTheme:Cart:Page:Aside' })
+        const root = el('div', { 'data-component': 'ViewsTheme:Cart:Page' }, [main, aside])
+        const page = new CartPage(root, { pageUrl: '/cart' })
+        page.init()
+        t.after(() => page.destroy())
 
+        await refresh(t, `
+            <div data-component="ViewsTheme:Cart:Page">
+                <div data-cart-page-main class="vi-cart-page__main g-col-xl-8">
+                    <div data-component="ViewsTheme:LineItems:Table">Empty cart</div>
+                </div>
+            </div>
+        `)
+
+        assert.equal(root.querySelector('[data-cart-page-main]'), main)
         assert.equal(main.className, 'vi-cart-page__main g-col-xl-8')
+        assert.equal(main.querySelector('[data-component="ViewsTheme:LineItems:Table"]').text, 'Empty cart')
+        assert.equal(root.querySelector('[data-component="ViewsTheme:Cart:Page:Aside"]'), null)
     })
 
-    it('leaves the wrapper alone when the refreshed markup has none', () => {
-        const main = createMain('vi-cart-page__main g-col-xl-5')
-        const page = new CartPage(createRoot(main))
-
-        page._syncClass(createRoot(null), '[data-cart-page-main]')
-
-        assert.equal(main.className, 'vi-cart-page__main g-col-xl-5')
-    })
-
-    it('uses the latest cart for a delayed view, replacing the whole checkout aside', () => {
-        installFragmentDom()
+    it('uses the latest cart for a delayed view, replacing the whole checkout aside', async (t) => {
         const analytics = setupAnalytics()
         updateConsent({ analytics: false })
         const checkout = el('a', { 'data-component': 'ViewsTheme:Cart:Action:Checkout' })
         const aside = el('div', { 'data-component': 'ViewsTheme:Cart:Page:Aside' }, [checkout])
         const root = el('div', { 'data-component': 'ViewsTheme:Cart:Page' }, [aside])
-        const page = new CartPage(root, { analytics: { value: 10, items: [{ item_id: 'SKU' }] } })
+        const page = new CartPage(root, { pageUrl: '/cart', analytics: { value: 10, items: [{ item_id: 'SKU' }] } })
         page.init()
+        t.after(() => {
+            page.destroy()
+            analytics.destroy()
+        })
+
         const fresh = { value: 4, items: [{ item_id: 'SKU' }] }
-        page._apply(`
+        await refresh(t, `
             <div data-component="ViewsTheme:Cart:Page" data-component-options='${JSON.stringify({ analytics: fresh })}'>
                 <div data-component="ViewsTheme:Cart:Page:Aside">
                     <a data-component="ViewsTheme:Cart:Action:Checkout" href="/checkout/confirm">Checkout</a>
@@ -70,8 +80,6 @@ describe('Cart:Page', () => {
         assert.deepEqual(page.analytics, fresh)
         updateConsent({ analytics: true })
         assert.deepEqual(analytics.events, [{ name: 'view_cart', parameters: fresh }])
-        page.destroy()
-        analytics.destroy()
     })
 })
 
@@ -93,6 +101,15 @@ function el(tag, attrs = {}, children = []) {
         content: null,
         getAttribute(name) {
             return attributes.has(name) ? attributes.get(name) : null
+        },
+        get className() {
+            return attributes.get('class') ?? ''
+        },
+        set className(value) {
+            attributes.set('class', value)
+        },
+        removeAttribute(name) {
+            attributes.delete(name)
         },
         setAttribute(name, value) {
             attributes.set(name, String(value))
@@ -190,11 +207,15 @@ function parseAttrs(text) {
 }
 
 function query(root, selector) {
-    const match = selector.match(/^\[([^=\]]+)="([^"]+)"\]$/)
+    const match = selector.match(/^\[([^=\]]+)(?:="([^"]+)")?\]$/)
+    if (!match) {
+        return []
+    }
     const results = []
     const walk = (node) => {
         for (const child of node.children) {
-            if (match && child.getAttribute(match[1]) === match[2]) {
+            const value = child.getAttribute(match[1])
+            if (value !== null && (match[2] === undefined || value === match[2])) {
                 results.push(child)
             }
             walk(child)

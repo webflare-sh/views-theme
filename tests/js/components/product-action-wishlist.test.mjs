@@ -248,80 +248,38 @@ describe('Product:Action:Wishlist removeCard', () => {
         second.destroy()
     })
 
-    it('reloads the page when removing the last card and URL has no p parameter', () => {
-        const { results, cards, buttons } = buildListing(['p1'])
-        const heart = new ProductActionWishlist(buttons.get('p1'), {
-            productId: 'p1',
-            removeCard: true,
-        })
-        heart.init()
+    it('reloads or clears pagination when the last card is removed', () => {
+        const base = 'https://shop.test/wishlist'
+        for (const { query, expected, reloads } of [
+            { query: '', expected: '', reloads: 1 },
+            { query: '?p=2&order=name-asc', expected: '?order=name-asc', reloads: 0 },
+            { query: '?p=3', expected: '', reloads: 0 },
+        ]) {
+            window.location.href = base + query
+            reloadCount = 0
+            const { results, cards, buttons } = buildListing(['p1'])
+            const heart = new ProductActionWishlist(buttons.get('p1'), {
+                productId: 'p1',
+                removeCard: true,
+            })
+            heart.init()
 
-        emit('ViewsTheme:Wishlist:Changed', {
-            ok: true,
-            action: 'remove',
-            productId: 'p1',
-            products: {},
-            count: 0,
-            source: buttons.get('p1'),
-        })
+            emit('ViewsTheme:Wishlist:Changed', {
+                ok: true,
+                action: 'remove',
+                productId: 'p1',
+                products: {},
+                count: 0,
+                source: buttons.get('p1'),
+            })
 
-        assert.equal(cards.get('p1').parentElement, null)
-        assert.equal(results.querySelectorAll('[role="listitem"]').length, 0)
-        assert.equal(reloadCount, 1)
-        assert.equal(window.location.href, 'https://shop.test/wishlist')
+            assert.equal(cards.get('p1').parentElement, null)
+            assert.equal(results.querySelectorAll('[role="listitem"]').length, 0)
+            assert.equal(reloadCount, reloads, query)
+            assert.equal(window.location.href, base + expected, query)
 
-        heart.destroy()
-    })
-
-    it('navigates to URL without p instead of reloading when removing the last card on a paginated URL', () => {
-        window.location.href = 'https://shop.test/wishlist?p=2&order=name-asc'
-
-        const { cards, buttons } = buildListing(['p1'])
-        const heart = new ProductActionWishlist(buttons.get('p1'), {
-            productId: 'p1',
-            removeCard: true,
-        })
-        heart.init()
-
-        emit('ViewsTheme:Wishlist:Changed', {
-            ok: true,
-            action: 'remove',
-            productId: 'p1',
-            products: {},
-            count: 0,
-            source: buttons.get('p1'),
-        })
-
-        assert.equal(cards.get('p1').parentElement, null)
-        assert.equal(reloadCount, 0)
-        assert.equal(window.location.href, 'https://shop.test/wishlist?order=name-asc')
-
-        heart.destroy()
-    })
-
-    it('drops the query string cleanly when p is the only query parameter', () => {
-        window.location.href = 'https://shop.test/wishlist?p=3'
-
-        const { buttons } = buildListing(['p1'])
-        const heart = new ProductActionWishlist(buttons.get('p1'), {
-            productId: 'p1',
-            removeCard: true,
-        })
-        heart.init()
-
-        emit('ViewsTheme:Wishlist:Changed', {
-            ok: true,
-            action: 'remove',
-            productId: 'p1',
-            products: {},
-            count: 0,
-            source: buttons.get('p1'),
-        })
-
-        assert.equal(reloadCount, 0)
-        assert.equal(window.location.href, 'https://shop.test/wishlist')
-
-        heart.destroy()
+            heart.destroy()
+        }
     })
 
     it('does not remove the card when removeCard is false', () => {

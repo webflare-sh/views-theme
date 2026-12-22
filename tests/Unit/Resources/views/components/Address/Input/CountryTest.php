@@ -4,36 +4,15 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Address\Input;
 
-use PHPUnit\Framework\TestCase;
 use Shopware\Core\System\Country\CountryCollection;
 use Shopware\Core\System\Country\CountryEntity;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\UX\TwigComponent\ComponentAttributes;
-use Symfony\UX\TwigComponent\ComponentFactory;
-use Symfony\UX\TwigComponent\ComponentProperties;
-use Symfony\UX\TwigComponent\ComponentRenderer;
-use Symfony\UX\TwigComponent\ComponentStack;
-use Symfony\UX\TwigComponent\ComponentTemplateFinder;
-use Symfony\UX\TwigComponent\Twig\ComponentExtension;
-use Symfony\UX\TwigComponent\Twig\ComponentLexer;
-use Symfony\UX\TwigComponent\Twig\ComponentRuntime;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Loader\ChainLoader;
-use Twig\Loader\FilesystemLoader;
-use Twig\Runtime\EscaperRuntime;
-use Twig\RuntimeLoader\FactoryRuntimeLoader;
-use Twig\TwigFilter;
-use Twig\TwigFunction;
 use Webflare\ViewsTheme\Resources\views\components\Address\Input\Country;
 use Webflare\ViewsTheme\Service\SalesChannelContextAccessor;
-use Webflare\ViewsTheme\Twig\ViUtilities;
+use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentRenderTestCase;
 
-final class CountryTest extends TestCase
+final class CountryTest extends ComponentRenderTestCase
 {
     public function testBuildOptionsPopulatesPostalCodeAndVatPatternsLikeCore(): void
     {
@@ -183,71 +162,25 @@ final class CountryTest extends TestCase
 
     private function renderCountry(CountryCollection $countries): string
     {
-        $viewsDir = \dirname(__DIR__, 7) . '/src/Resources/views';
-        $fsLoader = new FilesystemLoader();
-        $fsLoader->addPath($viewsDir, 'ViewsTheme');
-
-        $stubs = [
-            'entry.html.twig' => '<twig:ViewsTheme:Address:Input:Country :countries="countries" prefix="address" />',
-            'stub/Grid.html.twig' => '<div>{% block content %}{% endblock %}</div>',
-            'stub/FormSelect.html.twig' => '{% props name = "", options = [] %}<select name="{{ name }}">{% block options %}{% endblock %}</select>',
-        ];
-
-        $twig = new Environment(new ChainLoader([new ArrayLoader($stubs), $fsLoader]));
-        $twig->getRuntime(EscaperRuntime::class)->addSafeClass(ComponentAttributes::class, ['html']);
-        $twig->setLexer(new ComponentLexer($twig));
-        $twig->addFilter(new TwigFilter('trans', static fn (string $v): string => $v));
-        $twig->addFilter(new TwigFilter('sw_sanitize', static fn (string $v): string => $v));
-        $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/' . $name));
-
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-
-        $stack = new ComponentStack();
-        $components = new ServiceLocator([
-            'ViewsTheme:Address:Input:Country' => static fn (): Country => new Country(
-                new SalesChannelContextAccessor(new RequestStack()),
-                $translator,
-                new RequestStack(),
-            ),
-        ]);
-
-        $map = [
-            'ViewsTheme:Address:Input:Country' => [
-                'key' => 'ViewsTheme:Address:Input:Country',
-                'service_id' => Country::class,
-                'class' => Country::class,
-                'template' => '@ViewsTheme/components/Address/Input/Country.html.twig',
-                'expose_public_props' => true,
-                'attributes_var' => 'attributes',
-                'post_mount' => ['postMount'],
+        return $this->renderComponent(
+            '<twig:ViewsTheme:Address:Input:Country :countries="countries" prefix="address" />',
+            ['countries' => $countries],
+            [
+                'ViewsTheme:Grid' => 'stub/Grid.html.twig',
+                'ViewsTheme:Form:Select' => 'stub/FormSelect.html.twig',
             ],
-            'ViewsTheme:Grid' => ['key' => 'ViewsTheme:Grid', 'template' => 'stub/Grid.html.twig', 'anonymous' => true],
-            'ViewsTheme:Form:Select' => ['key' => 'ViewsTheme:Form:Select', 'template' => 'stub/FormSelect.html.twig', 'anonymous' => true],
-        ];
-
-        $factory = new ComponentFactory(
-            new ComponentTemplateFinder($twig, ''),
-            $components,
-            new PropertyAccessor(),
-            new EventDispatcher(),
-            $map,
-            [],
-            $twig,
+            templates: [
+                'stub/Grid.html.twig' => '<div>{% block content %}{% endblock %}</div>',
+                'stub/FormSelect.html.twig' => '{% props name = "", options = [] %}<select name="{{ name }}">{% block options %}{% endblock %}</select>',
+            ],
+            classComponents: [
+                'ViewsTheme:Address:Input:Country' => [
+                    'class' => Country::class,
+                    'factory' => $this->createComponent(...),
+                    'template' => ['Address', 'Input', 'Country'],
+                    'post_mount' => ['postMount'],
+                ],
+            ],
         );
-        $renderer = new ComponentRenderer(
-            $twig,
-            new EventDispatcher(),
-            $factory,
-            new ComponentProperties(new PropertyAccessor()),
-            $stack,
-        );
-        $twig->addExtension(new ComponentExtension());
-        $twig->addExtension(new ViUtilities($stack, $factory));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
-            ComponentRuntime::class => static fn (): ComponentRuntime => new ComponentRuntime($renderer, new ServiceLocator([])),
-        ]));
-
-        return $twig->render('entry.html.twig', ['countries' => $countries]);
     }
 }

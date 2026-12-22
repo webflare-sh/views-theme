@@ -33,10 +33,9 @@ Assign **ViewsTheme** to the sales channel in the administration (Sales Channel 
 
 ## Tests
 
-CI runs the JavaScript and PHP suites on pushes and pull requests to `master`. To run them in a standalone checkout, use Node.js 22 and PHP 8.4 with the Shopware extensions, including `intl`.
+CI runs the JavaScript and PHP suites on pushes and pull requests to `master`. The JavaScript tests use Node.js 22 built-ins and need no dependency installation. The PHP suite uses PHPUnit 11.5 on PHP 8.4 with the Shopware extensions, including `intl`.
 
 ```bash
-npm ci
 npm test
 composer validate --no-check-version --no-plugins
 composer install --no-interaction --no-plugins --no-progress
@@ -44,6 +43,8 @@ vendor/bin/phpunit --bootstrap vendor/autoload.php
 ```
 
 The bootstrap override loads the standalone checkout's dependencies. Inside a Shopware project, omit it to use the project autoloader configured in `phpunit.xml.dist`. Neither suite needs a database or an asset build.
+
+Component rendering tests share [ComponentRenderTestCase](../tests/Unit/Resources/views/components/Product/ComponentRenderTestCase.php). Pass entry template variables in `context` and values needed by nested components in `globals`. The cart and cookie drawer tests share a [focus fixture](../tests/js/helpers/drawer-focus-fixture.mjs) and keep their markup and responses in each suite.
 
 ## Asset build
 
