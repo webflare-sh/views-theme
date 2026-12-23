@@ -45,7 +45,9 @@ After public image validation, the first available image supplies the base `<img
 | `product` | `productId` | Active product available for direct links in the channel, respecting closeout settings and variant availability |
 | `landing_page` | `landingPageId` | Active page assigned to the channel with a CMS layout |
 
-Search for an entity by name and choose **Load more** for the next 25 results. Product labels include the product number. Changing target type clears the previous destination. `linkStyle` defaults to `full`, which stretches the heading link over the slide. `button` renders one CTA using `buttonLabel` or the localized “Learn more” / “Mehr erfahren” fallback. `newTab` defaults to `false`. Enabling it sets `target="_blank"` and `rel="noopener noreferrer"`.
+Search directly in the target field and select one entry. `MtEntitySelect` loads more results as you scroll and displays the translated name when available, falling back to the name. Category folders can appear in the results. The editor warns if you select a folder or if it cannot load a saved target. Changing target type clears the previous destination.
+
+`linkStyle` defaults to `full`, which stretches the heading link over the slide. `button` renders one CTA using `buttonLabel` or the localized “Learn more” / “Mehr erfahren” fallback. `newTab` defaults to `false`. Enabling it sets `target="_blank"` and `rel="noopener noreferrer"`.
 
 `SliderCmsElementResolver` batches media and target lookups per slot. It generates SEO destinations through the category URL generator, `ProductDetailUrlBuilder` and the `frontend.landing.page` placeholder. Category redirects follow the same checks for up to five hops. Unsafe, deleted, unavailable and cyclic destinations leave the slide unlinked.
 

@@ -49,7 +49,7 @@ function validUrl(url: string): boolean {
         <EntityPicker
             v-else
             :key="item.linkType"
-            :type="item.linkType"
+            :entity="item.linkType"
             :model-value="item[TARGET_FIELDS[item.linkType]]"
             @update:model-value="emit('update:item', { ...item, [TARGET_FIELDS[item.linkType]]: $event })"
         />

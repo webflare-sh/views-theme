@@ -6,12 +6,6 @@ import { setImmediate as flush } from 'node:timers/promises'
 class Criteria {
     constructor(page, limit) { Object.assign(this, { page, limit }) }
     setIds(ids) { this.ids = ids }
-    setTerm(term) { this.term = term }
-    setTotalCountMode(mode) { this.mode = mode }
-    addSorting() {}
-    addFilter(filter) { this.filter = filter }
-    static sort() {}
-    static equalsAny(key, values) { return { key, values } }
 }
 
 const data = { Classes: { Criteria } }
@@ -24,23 +18,22 @@ const vue = {
     computed: get => Object.defineProperty({}, 'value', { get }),
     onMounted: callback => { hooks.mount = callback },
     onBeforeUnmount: callback => { hooks.unmount = callback },
-    onScopeDispose: callback => { hooks.dispose = callback },
     watch(source, callback, options) {
         let cleanup
         const run = value => {
             cleanup?.()
             return callback(value, undefined, fn => { cleanup = fn })
         }
-        if (options?.immediate) return run(source())
         if (Array.isArray(source)) hooks.media = () => run(source.map(entry => entry.value))
-        else hooks.search = value => { source.value = value; run(value) }
+        else hooks.select = value => { source.value = value; return run(value) }
+        if (options?.immediate) run(source.value)
     },
 }
 
 // The Node suite runs without installing the administration workspace.
 globalThis.sliderModules = { data, location, ...vue }
 const mocks = {
-    vue: 'ref, shallowRef, computed, watch, onMounted, onBeforeUnmount, onScopeDispose',
+    vue: 'ref, shallowRef, computed, watch, onMounted, onBeforeUnmount',
     '@shopware-ag/meteor-admin-sdk': 'data, location',
 }
 const loader = registerHooks({
@@ -49,73 +42,63 @@ const loader = registerHooks({
         return { shortCircuit: true, url: 'data:text/javascript,export const {' + mocks[name] + '} = globalThis.sliderModules' }
     },
 })
-const { useEntitySearch } = await import('../../../src/Resources/app/meteor-app/src/cms/slider/useEntitySearch.ts')
+const { useTargetAvailability } = await import('../../../src/Resources/app/meteor-app/src/cms/slider/useTargetAvailability.ts')
 const { useSlider } = await import('../../../src/Resources/app/meteor-app/src/cms/slider/useSlider.ts')
 loader.deregister()
 delete globalThis.sliderModules
 
-function repository(type, selected = null) {
+function repository(type) {
     const calls = []
     data.repository = name => {
         assert.equal(name, type)
         return {
-            get: async id => { assert.equal(id, selected.id); return selected },
+            get: id => new Promise((resolve, reject) => calls.push({ id, resolve, reject })),
             search: criteria => new Promise(resolve => calls.push({ criteria, resolve })),
         }
     }
     return calls
 }
 
-test('product search debounces, ignores stale responses and keeps selected products through pagination', async t => {
-    t.mock.timers.enable({ apis: ['setTimeout'] })
-    const calls = repository('product', { id: 'a', translated: { name: 'Saved' }, productNumber: 'SKU' })
-    const picker = useEntitySearch('product', () => 'a')
-    assert.equal(calls[0].criteria.page, 1)
-    assert.equal(calls[0].criteria.limit, 25)
-    hooks.search('su')
-    hooks.search(' summer ')
-    t.mock.timers.tick(299)
-    assert.equal(calls.length, 1)
-    t.mock.timers.tick(1)
-    assert.equal(calls[1].criteria.term, 'summer')
-    const product = { id: 'b', name: 'Second' }
-    calls[1].resolve(Object.assign([product], { total: 26 }))
-    await flush()
-    assert.equal(picker.hasMore.value, true)
-    const loading = picker.load()
-    assert.equal(calls[2].criteria.page, 2)
-    assert.equal(calls[2].criteria.limit, 25)
-    calls[2].resolve(Object.assign([product, { id: 'c', name: 'Third' }], { total: 26 }))
-    await loading
-    calls[0].resolve([])
-    await flush()
-    assert.equal(picker.hasMore.value, false)
-    assert.deepEqual(picker.options.value.map(row => row.label), ['Saved · SKU', 'Second', 'Third'])
-    hooks.search('other')
-    t.mock.timers.tick(300)
-    assert.equal(calls[3].criteria.page, 1)
-    hooks.search('cancel')
-    hooks.dispose()
-    t.mock.timers.tick(300)
-    assert.equal(calls.length, 4)
-})
-
-test('landing page failures can retry the same page and categories exclude folders', async () => {
-    const calls = repository('landing_page')
-    const picker = useEntitySearch('landing_page', () => null)
+test('a missing saved product warns without clearing its ID, and clearing removes the warning', async () => {
+    const calls = repository('product')
+    const targetId = ref('a')
+    const { unavailable } = useTargetAvailability('product', targetId)
+    assert.equal(calls[0].id, 'a')
     calls[0].resolve(null)
     await flush()
-    assert.equal(picker.failed.value, true)
-    const retry = picker.load()
-    assert.equal(calls[1].criteria.page, 1)
-    calls[1].resolve([{ id: 'a', translated: { name: 'Collection' } }])
-    await retry
-    assert.deepEqual(picker.options.value, [{ value: 'a', label: 'Collection' }])
-    hooks.dispose()
-    const categories = repository('category')
-    useEntitySearch('category', () => null)
-    assert.deepEqual(categories[0].criteria.filter, { key: 'type', values: ['page', 'link'] })
-    hooks.dispose()
+    assert.equal(unavailable.value, true)
+    assert.equal(targetId.value, 'a')
+    await hooks.select(null)
+    assert.equal(unavailable.value, false)
+    assert.equal(calls.length, 1)
+})
+
+test('a failed landing page lookup warns only for the current selection', async () => {
+    const calls = repository('landing_page')
+    const { unavailable } = useTargetAvailability('landing_page', ref(null))
+    assert.equal(calls.length, 0)
+    const first = hooks.select('a')
+    const second = hooks.select('b')
+    calls[1].resolve({ id: 'b' })
+    await second
+    calls[0].reject(new Error('Unavailable'))
+    await first
+    assert.equal(unavailable.value, false)
+    const third = hooks.select('c')
+    calls[2].reject(new Error('Unavailable'))
+    await third
+    assert.equal(unavailable.value, true)
+})
+
+test('category folders warn until a page or link is selected', async () => {
+    const calls = repository('category')
+    const { unavailable } = useTargetAvailability('category', ref(null))
+    for (const type of ['folder', 'page', 'folder', 'link']) {
+        const check = hooks.select(type)
+        calls.at(-1).resolve({ id: type, type })
+        await check
+        assert.equal(unavailable.value, type === 'folder')
+    }
 })
 
 test('slot subscription wins over a late initial load and batches only uncached viewport images', async () => {
