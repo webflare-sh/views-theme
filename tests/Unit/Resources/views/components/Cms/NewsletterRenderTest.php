@@ -108,8 +108,9 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         foreach ($matches[1] as $id) {
             self::assertStringContainsString('id="' . $id . '-email"', $html);
             self::assertStringContainsString('id="' . $id . '-privacy"', $html);
-            self::assertStringContainsString('id="form-' . $id . '-basic-captcha-input"', $html);
         }
+        self::assertSame(2, preg_match_all('/id="(form-[^"]+-basic-captcha-input)"/', $html, $captchaMatches));
+        self::assertNotSame($captchaMatches[1][0], $captchaMatches[1][1]);
     }
 
     protected function configValue(string $key): mixed
