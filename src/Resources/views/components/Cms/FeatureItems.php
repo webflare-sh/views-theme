@@ -6,7 +6,6 @@ namespace Webflare\ViewsTheme\Resources\views\components\Cms;
 
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
-use Webflare\ViewsTheme\Service\CmsItemWidth;
 use Webflare\ViewsTheme\Struct\FeatureItem;
 
 #[AsTwigComponent]
@@ -29,7 +28,7 @@ class FeatureItems
     public function postMount(array $data): void
     {
         $this->title = \is_string($this->title) ? trim($this->title) : null;
-        $this->itemWidth = CmsItemWidth::normalize($this->itemWidth);
+        $this->itemWidth = $this->normalizeItemWidth($this->itemWidth);
         if (!preg_match('/^[a-z0-9_-]+$/iD', $this->slotId ?? '')) {
             $this->slotId = null;
         }
@@ -52,5 +51,20 @@ class FeatureItems
             }
         }
         $this->items = $items;
+    }
+
+    private function normalizeItemWidth(mixed $value): ?string
+    {
+        if (!\is_string($value) && !\is_int($value)) {
+            return null;
+        }
+
+        if (!preg_match('/^(\d+(?:\.\d+)?)(px|rem|em|vw)?$/iD', trim((string) $value), $matches)
+            || (float) $matches[1] <= 0
+        ) {
+            return null;
+        }
+
+        return $matches[1] . strtolower($matches[2] ?? 'px');
     }
 }
