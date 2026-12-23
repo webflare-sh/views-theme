@@ -151,6 +151,38 @@ final class SliderCmsElementResolverTest extends TestCase
         }
     }
 
+    public function testTitledSlideWithoutAnyMediaNeedsNoLookup(): void
+    {
+        $this->products->expects(self::never())->method('search');
+        $this->products->expects(self::never())->method('aggregate');
+        $slot = $this->slot([['title' => 'Intro', 'backgroundColor' => '#fF0A']]);
+        self::assertNull($this->resolver->collect($slot, $this->context));
+        $this->resolver->enrich($slot, $this->context, new ElementDataCollection());
+        $items = $slot->getData()->getItems();
+        self::assertCount(1, $items);
+        self::assertSame('Intro', $items[0]->getTitle());
+        self::assertSame('#fF0A', $items[0]->getBackgroundColor());
+        self::assertSame([null, null, null], array_values($items[0]->getEffectiveMedia()));
+        self::assertSame([], $this->tags);
+    }
+
+    public function testSlideAlignmentDefaultsToStartAndRejectsUnknownValues(): void
+    {
+        $this->products->expects(self::never())->method('search');
+        $items = $this->enrich([
+            [],
+            ['alignment' => 'start'],
+            ['alignment' => 'center'],
+            ['alignment' => 'end'],
+            ['alignment' => 'end text-danger'],
+            ['alignment' => ['center']],
+        ]);
+        self::assertSame(
+            ['start', 'start', 'center', 'end', 'start', 'start'],
+            array_map(static fn (SliderSlide $slide) => $slide->getAlignment(), $items),
+        );
+    }
+
     public function testFiltersBeforeImageInheritanceAndPreservesOrder(): void
     {
         $id = Uuid::randomHex();
@@ -167,23 +199,28 @@ final class SliderCmsElementResolverTest extends TestCase
 
         $items = $this->enrich([
             ['title' => ' ', 'media' => ['mobile' => $first->getId()]],
-            ['title' => 'Missing', 'media' => ['mobile' => Uuid::randomHex()]],
-            ['title' => 'Invalid', 'media' => ['mobile' => $empty->getId(), 'tablet' => $spatial->getId(), 'desktop' => $document->getId()]],
-            ['title' => ' Desktop ', 'id' => $id, 'headingTag' => 'script', 'media' => ['mobile' => $private->getId(), 'desktop' => $second->getId()]],
+            ['title' => 'Missing', 'backgroundColor' => [], 'media' => ['mobile' => Uuid::randomHex()]],
+            ['title' => 'Invalid', 'backgroundColor' => '#123456', 'media' => ['mobile' => $empty->getId(), 'tablet' => $spatial->getId(), 'desktop' => $document->getId()]],
+            ['title' => ' Desktop ', 'id' => $id, 'headingTag' => 'script', 'backgroundColor' => '#fff', 'media' => ['mobile' => $private->getId(), 'desktop' => $second->getId()]],
             ['title' => 'Tablet', 'headingTag' => 'h3', 'media' => ['tablet' => $first->getId(), 'desktop' => $second->getId()]],
             ['title' => 'Repeat', 'media' => ['mobile' => $first->getId(), 'tablet' => $second->getId(), 'desktop' => $first->getId()]],
             ['title' => 'Mobile', 'media' => ['mobile' => $first->getId(), 'tablet' => $private->getId()]],
         ], ['media_' => new MediaCollection([$second, $empty, $private, $document, $first, $spatial])]);
 
-        self::assertSame(['Desktop', 'Tablet', 'Repeat', 'Mobile'], array_map(static fn (SliderSlide $slide) => $slide->getTitle(), $items));
+        self::assertSame(['Missing', 'Invalid', 'Desktop', 'Tablet', 'Repeat', 'Mobile'], array_map(static fn (SliderSlide $slide) => $slide->getTitle(), $items));
         self::assertSame('views_theme_cms_slider_slide', $items[0]->getApiAlias());
-        self::assertSame($id, $items[0]->getId());
-        self::assertSame('h2', $items[0]->getHeadingTag());
-        self::assertSame('h3', $items[1]->getHeadingTag());
-        self::assertSame([$second, $second, $second], array_values($items[0]->getEffectiveMedia()));
-        self::assertSame([$first, $first, $second], array_values($items[1]->getEffectiveMedia()));
-        self::assertSame([$first, $second, $first], array_values($items[2]->getEffectiveMedia()));
-        self::assertSame([$first, $first, $first], array_values($items[3]->getEffectiveMedia()));
+        self::assertSame($id, $items[2]->getId());
+        self::assertSame('h2', $items[2]->getHeadingTag());
+        self::assertSame('h3', $items[3]->getHeadingTag());
+        self::assertNull($items[0]->getBackgroundColor());
+        self::assertSame('#123456', $items[1]->getBackgroundColor());
+        self::assertNull($items[2]->getBackgroundColor());
+        self::assertSame([null, null, null], array_values($items[0]->getEffectiveMedia()));
+        self::assertSame([null, null, null], array_values($items[1]->getEffectiveMedia()));
+        self::assertSame([$second, $second, $second], array_values($items[2]->getEffectiveMedia()));
+        self::assertSame([$first, $first, $second], array_values($items[3]->getEffectiveMedia()));
+        self::assertSame([$first, $second, $first], array_values($items[4]->getEffectiveMedia()));
+        self::assertSame([$first, $first, $first], array_values($items[5]->getEffectiveMedia()));
         self::assertEqualsCanonicalizing([MediaRoute::buildName($first->getId()), MediaRoute::buildName($second->getId())], $this->tags);
     }
 

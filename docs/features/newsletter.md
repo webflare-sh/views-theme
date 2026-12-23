@@ -12,7 +12,7 @@ In Shopping Experiences, add **Newsletter registration** from the `commerce` cat
 |-------|------------|---------|----------|
 | Headline | `title` | `''` | Escaped `<h2>` with no fallback heading |
 | Extended text | `text` | `''` | The canvas shows up to three lines of plain text by default. The storefront renders the full text with Shopware’s standard `sw_sanitize` filter |
-| Background image | `media` | `null` | Select, replace or remove a decorative image. Only the media UUID is stored |
+| Background image | `media` | `null` | Upload, select, replace or remove a decorative image with the shared [image field](cms.md#image-field). Only the media UUID is stored |
 | Background color | `backgroundColor` | `''` | Choose an opaque color with `MtColorpicker`. Clear it to restore the theme’s primary color. A resolved image takes precedence |
 
 `Cms:Newsletter` uses a rounded, bordered card with a neutral `bg-body-tertiary` surface. The headline uses `text-body` and the extended copy uses `text-body-secondary`. **Only the form panel receives the photo or background color.** The canvas and both picker previews show the same separation.
@@ -22,7 +22,7 @@ Below `lg` (1024px), the form panel sits directly below the intro. From `lg`, th
 `NewsletterCmsElementResolver` loads static media IDs into `NewsletterStruct` and tags resolved images with `MediaRoute::buildName()`. The editor shares `cms/shared/MediaField.vue` and public image validation with [Feature items](feature-items.md) and [Slider](slider.md). During unused-media cleanup, `CmsMediaSubscriber` checks `media.value` in newsletter slot translations, `items.value[*].mediaId` in feature items and the three viewport image IDs in each slide. Each translation must match the slot version.
 
 - **Photo** — Lazy `sw_thumbnails` with `sizes="100vw"` covers the panel behind a dark gradient and white form text. The media layer has `aria-hidden="true"` and the image has empty alt text. Keep essential information in the copy.
-- **Custom color** — Missing, private, spatial and non-image media fall back to the configured color. Both the editor and storefront accept only static `#RGB` or `#RRGGBB` values. They compare black and white contrast ratios using relative luminance. The storefront emits both colors in a scoped style targeting `[data-cms-element-id="…"] .vi-cms-newsletter__panel` for a validated slot ID.
+- **Custom color** — Missing, private, spatial and non-image media fall back to the configured color. The newsletter and [Slider](slider.md#viewports-and-images) share the color picker. The newsletter accepts static `#RGB` or `#RRGGBB` values and chooses black or white text using relative luminance. The storefront emits both colors in a scoped style targeting `[data-cms-element-id="…"] .vi-cms-newsletter__panel` for a validated slot ID.
 - **Theme default** — Empty or invalid colors fall back to `var(--primary)`. Sass derives the contrasting foreground in `--vi-cms-newsletter-on-primary`. The editor uses a Meteor brand color to represent the storefront default.
 
 `Newsletter:Form` sits directly on the panel above the media layer. Labels, required markers, privacy text and underlined links inherit the panel foreground. The email input uses the body surface and text colors. The submit button uses the panel foreground for its fill and the panel background for its lettering. On a photo it has black lettering on white. A divider separates it from the input.

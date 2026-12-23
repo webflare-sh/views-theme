@@ -5,6 +5,7 @@ import MtSegmentedControl from '@shopware-ag/meteor-component-library/MtSegmente
 import { t } from '../../../i18n';
 import { addItem, getInheritedRatio, moveItem, normalizeInterval, removeItem, VIEWPORTS, type Viewport } from '../types';
 import { useSlider } from '../useSlider';
+import MaxHeightField from './MaxHeightField.vue';
 import SlideCollapsible from './SlideCollapsible.vue';
 
 const { config, isLoading, images, loadingMedia, mediaError, retryMedia, update } = useSlider();
@@ -80,6 +81,12 @@ function remove(id: string): void {
                 : t('viewsTheme.sw-cms.elements.slider.config.defaultRatio') }}
             ({{ inherited.value.width }} / {{ inherited.value.height }})
         </span>
+        <MaxHeightField
+            :key="'max-height-' + viewport"
+            :viewport="viewport"
+            :model-value="config.maxHeight.value"
+            @update:model-value="update('maxHeight', $event)"
+        />
         <MtSwitch
             :model-value="config.autoplay.value"
             :label="t('viewsTheme.sw-cms.elements.slider.config.autoplay')"
@@ -115,6 +122,7 @@ function remove(id: string): void {
             :open="expanded.has(item.id)"
             :viewport="viewport"
             :images="images"
+            :loading-media="loadingMedia"
             @update:open="$event ? expanded.add(item.id) : expanded.delete(item.id)"
             @update:item="update('items', items.with(index, $event))"
             @move-up="update('items', moveItem(items, index, -1))"

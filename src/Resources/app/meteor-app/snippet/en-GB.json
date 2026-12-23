@@ -115,12 +115,17 @@
     "sw-cms": {
       "media": {
         "actions": {
-          "select": "Select image",
-          "replace": "Replace image",
+          "upload": "Upload image",
+          "library": "Media library",
           "remove": "Remove image"
         },
+        "empty": "No image selected",
+        "loading": "Loading image…",
+        "dimensions": "{width} × {height} px",
+        "previewFailed": "Preview unavailable",
+        "openFailed": "Could not open the media dialog. Try again.",
         "invalidImage": "Select a public image.",
-        "unavailable": "The image is unavailable."
+        "unavailable": "The selected image is unavailable. Replace it or remove it."
       },
       "elements": {
         "slider": {
@@ -137,6 +142,9 @@
             "aspectRatio": "Aspect ratio",
             "width": "Width",
             "height": "Height",
+            "maxHeight": "Maximum height (optional)",
+            "autoHeight": "Auto (no height limit)",
+            "noLimit": "No limit",
             "inherited": "Inherited from {viewport}",
             "fallbackImage": "Using the {viewport} image",
             "defaultRatio": "Default ratio",
@@ -144,8 +152,17 @@
             "autoplay": "Autoplay",
             "autoplayInterval": "Autoplay interval",
             "items": "Slides",
-            "media": "Background image",
-            "required": "A title and an image in at least one viewport are required to display the slide.",
+            "media": "Background image (optional)",
+            "backgroundColor": "Background color (optional)",
+            "backgroundColorHelp": "Used across all viewports when the slide has no image. Leave empty for the default dark background.",
+            "resetColor": "Use default background",
+            "alignment": {
+              "label": "Horizontal alignment",
+              "start": "Start",
+              "center": "Center",
+              "end": "End"
+            },
+            "required": "Enter a title to display this slide. The background image is optional.",
             "title": "Title",
             "headingTag": "Heading level",
             "description": "Description",

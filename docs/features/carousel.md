@@ -11,7 +11,7 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 | `Carousel:Control` | Prev/next button (`direction`). Calls the **nearest** Carousel via `closest` + `getInstanceByElement`, never global `callMethod`, so nested or sibling carousels stay independent. Root host of the shared [`Control`](#shared-control-chrome) |
 | `Carousel:Dots` / `Carousel:Dot` | Labelled group of buttons targeting the track. Carousel handles clicks and updates `aria-current`. Gallery reuses the button with its own component identity. |
 | `Carousel:Autoplay` | Icon-only Pause/Play button in the navigation row. The nearest Carousel owns its state, click listener and timer. |
-| [`Cms:Slider`](slider.md) | One full-width banner per item, inside arrows, outside dots and optional autoplay with rewind. |
+| [`Cms:Slider`](slider.md) | One full-width banner per item, arrows and dots inside the slider, and optional autoplay with rewind. |
 | `Cms:ImageSlider` | Full-width slides with independent arrow and dot positions, optional autoplay and linked images. |
 | `Product:Carousel` (class-backed) | Product view-model shell. Optional title, then `Carousel` with one `Product:Box` per `Carousel:Item` |
 | `Control` | Shared circular icon button chrome (no JS). See [below](#shared-control-chrome) |

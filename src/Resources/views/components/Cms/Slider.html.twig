@@ -4,17 +4,21 @@
     {% set total = items|length %}
 
     <div {{ attributes }} class="{{ vi_class('root') }}">
-        {% if slotId and aspectRatio is not empty %}
+        {% if slotId and (aspectRatio is not empty or maxHeight is not empty or backgroundColors is not empty) %}
             <style>
-                {%- if aspectRatio.mobile is defined %}
-                [data-cms-element-id="{{ slotId }}"] { --vi-cms-slider-aspect-ratio: {{ aspectRatio.mobile }}; }
-                {%- endif %}
-                {%- if aspectRatio.tablet is defined %}
-                @media (min-width: {{ theme_config('breakpoint.md') }}px) { [data-cms-element-id="{{ slotId }}"] { --vi-cms-slider-aspect-ratio: {{ aspectRatio.tablet }}; } }
-                {%- endif %}
-                {%- if aspectRatio.desktop is defined %}
-                @media (min-width: {{ theme_config('breakpoint.lg') }}px) { [data-cms-element-id="{{ slotId }}"] { --vi-cms-slider-aspect-ratio: {{ aspectRatio.desktop }}; } }
-                {%- endif %}
+                {%- for viewport, breakpoint in { mobile: null, tablet: 'md', desktop: 'lg' } %}
+                    {%- if aspectRatio[viewport] is defined or maxHeight[viewport] is defined %}
+                        {% if breakpoint %}@media (min-width: {{ theme_config('breakpoint.' ~ breakpoint) }}px) { {% endif %}
+                        [data-cms-element-id="{{ slotId }}"] {
+                            {% if aspectRatio[viewport] is defined %}--vi-cms-slider-aspect-ratio: {{ aspectRatio[viewport] }};{% endif %}
+                            {% if maxHeight[viewport] is defined %}--vi-cms-slider-max-h: {{ maxHeight[viewport] }};{% endif %}
+                        }
+                        {% if breakpoint %}}{% endif %}
+                    {%- endif %}
+                {%- endfor %}
+                {%- for index, color in backgroundColors %}
+                [data-cms-element-id="{{ slotId }}"] [data-vi-cms-slider-slide="{{ index }}"] { --vi-cms-slider-slide-bg: #{{ color|trim('#', 'left')|e('css') }}; }
+                {%- endfor %}
             </style>
         {% endif %}
 
@@ -35,7 +39,7 @@
                     slideCount: total,
                     controls: total > 1,
                     controlPlacement: 'inside',
-                    dots: 'outside',
+                    dots: 'inside',
                     rewind: true,
                     autoSlide: autoplay,
                     autoplayTimeout: autoplayInterval,
@@ -57,6 +61,7 @@
                                     {{ ...vi_attrs('slide').defaults({
                                         slide: item,
                                         priority: loop.first,
+                                        colorIndex: backgroundColors[loop.index0] is defined ? loop.index0 : null,
                                     }).all() }}
                                 />
                             </twig:ViewsTheme:Carousel:Item>

@@ -120,13 +120,23 @@ The page, all section, and all 40 core block templates are overridden under `vie
 | `element/cms-element-buy-box.html.twig` | `Cms:BuyBox` (theme option "Show product header", variant switch in place). See [Buy container](buy-container.md#cms-buy-box-option) |
 | `element/cms-element-views-categories-overview.html.twig` | `Cms:CategoriesOverview` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: linked category cards with image/placeholder in a responsive `Grid`). See [Categories overview](categories-overview.md) |
 | `block/cms-block-views-slider.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
-| `element/cms-element-views-slider.html.twig` | [Slider](slider.md) uses the [section breakpoints](#section-layout-settings) for slot-scoped aspect ratios and responsive images. The slot and block disappear when no slide has both a title and an image. |
+| `element/cms-element-views-slider.html.twig` | [Slider](slider.md) uses the [section breakpoints](#section-layout-settings) for aspect ratios, optional maximum heights and responsive images. Each titled slide displays with an optional image or solid background. The slot and block disappear when no slide has a title. |
 | `block/cms-block-views-feature-items.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
 | `element/cms-element-views-feature-items.html.twig` | [Feature items](feature-items.md) renders an optional heading and a responsive list of images, headings and rich text. Empty items and empty lists disappear. |
 | `block/cms-block-views-newsletter.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
 | `element/cms-element-views-newsletter.html.twig` | `Cms:Newsletter` places neutral copy above the form below `lg` and beside it from `lg`. Only the `Newsletter:Form` panel receives a photo, slot-scoped color or theme primary. Without copy the full-width panel centers the form. See [Newsletter registration](newsletter.md#newsletter-registration-block) |
 
 Block templates `sw_extends` their core template and override the **outer** Twig block only. The inner `block_*_left` / `*_inner` Twig blocks of core are not kept: a `{% block %}` cannot sit inside a `<twig:…>` tag.
+
+## Image field
+
+[Slider](slider.md#viewports-and-images), [Feature items](feature-items.md#editing-the-list) and [Newsletter registration](newsletter.md#newsletter-registration-block) share `cms/shared/MediaField.vue`. The field shows a thumbnail, filename and image dimensions. Its panel uses the same background as Meteor text inputs in light and dark mode.
+
+- **Upload image** opens Shopware’s Upload tab. Choose a file or drop it into the dialog, then confirm the selection. Shopware handles the upload in the `cms_page` context.
+- **Media library** opens the library tab to browse existing media. Both actions can replace an image. Cancelling or choosing an invalid image keeps the current assignment.
+- **Remove image** clears the assignment and leaves the file in the media library.
+
+The field accepts one public, non-spatial image with a URL. Only the media UUID or `null` goes into the slot configuration. Unavailable images keep their saved ID until the editor replaces or removes them.
 
 ## Section layout settings
 

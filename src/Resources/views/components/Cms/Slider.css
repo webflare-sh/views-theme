@@ -1,0 +1,7 @@
+.vi-cms-slider__carousel {
+    max-block-size: var(--vi-cms-slider-max-h, none);
+
+    &.vi-carousel--grid {
+        grid-template-rows: minmax(0, 1fr);
+    }
+}

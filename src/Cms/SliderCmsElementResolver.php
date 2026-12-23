@@ -115,6 +115,8 @@ class SliderCmsElementResolver extends AbstractCmsElementResolver
                 newTab: ($item['newTab'] ?? false) === true,
                 linkStyle: ($item['linkStyle'] ?? null) === 'button' ? 'button' : 'full',
                 buttonLabel: \is_string($item['buttonLabel'] ?? null) ? $item['buttonLabel'] : '',
+                backgroundColor: \is_string($item['backgroundColor'] ?? null) ? $item['backgroundColor'] : null,
+                alignment: \is_string($item['alignment'] ?? null) ? $item['alignment'] : 'start',
             );
             foreach (array_filter($slide->getMedia()) as $image) {
                 $tags[MediaRoute::buildName($image->getId())] = true;

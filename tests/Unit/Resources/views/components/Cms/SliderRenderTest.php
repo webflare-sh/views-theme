@@ -28,7 +28,7 @@ final class SliderRenderTest extends MediaRenderTestCase
     {
         $slider = new Slider();
         $usable = $this->slide();
-        $slider->items = [null, new SliderSlide('empty', 'Title', 'h2', '', []), $usable];
+        $slider->items = [null, new SliderSlide('empty', '', 'h2', '', []), $usable];
         $slider->autoplay = true;
         $slider->autoplayInterval = 1.5;
         $slider->postMount([]);
@@ -42,7 +42,7 @@ final class SliderRenderTest extends MediaRenderTestCase
     {
         self::assertSame('', trim($this->slider([
             new SliderSlide('blank', " \u{00a0}", 'h2', '', ['desktop' => $this->photo()]),
-            new SliderSlide('missing', 'Title', 'h2', '', []),
+            new SliderSlide('missing', '', 'h2', 'Description only', []),
         ], ['mobile' => ['width' => 3, 'height' => 2]])));
     }
 
@@ -56,11 +56,112 @@ final class SliderRenderTest extends MediaRenderTestCase
         $this->assertClasses($html, 'vi-cms-element', 'g-col-md-12', 'g-col-lg-1');
         self::assertStringContainsString('data-cms-element-id="slot"', $html);
         self::assertMatchesRegularExpression(
-            '/<style>\s*\[data-cms-element-id="slot"\] \{ --vi-cms-slider-aspect-ratio: 5 \/ 7; \}'
+            '/<style>\s*\[data-cms-element-id="slot"\] \{\s*--vi-cms-slider-aspect-ratio: 5 \/ 7;\s*\}'
             . '\s*@media \(min-width: 768px\).*?4 \/ 3;.*?@media \(min-width: 1024px\).*?27 \/ 11;.*?<\/style>/s',
             $html,
         );
         self::assertStringNotContainsString('style="--vi-cms-slider', $html);
+    }
+
+    public function testScopedMaxHeightInheritsOnTabletAndOverridesOnDesktop(): void
+    {
+        $html = $this->slider(
+            [$this->slide(), $this->slide()],
+            ['mobile' => ['width' => 4, 'height' => 5]],
+            maxHeight: ['mobile' => 360, 'tablet' => null, 'desktop' => 640],
+        );
+        self::assertMatchesRegularExpression(
+            '/<style>\s*\[data-cms-element-id="slot"\] \{\s*--vi-cms-slider-aspect-ratio: 4 \/ 5;\s*--vi-cms-slider-max-h: 360px;\s*\}'
+            . '\s*@media \(min-width: 1024px\) \{\s*\[data-cms-element-id="slot"\] \{\s*--vi-cms-slider-max-h: 640px;\s*\}\s*\}/',
+            $html,
+        );
+        self::assertStringNotContainsString('style="--vi-cms-slider', $html);
+        $this->assertClasses($html, 'vi-cms-slider-slide__scroll', 'min-h-0', 'overflow-y-auto');
+        $this->assertClasses($html, 'vi-cms-slider-slide__content', 'flex-shrink-0', 'justify-content-center');
+    }
+
+    public function testDisablingAutoRestoresSavedPixelsOnlyForThatViewport(): void
+    {
+        $limits = [
+            'mobile' => ['pixels' => 360, 'auto' => false],
+            'tablet' => ['pixels' => 480, 'auto' => true],
+            'desktop' => ['pixels' => 640, 'auto' => false],
+        ];
+        $html = $this->slider([$this->slide()], maxHeight: $limits);
+        self::assertMatchesRegularExpression(
+            '/--vi-cms-slider-max-h: 360px;.*?@media \(min-width: 768px\).*?--vi-cms-slider-max-h: none;'
+            . '.*?@media \(min-width: 1024px\).*?--vi-cms-slider-max-h: 640px;/s',
+            $html,
+        );
+        self::assertStringNotContainsString('480px', $html);
+
+        $limits['tablet']['auto'] = false;
+        $restored = $this->slider([$this->slide()], maxHeight: $limits);
+        self::assertSame(
+            str_replace('--vi-cms-slider-max-h: none;', '--vi-cms-slider-max-h: 480px;', $this->xpath($html)->evaluate('string(//style)')),
+            $this->xpath($restored)->evaluate('string(//style)'),
+        );
+    }
+
+    public function testOnlyBooleanTrueEnablesAutoAndBlankPixelsInherit(): void
+    {
+        $html = $this->slider([$this->slide()], maxHeight: [
+            'mobile' => ['pixels' => 360, 'auto' => 'true'],
+            'tablet' => ['pixels' => null, 'auto' => false],
+            'desktop' => ['pixels' => null, 'auto' => true],
+        ]);
+        self::assertStringContainsString('--vi-cms-slider-max-h: 360px;', $html);
+        self::assertStringNotContainsString('@media (min-width: 768px)', $html);
+        self::assertMatchesRegularExpression('/@media \(min-width: 1024px\).*?--vi-cms-slider-max-h: none;/s', $html);
+    }
+
+    public function testAutoClearsInheritedMaxHeightUntilAnotherOverride(): void
+    {
+        $limits = ['mobile' => 360, 'tablet' => 'auto'];
+        $html = $this->slider([$this->slide()], maxHeight: $limits);
+        self::assertMatchesRegularExpression(
+            '/<style>\s*\[data-cms-element-id="slot"\] \{\s*--vi-cms-slider-max-h: 360px;\s*\}'
+            . '\s*@media \(min-width: 768px\) \{\s*\[data-cms-element-id="slot"\] \{\s*--vi-cms-slider-max-h: none;\s*\}\s*\}\s*<\/style>/',
+            $html,
+        );
+
+        $html = $this->slider([$this->slide()], maxHeight: $limits + ['desktop' => 640]);
+        self::assertMatchesRegularExpression(
+            '/--vi-cms-slider-max-h: 360px;.*?@media \(min-width: 768px\).*?--vi-cms-slider-max-h: none;'
+            . '.*?@media \(min-width: 1024px\).*?--vi-cms-slider-max-h: 640px;/s',
+            $html,
+        );
+    }
+
+    public function testTabletMaxHeightLeavesMobileUncappedAndAppliesToDesktopWithoutValidOverride(): void
+    {
+        foreach ([['tablet' => 480], ['tablet' => 480, 'desktop' => 0]] as $limits) {
+            $html = $this->slider([$this->slide()], maxHeight: $limits);
+            self::assertMatchesRegularExpression(
+                '/<style>\s*@media \(min-width: 768px\).*?--vi-cms-slider-max-h: 480px;\s*\}\s*\}\s*<\/style>/s',
+                $html,
+            );
+            self::assertStringNotContainsString('--vi-cms-slider-aspect-ratio', $html);
+        }
+    }
+
+    public function testInvalidMaxHeightsAndUnsafeSlotIdsSuppressStyles(): void
+    {
+        $items = [$this->slide()];
+        foreach ([
+            '100',
+            ['mobile' => 0, 'tablet' => -5, 'desktop' => 1.5],
+            ['mobile' => true, 'tablet' => '200', 'desktop' => '500px; color: red'],
+            ['mobile' => 'Auto', 'tablet' => 'auto ', 'desktop' => 'none'],
+            [
+                'mobile' => ['pixels' => 'auto', 'auto' => 1],
+                'tablet' => ['pixels' => -5, 'auto' => 'true'],
+                'desktop' => ['pixels' => '100px; color: red', 'auto' => false],
+            ],
+        ] as $invalid) {
+            self::assertStringNotContainsString('<style>', $this->slider($items, maxHeight: $invalid));
+        }
+        self::assertStringNotContainsString('<style>', $this->slider($items, slotId: 'bad slot', maxHeight: ['mobile' => 100]));
     }
 
     public function testIncompleteOrInvalidRatioInheritsAndUnsafeIdSuppressesStyles(): void
@@ -79,6 +180,73 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertStringNotContainsString('<style>', $this->slider($items, ['tablet' => ['width' => 1, 'height' => 0]]));
     }
 
+    public function testSlideAlignmentAppliesToTitleDescriptionAndButtonTogether(): void
+    {
+        $alignments = ['start', 'center', 'end'];
+        $html = $this->slider(array_map(static fn (string $alignment) => new SliderSlide(
+            $alignment, $alignment, 'h2', '<p>Copy</p>', [], '/shop', linkStyle: 'button', alignment: $alignment,
+        ), $alignments));
+        $xpath = $this->xpath($html);
+        foreach ($alignments as $alignment) {
+            $content = '//div[contains(@class, "vi-cms-slider-slide__content") and h2[normalize-space(.)="' . $alignment . '"]]';
+            self::assertCount(1, $xpath->query($content . '[div/p[.="Copy"] and a[@href="/shop"]]'));
+            $classes = explode(' ', $xpath->evaluate('string(' . $content . '/@class)'));
+            self::assertContains('justify-content-center', $classes);
+            self::assertContains('align-items-' . $alignment, $classes);
+            self::assertContains('text-' . $alignment, $classes);
+        }
+    }
+
+    public function testSlideColorsUseRenderedIndexesAndKeepWhiteTextAndButtons(): void
+    {
+        $html = $this->slider([
+            new SliderSlide('empty', '', 'h1', '', [], backgroundColor: '#bad'),
+            new SliderSlide('intro', 'Intro', 'h1', '<p>Copy</p>', [], '/shop', backgroundColor: '#fff'),
+            new SliderSlide('photo', 'Photo', 'h2', '', ['desktop' => $this->photo()], backgroundColor: '#aaa'),
+            new SliderSlide('dark', 'Dark', 'h2', '', [], '/dark', linkStyle: 'button', backgroundColor: '#112233'),
+            new SliderSlide('light', 'Light', 'h2', '', [], '/light', linkStyle: 'button', backgroundColor: '#fF0A'),
+        ]);
+        self::assertSame(3, substr_count($html, '--vi-cms-slider-slide-bg:'));
+        foreach ([0 => '#fff', 2 => '#112233', 3 => '#fF0A'] as $index => $color) {
+            self::assertStringContainsString(
+                '[data-cms-element-id="slot"] [data-vi-cms-slider-slide="' . $index . '"] { --vi-cms-slider-slide-bg: ' . $color . '; }',
+                $html,
+            );
+        }
+        $xpath = $this->xpath($html);
+        self::assertCount(0, $xpath->query('//*[@style and contains(@style, "--vi-cms-slider-slide-bg")]'));
+        self::assertCount(0, $xpath->query('//*[@data-vi-cms-slider-slide and contains(@class, "bg-dark")]'));
+        self::assertCount(1, $xpath->query('//*[@data-vi-cms-slider-slide="0"]//h1[contains(@class, "text-white")]/a[contains(@class, "text-white")]'));
+        self::assertCount(1, $xpath->query('//*[@data-vi-cms-slider-slide="0"]//div[contains(@class, "text-white")]//p[.="Copy"]'));
+        self::assertCount(1, $xpath->query('//h2[contains(@class, "text-white") and normalize-space(.)="Photo"]'));
+        self::assertCount(1, $xpath->query('//*[@data-vi-cms-slider-slide="2"]//a[contains(@class, "btn-white")]'));
+        self::assertCount(1, $xpath->query('//*[@data-vi-cms-slider-slide="3"]//a[contains(@class, "btn-white")]'));
+    }
+
+    public function testSlideColorEscapesCssAndStyleClosingTags(): void
+    {
+        $html = $this->slider([
+            new SliderSlide('intro', 'Intro', 'h2', '', [], backgroundColor: '#123;}body{color:red}</style><script>'),
+        ]);
+        self::assertStringContainsString(
+            '--vi-cms-slider-slide-bg: #123\3B \7D body\7B color\3A red\7D \3C \2F style\3E \3C script\3E ;',
+            $html,
+        );
+        self::assertStringNotContainsString('body{color:red}', $html);
+        self::assertStringNotContainsString('<script>', $html);
+    }
+
+    public function testEmptyColorsAndUnsafeSlotIdsKeepTheDefaultBackground(): void
+    {
+        foreach ([['', 'slot'], [null, 'slot'], ['#fff', 'bad slot']] as [$color, $slot]) {
+            $html = $this->slider([new SliderSlide('intro', 'Intro', 'h2', '', [], backgroundColor: $color)], slotId: $slot);
+            self::assertStringNotContainsString('<style>', $html);
+            self::assertStringNotContainsString('data-vi-cms-slider-slide=', $html);
+            $this->assertClasses($html, 'vi-cms-slider-slide', 'bg-dark');
+            $this->assertClasses($html, 'vi-cms-slider-slide__title', 'text-white');
+        }
+    }
+
     public function testSingleImageHasNoPictureOrRotationControls(): void
     {
         $html = $this->slider([$this->slide()]);
@@ -91,6 +259,22 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertStringNotContainsString('ViewsTheme:Carousel:Dot', $html);
         self::assertStringNotContainsString('vi-carousel__navigation', $html);
         self::assertStringNotContainsString('content-after-target', $html);
+    }
+
+    public function testSlideWithoutBackgroundKeepsItsPositionAndControls(): void
+    {
+        $xpath = $this->xpath($this->slider([
+            new SliderSlide('intro', 'Intro', 'h1', '<p>Welcome</p>', [], '/shop'),
+            new SliderSlide('photo', 'Photo', 'h2', '', ['mobile' => $this->photo()]),
+        ]));
+        $items = '//*[@data-component="ViewsTheme:Carousel:Item"]';
+        self::assertCount(2, $xpath->query($items));
+        self::assertCount(1, $xpath->query($items . '[1]/div[contains(@class, "bg-dark")]//h1/a[@href="/shop" and .="Intro"]'));
+        self::assertCount(1, $xpath->query($items . '[1]//p[.="Welcome"]'));
+        self::assertCount(0, $xpath->query($items . '[1]//*[self::img or self::picture or contains(@class, "vi-cms-slider-slide__media")]'));
+        self::assertCount(1, $xpath->query($items . '[2]//img[@loading="lazy" and not(@fetchpriority)]'));
+        self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Dot"]'));
+        self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Control"]'));
     }
 
     public function testFirstUsableSlideTakesPriorityAndCarouselCountsOnlyUsableSlides(): void
@@ -107,8 +291,8 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertCount(1, $xpath->query('//a[@href="#content-after-target-block"]'));
         self::assertCount(1, $xpath->query('//div[@id="content-after-target-block"]'));
         self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Control"]'));
-        self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Dot"]'));
-        $row = '//*[@id="vi-carousel-slot"]/div[contains(@class, "vi-carousel__navigation--outside")]';
+        $row = '//*[@id="vi-carousel-slot"]/div[contains(@class, "vi-carousel__navigation--inside")]';
+        self::assertCount(2, $xpath->query($row . '//button[@data-component="ViewsTheme:Carousel:Dot"]'));
         $button = $row . '/div[@role="group"]/following-sibling::*[1][@data-component="ViewsTheme:Carousel:Autoplay"]';
         self::assertCount(1, $xpath->query($button . '[@aria-controls="vi-carousel-slot-track"]'));
         self::assertSame('', $xpath->evaluate('normalize-space(' . $button . ')'));
@@ -228,7 +412,7 @@ final class SliderRenderTest extends MediaRenderTestCase
     }
 
     /** @param list<SliderSlide> $items */
-    private function slider(array $items, array $ratios = [], string $slotId = 'slot'): string
+    private function slider(array $items, array $ratios = [], string $slotId = 'slot', mixed $maxHeight = []): string
     {
         $slot = new CmsSlotEntity();
         $slot->setId($slotId);
@@ -236,6 +420,7 @@ final class SliderRenderTest extends MediaRenderTestCase
         $slot->setSlot('content');
         $slot->setTranslated(['config' => [
             'aspectRatio' => ['source' => 'static', 'value' => $ratios],
+            'maxHeight' => ['source' => 'static', 'value' => $maxHeight],
             'autoplay' => ['source' => 'static', 'value' => true],
             'autoplayInterval' => ['source' => 'static', 'value' => 3500],
         ]]);

@@ -21,21 +21,32 @@ class SliderSlide extends Struct
         protected bool $newTab = false,
         protected string $linkStyle = 'full',
         protected string $buttonLabel = '',
+        protected ?string $backgroundColor = null,
+        protected string $alignment = 'start',
     ) {
         $this->title = self::trimText($title);
         $this->description = self::trimText($description);
         $this->buttonLabel = self::trimText($buttonLabel);
         $this->headingTag = preg_match('/^h[1-6]$/D', $headingTag) ? $headingTag : 'h2';
+        $this->alignment = \in_array($alignment, ['start', 'center', 'end'], true) ? $alignment : 'start';
         $this->media = [
             'mobile' => CmsMedia::publicImage($media['mobile'] ?? null),
             'tablet' => CmsMedia::publicImage($media['tablet'] ?? null),
             'desktop' => CmsMedia::publicImage($media['desktop'] ?? null),
         ];
+        if (array_filter($this->media) || $backgroundColor === '') {
+            $this->backgroundColor = null;
+        }
+    }
+
+    public function getBackgroundColor(): ?string
+    {
+        return $this->backgroundColor;
     }
 
     public function isRenderable(): bool
     {
-        return $this->title !== '' && array_filter($this->media) !== [];
+        return $this->title !== '';
     }
 
     /** @return array{mobile: ?MediaEntity, tablet: ?MediaEntity, desktop: ?MediaEntity} */
@@ -66,6 +77,11 @@ class SliderSlide extends Struct
     public function getHeadingTag(): string
     {
         return $this->headingTag;
+    }
+
+    public function getAlignment(): string
+    {
+        return $this->alignment;
     }
 
     public function getDescription(): string

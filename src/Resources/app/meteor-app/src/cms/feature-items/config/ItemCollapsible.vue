@@ -81,6 +81,7 @@ const emit = defineEmits<{
                     :label="t('viewsTheme.sw-cms.elements.featureItems.config.label.media')"
                     :media-id="item.mediaId"
                     :image-url="imageUrl ?? null"
+                    :loading="!!item.mediaId && imageUrl === undefined"
                     :unavailable="imageUrl === null"
                     @update:media-id="emit('update:item', { ...item, mediaId: $event })"
                 />

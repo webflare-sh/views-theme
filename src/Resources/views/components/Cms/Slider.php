@@ -16,7 +16,12 @@ class Slider
     /** @var list<SliderSlide> */
     public array $items = [];
 
+    /** @var array<int, string> */
+    public array $backgroundColors = [];
+
     public mixed $aspectRatio = [];
+
+    public mixed $maxHeight = [];
 
     public mixed $autoplay = false;
 
@@ -49,9 +54,30 @@ class Slider
             $this->skipTarget = $this->slotId;
         }
 
+        $this->backgroundColors = [];
+        if ($this->slotId !== null) {
+            foreach ($this->items as $index => $slide) {
+                $color = $slide->getBackgroundColor();
+                if ($color !== null) {
+                    $this->backgroundColors[$index] = $color;
+                }
+            }
+        }
+
         $configured = \is_array($this->aspectRatio) ? $this->aspectRatio : [];
+        $limits = \is_array($this->maxHeight) ? $this->maxHeight : [];
         $ratios = [];
+        $this->maxHeight = [];
         foreach (['mobile', 'tablet', 'desktop'] as $viewport) {
+            $limit = $limits[$viewport] ?? null;
+            $auto = \is_array($limit) ? ($limit['auto'] ?? false) === true : $limit === 'auto';
+            $pixels = \is_array($limit) ? ($limit['pixels'] ?? null) : $limit;
+            if ($auto) {
+                $this->maxHeight[$viewport] = 'none';
+            } elseif (\is_int($pixels) && $pixels > 0) {
+                $this->maxHeight[$viewport] = $pixels . 'px';
+            }
+
             $pair = $configured[$viewport] ?? null;
             if (!\is_array($pair)) {
                 continue;

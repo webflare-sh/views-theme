@@ -4,6 +4,7 @@
     <twig:ViewsTheme:Cms:Slider
         :items="element.data.items|default([])"
         :aspectRatio="config.aspectRatio.isStatic|default(false) ? config.aspectRatio.value : {}"
+        :maxHeight="config.maxHeight.isStatic|default(false) ? config.maxHeight.value : {}"
         :autoplay="config.autoplay.isStatic|default(false) ? config.autoplay.value : false"
         :autoplayInterval="config.autoplayInterval.isStatic|default(false) ? config.autoplayInterval.value : null"
         :slotId="element.id|default(null)"

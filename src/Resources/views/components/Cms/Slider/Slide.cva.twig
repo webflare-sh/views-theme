@@ -1,9 +1,24 @@
 {
-    root: { base: 'vi-cms-slider-slide position-relative d-grid grid-columns-1 min-w-0' },
+    root: {
+        base: 'vi-cms-slider-slide position-relative d-grid grid-columns-1 min-w-0',
+        variants: {
+            fallback: { true: 'bg-dark' },
+        },
+    },
     media: { base: 'vi-cms-slider-slide__media position-absolute top-0 start-0 bottom-0 end-0' },
     picture: { base: 'vi-cms-slider-slide__picture d-block h-100' },
     image: { base: 'vi-cms-slider-slide__image d-block w-100 h-100 object-fit-cover' },
-    content: { base: 'vi-cms-slider-slide__content position-relative z-1 d-flex flex-column align-items-start justify-content-center gap-4 py-7 px-9 px-lg-10 text-white text-break' },
+    scroll: { base: 'vi-cms-slider-slide__scroll z-1 d-flex flex-column min-h-0 overflow-y-auto' },
+    content: {
+        base: 'vi-cms-slider-slide__content position-relative d-flex flex-column flex-grow-1 flex-shrink-0 justify-content-center gap-4 py-7 px-9 px-lg-10 text-white text-break',
+        variants: {
+            alignment: {
+                start: 'align-items-start text-start',
+                center: 'align-items-center text-center',
+                end: 'align-items-end text-end',
+            },
+        },
+    },
     title: { base: 'vi-cms-slider-slide__title fs-3 fs-md-1 fw-semibold text-white mb-0' },
     link: { base: 'vi-cms-slider-slide__link stretched-link text-white text-decoration-none' },
     description: { base: 'vi-cms-slider-slide__description fs-md-5 lh-2 mb-0' },
