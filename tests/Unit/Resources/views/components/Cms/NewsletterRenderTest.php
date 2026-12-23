@@ -44,8 +44,9 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->assertClasses($html, 'vi-cms-newsletter__panel', 'position-relative', 'overflow-hidden', 'd-flex', 'flex-column', 'justify-content-center', 'p-6', 'p-lg-8', 'p-xl-9');
         $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
         $this->assertClasses($html, 'vi-cms-newsletter__form', 'vi-newsletter-form', 'position-relative', 'z-1');
-        $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn');
+        $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn', 'btn-light');
         self::assertStringNotContainsString('btn-primary', $html);
+        $this->assertClasses($html, 'input-group', 'border-0');
         $this->assertClasses($html, 'vi-privacy-note__link', 'text-decoration-underline');
         self::assertStringNotContainsString('vi-privacy-note__title', $html);
         self::assertStringNotContainsString('general.privacyTitle', $html);

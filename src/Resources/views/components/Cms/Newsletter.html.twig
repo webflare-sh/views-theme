@@ -78,7 +78,8 @@
                             class="{{ vi_class('form', { standalone: not hasIntro }) }}"
                             messages:class="{{ vi_class('messages') }}"
                             {{ ...vi_attrs('form').defaults({
-                                'submit:color': 'none',
+                                'email:group:class': 'border-0',
+                                'submit:color': 'light',
                                 'privacy:title': false,
                                 'privacy:cva': { link: vi_class('privacyLink') },
                             }).all() }}
