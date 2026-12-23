@@ -10,7 +10,7 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 | `Carousel:Item` | Snap cell, identity only (`Item.js` is empty). Fills its grid column, `scroll-snap-align: start`, slide a11y. Content from the default slot. Same identity-child pattern as `Gallery:Slide` |
 | `Carousel:Control` | Prev/next button (`direction`). Calls the **nearest** Carousel via `closest` + `getInstanceByElement`, never global `callMethod`, so nested or sibling carousels stay independent. Root host of the shared [`Control`](#shared-control-chrome) |
 | `Carousel:Dots` / `Carousel:Dot` | Labelled group of buttons targeting the track. Carousel handles clicks and updates `aria-current`. Gallery reuses the button with its own component identity. |
-| `Carousel:Autoplay` | Pause/Play button. The nearest Carousel owns its state, click listener and timer. |
+| `Carousel:Autoplay` | Icon-only Pause/Play button in the navigation row. The nearest Carousel owns its state, click listener and timer. |
 | [`Cms:Slider`](slider.md) | One full-width banner per item, inside arrows, outside dots and optional autoplay with rewind. |
 | `Cms:ImageSlider` | Full-width slides with independent arrow and dot positions, optional autoplay and linked images. |
 | `Product:Carousel` (class-backed) | Product view-model shell. Optional title, then `Carousel` with one `Product:Box` per `Carousel:Item` |
@@ -21,14 +21,15 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 
 ```
 Carousel (data-component owner, role=region, aria-roledescription=carousel)
-├─ autoplay (optional) → Carousel:Autoplay → Control
 ├─ track  (scroll-snap scrollport, tabindex=0, id → aria-controls)
 │    └─ {% block content %}  → Carousel:Item × N
 ├─ status (optional announcements)
 ├─ controls  (only when `controls` is true; hidden while data-overflow="false")
 │    ├─ Carousel:Control prev  → Control
 │    └─ Carousel:Control next  → Control
-└─ dots (optional `dots` block) → Carousel:Dots → Carousel:Dot × N
+└─ navigation (when dots or autoplay are present)
+     ├─ dots (optional `dots` block) → Carousel:Dots → Carousel:Dot × N
+     └─ autoplay (optional `autoplay` block) → Carousel:Autoplay
 
 Product:Carousel
 ├─ title (optional <h2>)
@@ -65,14 +66,14 @@ Product:Carousel
 | `Carousel` | `controls` | `true` | Render prev/next |
 | `Carousel` | `controlPlacement` | `overlay` | Full inset overlay by default. With `grid`, the composing grid places controls in a shared cell. `inside` overlays the slide row, `outside` reserves a control width on either side of the track and `none` hides arrows. `controls=false` always wins |
 | `Carousel` | `slides` | `auto` | Item width, a positive integer or a responsive map of visible counts. See [Slide sizing](#slide-sizing) |
-| `Carousel` | `dots`, `slideCount` | `none`, 0 | For two or more slides use `inside` in the slide row or `outside` in a wrapping, automatic second row. Override the `dots` block or `dots:*` nest |
+| `Carousel` | `dots`, `slideCount` | `none`, 0 | For two or more slides, `inside` places the navigation row along the bottom of the slide and `outside` places it below the track. `none` omits the dots. Override the `dots` block or `dots:*` nest |
 | `Carousel` | `autoSlide`, `autoplayTimeout` | false, 5000 | Rotate and rewind at the configured interval in milliseconds |
 | `Carousel` | `speed` | null | Native scroll by default. A positive duration in milliseconds animates the scroll offset with snap suspended until arrival. Zero jumps immediately |
 | `Carousel` | `mouseDrag`, `autoHeight`, `announce` | false | Enable mouse dragging, size the track from the current slide using size containment on inactive slides, or announce the slide label |
 | `Carousel` | `rewind` | `false` | `false`: controls are disabled at the start and end. `true`: next at the end scrolls to the start, prev at the start scrolls to the end |
 | `Carousel` | `gap` | `default` | `default`: track CVA `column-gap-3 column-gap-md-4`. `none`: no gap utility, so the caller sets the gap in its own CSS (Gallery: 1px anti-bleed via `--vi-canvas-gap`) |
 | `Carousel` | `id` | `vi-carousel-{random}` | Root id; the track is `{id}-track` (controls' `aria-controls`) |
-| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `dots`, `autoplay`, `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*`, `control:*`, `dots:*`, `autoplay:*` |
+| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `controls` and `navigation` (variant `placement`), `control`, `dots`, `autoplay`. Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*`, `control:*`, `navigation:*`, `dots:*`, `autoplay:*` |
 | `Carousel:Item` | `index`, `total` | `null` | 0-based position and count. Both set → `aria-label` "N of M" (`viewsTheme.carousel.slideLabel`); otherwise no label |
 | `Carousel:Control` | `direction`, `disabled` | `next`, `false` | SSR state; the owner keeps it in sync |
 | `Product:Carousel` | `products` | `[]` | Product collection, array or iterable. `null` entries are dropped |
@@ -109,7 +110,8 @@ The track merges `--vi-carousel-slides-base` and breakpoint variables into `trac
 | Controls | CVA overlay (`position-absolute` inset 0, `d-flex align-items-center justify-content-between`, `pe-none`, `z-1`): start/end edge, vertically centred on the carousel. `Carousel.css` adds the inset `padding-inline: var(--vi-control-inset, var(--spacing-2))`. Chrome from `Control` |
 | Product controls | `Product:Carousel` selects `grid` and creates two automatic rows with `row-gap-6`. The scroll track, each item and each box span both rows with `grid-template-rows: subgrid`. Covers center themselves in row one. All card details start in row two. The controls share row one as a sibling of the scrollport, so they stay at the viewport edges while the products scroll. |
 | Mixed media | The tallest cover across the track sets the shared media row, including offscreen slides. Visible buttons also contribute their own size for very shallow media. Natural ratios, lazy loads and width changes update the row through layout. Gallery keeps its own full-height overlay. |
-| No overflow | Host `data-overflow="false"` hides its own controls (`> .vi-carousel__controls`, so nested carousels are unaffected). Not set on the server: controls show until JS has measured |
+| Navigation | `vi-carousel__navigation` centers the wrapping dot group and autoplay button together using flex alignment. Their content determines the row height. Use `navigation:*` to customize the row and `autoplay:*` for the button. |
+| No overflow | Host `data-overflow="false"` hides its own arrows and navigation row. Nested carousels remain independent. |
 | RTL | Logical properties. JS works on the **logical** offset (`Math.abs(scrollLeft)`) and writes `-target` in RTL |
 
 ## JS behaviour
@@ -143,11 +145,13 @@ Scroll math lives in `@views-theme/modules/shared/scroll.js` (`scrollEdges`, `pa
 
 ### Autoplay
 
-With `autoSlide` enabled, the `autoplay` block places a Pause/Play button before the focusable track, independently of arrows and dots. A known single slide omits the button. When the count is unknown, the button stays hidden until the owner finds multiple items and measures overflow. Reduced motion or loss of overflow hides and disables the button and stops rotation.
+With `autoSlide` enabled, the `autoplay` block places a transparent, borderless Pause/Play button immediately after the labelled dot group. The icon follows the dots inside or outside the slide. Without dots, it sits alone in a centered row below the track. Arrow placement is independent.
+
+A known single slide omits the button. When the count is unknown, the button stays hidden until the owner finds multiple items and measures overflow. Reduced motion or loss of overflow hides and disables the button and stops rotation. An empty navigation row takes up no space.
 
 Pause settles a transition on the current slide. The choice persists until Play, including across visibility and motion preference changes. Play enables rotation once the pointer and focus leave the carousel. Pressing, hovering, focusing, hiding the page or scrolling the carousel offscreen suspends the timer temporarily. With `announce`, the status region uses `aria-live="polite"` while rotation is stopped and `off` during rotation.
 
-The button targets the track via `aria-controls`. Its `aria-label` and `title` describe the next action using `viewsTheme.carousel.pause` or `viewsTheme.carousel.play`. The `data-paused` attribute switches between the `pauseIcon` and `playIcon` slots. Use `autoplay:*` to customize the control and `--vi-carousel-autoplay-inset` (default `var(--spacing-2)`) to adjust its top and inline-end inset.
+The native button targets the track via `aria-controls` and shows an outline on keyboard focus. Its `aria-label` and `title` describe the next action using `viewsTheme.carousel.pause` or `viewsTheme.carousel.play`. Because the action label changes, the button omits `aria-pressed`. The `data-paused` attribute switches between the `pauseIcon` and `playIcon` slots.
 
 ## Shared control chrome
 
@@ -156,7 +160,6 @@ The button targets the track via `aria-controls`. Its `aria-label` and `title` d
 | Wrapper | Root class | Notes |
 |---------|------------|-------|
 | `Carousel:Control` | `vi-carousel-control` | |
-| `Carousel:Autoplay` | `vi-carousel-autoplay` | Pause and play icons |
 | `Gallery:Control` | `vi-gallery-control` | Canvas hover gate keys off this class |
 | `Gallery:Action:Fullscreen` | `vi-gallery-action-fullscreen` | |
 | `Gallery:Fullscreen:Close` | `vi-gallery-fullscreen-close` | `Close.css` positions it |

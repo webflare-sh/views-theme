@@ -55,7 +55,7 @@ The resolver tags public images with `MediaRoute` and requested targets with cat
 
 `ViewsTheme:Cms:Slider` receives `items` from `SliderStruct` plus `aspectRatio`, `autoplay`, `autoplayInterval`, `slotId`, `skipTarget` and `cva`. Its `#[PostMount]` keeps only `SliderSlide` entries with a nonblank title and a public image. An empty list suppresses the style, slot and block.
 
-[Carousel](carousel.md#autoplay) displays one slide at a time with no gap. Multiple slides add a skip link, inside arrows, outside dots, keyboard navigation, touch scrolling, mouse drag and rewind. With autoplay enabled, the Pause/Play control precedes the track. Reduced motion stops rotation.
+[Carousel](carousel.md#autoplay) displays one slide at a time with no gap. Multiple slides add a skip link, inside arrows, outside dots, keyboard navigation, touch scrolling, mouse drag and rewind. With autoplay enabled, a Pause/Play icon sits beside the dots in the navigation row below the slide. Hiding the dots leaves the icon centered in that row. Reduced motion stops rotation and hides the icon.
 
 | Component | CVA slots and nested attributes | Override blocks |
 |---|---|---|

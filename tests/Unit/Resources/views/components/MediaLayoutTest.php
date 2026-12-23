@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components;
 
+use DOMDocument;
+use DOMXPath;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Webflare\ViewsTheme\Resources\views\components\Product\Box;
@@ -48,7 +50,7 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertDoesNotMatchRegularExpression('/vi-carousel-slides-(base|sm|lg|xxl|unknown)/', $html);
     }
 
-    public function testAutoplayControlPrecedesTrackAndIsIndependentOfArrowsAndDots(): void
+    public function testAutoplaySharesNavigationWithDotsAndCanStandAlone(): void
     {
         $render = fn (string $props): string => $this->renderComponent(
             '<twig:ViewsTheme:Carousel id="slides" :controls="false" autoplay:class="custom" ' . $props . ' />',
@@ -56,21 +58,38 @@ final class MediaLayoutTest extends ComponentRenderTestCase
             [
                 'ViewsTheme:Carousel' => ['Carousel'],
                 'ViewsTheme:Carousel:Autoplay' => ['Carousel', 'Autoplay'],
-                'ViewsTheme:Control' => ['Control'],
+                'ViewsTheme:Carousel:Dots' => ['Carousel', 'Dots'],
+                'ViewsTheme:Carousel:Dot' => ['Carousel', 'Dot'],
             ],
         );
 
-        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $render(':slideCount="3"'));
-        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $render(':slideCount="1" :autoSlide="true"'));
+        foreach ([':slideCount="3"', ':slideCount="1" :autoSlide="true" dots="inside"'] as $props) {
+            $html = $render($props);
+            self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $html);
+            self::assertStringNotContainsString('vi-carousel__navigation', $html);
+        }
 
-        foreach (['', ':slideCount="3"'] as $count) {
-            $html = $render(':autoSlide="true" ' . $count);
-            self::assertMatchesRegularExpression('/data-component="ViewsTheme:Carousel:Autoplay".*id="slides-track"/s', $html);
-            self::assertSame(1, substr_count($html, 'type="button"'));
-            self::assertStringContainsString('aria-controls="slides-track"', $html);
-            self::assertStringContainsString('aria-label="viewsTheme.carousel.pause"', $html);
+        foreach (['inside', 'outside', 'none', null] as $dots) {
+            $html = $render(':autoSlide="true"' . ($dots === null ? '' : ' :slideCount="3" dots="' . $dots . '"'));
+            $document = new DOMDocument();
+            $document->loadHTML($html, \LIBXML_NOERROR);
+            $xpath = new DOMXPath($document);
+            $placement = $dots === 'inside' ? 'inside' : 'outside';
+            $row = '//*[@id="slides-track"]/following-sibling::div[contains(@class, "vi-carousel__navigation--' . $placement . '")]';
+            $button = $row . '/button[@data-component="ViewsTheme:Carousel:Autoplay"]';
+            self::assertCount(1, $xpath->query($button . '[@type="button" and @hidden and @aria-controls="slides-track"]'));
+            self::assertSame('viewsTheme.carousel.pause', $xpath->evaluate('string(' . $button . '/@aria-label)'));
             self::assertStringContainsString('"playLabel":"viewsTheme.carousel.play"', html_entity_decode($html));
-            self::assertStringContainsString('custom', $html);
+            $classes = $xpath->evaluate('string(' . $button . '/@class)');
+            foreach (['custom', 'bg-transparent', 'border-0'] as $class) {
+                self::assertStringContainsString($class, $classes);
+            }
+            self::assertDoesNotMatchRegularExpression('/vi-control|position-absolute|rounded-circle/', $classes);
+            if ($dots === 'inside' || $dots === 'outside') {
+                self::assertCount(3, $xpath->query($button . '/preceding-sibling::*[1][@role="group"]/button[@data-component="ViewsTheme:Carousel:Dot"]'));
+            } else {
+                self::assertCount(1, $xpath->query($row . '/*'));
+            }
         }
     }
 
@@ -86,6 +105,8 @@ final class MediaLayoutTest extends ComponentRenderTestCase
             ],
         );
         self::assertStringContainsString('vi-carousel--grid', $html);
+        self::assertStringContainsString('vi-carousel__navigation--outside', $html);
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $html);
         self::assertStringContainsString('--vi-carousel-slides-base: 1', $html);
         self::assertStringNotContainsString('column-gap-', $html);
         self::assertSame(3, substr_count($html, 'aria-controls="slides-track"'));

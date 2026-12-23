@@ -3,22 +3,22 @@
 {% do vi_define_cva(cva) %}
 {% set pauseLabel = 'viewsTheme.carousel.pause'|trans|striptags %}
 
-<twig:ViewsTheme:Control
-    class="{{ vi_class('root') }}"
-    {{ ...attributes.defaults({
-        label: pauseLabel,
+<button
+    {{ attributes.defaults({
+        type: 'button',
+        'aria-label': pauseLabel,
+        title: pauseLabel,
         hidden: true,
         'data-component': 'ViewsTheme:Carousel:Autoplay',
         'data-component-options': {
             pauseLabel: pauseLabel,
             playLabel: 'viewsTheme.carousel.play'|trans|striptags,
         }|json_encode,
-    }).all() }}
+    }) }}
+    class="{{ vi_class('root') }}"
 >
-    <twig:block name="content">
-        {% vi_block icon %}
-            {{ vi_icon('pause', { class: vi_class('pauseIcon') }) }}
-            {{ vi_icon('play', { class: vi_class('playIcon') }) }}
-        {% endvi_block %}
-    </twig:block>
-</twig:ViewsTheme:Control>
+    {% block icon %}
+        {{ vi_icon('pause', { class: vi_class('pauseIcon') }) }}
+        {{ vi_icon('play', { class: vi_class('playIcon') }) }}
+    {% endblock %}
+</button>

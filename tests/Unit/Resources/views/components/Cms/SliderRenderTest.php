@@ -9,12 +9,15 @@ use DOMXPath;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotCollection;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
 use Shopware\Core\Content\Media\MediaEntity;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Environment;
 use Twig\TwigFunction;
 use Webflare\ViewsTheme\Resources\views\components\Cms\Slider;
+use Webflare\ViewsTheme\Service\ThemeParametersResolver;
 use Webflare\ViewsTheme\Struct\SliderSlide;
 use Webflare\ViewsTheme\Struct\SliderStruct;
 use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\MediaRenderTestCase;
+use Webflare\ViewsTheme\Twig\ViIcon;
 
 final class SliderRenderTest extends MediaRenderTestCase
 {
@@ -89,6 +92,7 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertStringNotContainsString('ViewsTheme:Carousel:Control', $html);
         self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $html);
         self::assertStringNotContainsString('ViewsTheme:Carousel:Dot', $html);
+        self::assertStringNotContainsString('vi-carousel__navigation', $html);
         self::assertStringNotContainsString('content-after-target', $html);
     }
 
@@ -107,7 +111,13 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertCount(1, $xpath->query('//div[@id="content-after-target-block"]'));
         self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Control"]'));
         self::assertCount(2, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Dot"]'));
-        self::assertCount(1, $xpath->query('//button[@data-component="ViewsTheme:Carousel:Autoplay"]'));
+        $row = '//*[@id="vi-carousel-slot"]/div[contains(@class, "vi-carousel__navigation--outside")]';
+        $button = $row . '/div[@role="group"]/following-sibling::*[1][@data-component="ViewsTheme:Carousel:Autoplay"]';
+        self::assertCount(1, $xpath->query($button . '[@aria-controls="vi-carousel-slot-track"]'));
+        self::assertSame('', $xpath->evaluate('normalize-space(' . $button . ')'));
+        foreach (['pause', 'play'] as $icon) {
+            self::assertCount(1, $xpath->query($button . '/span[@aria-hidden="true" and contains(@class, "vi-carousel-autoplay__' . $icon . '-icon")]'));
+        }
 
         $options = json_decode($xpath->evaluate('string(//*[@id="vi-carousel-slot"]/@data-component-options)'), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(3500, $options['autoplayTimeout']);
@@ -182,6 +192,8 @@ final class SliderRenderTest extends MediaRenderTestCase
     {
         parent::extendEnvironment($twig);
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
+        $icons = new ViIcon($this->createStub(ThemeParametersResolver::class), new RequestStack());
+        $twig->addFunction(new TwigFunction('vi_icon', static fn (string $name, array $options = []) => $icons->iconMarkup($name, ['mode' => 'css'] + $options)));
     }
 
     private function xpath(string $html): DOMXPath

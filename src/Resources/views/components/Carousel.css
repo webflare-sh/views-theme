@@ -1,9 +1,9 @@
 .vi-carousel {
   block-size: var(--vi-carousel-h, auto);
 
-  /* Controls stay visible until JS reports the track does not overflow */
-  &[data-overflow='false'] > :is(.vi-carousel__controls, .vi-carousel__dots) {
-    display: none;
+  &[data-overflow='false'] > :is(.vi-carousel__controls, .vi-carousel__navigation),
+  & > .vi-carousel__navigation:not(:has(> :not([hidden]))) {
+    display: none !important;
   }
 }
 
@@ -57,15 +57,16 @@
   padding-inline: var(--vi-control-inset, var(--spacing-2));
 }
 
-.vi-carousel__autoplay {
-  margin: var(--vi-carousel-autoplay-inset, var(--spacing-2));
-
-  &[hidden] {
-    visibility: hidden;
-  }
-}
-
 .vi-carousel-autoplay {
+  &[hidden] {
+    display: none !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
   &:not([data-paused]) .vi-carousel-autoplay__play-icon,
   &[data-paused] .vi-carousel-autoplay__pause-icon {
     display: none;
@@ -81,12 +82,12 @@
 
   & > .vi-carousel__track,
   & > .vi-carousel__controls,
-  & > .vi-carousel__dots--inside {
+  & > .vi-carousel__navigation--inside {
     grid-area: 1 / 1;
   }
 
-  & > .vi-carousel__dots--outside {
-    grid-area: 2 / 1;
+  & > .vi-carousel__navigation--outside {
+    grid-area: -1 / 1;
   }
 }
 

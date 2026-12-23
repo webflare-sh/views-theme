@@ -5,7 +5,7 @@ globalThis.ShopwareComponent = class {}
 const { default: Carousel } =
     await import('../../../src/Resources/views/components/Carousel.js')
 
-function mount(t, options = {}, total = 3) {
+function mount(t, { withDots = true, ...options } = {}, total = 3) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     const motion = Object.assign(new EventTarget(), { matches: false })
     const changes = []
@@ -89,7 +89,7 @@ function mount(t, options = {}, total = 3) {
             'aria-label': String(i + 1),
         }),
     )
-    const dots = items.map(element)
+    const dots = withDots ? items.map(element) : []
     const nested = Object.assign(element(), { closest: () => ({}) })
     const autoplay = Object.assign(element(), {
         hidden: true,
@@ -164,6 +164,34 @@ test('autoplay waits for visibility, wraps and stops on destroy', (t) => {
     carousel.destroy()
     tick()
     assert.equal(track.scrollLeft, 0)
+})
+
+test('autoplay works without dots and keeps the icon and action label in sync', (t) => {
+    const { autoplay, track, intersect, tick } = mount(t, {
+        autoSlide: true,
+        withDots: false,
+    })
+    intersect(true)
+    assert.equal(autoplay.hidden, false)
+    assert.equal(autoplay['data-paused'], false)
+    assert.equal(autoplay['aria-label'], 'Pause slideshow')
+
+    autoplay.dispatchEvent(new Event('click'))
+    tick()
+    assert.equal(track.scrollLeft, 0)
+    assert.equal(autoplay['data-paused'], true)
+    assert.equal(autoplay['aria-label'], 'Play slideshow')
+
+    autoplay.dispatchEvent(new Event('click'))
+    tick()
+    assert.equal(track.scrollLeft, 100)
+    assert.equal(autoplay['data-paused'], false)
+    assert.equal(autoplay['aria-label'], 'Pause slideshow')
+})
+
+test('autoplay stays hidden when only one item is discovered', (t) => {
+    const { autoplay } = mount(t, { autoSlide: true, withDots: false }, 1)
+    assert.equal(autoplay.hidden, true)
 })
 
 test('pause survives temporary suspensions and play waits for focus to leave', async (t) => {
