@@ -14,7 +14,7 @@ The `base_header` override in `storefront/layout/header.html.twig` adds Bootstra
 
 Shopware’s `base_header_inner` still renders the container and header content. The bridge includes the staging banner only when the base layout lacks `base_staging_info`. With either setting, `Page:Header:Actions` mounts the [wishlist owner](wishlist.md#wire-up) when the wishlist is enabled.
 
-When enabled, `Page:Header:Main` observes a sentinel immediately before the outer header. The header counts as stuck once its natural position moves above the viewport, accounting for content such as the staging banner. With the setting off or unset, the sticky component never mounts and adds no sentinel, state attribute or events.
+When enabled, `Page:Header:Main` listens to passive `scroll` events, coalesced to one check per animation frame. It measures the header's natural top from the bottom of the preceding sibling (or the parent's top), so content such as the staging banner is accounted for, and remeasures on `resize` and `pageshow`. The header counts as stuck while `window.scrollY` exceeds that position. With the setting off or unset, the sticky component never mounts and adds no state attribute or events.
 
 The component sets `data-stuck="true"` or `data-stuck="false"` on the outer header before publishing `ViewsTheme:Page:Header:StickyChange` on the Shopware bus. The payload is `{ el, stuck }`, where `el` is the outer header and `stuck` is a boolean. An initially unstuck header is silent. If the page opens already stuck, the component calls `emitQueued` once. Later transitions use `emit` once per change, including after a `pageshow` recheck.
 

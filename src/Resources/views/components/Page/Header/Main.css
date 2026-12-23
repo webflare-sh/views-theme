@@ -2,8 +2,3 @@
     background-color: var(--header-bg, transparent);
     anchor-name: --vi-header-main;
 }
-
-.vi-header-main__sentinel {
-    height: 1px;
-    margin-bottom: -1px;
-}

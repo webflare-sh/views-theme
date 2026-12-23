@@ -14,31 +14,14 @@ export default class HeaderMain extends ShopwareComponent {
 
         this._stuck = null
         this._frame = null
-        this._sync = this._sync.bind(this)
+        this._threshold = 0
+        this._onScroll = this._onScroll.bind(this)
+        this._onResize = this._onResize.bind(this)
 
-        // The header stays visible while its original position scrolls out of view.
-        this._sentinel = document.createElement('div')
-        this._sentinel.className = 'vi-header-main__sentinel'
-        this._sentinel.setAttribute('aria-hidden', 'true')
-        this._header.before(this._sentinel)
-
-        if (typeof IntersectionObserver !== 'undefined') {
-            this._observer = new IntersectionObserver(this._sync, {
-                threshold: 1,
-            })
-            this._observer.observe(this._sentinel)
-        } else {
-            this._scheduleSync = this._scheduleSync.bind(this)
-            window.addEventListener('scroll', this._scheduleSync, {
-                passive: true,
-            })
-            window.addEventListener('resize', this._scheduleSync, {
-                passive: true,
-            })
-        }
-
-        window.addEventListener('pageshow', this._sync)
-        this._sync()
+        window.addEventListener('scroll', this._onScroll, { passive: true })
+        window.addEventListener('resize', this._onResize, { passive: true })
+        window.addEventListener('pageshow', this._onResize)
+        this._onResize()
     }
 
     destroy() {
@@ -46,23 +29,19 @@ export default class HeaderMain extends ShopwareComponent {
             return
         }
 
-        window.removeEventListener('pageshow', this._sync)
-        this._observer?.disconnect()
-        this._observer = null
-        window.removeEventListener('scroll', this._scheduleSync)
-        window.removeEventListener('resize', this._scheduleSync)
+        window.removeEventListener('scroll', this._onScroll)
+        window.removeEventListener('resize', this._onResize)
+        window.removeEventListener('pageshow', this._onResize)
         if (this._frame !== null) {
             cancelAnimationFrame(this._frame)
             this._frame = null
         }
 
-        this._sentinel.remove()
-        this._sentinel = null
         this._header.removeAttribute('data-stuck')
         this._header = null
     }
 
-    _scheduleSync() {
+    _onScroll() {
         if (this._frame !== null) {
             return
         }
@@ -73,12 +52,27 @@ export default class HeaderMain extends ShopwareComponent {
         })
     }
 
+    _onResize() {
+        this._threshold = this._measure()
+        this._sync()
+    }
+
+    // The natural top of a sticky header equals the bottom of the content before it,
+    // which does not move while the header itself is stuck.
+    _measure() {
+        const previous = this._header.previousElementSibling
+        const rect = previous
+            ? previous.getBoundingClientRect().bottom
+            : this._header.parentElement?.getBoundingClientRect().top ?? 0
+        return Math.max(0, rect + window.scrollY)
+    }
+
     _sync() {
-        if (!this._sentinel) {
+        if (!this._header) {
             return
         }
 
-        const stuck = this._sentinel.getBoundingClientRect().top < 0
+        const stuck = window.scrollY > this._threshold
         if (stuck === this._stuck) {
             return
         }
