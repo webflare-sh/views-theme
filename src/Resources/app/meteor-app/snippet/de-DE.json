@@ -113,6 +113,15 @@
       "title": "Views Theme"
     },
     "sw-cms": {
+      "media": {
+        "actions": {
+          "select": "Bild auswählen",
+          "replace": "Bild ersetzen",
+          "remove": "Bild entfernen"
+        },
+        "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
+        "unavailable": "Das Bild ist nicht verfügbar."
+      },
       "elements": {
         "productListing": {
           "config": {
@@ -177,12 +186,12 @@
               "productStream": "Dynamische Produktgruppe auswählen …",
               "category": "Kategorie auswählen …",
               "tabName": "Nutzt Namen der Produktgruppe oder Kategorie, wenn leer",
-              "elMinWidth": "z. B. 240px"
+              "elMinWidth": "240"
             },
             "helpText": {
               "tabName": "Leer lassen, um den Namen der ausgewählten dynamischen Produktgruppe oder Kategorie zu verwenden.",
               "showCategoryButton": "Zeigt unterhalb des Produkt-Karussells einen Button zur ausgewählten Kategorie an.",
-              "elMinWidth": "Mindestbreite einer Produktkarte (z. B. 240px). Leer lassen für Theme-Standard."
+              "elMinWidth": "Mindestbreite einer Produktkarte in Pixeln (z. B. 240). Leer lassen für den Theme-Standard."
             },
             "actions": {
               "addGroup": "Gruppe hinzufügen",
@@ -211,11 +220,11 @@
             "placeholder": {
               "title": "Unsere Kategorien",
               "categories": "Kategorien auswählen …",
-              "elMinWidth": "z. B. 220px"
+              "elMinWidth": "220"
             },
             "helpText": {
               "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen.",
-              "elMinWidth": "Mindestbreite einer Kategoriekarte (z. B. 220px). Leer lassen für Theme-Standard."
+              "elMinWidth": "Mindestbreite einer Kategoriekarte in Pixeln (z. B. 220). Leer lassen für den Theme-Standard."
             }
           }
         },
@@ -235,13 +244,38 @@
             },
             "backgroundColorHelp": "Gilt nur für den Formularbereich, wenn kein Bild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
             "actions": {
-              "resetColor": "Primärfarbe des Themes verwenden",
-              "select": "Bild auswählen",
-              "replace": "Bild ersetzen",
-              "remove": "Bild entfernen"
+              "resetColor": "Primärfarbe des Themes verwenden"
+            }
+          }
+        },
+        "featureItems": {
+          "label": "Vorteile",
+          "empty": "Noch keine Einträge.",
+          "config": {
+            "fallback": "Eintrag {index}",
+            "label": {
+              "title": "Überschrift",
+              "elMinWidth": "Mindestbreite pro Eintrag",
+              "items": "Einträge",
+              "itemTitle": "Titel",
+              "description": "Beschreibung",
+              "media": "Bild"
             },
-            "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
-            "unavailable": "Das Bild ist nicht verfügbar."
+            "placeholder": {
+              "title": "Überschrift eingeben",
+              "elMinWidth": "220",
+              "itemTitle": "Titel eingeben",
+              "description": "Vorteil beschreiben"
+            },
+            "helpText": {
+              "elMinWidth": "Mindestbreite pro Eintrag in Pixeln (z. B. 220). Leer lassen für den Theme-Standard."
+            },
+            "actions": {
+              "add": "Eintrag hinzufügen",
+              "moveUp": "Eintrag nach oben verschieben",
+              "moveDown": "Eintrag nach unten verschieben",
+              "remove": "Eintrag entfernen"
+            }
           }
         },
         "buyBox": {
@@ -253,6 +287,9 @@
         }
       },
       "blocks": {
+        "featureItems": {
+          "label": "Vorteile"
+        },
         "productGroupsTab": {
           "label": "Produktgruppen-Tabs"
         },

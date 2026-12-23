@@ -1,0 +1,3 @@
+.vi-cms-feature-items__items {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--vi-feature-items-item-w, 220px)), 1fr));
+}

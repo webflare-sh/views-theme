@@ -1,0 +1,40 @@
+{% if items is not empty %}
+    {% do vi_define_cva(cva) %}
+    {% do vi_define_attrs(['title', 'items', 'item']) %}
+
+    <div {{ attributes }} class="{{ vi_class('root') }}">
+        {% if itemWidth and slotId %}
+            <style>
+                [data-cms-element-id="{{ slotId }}"] { --vi-feature-items-item-w: {{ itemWidth }}; }
+            </style>
+        {% endif %}
+
+        {% block title %}
+            {% if title is not empty %}
+                <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h2>
+            {% endif %}
+        {% endblock %}
+
+        {% block items %}
+            <twig:ViewsTheme:Grid
+                class="{{ vi_class('items') }}"
+                {{ ...vi_attrs('items').defaults({ columns: 'custom', gap: 'md', role: 'list' }).all() }}
+            >
+                <twig:block name="content">
+                    {% for item in items %}
+                        {% vi_block item %}
+                            <twig:ViewsTheme:Cms:FeatureItems:Item
+                                class="{{ vi_class('item') }}"
+                                {{ ...vi_attrs('item').defaults({
+                                    title: item.title,
+                                    description: item.description,
+                                    media: item.media,
+                                }).all() }}
+                            />
+                        {% endvi_block %}
+                    {% endfor %}
+                </twig:block>
+            </twig:ViewsTheme:Grid>
+        {% endblock %}
+    </div>
+{% endif %}

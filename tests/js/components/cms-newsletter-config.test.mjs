@@ -4,10 +4,10 @@ import {
     getDatasetId,
     getDefaultConfig,
     getPanelBackground,
-    isPublicImage,
     normalizeConfig,
     prefersDarkText,
 } from '../../../src/Resources/app/meteor-app/src/cms/newsletter/types.ts'
+import { isPublicImage } from '../../../src/Resources/app/meteor-app/src/cms/shared/media.ts'
 
 const id = 'a'.repeat(32)
 

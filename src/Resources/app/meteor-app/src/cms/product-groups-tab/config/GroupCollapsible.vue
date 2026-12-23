@@ -10,7 +10,7 @@ import {
     MtTextField,
 } from '@shopware-ag/meteor-component-library';
 import type { ProductGroupsTabGroup, ProductGroupsTabSourceType, SelectOption } from '../types';
-import GroupCollapsibleActions from './GroupCollapsibleActions.vue';
+import CollapsibleActions from '../../shared/CollapsibleActions.vue';
 import { t } from '../../../i18n';
 
 const props = defineProps<{
@@ -123,23 +123,26 @@ function onShowCategoryButtonChange(value: boolean): void {
     <MtCollapsible
         v-slot="{ open: isOpen }"
         :open="open"
-        class="wf-surface wf-pgt-group"
+        class="wf-surface wf-collapsible"
         @update:open="emit('update:open', $event)"
     >
-        <div class="wf-row wf-pgt-group__header">
-            <MtCollapsibleTrigger class="wf-row wf-button-reset wf-pgt-group__trigger">
+        <div class="wf-row wf-collapsible__header">
+            <MtCollapsibleTrigger class="wf-row wf-button-reset wf-collapsible__trigger">
                 <MtIcon
                     name="regular-chevron-right-s"
-                    size="var(--wf-group-chevron-size, var(--scale-size-10))"
-                    class="wf-pgt-group__chevron"
+                    size="var(--wf-collapsible-chevron-size, var(--scale-size-10))"
+                    class="wf-collapsible__chevron"
                     :class="{ 'is--open': isOpen }"
                 />
-                <span class="wf-pgt-group__title">
+                <span class="wf-collapsible__title">
                     {{ heading }}
                 </span>
             </MtCollapsibleTrigger>
 
-            <GroupCollapsibleActions
+            <CollapsibleActions
+                :move-up-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.moveUp')"
+                :move-down-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.moveDown')"
+                :remove-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.remove')"
                 :is-first="isFirst"
                 :is-last="isLast"
                 @move-up="emit('move-up')"
@@ -149,7 +152,7 @@ function onShowCategoryButtonChange(value: boolean): void {
         </div>
 
         <MtCollapsibleContent>
-            <div class="wf-stack wf-pgt-group__fields">
+            <div class="wf-stack wf-collapsible__fields">
                 <MtSelect
                     :model-value="group.sourceType"
                     :label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.label.sourceType')"
@@ -208,64 +211,4 @@ function onShowCategoryButtonChange(value: boolean): void {
     </MtCollapsible>
 </template>
 
-<style scoped>
-.wf-pgt-group {
-    --wf-surface-bg: transparent;
-    overflow: hidden;
-}
-
-.wf-pgt-group__header {
-    --wf-row-gap: var(--wf-group-header-gap, var(--scale-size-8));
-    justify-content: space-between;
-    padding-block: var(--wf-group-header-padding-block, var(--scale-size-6));
-    padding-inline-start: var(--wf-group-header-padding-inline-start, var(--scale-size-8));
-    padding-inline-end: var(--wf-group-header-padding-inline-end, var(--scale-size-10));
-    background-color: var(--wf-group-header-bg, var(--color-background-primary-default));
-}
-
-.wf-pgt-group__trigger {
-    --wf-row-gap: var(--wf-group-trigger-gap, var(--scale-size-8));
-    flex: 1;
-    min-width: var(--wf-group-trigger-min-width, var(--scale-size-0));
-    padding-block: var(--wf-group-trigger-padding-block, var(--scale-size-4));
-    padding-inline: var(--wf-group-trigger-padding-inline, var(--scale-size-6));
-    border-radius: var(--wf-group-trigger-border-radius, var(--border-radius-xs));
-    color: var(--wf-group-trigger-color, var(--color-text-primary-default));
-    text-align: left;
-
-    &:focus-visible {
-        outline-width: var(--wf-group-trigger-focus-outline-width, var(--scale-size-2));
-        outline-style: solid;
-        outline-color: var(--wf-group-trigger-focus-outline-color, var(--color-border-brand-default));
-        outline-offset: var(--wf-group-trigger-focus-outline-offset, var(--scale-size-1));
-    }
-}
-
-.wf-pgt-group__chevron {
-    flex-shrink: 0;
-    color: var(--wf-group-chevron-color, var(--color-icon-primary-default));
-    transform: rotate(var(--wf-group-chevron-rotation, 0deg));
-    transition: transform var(--wf-group-chevron-transition-duration, 200ms) ease;
-
-    &.is--open {
-        --wf-group-chevron-rotation: 90deg;
-    }
-}
-
-.wf-pgt-group__title {
-    font-size: var(--wf-group-title-font-size, var(--font-size-xs));
-    font-weight: var(--wf-group-title-font-weight, var(--font-weight-semibold));
-    color: var(--wf-group-title-color, var(--color-text-primary-default));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.wf-pgt-group__fields {
-    --wf-stack-gap: var(--wf-group-fields-gap, var(--scale-size-24));
-    padding: var(--wf-group-fields-padding, var(--scale-size-24));
-    border-top-width: var(--wf-group-fields-border-width, var(--scale-size-1));
-    border-top-style: solid;
-    border-top-color: var(--wf-group-fields-border-color, var(--color-border-primary-default));
-}
-</style>
+<style scoped src="../../shared/collapsible.css"></style>

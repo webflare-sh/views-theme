@@ -51,7 +51,9 @@ final class CategoriesOverviewTest extends TestCase
             ['280px', '280px'],
             ['  240  ', '240px'],
             [300, '300px'],
-            ['18REM', '18rem'],
+            ['18REM', '18px'],
+            [0, null],
+            [-10, null],
             ['0px', null],
             ['-10px', null],
             ['calc(100% - 10px)', null],
@@ -98,7 +100,8 @@ final class CategoriesOverviewTest extends TestCase
                 [1, 144, 'xxl', '1520px'],
                 [2, 144, 'xxl', '752px'],
                 [4, 144, 'xs', '152px'],
-                [4, '152.5px', 'xs', '320px'],
+                [4, '152.5px', 'xs', '152px'],
+                [4, 153, 'xs', '320px'],
                 [12, '144px', 'xxl', '155px'],
                 [12, null, 'xxl', '240px'],
                 [12, 'invalid', 'xxl', '240px'],
@@ -145,18 +148,6 @@ final class CategoriesOverviewTest extends TestCase
         }
     }
 
-    public function testRelativeMinimumUsesCoverAwareViewportFallback(): void
-    {
-        $media = new MediaEntity();
-        foreach (['12rem', '8em', '25vw'] as $minimum) {
-            $component = $this->grid($media, 4, $minimum);
-            $media->setMetaData(['width' => 2060, 'height' => 763]);
-            self::assertSame('calc(100vw * 2.025)', $component->imagePresentation($media)['sizes']['default']);
-            $media->setMetaData(['width' => 600, 'height' => 1200]);
-            self::assertSame('100vw', $component->imagePresentation($media)['sizes']['default']);
-        }
-    }
-
     public function testThemeBreakpointsMustBeCompleteAndIncreasingFromZero(): void
     {
         $media = new MediaEntity();
@@ -165,6 +156,7 @@ final class CategoriesOverviewTest extends TestCase
         $sizes = $component->imagePresentation($media, $breakpoints)['sizes'];
         self::assertSame('252px', $sizes['sm']);
         self::assertSame('652px', $sizes['xxl']);
+        self::assertSame('100vw', $component->imagePresentation($media, [])['sizes']['default']);
 
         $media->setMetaData(['width' => 2060, 'height' => 763]);
         $fallback = array_fill_keys([...array_keys($breakpoints), 'default'], 'calc(100vw * 2.025)');

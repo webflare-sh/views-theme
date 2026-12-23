@@ -13,6 +13,7 @@ declare global {
                 url?: string;
                 mimeType?: string | null;
                 private?: boolean;
+                mediaType?: { name?: string } | null;
             };
             product_stream: {
                 id: string;

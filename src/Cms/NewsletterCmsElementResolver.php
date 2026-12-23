@@ -10,11 +10,9 @@ use Shopware\Core\Content\Cms\DataResolver\Element\AbstractCmsElementResolver;
 use Shopware\Core\Content\Cms\DataResolver\Element\ElementDataCollection;
 use Shopware\Core\Content\Cms\DataResolver\ResolverContext\ResolverContext;
 use Shopware\Core\Content\Media\MediaDefinition;
-use Shopware\Core\Content\Media\MediaEntity;
 use Shopware\Core\Content\Media\SalesChannel\MediaRoute;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
-use Shopware\Core\Framework\Uuid\Uuid;
 use Webflare\ViewsTheme\Struct\NewsletterStruct;
 
 class NewsletterCmsElementResolver extends AbstractCmsElementResolver
@@ -58,13 +56,8 @@ class NewsletterCmsElementResolver extends AbstractCmsElementResolver
             return;
         }
 
-        $media = $result->get(self::KEY_MEDIA . $slot->getUniqueIdentifier())?->getEntities()->get($mediaId);
-        if (!$media instanceof MediaEntity
-            || $media->isPrivate()
-            || $media->isSpatial()
-            || trim($media->getUrl()) === ''
-            || !preg_match('~^image/[a-z0-9.+-]+$~iD', (string) $media->getMimeType())
-        ) {
+        $media = CmsMedia::publicImage($result->get(self::KEY_MEDIA . $slot->getUniqueIdentifier())?->getEntities()->get($mediaId));
+        if ($media === null) {
             return;
         }
 
@@ -75,8 +68,7 @@ class NewsletterCmsElementResolver extends AbstractCmsElementResolver
     private function readMediaId(CmsSlotEntity $slot): ?string
     {
         $field = $slot->getFieldConfig()->get('media');
-        $id = $field?->getValue();
 
-        return $field?->isStatic() && \is_string($id) && Uuid::isValid($id) ? $id : null;
+        return $field?->isStatic() ? CmsMedia::id($field->getValue()) : null;
     }
 }

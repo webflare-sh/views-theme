@@ -152,7 +152,7 @@ final class CategoriesOverviewRenderTest extends ComponentRenderTestCase
     private function overview(array $categories, string $slotId = 'slot'): string
     {
         return $this->renderComponent(
-            '<twig:ViewsTheme:Cms:CategoriesOverview id="overview" :categories="categories" itemWidth="144px" :slotId="slotId" skipTarget="block" />',
+            '<twig:ViewsTheme:Cms:CategoriesOverview id="overview" :categories="categories" :itemWidth="144" :slotId="slotId" skipTarget="block" />',
             ['categories' => $categories, 'slotId' => $slotId],
             ['ViewsTheme:Skip:Target' => ['Skip', 'Target']],
             classComponents: [

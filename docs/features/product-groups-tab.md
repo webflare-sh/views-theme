@@ -25,7 +25,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 | Title | `title` | `string` (`''`) | Optional heading above the tabs |
 | Groups | `groups` | `array` (`[]`, `required: true`) | Ordered collapsible list of group entries (add, remove, reorder) |
 | Box layout | `boxLayout` | `standard` \| `image` \| `minimal` | Forwarded to `Product:Carousel` |
-| Min. item width | `elMinWidth` | `string` (`''`) | Forwarded to `Product:Carousel` (`itemWidth`) |
+| Min. item width | `elMinWidth` | `number` or `null` (default) | Minimum product card width in whole pixels. Leave empty to use the carousel’s CSS default of `200px` |
 | Max. products per tab | `productLimit` | `int` (`12`, clamped `1..50`) | Applied per tab in the CMS resolver |
 
 Each entry in `groups.value`:
@@ -54,7 +54,7 @@ Each entry in `groups.value`:
 | `title` | `null` | Optional `<h2>` heading (blank strings normalize to `null`) |
 | `groups` | `[]` | `element.data.tabs` (`iterable<ProductGroupsTabItem>`) |
 | `boxLayout` | `'default'` | Forwarded to `Product:Carousel` |
-| `itemWidth` | `null` | Forwarded to `Product:Carousel` |
+| `itemWidth` | `null` | Forwarded to `Product:Carousel`, which renders `300`, `"300"` and `"300px"` as `300px` |
 | `slotId` | `null` | Scopes tab/panel ids so multiple instances on one page never collide |
 | `skipTarget` | `null` | CMS block id for [`Skip:Target`](carousel.md#skiptarget) + `#content-after-target-{id}` |
 | `cva` | `{}` | Slots: `root`, `title`, `tabs`, `panel`, `carousel`, `actions`, `action`, `actionIcon` |

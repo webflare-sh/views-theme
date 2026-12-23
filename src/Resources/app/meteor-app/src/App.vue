@@ -25,6 +25,14 @@ import {
 import NewsletterElement from './cms/newsletter/Element.vue';
 import NewsletterConfig from './cms/newsletter/config/Config.vue';
 import NewsletterPreview from './cms/newsletter/Preview.vue';
+import {
+    LOCATION_CONFIG as FEATURE_ITEMS_LOCATION_CONFIG,
+    LOCATION_ELEMENT as FEATURE_ITEMS_LOCATION_ELEMENT,
+    LOCATION_PREVIEW as FEATURE_ITEMS_LOCATION_PREVIEW,
+} from './cms/feature-items/types';
+import FeatureItemsElement from './cms/feature-items/Element.vue';
+import FeatureItemsConfig from './cms/feature-items/config/Config.vue';
+import FeatureItemsPreview from './cms/feature-items/Preview.vue';
 
 const LOCATION_COMPONENTS: Record<string, Component> = {
     [PGT_LOCATION_ELEMENT]: ProductGroupsTabElement,
@@ -36,6 +44,9 @@ const LOCATION_COMPONENTS: Record<string, Component> = {
     [NEWSLETTER_LOCATION_ELEMENT]: NewsletterElement,
     [NEWSLETTER_LOCATION_CONFIG]: NewsletterConfig,
     [NEWSLETTER_LOCATION_PREVIEW]: NewsletterPreview,
+    [FEATURE_ITEMS_LOCATION_ELEMENT]: FeatureItemsElement,
+    [FEATURE_ITEMS_LOCATION_CONFIG]: FeatureItemsConfig,
+    [FEATURE_ITEMS_LOCATION_PREVIEW]: FeatureItemsPreview,
 };
 
 const activeComponent = computed<Component | null>(() => {
