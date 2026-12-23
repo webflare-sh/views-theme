@@ -3,6 +3,7 @@
     languages = [],
     currencies = [],
     widthAnchor = '--vi-header-main',
+    stickyHeader = config('ViewsTheme.config.stickyHeader'),
     cva = {},
 %}
 
@@ -14,7 +15,9 @@
 {% do vi_define_attrs(['navigation']) %}
 
 <div
-    {{ attributes.without('class').without('data-component-template') }}
+    {{ attributes.without('class').without('data-component-template').defaults({
+        'data-component': stickyHeader ? 'ViewsTheme:Page:Header:Main' : false,
+    }) }}
     class="{{ vi_class('root') }}"
 >
     {% block content %}

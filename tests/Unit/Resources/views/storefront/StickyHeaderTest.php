@@ -17,6 +17,7 @@ use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Product\ComponentR
 final class StickyHeaderTest extends ComponentRenderTestCase
 {
     private const RESOURCES = __DIR__ . '/../../../../../src/Resources/';
+    private const HEADER_MOUNT = 'data-component="ViewsTheme:Page:Header:Main"';
 
     private ?bool $sticky = null;
     private bool $wishlist = false;
@@ -50,6 +51,7 @@ final class StickyHeaderTest extends ComponentRenderTestCase
 
         self::assertSame(1, substr_count($html, '<header '));
         self::assertMatchesRegularExpression('/^staging\s*<header class="' . $classes . '">\s*<div class="container">/', trim($html));
+        self::assertSame((int) $sticky, substr_count($html, self::HEADER_MOUNT));
         self::assertSame((int) $wishlist, substr_count($html, 'wishlist-owner'));
         self::assertSame((int) $wishlist, substr_count($html, 'wishlist-action'));
         if ($wishlist) {
@@ -89,6 +91,7 @@ final class StickyHeaderTest extends ComponentRenderTestCase
 
             self::assertStringContainsString('<header', $html);
             self::assertStringNotContainsString('sticky-top', $html);
+            self::assertStringNotContainsString(self::HEADER_MOUNT, $html);
             self::assertSame((int) $enabled, substr_count($html, 'wishlist-owner'));
         }
     }
@@ -127,6 +130,8 @@ final class StickyHeaderTest extends ComponentRenderTestCase
     private function renderHeader(string $base = ''): string
     {
         return $this->renderComponent("{% include '@ViewsTheme/storefront/layout/header.html.twig' %}", [], [
+            'ViewsTheme:Page:Header:Main' => ['Page', 'Header', 'Main'],
+            'ViewsTheme:Page:Logo' => 'empty',
             'ViewsTheme:Page:Header:Actions' => ['Page', 'Header', 'Actions'],
             'ViewsTheme:Navigation:Drawer:Action' => 'empty',
             'ViewsTheme:Language:Action' => 'empty',
@@ -142,7 +147,7 @@ final class StickyHeaderTest extends ComponentRenderTestCase
             '@Storefront/storefront/layout/header.html.twig' => <<<'TWIG'
                 {% block base_header %}
                     {% block base_header_inner %}
-                        <div class="container"><twig:ViewsTheme:Page:Header:Actions /></div>
+                        <div class="container"><twig:ViewsTheme:Page:Header:Main /></div>
                     {% endblock %}
                 {% endblock %}
                 TWIG,
