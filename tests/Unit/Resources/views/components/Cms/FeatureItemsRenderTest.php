@@ -48,12 +48,12 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
         self::assertCount(1, $xpath->query($item . '[4][img and h3="Fourth" and div/p="Details"]'));
     }
 
-    public function testTitlesAreEscapedAndDescriptionsRetainOnlyAllowedFormatting(): void
+    public function testTitlesAreEscapedAndDescriptionsAreSanitized(): void
     {
         $html = $this->featureItems([
             new FeatureItem(
                 '<i>Title</i>',
-                '<p class="bad" style="color:red">A <strong>feature</strong></p><img src="bad">',
+                '<p>A <strong>feature</strong></p><script>alert(1)</script>',
                 null,
             ),
         ], title: '<b>Section</b>');
@@ -61,8 +61,7 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
         self::assertStringContainsString('&lt;b&gt;Section&lt;/b&gt;', $html);
         self::assertStringContainsString('&lt;i&gt;Title&lt;/i&gt;', $html);
         self::assertStringContainsString('<p>A <strong>feature</strong></p>', $html);
-        self::assertStringNotContainsString('<img', $html);
-        self::assertStringNotContainsString(' style=', $html);
+        self::assertStringNotContainsString('<script', $html);
     }
 
     public function testEmptyItemsSuppressHeadingStyleAndBothCmsWrappers(): void

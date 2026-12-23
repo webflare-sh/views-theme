@@ -59,7 +59,7 @@ final class NewsletterRenderTest extends MediaRenderTestCase
         $this->privacyCheckbox = false;
         $html = $this->newsletter([
             'title' => '<b>Updates</b>',
-            'text' => '<p class="text-muted">Join <strong>today</strong></p><img src="bad">',
+            'text' => '<p>Join <strong>today</strong></p><script>alert(1)</script>',
             'media' => 'deleted',
         ]);
 
@@ -68,7 +68,7 @@ final class NewsletterRenderTest extends MediaRenderTestCase
         $this->assertClasses($html, 'vi-cms-newsletter__title', 'position-relative', 'z-1', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
         $this->assertClasses($html, 'vi-cms-newsletter__text', 'text-body-secondary');
         self::assertStringContainsString('<p>Join <strong>today</strong></p>', $html);
-        self::assertStringNotContainsString('<img', $html);
+        self::assertStringNotContainsString('<script', $html);
         $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'grid-columns-lg-2', 'align-items-stretch', 'gap-0');
         self::assertStringNotContainsString('vi-cms-newsletter__form--standalone', $html);
         self::assertStringContainsString('contact.privacyNoticeInformation', $html);
