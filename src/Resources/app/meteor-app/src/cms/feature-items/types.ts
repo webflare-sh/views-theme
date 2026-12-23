@@ -1,4 +1,5 @@
 import type {} from '../../env';
+import { normalizeItemWidth } from '../shared/itemWidth.ts';
 import { isMediaId } from '../shared/media.ts';
 
 export const ELEMENT_NAME = 'views-feature-items';
@@ -17,7 +18,7 @@ export interface FeatureItem {
 
 export interface FeatureItemsConfig {
     title: StaticField<string>;
-    elMinWidth: StaticField<string>;
+    elMinWidth: StaticField<number | null>;
     items: StaticField<FeatureItem[]>;
 }
 
@@ -37,7 +38,7 @@ function createItem(): FeatureItem {
 export function getDefaultConfig(): FeatureItemsConfig {
     return {
         title: { source: 'static', value: '' },
-        elMinWidth: { source: 'static', value: '' },
+        elMinWidth: { source: 'static', value: null },
         items: { source: 'static', value: Array.from({ length: 3 }, createItem) },
     };
 }
@@ -74,7 +75,10 @@ export function normalizeConfig(raw?: Partial<FeatureItemsConfig>): FeatureItems
     const { title, elMinWidth, items } = raw ?? {};
     return {
         title: normalizeText(title),
-        elMinWidth: normalizeText(elMinWidth),
+        elMinWidth: {
+            source: 'static',
+            value: elMinWidth?.source === 'static' ? normalizeItemWidth(elMinWidth.value) : null,
+        },
         items: {
             source: 'static',
             value: items?.source === 'static' && Array.isArray(items.value)

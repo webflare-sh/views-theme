@@ -9,7 +9,7 @@ A new element starts with three blank items. Open an item to edit it. The editor
 | Static field | Default | Stored value |
 |---|---|---|
 | `title` | Empty string | Optional section heading |
-| `elMinWidth` | Empty string | Minimum grid track width. The theme default is 220px |
+| `elMinWidth` | `null` | Minimum grid track width in whole pixels. Leave empty to use the CSS default of `220px` |
 | `items` | Three blank entries | Ordered array of `{ id, title, description, mediaId }` |
 
 An item's `id` identifies the entry across edits. Array position determines display order. The image picker stores only a media UUID or `null`. It shares selection, replacement, removal and validation with [Newsletter registration](newsletter.md#newsletter-registration-block). The move and remove controls are shared with [Product groups tab](product-groups-tab.md).
@@ -30,7 +30,7 @@ During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs 
 |---|---|---|
 | `title` | `null` | Optional `h2` above the list. Item titles use `h3` |
 | `items` | `[]` | Ordered list from `element.data.items` |
-| `itemWidth` | `null` | Positive number or CSS length in `px`, `rem`, `em` or `vw`. Unitless values become pixels |
+| `itemWidth` | `null` | Positive integer in pixels. Legacy widths are truncated to whole pixels, so `"300"`, `"300px"` and `"300.5px"` all render as `300px` |
 | `slotId` | `null` | Scope for the width override, limited to letters, digits, underscores and hyphens |
 | `cva` | `{}` | Class overrides for `root`, `title`, `items` and `item` |
 

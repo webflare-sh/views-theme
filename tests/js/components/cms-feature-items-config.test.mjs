@@ -17,7 +17,7 @@ const field = value => ({ source: 'static', value })
 test('feature items start blank with three independent stable IDs and preserve a cleared list', () => {
     const defaults = getDefaultConfig()
     assert.deepEqual(defaults.title, field(''))
-    assert.deepEqual(defaults.elMinWidth, field(''))
+    assert.deepEqual(defaults.elMinWidth, field(null))
     for (const config of [defaults, normalizeConfig(), normalizeConfig({ items: field(null) })]) {
         const { items } = config
         assert.equal(items.source, 'static')
@@ -46,7 +46,7 @@ test('normalization repairs missing and duplicate keys, strips entities and reje
     }
     const config = normalizeConfig(raw)
     assert.deepEqual(config.title, raw.title)
-    assert.deepEqual(config.elMinWidth, raw.elMinWidth)
+    assert.deepEqual(config.elMinWidth, field(250))
     const items = config.items.value
     assert.deepEqual(items[0], first)
     assert.equal(new Set(items.map(item => item.id)).size, 3)
@@ -62,7 +62,7 @@ test('normalization repairs missing and duplicate keys, strips entities and reje
         items: { source: 'mapped', value: [first] },
     })
     assert.deepEqual(malformed.title, field(''))
-    assert.deepEqual(malformed.elMinWidth, field(''))
+    assert.deepEqual(malformed.elMinWidth, field(null))
     assert.ok(malformed.items.value.every(item => !item.mediaId))
 })
 

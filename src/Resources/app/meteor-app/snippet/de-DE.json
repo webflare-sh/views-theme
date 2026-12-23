@@ -186,12 +186,12 @@
               "productStream": "Dynamische Produktgruppe auswählen …",
               "category": "Kategorie auswählen …",
               "tabName": "Nutzt Namen der Produktgruppe oder Kategorie, wenn leer",
-              "elMinWidth": "z. B. 240px"
+              "elMinWidth": "240"
             },
             "helpText": {
               "tabName": "Leer lassen, um den Namen der ausgewählten dynamischen Produktgruppe oder Kategorie zu verwenden.",
               "showCategoryButton": "Zeigt unterhalb des Produkt-Karussells einen Button zur ausgewählten Kategorie an.",
-              "elMinWidth": "Mindestbreite einer Produktkarte (z. B. 240px). Leer lassen für Theme-Standard."
+              "elMinWidth": "Mindestbreite einer Produktkarte in Pixeln (z. B. 240). Leer lassen für den Theme-Standard."
             },
             "actions": {
               "addGroup": "Gruppe hinzufügen",
@@ -220,11 +220,11 @@
             "placeholder": {
               "title": "Unsere Kategorien",
               "categories": "Kategorien auswählen …",
-              "elMinWidth": "z. B. 220px"
+              "elMinWidth": "220"
             },
             "helpText": {
               "title": "Leer lassen, um den Standardtitel „Unsere Kategorien“ in der Storefront anzuzeigen.",
-              "elMinWidth": "Mindestbreite einer Kategoriekarte (z. B. 220px). Leer lassen für Theme-Standard."
+              "elMinWidth": "Mindestbreite einer Kategoriekarte in Pixeln (z. B. 220). Leer lassen für den Theme-Standard."
             }
           }
         },
@@ -263,9 +263,12 @@
             },
             "placeholder": {
               "title": "Überschrift eingeben",
-              "elMinWidth": "Standardmäßig 220px",
+              "elMinWidth": "220",
               "itemTitle": "Titel eingeben",
               "description": "Vorteil beschreiben"
+            },
+            "helpText": {
+              "elMinWidth": "Mindestbreite pro Eintrag in Pixeln (z. B. 220). Leer lassen für den Theme-Standard."
             },
             "actions": {
               "add": "Eintrag hinzufügen",

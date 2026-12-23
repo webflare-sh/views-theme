@@ -158,13 +158,13 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
     public function testMinimumWidthRequiresAValidValueAndMatchingSlot(): void
     {
         $items = [new FeatureItem('First', '', null)];
-        foreach (['240' => '240px', '240px' => '240px', ' 12.5REM ' => '12.5rem', '8em' => '8em', '20vw' => '20vw'] as $value => $width) {
-            $html = $this->featureItems($items, width: (string) $value, slotId: 'other-slot');
-            self::assertStringContainsString('[data-cms-element-id="other-slot"] { --vi-feature-items-item-w: ' . $width . '; }', $html);
+        foreach ([240, '240', '240px', '240px; color:red'] as $width) {
+            $html = $this->featureItems($items, width: $width, slotId: 'other-slot');
+            self::assertStringContainsString('[data-cms-element-id="other-slot"] { --vi-feature-items-item-w: 240px; }', $html);
             self::assertStringNotContainsString(' style=', $html);
         }
 
-        foreach (['', '0px', '240px; color:red', '100%', '</style>'] as $invalid) {
+        foreach ([null, '', 0, -1, '0px', '</style>', true, [240]] as $invalid) {
             self::assertStringNotContainsString('<style>', $this->featureItems($items, width: $invalid));
         }
         self::assertStringNotContainsString('<style>', $this->featureItems($items, width: '240px', slotId: 'bad slot'));
@@ -180,7 +180,7 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
     private function featureItems(
         array $items,
         string $title = '',
-        string $width = '',
+        mixed $width = null,
         string $slotId = 'slot',
         bool $sidebar = false,
     ): string {

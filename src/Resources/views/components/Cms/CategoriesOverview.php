@@ -14,7 +14,6 @@ class CategoriesOverview
 {
     public const DEFAULT_ITEM_WIDTH = '220px';
 
-    private const ITEM_WIDTH_PATTERN = '/^(\d+(?:\.\d+)?)(px|rem|em|vw)?$/i';
     private const DEFAULT_BREAKPOINTS = [
         'xs' => 0,
         'sm' => 520,
@@ -36,7 +35,7 @@ class CategoriesOverview
     public mixed $categories = [];
 
     /**
-     * Minimum item width (`220px`, `220`, `16rem`). Invalid values fall back to the CSS default.
+     * Minimum item width in pixels.
      */
     public string|int|null $itemWidth = null;
 
@@ -119,10 +118,7 @@ class CategoriesOverview
         $multiplier = $dimensions === []
             ? 1
             : max(1, $dimensions['width'] / $dimensions['height'] / self::IMAGE_ASPECT_RATIO);
-        $minimumWidth = $this->slotId && $this->itemWidth ? (string) $this->itemWidth : self::DEFAULT_ITEM_WIDTH;
-        if (!str_ends_with($minimumWidth, 'px')) {
-            return $this->fallbackSizes($multiplier);
-        }
+        $minimumWidth = $this->slotId && $this->itemWidth ? $this->itemWidth : self::DEFAULT_ITEM_WIDTH;
 
         $sizes = [];
         $previous = 0;
@@ -171,12 +167,9 @@ class CategoriesOverview
 
     private function normalizeItemWidth(string|int|null $itemWidth): ?string
     {
-        $itemWidth = trim((string) $itemWidth);
-        if (!preg_match(self::ITEM_WIDTH_PATTERN, $itemWidth, $matches) || (float) $matches[1] <= 0) {
-            return null;
-        }
+        $width = (int) $itemWidth;
 
-        return $matches[1] . strtolower(($matches[2] ?? '') ?: 'px');
+        return $width > 0 ? $width . 'px' : null;
     }
 
     /**

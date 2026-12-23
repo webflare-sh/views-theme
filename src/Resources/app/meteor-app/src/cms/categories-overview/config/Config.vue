@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { data, location } from '@shopware-ag/meteor-admin-sdk';
-import { MtLoader, MtSelect, MtTextField } from '@shopware-ag/meteor-component-library';
+import { MtLoader, MtNumberField, MtSelect, MtTextField } from '@shopware-ag/meteor-component-library';
 import {
     getDatasetId,
     getDefaultConfig,
@@ -73,7 +73,7 @@ function onCategoriesChange(value: unknown): void {
     updateCategories(Array.isArray(value) ? (value as string[]) : []);
 }
 
-function onElMinWidthChange(value: string): void {
+function onElMinWidthChange(value: number | null): void {
     config.value = {
         ...config.value,
         elMinWidth: {
@@ -165,14 +165,19 @@ onBeforeUnmount(() => {
             @update:model-value="onCategoriesChange"
         />
 
-        <MtTextField
+        <MtNumberField
             :model-value="config.elMinWidth.value"
             :label="t('viewsTheme.sw-cms.elements.categoriesOverview.config.label.elMinWidth')"
             :placeholder="t('viewsTheme.sw-cms.elements.categoriesOverview.config.placeholder.elMinWidth')"
             :help-text="t('viewsTheme.sw-cms.elements.categoriesOverview.config.helpText.elMinWidth')"
+            number-type="int"
+            :min="1"
+            allow-empty
             class="wf-field"
             @update:model-value="onElMinWidthChange"
-        />
+        >
+            <template #suffix>px</template>
+        </MtNumberField>
     </div>
 </template>
 

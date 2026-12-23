@@ -83,9 +83,11 @@ final class CarouselTest extends TestCase
      */
     public static function itemWidths(): iterable
     {
-        yield 'px' => ['280px', '280px'];
+        yield 'product groups tab' => [300, '300px'];
+        yield 'product slider and cross-selling' => ['300px', '300px'];
         yield 'unitless string' => ['300', '300px'];
-        yield 'int' => [250, '250px'];
+        yield 'zero integer' => [0, null];
+        yield 'negative integer' => [-1, null];
         yield 'rem upper case' => ['18REM', '18rem'];
         yield 'decimal' => ['17.5rem', '17.5rem'];
         yield 'whitespace' => [' 280px ', '280px'];

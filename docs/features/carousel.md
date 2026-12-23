@@ -75,7 +75,7 @@ Product:Carousel
 | `Product:Carousel` | `title` | `null` | Optional heading. Also the carousel `label`; without it the label is core `component.cms.productGallery.ariaLabel` ("Product gallery containing N items") |
 | `Product:Carousel` | `boxLayout` | `default` | Passed to `Product:Box` (`standard` / empty → `default`, same as the listing) |
 | `Product:Carousel` | `slotId` | `null` | ID of the enclosing CMS element. Without it, `itemWidth` still sets image sizes but emits no width rule |
-| `Product:Carousel` | `itemWidth` | `null` | `280px`, `280` (→ px), `18rem`, `em`, `vw`. With a valid width and a `slotId`, a scoped `<style>` block sets `--vi-carousel-item-w` on `[data-cms-element-id="{{ slotId }}"]`. Anything else (`%`, `0`, extra declarations) is ignored and the CSS fallback applies |
+| `Product:Carousel` | `itemWidth` | `null` | [Product groups tab](product-groups-tab.md) passes an integer in pixels. Product sliders and cross-selling also accept strings with `px`, `rem`, `em`, `vw` or no unit (pixels). With a valid width and a `slotId`, a scoped `<style>` block sets `--vi-carousel-item-w` on `[data-cms-element-id="{{ slotId }}"]`. Anything else (`%`, `0`, extra declarations) is ignored and the CSS fallback applies |
 | `Product:Carousel` | `referrerCategoryId` | `null` | Passed through to `Product:Box` |
 
 Each card receives `list` with the carousel title or label and its zero-based position for [product selection](analytics.md).

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { MtButton, MtLoader, MtTextField } from '@shopware-ag/meteor-component-library';
+import { MtButton, MtLoader, MtNumberField, MtTextField } from '@shopware-ag/meteor-component-library';
 import { t } from '../../../i18n';
 import { addItem, moveItem, removeItem } from '../types';
 import { useFeatureItems } from '../useFeatureItems';
@@ -35,13 +35,19 @@ function remove(id: string): void {
             class="wf-field"
             @update:model-value="update('title', $event)"
         />
-        <MtTextField
+        <MtNumberField
             :model-value="config.elMinWidth.value"
             :label="t('viewsTheme.sw-cms.elements.featureItems.config.label.elMinWidth')"
             :placeholder="t('viewsTheme.sw-cms.elements.featureItems.config.placeholder.elMinWidth')"
+            :help-text="t('viewsTheme.sw-cms.elements.featureItems.config.helpText.elMinWidth')"
+            number-type="int"
+            :min="1"
+            allow-empty
             class="wf-field"
             @update:model-value="update('elMinWidth', $event)"
-        />
+        >
+            <template #suffix>px</template>
+        </MtNumberField>
 
         <div class="wf-stack wf-feature-items-config__items">
             <strong>{{ t('viewsTheme.sw-cms.elements.featureItems.config.label.items') }}</strong>

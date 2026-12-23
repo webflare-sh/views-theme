@@ -1,4 +1,5 @@
 import type {} from '../../env';
+import { normalizeItemWidth } from '../shared/itemWidth.ts';
 
 export const ELEMENT_NAME = 'views-product-groups-tab';
 export const LOCATION_ELEMENT = `${ELEMENT_NAME}-element`;
@@ -38,7 +39,7 @@ export interface ProductGroupsTabConfig {
     };
     elMinWidth: {
         source: 'static';
-        value: string;
+        value: number | null;
     };
     productLimit: {
         source: 'static';
@@ -58,7 +59,7 @@ export function getDefaultConfig(): ProductGroupsTabConfig {
         title: { source: 'static', value: '' },
         groups: { source: 'static', value: [], required: true },
         boxLayout: { source: 'static', value: 'standard' },
-        elMinWidth: { source: 'static', value: '' },
+        elMinWidth: { source: 'static', value: null },
         productLimit: { source: 'static', value: 12 },
     };
 }
@@ -112,7 +113,7 @@ export function normalizeConfig(raw: Partial<ProductGroupsTabConfig> | undefined
         },
         elMinWidth: {
             source: 'static',
-            value: typeof raw?.elMinWidth?.value === 'string' ? raw.elMinWidth.value : defaults.elMinWidth.value,
+            value: normalizeItemWidth(raw?.elMinWidth?.value),
         },
         productLimit: {
             source: 'static',

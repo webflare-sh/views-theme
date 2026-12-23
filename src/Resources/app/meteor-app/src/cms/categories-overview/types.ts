@@ -1,4 +1,5 @@
 import type {} from '../../env';
+import { normalizeItemWidth } from '../shared/itemWidth.ts';
 
 export const ELEMENT_NAME = 'views-categories-overview';
 export const LOCATION_ELEMENT = `${ELEMENT_NAME}-element`;
@@ -23,7 +24,7 @@ export interface CategoriesOverviewConfig {
     };
     elMinWidth: {
         source: 'static';
-        value: string;
+        value: number | null;
     };
 }
 
@@ -38,7 +39,7 @@ export function getDefaultConfig(): CategoriesOverviewConfig {
     return {
         title: { source: 'static', value: '' },
         categories: { source: 'static', value: [], required: true },
-        elMinWidth: { source: 'static', value: '' },
+        elMinWidth: { source: 'static', value: null },
     };
 }
 
@@ -75,7 +76,7 @@ export function normalizeConfig(raw: Partial<CategoriesOverviewConfig> | undefin
         },
         elMinWidth: {
             source: 'static',
-            value: typeof raw?.elMinWidth?.value === 'string' ? raw.elMinWidth.value : defaults.elMinWidth.value,
+            value: normalizeItemWidth(raw?.elMinWidth?.value),
         },
     };
 }

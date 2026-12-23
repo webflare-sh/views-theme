@@ -55,16 +55,8 @@ class FeatureItems
 
     private function normalizeItemWidth(mixed $value): ?string
     {
-        if (!\is_string($value) && !\is_int($value)) {
-            return null;
-        }
+        $width = \is_int($value) || \is_string($value) ? (int) $value : 0;
 
-        if (!preg_match('/^(\d+(?:\.\d+)?)(px|rem|em|vw)?$/iD', trim((string) $value), $matches)
-            || (float) $matches[1] <= 0
-        ) {
-            return null;
-        }
-
-        return $matches[1] . strtolower($matches[2] ?? 'px');
+        return $width > 0 ? $width . 'px' : null;
     }
 }

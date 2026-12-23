@@ -24,7 +24,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 |-------|------------|----------------|-------|
 | Title | `title` | `string` (`''`) | Optional heading above the grid; blank falls back to "Our categories" (`viewsTheme.cms.categoriesOverview.defaultTitle`) |
 | Categories | `categories` | `string[]` (`[]`, `required: true`) | List of category UUIDs (`type` in `page` \| `link`), selectable via multi-select |
-| Minimal item width | `elMinWidth` | `string` (`''`) | Forwarded as `itemWidth` → `--vi-categories-overview-item-w` (`grid-template-columns: repeat(var(--vi-categories-overview-repeat, auto-fit), minmax(min(100%, var(--vi-categories-overview-item-w, 220px)), 1fr))`) |
+| Minimal item width | `elMinWidth` | `number` or `null` (default) | Minimum grid track width in whole pixels. Leave empty to use the CSS default of `220px` |
 
 ## Data resolution (`CategoriesOverviewCmsElementResolver`)
 
@@ -37,7 +37,7 @@ Registered as a CMS element from the Meteor App (`src/Resources/app/meteor-app/s
 |------|---------|------|
 | `title` | `null` | Optional `<h2>` heading; blank strings normalize to `null` and fall back to the `viewsTheme.cms.categoriesOverview.defaultTitle` snippet |
 | `categories` | `[]` | `element.data.categories` (`iterable<CategoriesOverviewItem>`) |
-| `itemWidth` | `null` | Minimum item width (`220px`, `220`, `16rem`); sanitized in `#[PostMount]` and applied via a component-scoped `<style>` tag (`[data-cms-element-id="…"] { --vi-categories-overview-item-w: …; }`) |
+| `itemWidth` | `null` | Positive integer in pixels. Legacy values such as `"300"` and `"300px"` both set `--vi-categories-overview-item-w` to `300px` in the slot’s scoped `<style>` tag |
 | `slotId` | `null` | CMS slot id (`element.id`), matching `Cms:Element`'s `data-cms-element-id` wrapper |
 | `skipTarget` | `null` | CMS block id for [`Skip:Target`](carousel.md#skiptarget) + `#content-after-target-{id}` |
 | `cva` | `{}` | Slots: `root`, `title`, `items`, `item`, `link`, `media`, `image`, `placeholder`, `name` |
@@ -61,7 +61,7 @@ When no active categories are resolved, `visible` is `false` and the template re
 
 For `object-fit: cover`, a wide source must fill the height of the 4:3 frame even when its sides are cropped. The initial `sizes` hint uses the larger of the card width and the frame height multiplied by the source aspect ratio, rounded up to whole pixels. Valid media dimensions supply both native `width` and `height` attributes. Without a valid pair, the component omits both and uses the card width.
 
-Relative minimums (`rem`, `em`, `vw`) and unusable theme breakpoints fall back to `100vw`, scaled up for sources wider than 4:3. This can start a larger download than necessary. Shopware generates the thumbnail `srcset` and the browser chooses a candidate based on the hint and device pixel ratio.
+Unusable theme breakpoints fall back to `100vw`, scaled up for sources wider than 4:3. This can start a larger download than necessary. Shopware generates the thumbnail `srcset` and the browser chooses a candidate based on the hint and device pixel ratio.
 
 One `ResizeObserver` per component measures each `img[srcset]` on first layout and subsequent size changes. It updates `sizes` using the actual frame and current fit, including in full-width sections and sidebars. Hidden images keep their hint until measurable. Changing only `object-fit` takes effect on the next resize. Without JavaScript or observer support, the initial hints remain in place.
 

@@ -186,12 +186,12 @@
               "productStream": "Select dynamic product group...",
               "category": "Select category...",
               "tabName": "Uses product group or category name if empty",
-              "elMinWidth": "e.g. 240px"
+              "elMinWidth": "240"
             },
             "helpText": {
               "tabName": "Leave empty to use the name of the selected dynamic product group or category.",
               "showCategoryButton": "Displays a button linking to the selected category below the product carousel.",
-              "elMinWidth": "Minimum width of a single product card (e.g. 240px). Leave empty to use the theme default."
+              "elMinWidth": "Minimum product card width in pixels (e.g. 240). Leave empty to use the theme default."
             },
             "actions": {
               "addGroup": "Add group",
@@ -220,11 +220,11 @@
             "placeholder": {
               "title": "Our categories",
               "categories": "Select categories...",
-              "elMinWidth": "e.g. 220px"
+              "elMinWidth": "220"
             },
             "helpText": {
               "title": "Leave empty to show the default \"Our categories\" title in the storefront.",
-              "elMinWidth": "Minimum width of a single category card (e.g. 220px). Leave empty to use the theme default."
+              "elMinWidth": "Minimum category card width in pixels (e.g. 220). Leave empty to use the theme default."
             }
           }
         },
@@ -263,9 +263,12 @@
             },
             "placeholder": {
               "title": "Enter a heading",
-              "elMinWidth": "Defaults to 220px",
+              "elMinWidth": "220",
               "itemTitle": "Enter an item title",
               "description": "Describe the feature"
+            },
+            "helpText": {
+              "elMinWidth": "Minimum item width in pixels (e.g. 220). Leave empty to use the theme default."
             },
             "actions": {
               "add": "Add item",
