@@ -20,7 +20,7 @@ The editor and canvas use a separate dataset per CMS element ID. Each mounted vi
 
 `FeatureItemsCmsElementResolver` collects distinct valid media UUIDs from the static `items` field in one `Criteria` object per slot. Without valid IDs it skips collection. Enrichment uses the result to create a `FeatureItemsStruct` with an ordered list of `FeatureItem` objects. Repeated references share the image and add only one `MediaRoute` cache tag per distinct resolved image.
 
-Missing, private, spatial, non-image and URL-less media leave the remaining text visible. Titles are escaped. Descriptions are sanitized with Shopware's standard `sw_sanitize` filter. Empty editor markup such as `<p>&nbsp;<br></p>` contributes no description. An item without visible text or a resolved image disappears. With no visible items, the heading and scoped styles disappear too, allowing [CMS layout](cms.md) to suppress the empty slot and block.
+Missing, private, spatial, non-image and URL-less media leave the remaining text visible. In `#[PostMount]`, `FeatureItems` keeps entries in order when they have a trimmed title, a nonblank image URL or visible description text. It strips tags and decodes entities for the text check, so `<p>&nbsp;<br></p>` and `&#160;` count as blank. The original HTML of a visible description passes to the item for sanitization. With no items left, the list renders nothing, including the heading and scoped style. [CMS layout](cms.md) then suppresses the empty slot and block.
 
 During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs with matching slot IDs and version IDs. It checks only `views-feature-items` at `items.value[*].mediaId` and `views-newsletter` at `media.value`. PHP extracts references and intersects them with the current cleanup candidates. MySQL and MariaDB use the same query.
 
@@ -32,8 +32,25 @@ During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs 
 | `items` | `[]` | Ordered list from `element.data.items` |
 | `itemWidth` | `null` | Positive number or CSS length in `px`, `rem`, `em` or `vw`. Unitless values become pixels |
 | `slotId` | `null` | Scope for the width override, limited to letters, digits, underscores and hyphens |
-| `cva` | `{}` | Class overrides for `root`, `title`, `items`, `item`, `media`, `itemTitle` and `description` |
+| `cva` | `{}` | Class overrides for `root`, `title`, `items` and `item` |
 
-The six nested slots also accept attributes. The `items` slot is a [Grid](grid.md) with `columns="custom"`, `gap="md"` and `role="list"`. Each child has `role="listitem"`. Tracks use `auto-fit` and shrink to the available width in a narrow sidebar. With a valid width and slot ID, a scoped style assigns `--vi-feature-items-item-w` on `[data-cms-element-id="…"]`. Otherwise the CSS fallback is `220px`. Cards use natural content heights.
+The `title`, `items` and `item` slots accept nested attributes. The `items` slot is a [Grid](grid.md) with `columns="custom"`, `gap="md"` and `role="list"`. Tracks use `auto-fit` and shrink to the available width in a narrow sidebar. With a valid width and slot ID, a scoped style assigns `--vi-feature-items-item-w` on `[data-cms-element-id="…"]`. Otherwise the CSS fallback is `220px`. Items use natural content heights.
+
+| `ViewsTheme:Cms:FeatureItems:Item` prop | Default | Purpose |
+|---|---|---|
+| `title` | `''` | Escaped text in an optional `h3` |
+| `description` | `''` | Optional rich text rendered with the default `sw_sanitize` filter |
+| `media` | `null` | Resolved image passed to `ViewsTheme:Media` |
+| `sizes` | `null` | Optional thumbnail sizes map. Uses the image component's default when omitted |
+| `cva` | `{}` | Class overrides for `root`, `media`, `title` and `description` |
+
+The anonymous item component renders a `role="listitem"` root. Its `media`, `title` and `description` slots accept nested attributes. From the list, use `item:title:class` for item headings or `item:media:loading` for images.
 
 `ViewsTheme:Media` takes a resolved image as `media`, an optional `sizes` map (default `{ default: '100vw' }`) and `cva` for its root. It uses `sw_thumbnails` with `img-fluid`, translated alt text or an empty alt, and lazy loading. Callers can override image attributes, including `alt` and `loading`. Without thumbnails the original image remains available.
+
+## Override blocks
+
+| Component | Blocks |
+|---|---|
+| `ViewsTheme:Cms:FeatureItems` | `title` replaces the section heading. `items` replaces the grid. The grid forwards `item` once per filtered entry, with the current `item` in scope. |
+| `ViewsTheme:Cms:FeatureItems:Item` | `media`, `title` and `description` replace individual fields. Use an empty block to hide a field. |

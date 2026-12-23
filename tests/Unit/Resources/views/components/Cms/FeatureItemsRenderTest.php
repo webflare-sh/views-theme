@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMXPath;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotCollection;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
+use Shopware\Core\Content\Media\MediaEntity;
 use Twig\Environment;
 use Twig\TwigFunction;
 use Webflare\ViewsTheme\Resources\views\components\Cms\FeatureItems;
@@ -17,6 +18,84 @@ use Webflare\ViewsTheme\Tests\Unit\Resources\views\components\MediaRenderTestCas
 
 final class FeatureItemsRenderTest extends MediaRenderTestCase
 {
+    private const ITEM_COMPONENTS = [
+        'ViewsTheme:Cms:FeatureItems:Item' => ['Cms', 'FeatureItems', 'Item'],
+        'ViewsTheme:Media' => ['Media'],
+    ];
+
+    public function testPostMountFiltersBlankItemsAndNormalizesRemainingFieldsInOrder(): void
+    {
+        $image = $this->image();
+        $missingUrl = new MediaEntity();
+        $component = new FeatureItems();
+        $component->items = [
+            new FeatureItem(" \t\n"),
+            new FeatureItem(' First ', '<p>&nbsp;<br></p>', $missingUrl),
+            new FeatureItem('', '<p>&nbsp;</p>'),
+            new FeatureItem('', '<p>&#160;<br></p>'),
+            new FeatureItem(' ', '<p><strong>0</strong></p>'),
+            new FeatureItem('', '', $missingUrl),
+            new FeatureItem('', '<p><br></p>', $image),
+        ];
+
+        $component->postMount([]);
+
+        self::assertEquals([
+            new FeatureItem('First'),
+            new FeatureItem('', '<p><strong>0</strong></p>'),
+            new FeatureItem('', '', $image),
+        ], $component->items);
+    }
+
+    public function testItemRendersResponsiveMediaAndAcceptsSlotAttributes(): void
+    {
+        $html = $this->renderComponent(
+            <<<'TWIG'
+            <twig:ViewsTheme:Cms:FeatureItems:Item
+                title="First"
+                :description="description"
+                :media="image"
+                :sizes="{ default: '240px' }"
+                media:loading="eager"
+                title:class="text-uppercase"
+                description:id="details"
+            />
+            TWIG,
+            ['image' => $this->image(), 'description' => '<p>Details</p><script>alert(1)</script>'],
+            self::ITEM_COMPONENTS,
+        );
+
+        self::assertStringContainsString('role="listitem"', $html);
+        $this->assertClasses($html, 'vi-cms-feature-item', 'd-flex', 'flex-column');
+        $this->assertClasses($html, 'vi-cms-feature-item__media', 'vi-media', 'img-fluid');
+        self::assertStringContainsString('sizes="240px"', $html);
+        self::assertStringContainsString('loading="eager"', $html);
+        $this->assertClasses($html, 'vi-cms-feature-item__title', 'text-uppercase');
+        self::assertStringContainsString('>First</h3>', $html);
+        self::assertStringContainsString('id="details"', $html);
+        self::assertStringContainsString('<p>Details</p>', $html);
+        self::assertStringNotContainsString('<script', $html);
+    }
+
+    public function testItemBlocksCanReplaceOrHideIndividualFields(): void
+    {
+        $html = $this->renderComponent(
+            <<<'TWIG'
+            <twig:ViewsTheme:Cms:FeatureItems:Item title="First" description="Details" :media="image">
+                <twig:block name="media"></twig:block>
+                <twig:block name="title"><h4>{{ title }}</h4></twig:block>
+                <twig:block name="description"><p>{{ description }}</p></twig:block>
+            </twig:ViewsTheme:Cms:FeatureItems:Item>
+            TWIG,
+            ['image' => $this->image()],
+            self::ITEM_COMPONENTS,
+        );
+
+        self::assertStringNotContainsString('<img', $html);
+        self::assertStringContainsString('<h4>First</h4>', $html);
+        self::assertStringContainsString('<p>Details</p>', $html);
+    }
+
     public function testBridgesRenderOnlyPopulatedItemsInOrderInACustomGrid(): void
     {
         $html = $this->featureItems([
@@ -30,7 +109,7 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
         self::assertStringContainsString('data-cms-element-id="slot"', $html);
         $this->assertClasses($html, 'vi-cms-element', 'g-col-md-12', 'g-col-lg-1');
         $this->assertClasses($html, 'vi-cms-feature-items__items', 'vi-grid', 'd-grid', 'gap-4');
-        $this->assertClasses($html, 'vi-cms-feature-items__media', 'vi-media', 'img-fluid');
+        $this->assertClasses($html, 'vi-cms-feature-items__item', 'vi-cms-feature-item');
         self::assertStringNotContainsString('<h2', $html);
         self::assertStringNotContainsString('data-component=', $html);
         self::assertStringNotContainsString(' style=', $html);
@@ -130,7 +209,7 @@ final class FeatureItemsRenderTest extends MediaRenderTestCase
                 'ViewsTheme:Cms:Block' => ['Cms', 'Block'],
                 'ViewsTheme:Cms:Element' => ['Cms', 'Element'],
                 'ViewsTheme:Grid' => ['Grid'],
-                'ViewsTheme:Media' => ['Media'],
+                ...self::ITEM_COMPONENTS,
             ],
             classComponents: ['ViewsTheme:Cms:FeatureItems' => [
                 'class' => FeatureItems::class,

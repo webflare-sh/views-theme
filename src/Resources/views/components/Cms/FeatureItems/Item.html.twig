@@ -1,0 +1,31 @@
+{% props
+    title = '',
+    description = '',
+    media = null,
+    sizes = null, # Media sizes map
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['media', 'title', 'description']) %}
+
+<div {{ attributes.defaults({ role: 'listitem' }) }} class="{{ vi_class('root') }}">
+    {% block media %}
+        {% if media %}
+            <twig:ViewsTheme:Media
+                class="{{ vi_class('media') }}"
+                {{ ...vi_attrs('media').defaults({ media: media, sizes: sizes }).all() }}
+            />
+        {% endif %}
+    {% endblock %}
+    {% block title %}
+        {% if title is not empty %}
+            <h3 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h3>
+        {% endif %}
+    {% endblock %}
+    {% block description %}
+        {% if description is not empty %}
+            <div {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ description|sw_sanitize }}</div>
+        {% endif %}
+    {% endblock %}
+</div>
