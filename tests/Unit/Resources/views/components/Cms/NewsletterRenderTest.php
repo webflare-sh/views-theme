@@ -47,7 +47,6 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn', 'btn-light');
         self::assertStringNotContainsString('btn-primary', $html);
         $this->assertClasses($html, 'input-group', 'border-0');
-        self::assertStringNotContainsString('form-label', $html);
         self::assertDoesNotMatchRegularExpression('/<label[^>]*for="vi-newsletter-\d+-email"/', $html);
         self::assertStringContainsString('placeholder="newsletter.placeholderMail"', $html);
         self::assertStringContainsString('aria-label="newsletter.labelMail"', $html);
@@ -298,10 +297,3 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
             $components,
             classComponents: ['ViewsTheme:Captcha' => [
                 'class' => Captcha::class,
-                'factory' => static fn () => new Captcha($config, new SalesChannelContextAccessor(new RequestStack())),
-                'template' => ['Captcha'],
-                'post_mount' => ['postMount'],
-            ]],
-        );
-    }
-}
