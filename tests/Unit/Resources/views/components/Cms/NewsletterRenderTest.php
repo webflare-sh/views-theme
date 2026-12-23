@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Webflare\ViewsTheme\Tests\Unit\Resources\views\components\Cms;
 
 use Composer\InstalledVersions;
+use DOMDocument;
+use DOMXPath;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotCollection;
 use Shopware\Core\Content\Cms\Aggregate\CmsSlot\CmsSlotEntity;
 use Shopware\Core\Content\Media\Aggregate\MediaThumbnail\MediaThumbnailCollection;
@@ -37,11 +39,14 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('data-cms-element-id="slot"', $html);
         self::assertStringContainsString('g-col-md-12', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter', 'position-relative', 'rounded-4', 'overflow-hidden');
-        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1');
+        $this->assertClasses($html, 'vi-cms-newsletter', 'bg-body-tertiary', 'border', 'rounded-4', 'overflow-hidden');
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'align-items-stretch', 'gap-0');
+        $this->assertClasses($html, 'vi-cms-newsletter__panel', 'position-relative', 'overflow-hidden', 'd-flex', 'flex-column', 'justify-content-center', 'p-6', 'p-lg-8', 'p-xl-9');
         $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
-        $this->assertClasses($html, 'vi-cms-newsletter__form', 'vi-newsletter-form', 'bg-body', 'text-body', 'rounded-3', 'shadow-sm');
-        $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn-primary');
+        $this->assertClasses($html, 'vi-cms-newsletter__form', 'vi-newsletter-form', 'position-relative', 'z-1');
+        $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn');
+        self::assertStringNotContainsString('btn-primary', $html);
+        $this->assertClasses($html, 'vi-privacy-note__link', 'text-decoration-underline');
         $this->assertClasses($html, 'vi-newsletter-form-messages', 'd-contents');
         self::assertStringNotContainsString('grid-columns-lg-2', $html);
         self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
@@ -66,10 +71,12 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         ]);
 
         self::assertStringContainsString('&lt;b&gt;Updates&lt;/b&gt;', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter__title', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
+        $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-body', 'd-flex', 'flex-column', 'justify-content-center', 'gap-3', 'p-6', 'p-lg-8', 'p-xl-9');
+        $this->assertClasses($html, 'vi-cms-newsletter__title', 'text-body', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
+        $this->assertClasses($html, 'vi-cms-newsletter__text', 'text-body-secondary');
         self::assertStringContainsString('<p>Join <strong>today</strong></p>', $html);
         self::assertStringNotContainsString('<img', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'grid-columns-lg-2', 'align-items-center');
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'grid-columns-lg-2', 'align-items-stretch', 'gap-0');
         self::assertStringNotContainsString('vi-cms-newsletter__form--standalone', $html);
         self::assertStringContainsString('contact.privacyNoticeInformation', $html);
         self::assertStringNotContainsString('name="acceptedDataProtection"', $html);
@@ -94,7 +101,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
     }
 
-    public function testDecorativeBackgroundSpansBothColumnsAndTakesPrecedenceOverColor(): void
+    public function testDecorativeBackgroundIsConfinedToTheFormPanelAndTakesPrecedenceOverColor(): void
     {
         $html = $this->newsletter(['text' => '<p>Updates</p>', 'backgroundColor' => '#abc'], $this->image());
 
@@ -107,19 +114,33 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('title="Spring"', $html);
         self::assertStringContainsString('srcset="/thumbnail.jpg 800w"', $html);
         self::assertStringContainsString('sizes="100vw"', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter__content', 'z-1', 'grid-columns-1', 'grid-columns-lg-2');
-        $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-white');
-        $this->assertClasses($html, 'vi-cms-newsletter__form', 'bg-body', 'text-body');
-        self::assertMatchesRegularExpression('/<p>Updates<\/p>.*<form\b/s', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'grid-columns-lg-2');
+        $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-body');
+        $this->assertClasses($html, 'vi-cms-newsletter__panel', 'vi-cms-newsletter__panel--image');
+        $this->assertClasses($html, 'vi-cms-newsletter__form', 'position-relative', 'z-1');
+
+        $document = new DOMDocument();
+        $document->loadHTML($html, \LIBXML_NOERROR);
+        $xpath = new DOMXPath($document);
+        $grid = '//div[contains(@class, "vi-cms-newsletter__content")]';
+        $panel = $grid . '/div[2][contains(@class, "vi-cms-newsletter__panel")]';
+        self::assertCount(1, $xpath->query($grid . '/div[1][contains(@class, "vi-cms-newsletter__intro")]//p[.="Updates"]'));
+        self::assertCount(1, $xpath->query($panel . '/div[contains(@class, "vi-cms-newsletter__media")]/img'));
+        self::assertCount(1, $xpath->query($panel . '/div[@data-component="ViewsTheme:Newsletter:Form"]//input[@type="email"]'));
+        self::assertCount(0, $xpath->query($panel . '/div[contains(@class, "bg-body") or contains(@class, "bg-white")]'));
+        self::assertCount(0, $xpath->query($grid . '//*[@style]'));
     }
 
-    public function testColorsAreScopedToTheSlotWhenMediaIsUnavailable(): void
+    public function testColorsAreScopedToTheSlotFormPanelWhenMediaIsUnavailable(): void
     {
-        foreach (['#DEF' => '#000', '#102030' => '#fff'] as $background => $text) {
+        foreach (['#F87060' => '#000', '#DEF' => '#000', '#102030' => '#fff'] as $background => $text) {
             $html = $this->newsletter(['title' => 'Updates', 'media' => 'deleted', 'backgroundColor' => $background]);
 
             $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-lg-2');
-            self::assertStringContainsString('[data-cms-element-id="slot"] .vi-cms-newsletter {', $html);
+            $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-body');
+            self::assertStringNotContainsString('vi-cms-newsletter__panel--image', $html);
+            self::assertStringContainsString('[data-cms-element-id="slot"] .vi-cms-newsletter__panel {', $html);
+            self::assertStringNotContainsString('[data-cms-element-id="slot"] .vi-cms-newsletter {', $html);
             self::assertStringContainsString("--vi-cms-newsletter-bg: $background;", $html);
             self::assertStringContainsString("--vi-cms-newsletter-text-color: $text;", $html);
             self::assertStringNotContainsString(' style=', $html);
@@ -136,6 +157,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
     {
         $html = $this->newsletter(withFooter: true);
 
+        self::assertSame(1, substr_count($html, 'btn-primary'));
         self::assertSame(2, preg_match_all('/<form\b[^>]* id="(vi-newsletter-\d+)"/', $html, $matches));
         self::assertNotSame($matches[1][0], $matches[1][1]);
         foreach ($matches[1] as $id) {
@@ -144,6 +166,11 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         }
         self::assertSame(2, preg_match_all('/id="(form-[^"]+-basic-captcha-input)"/', $html, $captchaMatches));
         self::assertNotSame($captchaMatches[1][0], $captchaMatches[1][1]);
+    }
+
+    protected function translate(string $value, array $parameters = []): string
+    {
+        return ($parameters['%privacyModalTagOpen%'] ?? '') . $value . ($parameters['%privacyModalTagClose%'] ?? '');
     }
 
     protected function configValue(string $key): mixed

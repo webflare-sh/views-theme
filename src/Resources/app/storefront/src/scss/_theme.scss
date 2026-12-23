@@ -120,27 +120,8 @@
   --vi-drawer-width: min(420px, 100vw);
 }
 
-.vi-cms-newsletter {
+.vi-cms-newsletter__panel {
   --vi-cms-newsletter-on-primary: #{color-contrast($primary, #000, #fff, 4.5)};
-
-  .vi-newsletter-form__submit.btn-primary {
-    --btn-color: var(--vi-cms-newsletter-on-primary);
-    --btn-disabled-color: #{color-contrast($light, #000, #fff, 4.5)};
-  }
-
-  @if contrast-ratio($primary, $body-bg) < 3 {
-    .vi-newsletter-form__email .input-group {
-      --border-color: rgba(var(--body-color-rgb), 0.65);
-
-      > .vi-newsletter-form__submit.btn-primary {
-        border-inline-start: var(--border-width) solid var(--border-color);
-      }
-    }
-
-    .form-required-label {
-      color: inherit;
-    }
-  }
 }
 
 .vi-product-listing {

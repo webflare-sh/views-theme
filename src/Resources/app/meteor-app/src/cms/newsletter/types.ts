@@ -65,6 +65,15 @@ export function normalizeConfig(raw?: Partial<NewsletterConfig>): NewsletterConf
     return config;
 }
 
+export function getPanelBackground(imageUrl: string | null, color: string) {
+    const backgroundColor = imageUrl ? '' : color;
+    return {
+        imageUrl,
+        backgroundColor,
+        darkText: backgroundColor !== '' && prefersDarkText(backgroundColor),
+    };
+}
+
 export function prefersDarkText(color: string): boolean {
     const hex = color.length === 4 ? color.slice(1).replace(/./g, '$&$&') : color.slice(1);
     const [red, green, blue] = [0, 2, 4].map((offset) => {

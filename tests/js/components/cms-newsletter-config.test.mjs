@@ -3,12 +3,28 @@ import { test } from 'node:test'
 import {
     getDatasetId,
     getDefaultConfig,
+    getPanelBackground,
     isPublicImage,
     normalizeConfig,
     prefersDarkText,
 } from '../../../src/Resources/app/meteor-app/src/cms/newsletter/types.ts'
 
 const id = 'a'.repeat(32)
+
+test('newsletter form panel uses light text over a photo and restores the fallback contrast when removed', () => {
+    assert.deepEqual(getPanelBackground('/image.jpg', '#F87060'), {
+        imageUrl: '/image.jpg', backgroundColor: '', darkText: false,
+    })
+    assert.deepEqual(getPanelBackground(null, '#F87060'), {
+        imageUrl: null, backgroundColor: '#F87060', darkText: true,
+    })
+    assert.deepEqual(getPanelBackground(null, '#102030'), {
+        imageUrl: null, backgroundColor: '#102030', darkText: false,
+    })
+    assert.deepEqual(getPanelBackground(null, ''), {
+        imageUrl: null, backgroundColor: '', darkText: false,
+    })
+})
 
 test('newsletter config keeps formatted copy and stores only a static media ID', () => {
     const config = getDefaultConfig()

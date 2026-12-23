@@ -18,35 +18,17 @@
 {% set hasIntro = title is not empty or hasText %}
 {% set hasMedia = media.url|default('') is not empty %}
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['content', 'intro', 'title', 'text', 'form', 'media']) %}
+{% do vi_define_attrs(['content', 'intro', 'title', 'text', 'panel', 'media', 'form']) %}
 
 <div {{ attributes }} class="{{ vi_class('root') }}">
     {% if not hasMedia and element.data.backgroundColor|default(null) and element.id|default('') matches '/^[a-z0-9_-]+$/iD' %}
         <style>
-            [data-cms-element-id="{{ element.id }}"] .vi-cms-newsletter {
+            [data-cms-element-id="{{ element.id }}"] .vi-cms-newsletter__panel {
                 --vi-cms-newsletter-bg: {{ element.data.backgroundColor }};
                 --vi-cms-newsletter-text-color: {{ element.data.textColor }};
             }
         </style>
     {% endif %}
-
-    {% block media %}
-        {% if hasMedia %}
-            <div {{ vi_attrs('media') }} class="{{ vi_class('media') }}" aria-hidden="true">
-                {% sw_thumbnails 'cms-newsletter-image' with {
-                    media: media,
-                    autoColumnSizes: false,
-                    sizes: { default: '100vw' },
-                    attributes: {
-                        class: vi_class('image'),
-                        alt: '',
-                        title: '',
-                        loading: 'lazy',
-                    },
-                } %}
-            </div>
-        {% endif %}
-    {% endblock %}
 
     <twig:ViewsTheme:Grid
         class="{{ vi_class('content', { split: hasIntro }) }}"
@@ -55,7 +37,7 @@
         <twig:block name="content">
             {% vi_block intro %}
                 {% if hasIntro %}
-                    <div {{ vi_attrs('intro') }} class="{{ vi_class('intro', { image: hasMedia }) }}">
+                    <div {{ vi_attrs('intro') }} class="{{ vi_class('intro') }}">
                         {% vi_block title %}
                             {% if title is not empty %}
                                 <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h2>
@@ -71,12 +53,37 @@
                 {% endif %}
             {% endvi_block %}
 
-            {% vi_block form %}
-                <twig:ViewsTheme:Newsletter:Form
-                    class="{{ vi_class('form', { standalone: not hasIntro }) }}"
-                    messages:class="{{ vi_class('messages') }}"
-                    {{ ...vi_attrs('form') }}
-                />
+            {% vi_block panel %}
+                <div {{ vi_attrs('panel') }} class="{{ vi_class('panel', { image: hasMedia }) }}">
+                    {% vi_block media %}
+                        {% if hasMedia %}
+                            <div {{ vi_attrs('media') }} class="{{ vi_class('media') }}" aria-hidden="true">
+                                {% sw_thumbnails 'cms-newsletter-image' with {
+                                    media: media,
+                                    autoColumnSizes: false,
+                                    sizes: { default: '100vw' },
+                                    attributes: {
+                                        class: vi_class('image'),
+                                        alt: '',
+                                        title: '',
+                                        loading: 'lazy',
+                                    },
+                                } %}
+                            </div>
+                        {% endif %}
+                    {% endvi_block %}
+
+                    {% vi_block form %}
+                        <twig:ViewsTheme:Newsletter:Form
+                            class="{{ vi_class('form', { standalone: not hasIntro }) }}"
+                            messages:class="{{ vi_class('messages') }}"
+                            {{ ...vi_attrs('form').defaults({
+                                'submit:color': 'none',
+                                'privacy:cva': { link: vi_class('privacyLink') },
+                            }).all() }}
+                        />
+                    {% endvi_block %}
+                </div>
             {% endvi_block %}
         </twig:block>
     </twig:ViewsTheme:Grid>

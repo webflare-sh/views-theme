@@ -2,11 +2,11 @@
 import { computed } from 'vue';
 import { MtLoader } from '@shopware-ag/meteor-component-library';
 import { t } from '../../i18n';
-import { prefersDarkText } from './types';
+import { getPanelBackground } from './types';
 import { useNewsletter } from './useNewsletter';
 
 const { config, isLoading, imageUrl } = useNewsletter();
-const backgroundColor = computed(() => imageUrl.value ? '' : config.value.backgroundColor.value);
+const panel = computed(() => getPanelBackground(imageUrl.value, config.value.backgroundColor.value));
 const excerpt = computed(() => {
     const template = document.createElement('template');
     template.innerHTML = config.value.text.value;
@@ -23,39 +23,61 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
         <MtLoader :backdrop="false" />
     </div>
 
-    <div v-else class="wf-row wf-newsletter">
-        <div v-if="imageUrl" class="wf-newsletter__background wf-newsletter__photo" aria-hidden="true">
-            <img :src="imageUrl" alt="" class="wf-newsletter__image" />
-        </div>
-        <svg v-else-if="backgroundColor" class="wf-newsletter__background" aria-hidden="true">
-            <rect width="100%" height="100%" :fill="backgroundColor" />
-        </svg>
-        <div
-            v-if="hasIntro"
-            class="wf-stack wf-newsletter__content"
-            :class="{ 'wf-newsletter__content--dark': backgroundColor && prefersDarkText(backgroundColor) }"
-        >
+    <div v-else class="wf-row wf-surface wf-newsletter">
+        <div v-if="hasIntro" class="wf-stack wf-newsletter__intro">
             <h2 v-if="config.title.value.trim()" class="wf-newsletter__title">{{ config.title.value }}</h2>
             <span v-if="excerpt" class="wf-newsletter__text">{{ excerpt }}</span>
         </div>
-        <div class="wf-row wf-surface wf-newsletter__form" :class="{ 'wf-newsletter__form--standalone': !hasIntro }">
-            <span class="wf-surface wf-newsletter__email">{{ t('viewsTheme.sw-cms.elements.newsletter.preview.email') }}</span>
-            <span class="wf-surface wf-newsletter__submit">{{ t('viewsTheme.sw-cms.elements.newsletter.preview.submit') }}</span>
+        <div class="wf-stack wf-newsletter__panel" :class="{ 'wf-newsletter__panel--light': panel.darkText }">
+            <div v-if="panel.imageUrl" class="wf-newsletter__background wf-newsletter__photo" aria-hidden="true">
+                <img :src="panel.imageUrl" alt="" class="wf-newsletter__image" />
+            </div>
+            <svg v-else-if="panel.backgroundColor" class="wf-newsletter__background" aria-hidden="true">
+                <rect width="100%" height="100%" :fill="panel.backgroundColor" />
+            </svg>
+            <div class="wf-stack wf-newsletter__form" :class="{ 'wf-newsletter__form--standalone': !hasIntro }">
+                <span>{{ t('viewsTheme.sw-cms.elements.newsletter.preview.email') }}</span>
+                <div class="wf-row wf-newsletter__controls">
+                    <span class="wf-surface wf-newsletter__email"></span>
+                    <span class="wf-surface wf-newsletter__submit">{{ t('viewsTheme.sw-cms.elements.newsletter.preview.submit') }}</span>
+                </div>
+                <span class="wf-newsletter__privacy">{{ t('viewsTheme.sw-cms.elements.newsletter.preview.privacy') }}</span>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
 .wf-newsletter {
-    --wf-row-gap: var(--wf-newsletter-gap, var(--scale-size-16));
+    --wf-row-gap: var(--wf-newsletter-gap, var(--scale-size-0));
+    --wf-surface-bg: var(--wf-newsletter-bg, var(--color-background-tertiary-default));
+    --wf-surface-border-radius: var(--wf-newsletter-radius, var(--border-radius-l));
+    overflow: hidden;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.wf-newsletter__intro,
+.wf-newsletter__panel {
+    --wf-stack-gap: var(--wf-newsletter-column-gap, var(--scale-size-12));
+    flex: 1 1 var(--wf-newsletter-column-basis, var(--scale-size-256));
+    min-width: var(--wf-newsletter-column-min-width, var(--scale-size-0));
+    justify-content: center;
+    padding: var(--wf-newsletter-column-padding, var(--scale-size-24));
+    overflow-wrap: anywhere;
+}
+
+.wf-newsletter__panel {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: var(--wf-newsletter-padding, var(--scale-size-24));
-    border-radius: var(--wf-newsletter-radius, var(--border-radius-l));
-    background-color: var(--wf-newsletter-bg, var(--color-interaction-primary-hover));
+    background-color: var(--wf-newsletter-panel-bg, var(--color-interaction-primary-hover));
+    color: var(--wf-newsletter-panel-color, var(--color-static-white));
+}
+
+.wf-newsletter__panel--light {
+    --wf-newsletter-panel-color: var(--color-static-black);
+    --wf-newsletter-submit-color: var(--color-static-white);
 }
 
 .wf-newsletter__background,
@@ -77,25 +99,9 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
 
 .wf-newsletter__photo::after {
     content: '';
-    background: var(--wf-newsletter-scrim, linear-gradient(110deg,
-        color-mix(in srgb, var(--color-static-black) 74%, transparent),
+    background: var(--wf-newsletter-scrim, linear-gradient(135deg,
+        color-mix(in srgb, var(--color-static-black) 68%, transparent),
         color-mix(in srgb, var(--color-static-black) 60%, transparent)));
-}
-
-.wf-newsletter__content,
-.wf-newsletter__form {
-    flex: 1 1 var(--wf-newsletter-column-basis, var(--scale-size-256));
-    min-width: var(--wf-newsletter-column-min-width, var(--scale-size-0));
-    overflow-wrap: anywhere;
-}
-
-.wf-newsletter__content {
-    --wf-stack-gap: var(--wf-newsletter-content-gap, var(--scale-size-12));
-    color: var(--wf-newsletter-content-color, var(--color-static-white));
-}
-
-.wf-newsletter__content--dark {
-    --wf-newsletter-content-color: var(--color-static-black);
 }
 
 .wf-newsletter__title {
@@ -105,6 +111,7 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
 }
 
 .wf-newsletter__text {
+    color: var(--wf-newsletter-text-color, var(--color-text-secondary-default));
     display: -webkit-box;
     -webkit-line-clamp: var(--wf-newsletter-text-lines, 3);
     -webkit-box-orient: vertical;
@@ -112,28 +119,36 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
 }
 
 .wf-newsletter__form {
-    --wf-row-gap: var(--wf-newsletter-form-gap, var(--scale-size-8));
-    flex-wrap: wrap;
-    padding: var(--wf-newsletter-form-padding, var(--scale-size-16));
-    box-shadow: var(--wf-newsletter-form-shadow, 0 var(--scale-size-4) var(--scale-size-16) var(--color-elevation-shadow-default));
+    --wf-stack-gap: var(--wf-newsletter-form-gap, var(--scale-size-8));
 }
 
 .wf-newsletter__form--standalone {
+    width: 100%;
     max-width: var(--wf-newsletter-form-max-width, calc(2 * var(--scale-size-256) + var(--scale-size-48)));
+    margin-inline: auto;
 }
 
-.wf-newsletter__email,
-.wf-newsletter__submit {
-    padding: var(--wf-newsletter-field-padding, var(--scale-size-8));
+.wf-newsletter__controls {
+    --wf-row-gap: var(--wf-newsletter-controls-gap, var(--scale-size-0));
+    --wf-surface-border-radius: var(--wf-newsletter-field-radius, var(--scale-size-0));
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: var(--wf-newsletter-controls-radius, var(--border-radius-s));
 }
 
 .wf-newsletter__email {
+    --wf-surface-bg: var(--wf-newsletter-email-bg, var(--color-static-white));
     flex: 1;
-    color: var(--wf-newsletter-email-color, var(--color-text-secondary-default));
 }
 
 .wf-newsletter__submit {
-    --wf-surface-bg: var(--wf-newsletter-submit-bg, var(--color-interaction-primary-hover));
-    color: var(--wf-newsletter-submit-color, var(--color-static-white));
+    --wf-surface-bg: var(--wf-newsletter-submit-bg, var(--wf-newsletter-panel-color, var(--color-static-white)));
+    --wf-surface-border-color: var(--wf-surface-bg);
+    color: var(--wf-newsletter-submit-color, var(--color-static-black));
+    padding: var(--wf-newsletter-submit-padding, var(--scale-size-8));
+}
+
+.wf-newsletter__privacy {
+    font-size: var(--wf-newsletter-privacy-font-size, var(--font-size-xs));
 }
 </style>

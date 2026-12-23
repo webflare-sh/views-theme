@@ -223,6 +223,7 @@
           "label": "Newsletter-Anmeldung",
           "preview": {
             "email": "E-Mail-Adresse",
+            "privacy": "Datenschutzhinweis",
             "submit": "Anmelden"
           },
           "config": {
@@ -232,7 +233,7 @@
               "media": "Hintergrundbild (optional)",
               "backgroundColor": "Hintergrundfarbe (optional)"
             },
-            "backgroundColorHelp": "Gilt, wenn kein Hintergrundbild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
+            "backgroundColorHelp": "Gilt nur für den Formularbereich, wenn kein Bild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
             "actions": {
               "resetColor": "Primärfarbe des Themes verwenden",
               "select": "Bild auswählen",
