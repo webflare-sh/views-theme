@@ -119,6 +119,8 @@ The page, all section, and all 40 core block templates are overridden under `vie
 | `element/cms-element-views-product-groups-tab.html.twig` | `Cms:ProductGroupsTab` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: theme `Tabs` + `Product:Carousel` + optional category CTA). See [Product groups tab](product-groups-tab.md) |
 | `element/cms-element-buy-box.html.twig` | `Cms:BuyBox` (theme option "Show product header", variant switch in place). See [Buy container](buy-container.md#cms-buy-box-option) |
 | `element/cms-element-views-categories-overview.html.twig` | `Cms:CategoriesOverview` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: linked category cards with image/placeholder in a responsive `Grid`). See [Categories overview](categories-overview.md) |
+| `block/cms-block-views-slider.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
+| `element/cms-element-views-slider.html.twig` | [Slider](slider.md) uses the [section breakpoints](#section-layout-settings) for slot-scoped aspect ratios and responsive images. The slot and block disappear when no slide has both a title and an image. |
 | `block/cms-block-views-feature-items.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
 | `element/cms-element-views-feature-items.html.twig` | [Feature items](feature-items.md) renders an optional heading and a responsive list of images, headings and rich text. Empty items and empty lists disappear. |
 | `block/cms-block-views-newsletter.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |

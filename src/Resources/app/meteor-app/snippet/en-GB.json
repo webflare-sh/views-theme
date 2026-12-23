@@ -123,6 +123,57 @@
         "unavailable": "The image is unavailable."
       },
       "elements": {
+        "slider": {
+          "label": "Slider",
+          "empty": "No slides yet.",
+          "count": "1 of {total}",
+          "buttonLabel": "Learn more",
+          "config": {
+            "fallback": "Slide {index}",
+            "viewport": "Viewport",
+            "mobile": "Mobile",
+            "tablet": "Tablet",
+            "desktop": "Desktop",
+            "aspectRatio": "Aspect ratio",
+            "width": "Width",
+            "height": "Height",
+            "inherited": "Inherited from {viewport}",
+            "fallbackImage": "Using the {viewport} image",
+            "defaultRatio": "Default ratio",
+            "incompleteRatio": "Enter both values to override the aspect ratio.",
+            "autoplay": "Autoplay",
+            "autoplayInterval": "Autoplay interval",
+            "items": "Slides",
+            "media": "Background image",
+            "required": "A title and an image in at least one viewport are required to display the slide.",
+            "title": "Title",
+            "headingTag": "Heading level",
+            "description": "Description",
+            "linkType": "Link target",
+            "none": "No link",
+            "url": "Custom URL",
+            "invalidUrl": "Enter an HTTP or HTTPS address, a path starting with / or a fragment starting with #.",
+            "category": "Category",
+            "product": "Product",
+            "landing_page": "Landing page",
+            "newTab": "Open in new tab",
+            "linkStyle": "Link presentation",
+            "button": "Button",
+            "full": "Entire slide",
+            "buttonLabel": "Button label",
+            "add": "Add slide",
+            "moveUp": "Move slide up",
+            "moveDown": "Move slide down",
+            "remove": "Remove slide",
+            "search": "Search",
+            "loadMore": "Load more",
+            "noResults": "No results.",
+            "unavailable": "The selected target is unavailable.",
+            "loading": "Loading…",
+            "error": "Could not load data.",
+            "retry": "Retry"
+          }
+        },
         "productListing": {
           "config": {
             "filter": {
@@ -287,6 +338,9 @@
         }
       },
       "blocks": {
+        "slider": {
+          "label": "Slider"
+        },
         "featureItems": {
           "label": "Feature items"
         },

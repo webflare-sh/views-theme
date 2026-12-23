@@ -15,6 +15,21 @@ declare global {
                 private?: boolean;
                 mediaType?: { name?: string } | null;
             };
+            product: {
+                id: string;
+                name?: string | null;
+                productNumber?: string;
+                active?: boolean | null;
+                parentId?: string | null;
+                translated?: { name?: string | null };
+            };
+            landing_page: {
+                id: string;
+                name?: string | null;
+                active?: boolean;
+                cmsPageId?: string | null;
+                translated?: { name?: string | null; url?: string | null };
+            };
             product_stream: {
                 id: string;
                 name?: string;

@@ -303,6 +303,19 @@
             <tag name="shopware.cms.data_resolver"/>
         </service>
 
+        <service id="Webflare\ViewsTheme\Cms\SliderCmsElementResolver">
+            <argument type="service" id="Shopware\Core\Content\Category\Service\CategoryUrlGenerator"/>
+            <argument type="service" id="Webflare\ViewsTheme\Service\ProductDetailUrlBuilder"/>
+            <argument type="service" id="Shopware\Core\Content\Seo\SeoUrlPlaceholderHandlerInterface"/>
+            <argument type="service" id="Shopware\Core\Framework\Adapter\Cache\CacheTagCollector"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="Shopware\Core\Content\Product\SalesChannel\ProductCloseoutFilterFactory"/>
+            <argument type="service" id="category.repository"/>
+            <argument type="service" id="sales_channel.product.repository"/>
+            <argument type="service" id="landing_page.repository"/>
+            <tag name="shopware.cms.data_resolver"/>
+        </service>
+
         <service id="Webflare\ViewsTheme\Subscriber\CmsMediaSubscriber">
             <argument type="service" id="Doctrine\DBAL\Connection"/>
             <tag name="kernel.event_subscriber"/>

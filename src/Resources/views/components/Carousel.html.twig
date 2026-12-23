@@ -22,7 +22,7 @@
 {% set trackId = id ~ '-track' %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['track', 'controls', 'control', 'dots']) %}
+{% do vi_define_attrs(['track', 'controls', 'control', 'dots', 'autoplay']) %}
 
 {% set counts = slides is mapping ? slides : { base: slides } %}
 {% set slideStyles = [] %}
@@ -60,6 +60,15 @@
     }) }}
     class="{{ vi_class('root', { placement: placement, grid: showDots or placement in ['inside', 'outside'] }) }}"
 >
+    {% if autoSlide and slideCount != 1 %}
+        {% block autoplay %}
+            <twig:ViewsTheme:Carousel:Autoplay
+                class="{{ vi_class('autoplay') }}"
+                {{ ...vi_attrs('autoplay').defaults({ 'aria-controls': trackId }).all() }}
+            />
+        {% endblock %}
+    {% endif %}
+
     <div
         {{ vi_attrs('track').without('style').defaults(slideMarkers|merge({
             style: slideStyles ? slideStyles|join('; ') : false,

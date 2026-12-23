@@ -48,6 +48,7 @@ Full setup (theme assignment, asset build): [docs/getting-started.md](docs/getti
 
 ## Features (summary)
 
+- [**CMS slider**](docs/features/slider.md) — responsive banner images, semantic headings, per-slide links and optional autoplay.
 - **Variants grid** — paginated multi-variant add-to-cart on the PDP (plugin config).
 - **Preferred delivery date** — optional date picker on checkout confirm, stored as an order custom field.
 - **UX Twig components** — `<twig:ViewsTheme:…>` with props, CVA, and attributes.

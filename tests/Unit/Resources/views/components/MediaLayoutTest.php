@@ -48,6 +48,32 @@ final class MediaLayoutTest extends ComponentRenderTestCase
         self::assertDoesNotMatchRegularExpression('/vi-carousel-slides-(base|sm|lg|xxl|unknown)/', $html);
     }
 
+    public function testAutoplayControlPrecedesTrackAndIsIndependentOfArrowsAndDots(): void
+    {
+        $render = fn (string $props): string => $this->renderComponent(
+            '<twig:ViewsTheme:Carousel id="slides" :controls="false" autoplay:class="custom" ' . $props . ' />',
+            [],
+            [
+                'ViewsTheme:Carousel' => ['Carousel'],
+                'ViewsTheme:Carousel:Autoplay' => ['Carousel', 'Autoplay'],
+                'ViewsTheme:Control' => ['Control'],
+            ],
+        );
+
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $render(':slideCount="3"'));
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $render(':slideCount="1" :autoSlide="true"'));
+
+        foreach (['', ':slideCount="3"'] as $count) {
+            $html = $render(':autoSlide="true" ' . $count);
+            self::assertMatchesRegularExpression('/data-component="ViewsTheme:Carousel:Autoplay".*id="slides-track"/s', $html);
+            self::assertSame(1, substr_count($html, 'type="button"'));
+            self::assertStringContainsString('aria-controls="slides-track"', $html);
+            self::assertStringContainsString('aria-label="viewsTheme.carousel.pause"', $html);
+            self::assertStringContainsString('"playLabel":"viewsTheme.carousel.play"', html_entity_decode($html));
+            self::assertStringContainsString('custom', $html);
+        }
+    }
+
     public function testFullWidthPagination(): void
     {
         $html = $this->renderComponent(

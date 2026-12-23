@@ -1,0 +1,88 @@
+{% props
+    slide, # SliderSlide
+    priority = false,
+    sizes = { default: '100vw' }, # Media sizes map
+    cva = {},
+%}
+
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['media', 'picture', 'image', 'content', 'title', 'description', 'link', 'button']) %}
+
+{% set images = slide.effectiveMedia %}
+{% set sources = {
+    lg: images.desktop.id is not same as(images.tablet.id) ? images.desktop : null,
+    md: images.tablet.id is not same as(images.mobile.id) ? images.tablet : null,
+}|filter(image => image) %}
+{% set destination = {
+    href: slide.url,
+    target: slide.newTab ? '_blank' : false,
+    rel: slide.newTab ? 'noopener noreferrer' : false,
+} %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    {% block media %}
+        <div {{ vi_attrs('media') }} class="{{ vi_class('media') }}">
+            {% if sources is not empty %}
+                <picture {{ vi_attrs('picture') }} class="{{ vi_class('picture') }}">
+                {% for point, image in sources %}
+                    {% set candidates = image.thumbnails|default([])|map(thumbnail =>
+                        (feature('MEDIA_URL_PATH_ENCODING') ? thumbnail.url : thumbnail.url|sw_encode_url)
+                        ~ ' ' ~ thumbnail.width ~ 'w'
+                    ) %}
+                    <source
+                        media="(min-width: {{ theme_config('breakpoint.' ~ point) }}px)"
+                        srcset="{{ candidates ? candidates|join(', ') : image|sw_encode_media_url }}"
+                        {% if candidates %}sizes="{{ sizes.default|default('100vw') }}"{% endif %}
+                    >
+                {% endfor %}
+            {% endif %}
+            {% block image %}
+                <twig:ViewsTheme:Media
+                    class="{{ vi_class('image') }}"
+                    {{ ...vi_attrs('image').defaults({
+                        media: images.mobile,
+                        sizes: sizes,
+                        loading: priority ? 'eager' : 'lazy',
+                        draggable: 'false',
+                    }|merge(priority ? { fetchpriority: 'high' } : {})).all() }}
+                />
+            {% endblock %}
+            {% if sources is not empty %}</picture>{% endif %}
+        </div>
+    {% endblock %}
+
+    {% block content %}
+        <div {{ vi_attrs('content') }} class="{{ vi_class('content') }}">
+            {% block title %}
+                <{{ slide.headingTag }} {{ vi_attrs('title') }} class="{{ vi_class('title') }}">
+                    {% if slide.url and slide.linkStyle == 'full' %}
+                        {% block link %}
+                            <a {{ vi_attrs('link').defaults(destination) }} class="{{ vi_class('link') }}">{{ slide.title }}</a>
+                        {% endblock %}
+                    {% else %}
+                        {{ slide.title }}
+                    {% endif %}
+                </{{ slide.headingTag }}>
+            {% endblock %}
+
+            {% block description %}
+                {% if slide.description is not empty %}
+                    <p {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ slide.description }}</p>
+                {% endif %}
+            {% endblock %}
+
+            {% block button %}
+                {% if slide.url and slide.linkStyle == 'button' %}
+                    <twig:ViewsTheme:Button
+                        class="{{ vi_class('button') }}"
+                        {{ ...vi_attrs('button').defaults(destination|merge({
+                            type: 'link',
+                            color: 'white',
+                            label: slide.buttonLabel|default('viewsTheme.cms.slider.buttonLabel'|trans|striptags),
+                        })).all() }}
+                    />
+                {% endif %}
+            {% endblock %}
+        </div>
+    {% endblock %}
+</div>

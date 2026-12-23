@@ -123,6 +123,57 @@
         "unavailable": "Das Bild ist nicht verfügbar."
       },
       "elements": {
+        "slider": {
+          "label": "Slider",
+          "empty": "Noch keine Folien vorhanden.",
+          "count": "1 von {total}",
+          "buttonLabel": "Mehr erfahren",
+          "config": {
+            "fallback": "Folie {index}",
+            "viewport": "Ansicht",
+            "mobile": "Mobil",
+            "tablet": "Tablet",
+            "desktop": "Desktop",
+            "aspectRatio": "Seitenverhältnis",
+            "width": "Breite",
+            "height": "Höhe",
+            "inherited": "Übernommen von {viewport}",
+            "fallbackImage": "Bild aus der Ansicht „{viewport}“",
+            "defaultRatio": "Standardverhältnis",
+            "incompleteRatio": "Beide Werte eingeben, um das Seitenverhältnis zu ändern.",
+            "autoplay": "Automatische Wiedergabe",
+            "autoplayInterval": "Wiedergabeintervall",
+            "items": "Folien",
+            "media": "Hintergrundbild",
+            "required": "Die Folie benötigt einen Titel und ein Bild in mindestens einer Ansicht.",
+            "title": "Titel",
+            "headingTag": "Überschriftenebene",
+            "description": "Beschreibung",
+            "linkType": "Linkziel",
+            "none": "Kein Link",
+            "url": "Eigene URL",
+            "invalidUrl": "Gib eine HTTP- oder HTTPS-Adresse, einen Pfad mit / oder einen Anker mit # ein.",
+            "category": "Kategorie",
+            "product": "Produkt",
+            "landing_page": "Landingpage",
+            "newTab": "In neuem Tab öffnen",
+            "linkStyle": "Linkdarstellung",
+            "button": "Button",
+            "full": "Ganze Folie",
+            "buttonLabel": "Button-Beschriftung",
+            "add": "Folie hinzufügen",
+            "moveUp": "Folie nach oben verschieben",
+            "moveDown": "Folie nach unten verschieben",
+            "remove": "Folie entfernen",
+            "search": "Suche",
+            "loadMore": "Mehr laden",
+            "noResults": "Keine Ergebnisse.",
+            "unavailable": "Das ausgewählte Ziel ist nicht verfügbar.",
+            "loading": "Wird geladen…",
+            "error": "Daten konnten nicht geladen werden.",
+            "retry": "Erneut versuchen"
+          }
+        },
         "productListing": {
           "config": {
             "filter": {
@@ -287,6 +338,9 @@
         }
       },
       "blocks": {
+        "slider": {
+          "label": "Slider"
+        },
         "featureItems": {
           "label": "Vorteile"
         },

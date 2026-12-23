@@ -1,0 +1,22 @@
+.vi-cms-slider-slide::before {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    aspect-ratio: var(--vi-cms-slider-aspect-ratio, 16 / 9);
+    pointer-events: none;
+}
+
+.vi-cms-slider-slide__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--vi-cms-slider-scrim, linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 55%)));
+}
+
+.vi-cms-slider-slide__content {
+    grid-area: 1 / 1;
+}
+
+.vi-cms-slider-slide__description {
+    max-inline-size: var(--vi-cms-slider-slide-description-max-w, 640px);
+}

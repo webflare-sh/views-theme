@@ -22,7 +22,7 @@ The editor and canvas use a separate dataset per CMS element ID. Each mounted vi
 
 Missing, private, spatial, non-image and URL-less media leave the remaining text visible. In `#[PostMount]`, `FeatureItems` keeps entries in order when they have a trimmed title, a nonblank image URL or visible description text. It strips tags and decodes entities for the text check, so `<p>&nbsp;<br></p>` and `&#160;` count as blank. The original HTML of a visible description passes to the item for sanitization. With no items left, the list renders nothing, including the heading and scoped style. [CMS layout](cms.md) then suppresses the empty slot and block.
 
-During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs with matching slot IDs and version IDs. It checks only `views-feature-items` at `items.value[*].mediaId` and `views-newsletter` at `media.value`. PHP extracts references and intersects them with the current cleanup candidates. MySQL and MariaDB use the same query.
+During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs with matching slot IDs and version IDs. It checks `views-feature-items` at `items.value[*].mediaId`, `views-newsletter` at `media.value` and [Slider](slider.md) at `items.value[*].media.{mobile,tablet,desktop}`. PHP extracts references and intersects them with the current cleanup candidates. MySQL and MariaDB use the same query.
 
 ## Component API
 

@@ -30,9 +30,16 @@
             "dotsAriaLabel": "Gallery slide navigation"
         },
         "carousel": {
+            "pause": "Pause slideshow",
+            "play": "Play slideshow",
             "slideLabel": "%index% of %total%"
         },
         "cms": {
+            "slider": {
+                "ariaLabel": "Slideshow with %total% slides",
+                "skip": "Skip slideshow",
+                "buttonLabel": "Learn more"
+            },
             "productGroupsTab": {
                 "goToCategory": "Go to category"
             },

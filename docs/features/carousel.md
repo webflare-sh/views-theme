@@ -10,6 +10,8 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 | `Carousel:Item` | Snap cell, identity only (`Item.js` is empty). Fills its grid column, `scroll-snap-align: start`, slide a11y. Content from the default slot. Same identity-child pattern as `Gallery:Slide` |
 | `Carousel:Control` | Prev/next button (`direction`). Calls the **nearest** Carousel via `closest` + `getInstanceByElement`, never global `callMethod`, so nested or sibling carousels stay independent. Root host of the shared [`Control`](#shared-control-chrome) |
 | `Carousel:Dots` / `Carousel:Dot` | Labelled group of buttons targeting the track. Carousel handles clicks and updates `aria-current`. Gallery reuses the button with its own component identity. |
+| `Carousel:Autoplay` | Pause/Play button. The nearest Carousel owns its state, click listener and timer. |
+| [`Cms:Slider`](slider.md) | One full-width banner per item, inside arrows, outside dots and optional autoplay with rewind. |
 | `Cms:ImageSlider` | Full-width slides with independent arrow and dot positions, optional autoplay and linked images. |
 | `Product:Carousel` (class-backed) | Product view-model shell. Optional title, then `Carousel` with one `Product:Box` per `Carousel:Item` |
 | `Control` | Shared circular icon button chrome (no JS). See [below](#shared-control-chrome) |
@@ -19,12 +21,14 @@ Generic horizontal carousel on native CSS scroll-snap (no slider library), plus 
 
 ```
 Carousel (data-component owner, role=region, aria-roledescription=carousel)
+├─ autoplay (optional) → Carousel:Autoplay → Control
 ├─ track  (scroll-snap scrollport, tabindex=0, id → aria-controls)
 │    └─ {% block content %}  → Carousel:Item × N
-├─ dots (optional `dots` block) → Carousel:Dots → Carousel:Dot × N
-└─ controls  (only when `controls` is true; hidden while data-overflow="false")
-     ├─ Carousel:Control prev  → Control
-     └─ Carousel:Control next  → Control
+├─ status (optional announcements)
+├─ controls  (only when `controls` is true; hidden while data-overflow="false")
+│    ├─ Carousel:Control prev  → Control
+│    └─ Carousel:Control next  → Control
+└─ dots (optional `dots` block) → Carousel:Dots → Carousel:Dot × N
 
 Product:Carousel
 ├─ title (optional <h2>)
@@ -68,7 +72,7 @@ Product:Carousel
 | `Carousel` | `rewind` | `false` | `false`: controls are disabled at the start and end. `true`: next at the end scrolls to the start, prev at the start scrolls to the end |
 | `Carousel` | `gap` | `default` | `default`: track CVA `column-gap-3 column-gap-md-4`. `none`: no gap utility, so the caller sets the gap in its own CSS (Gallery: 1px anti-bleed via `--vi-canvas-gap`) |
 | `Carousel` | `id` | `vi-carousel-{random}` | Root id; the track is `{id}-track` (controls' `aria-controls`) |
-| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `dots`, `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*`, `control:*`, `dots:*` |
+| `Carousel` | `cva` | `{}` | Slots `root`, `track` (variant `gap`), `dots`, `autoplay`, `controls` (variant `placement`). Nests `track:*` (e.g. `track:class`, `:track:tabindex="false"`), `controls:*`, `control:*`, `dots:*`, `autoplay:*` |
 | `Carousel:Item` | `index`, `total` | `null` | 0-based position and count. Both set → `aria-label` "N of M" (`viewsTheme.carousel.slideLabel`); otherwise no label |
 | `Carousel:Control` | `direction`, `disabled` | `next`, `false` | SSR state; the owner keeps it in sync |
 | `Product:Carousel` | `products` | `[]` | Product collection, array or iterable. `null` entries are dropped |
@@ -122,7 +126,7 @@ The track merges `--vi-carousel-slides-base` and breakpoint variables into `trac
 | Settle | On `scrollend` (or `80ms` after the last `scroll` where `scrollend` is unsupported), outside the gate: the item whose start is nearest the logical offset (`nearestIndex`). New index → emit `ViewsTheme:Carousel:Change` `{ el, index }`. Prev/next paging is a user action and emits too. A selected dot stays active when several items share the final scroll position |
 | Resize | `ResizeObserver` watches the track and first item. When either width changes, Carousel re-pins the current index with `behavior: 'instant'` after `50ms`. `goTo` records both widths, so a fresh `goTo` is not re-pinned |
 | State sync | On `scroll` (rAF-throttled), `scrollend` and `ResizeObserver(track)`: host `data-overflow`, controls `disabled` + `aria-disabled`. A track with `clientWidth` 0 (hidden tab pane) keeps its state; the observer re-syncs when it is shown |
-| Discovery | `[data-component="ViewsTheme:Carousel:Item|Control"]` whose nearest `ViewsTheme:Carousel` is this host. Track = parent of the first item (same as `Gallery:Canvas`) |
+| Discovery | Only items, controls, dots and autoplay buttons whose nearest `ViewsTheme:Carousel` is this host. Track = parent of the first item (same as `Gallery:Canvas`) |
 | Lifecycle | `destroy()` removes listeners, cancels frames and timers and disconnects the observer. Works when mounted later (XHR, tab panes) |
 | Events | `ViewsTheme:Carousel:Change` `{ el, index }` (bus). Listeners filter by `el` (Gallery: nearest owner only) |
 
@@ -135,8 +139,15 @@ Scroll math lives in `@views-theme/modules/shared/scroll.js` (`scrollEdges`, `pa
 - Track: `tabindex="0"` for native scrolling. Fixed and responsive counts enable Left, Right, Home and End while the track has focus. Default auto tracks keep native scrolling. Gallery keeps its own keyboard handler. Tabbing to a link in an off-screen card scrolls it into view.
 - Controls: `aria-controls` → track id; labels `general.previous` / `general.next` (same as Gallery); `disabled` + `aria-disabled` at the ends; hidden (`display: none`, out of the tab order) without overflow.
 - The CMS bridge renders [`Skip:Target`](#skiptarget) ("Skip product gallery") and its `content-after-target-{blockId}` anchor.
-- Autoplay pauses while hovered, focused, pressed, outside the viewport or in a hidden tab. Reduced motion disables rotation and smooth transitions. The optional status region is polite only while rotation is stopped.
 - Touch swipes stay native. Mouse dragging suppresses link clicks after the drag threshold. Dot clicks update the index and emit the same change event as settled swipes.
+
+### Autoplay
+
+With `autoSlide` enabled, the `autoplay` block places a Pause/Play button before the focusable track, independently of arrows and dots. A known single slide omits the button. When the count is unknown, the button stays hidden until the owner finds multiple items and measures overflow. Reduced motion or loss of overflow hides and disables the button and stops rotation.
+
+Pause settles a transition on the current slide. The choice persists until Play, including across visibility and motion preference changes. Play enables rotation once the pointer and focus leave the carousel. Pressing, hovering, focusing, hiding the page or scrolling the carousel offscreen suspends the timer temporarily. With `announce`, the status region uses `aria-live="polite"` while rotation is stopped and `off` during rotation.
+
+The button targets the track via `aria-controls`. Its `aria-label` and `title` describe the next action using `viewsTheme.carousel.pause` or `viewsTheme.carousel.play`. The `data-paused` attribute switches between the `pauseIcon` and `playIcon` slots. Use `autoplay:*` to customize the control and `--vi-carousel-autoplay-inset` (default `var(--spacing-2)`) to adjust its top and inline-end inset.
 
 ## Shared control chrome
 
@@ -145,6 +156,7 @@ Scroll math lives in `@views-theme/modules/shared/scroll.js` (`scrollEdges`, `pa
 | Wrapper | Root class | Notes |
 |---------|------------|-------|
 | `Carousel:Control` | `vi-carousel-control` | |
+| `Carousel:Autoplay` | `vi-carousel-autoplay` | Pause and play icons |
 | `Gallery:Control` | `vi-gallery-control` | Canvas hover gate keys off this class |
 | `Gallery:Action:Fullscreen` | `vi-gallery-action-fullscreen` | |
 | `Gallery:Fullscreen:Close` | `vi-gallery-fullscreen-close` | `Close.css` positions it |
@@ -216,20 +228,20 @@ Skip link for a CMS block. Replaces `storefront/component/skip-target.html.twig`
 
 The anchor classes are `skip-target visually-hidden-focusable overflow-hidden`, plus the positioning the Storefront skin gives `.skip-target` (`position-absolute`, `d-inline-block`, `top-0`, `start-0`, `z-1`, `bg-body`). The theme does not load that skin.
 
-Callers: `Cms:ImageSlider`, the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`, `Cms:ProductGroupsTab`.
+Callers: `Cms:Slider`, `Cms:ImageSlider`, the product-slider bridge, `Cms:CrossSelling`, `Cms:CategoriesOverview`, `Cms:ProductGroupsTab`.
 
 ## Key source files
 
 | Area | Path |
 |------|------|
 | Owner | `src/Resources/views/components/Carousel.{html.twig,cva.twig,css,js}` |
-| Item / control | `src/Resources/views/components/Carousel/{Item,Control}.*` |
+| Item / controls | `src/Resources/views/components/Carousel/{Item,Control,Autoplay,Dot,Dots}.*` |
 | Shared chrome | `src/Resources/views/components/Control.{html.twig,cva.twig,css}` |
 | Product shell | `src/Resources/views/components/Product/Carousel.{php,html.twig,cva.twig,css}` |
 | Scroll math | `src/Resources/app/storefront/src/modules/shared/scroll.js` |
 | CMS bridges | `src/Resources/views/storefront/element/cms-element-product-slider.html.twig`, `…/cms-element-cross-selling.html.twig` |
 | Cross-selling shell | `src/Resources/views/components/Cms/CrossSelling.{php,html.twig,cva.twig}`, `src/Struct/CrossSellingTab.php` |
-| Tests | `tests/Unit/Resources/views/components/MediaLayoutTest.php`, `tests/Unit/Resources/views/components/Product/CarouselTest.php`, `tests/Unit/Resources/views/components/Cms/CrossSellingTest.php`, `tests/js/modules/shared/scroll.test.mjs` |
+| Tests | `tests/Unit/Resources/views/components/MediaLayoutTest.php`, `tests/Unit/Resources/views/components/Product/CarouselTest.php`, `tests/Unit/Resources/views/components/Cms/CrossSellingTest.php`, `tests/js/modules/shared/scroll.test.mjs`, `tests/js/components/carousel.test.mjs` |
 
 ## Out of scope
 

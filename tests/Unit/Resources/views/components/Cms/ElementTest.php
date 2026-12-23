@@ -161,6 +161,7 @@ final class ElementTest extends ComponentRenderTestCase
         self::assertStringContainsString('aria-controls="vi-carousel-slot-track"', $html);
         self::assertTrue($options['mouseDrag']);
         self::assertTrue($options['autoSlide']);
+        self::assertSame(1, substr_count($html, 'data-component="ViewsTheme:Carousel:Autoplay"'));
         self::assertStringContainsString('aria-live="off"', $html);
         self::assertStringContainsString('href="/go"', $html);
         self::assertStringContainsString('rel="noopener"', $html);
@@ -180,6 +181,7 @@ final class ElementTest extends ComponentRenderTestCase
         ], ['sliderItems' => [['media' => self::MEDIA]]]);
 
         self::assertStringNotContainsString('ViewsTheme:Carousel:Control', $html);
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $html);
         self::assertStringNotContainsString('ViewsTheme:Carousel:Dot', $html);
         self::assertStringNotContainsString('--vi-slider-min-h', $html);
         self::assertStringContainsString('alt="Alt"', $html);
@@ -312,7 +314,7 @@ final class ElementTest extends ComponentRenderTestCase
             'ViewsTheme:Carousel' => ['Carousel'],
             'ViewsTheme:Control' => ['Control'],
         ];
-        foreach (['Control', 'Item', 'Dots', 'Dot'] as $name) {
+        foreach (['Control', 'Item', 'Dots', 'Dot', 'Autoplay'] as $name) {
             $components['ViewsTheme:Carousel:' . $name] = ['Carousel', $name];
         }
         foreach (['Element', 'Aligned', 'Text', 'Html', 'CategoryName', 'ProductName', 'CategoryNavigation', 'ProductBox', 'ProductListing', 'WishlistListing', 'Image', 'ManufacturerLogo', 'MediaFrame', 'ImageSlider', 'Video', 'YouTubeVideo', 'VimeoVideo', 'EmbeddedVideo'] as $name) {

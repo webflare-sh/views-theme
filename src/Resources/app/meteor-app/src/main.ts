@@ -22,6 +22,10 @@ import {
     ELEMENT_NAME as FEATURE_ITEMS_ELEMENT_NAME,
     getDefaultConfig as getFeatureItemsDefaultConfig,
 } from './cms/feature-items/types';
+import {
+    ELEMENT_NAME as SLIDER_ELEMENT_NAME,
+    getDefaultConfig as getSliderDefaultConfig,
+} from './cms/slider/types';
 
 async function registerExtensions(): Promise<void> {
     await cms.registerCmsElement({
@@ -46,6 +50,12 @@ async function registerExtensions(): Promise<void> {
         name: FEATURE_ITEMS_ELEMENT_NAME,
         label: 'viewsTheme.sw-cms.elements.featureItems.label',
         defaultConfig: { ...getFeatureItemsDefaultConfig() },
+    });
+
+    await cms.registerCmsElement({
+        name: SLIDER_ELEMENT_NAME,
+        label: 'viewsTheme.sw-cms.elements.slider.label',
+        defaultConfig: { ...getSliderDefaultConfig() },
     });
 }
 

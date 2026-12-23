@@ -20,6 +20,7 @@ export default class Carousel extends ShopwareComponent {
     static options = {
         rewind: false,
         dotComponent: 'ViewsTheme:Carousel:Dot',
+        autoplayComponent: 'ViewsTheme:Carousel:Autoplay',
         autoSlide: false,
         autoplayTimeout: 5000,
         speed: null,
@@ -249,6 +250,24 @@ export default class Carousel extends ShopwareComponent {
     /** @param {AbortSignal} signal */
     _enableAutoplay(signal) {
         const update = () => this._schedule()
+        this._userPaused = false
+        this._autoplayControl = this._own(this.options.autoplayComponent)[0]
+        if (this._autoplayControl) {
+            this._autoplayLabels = this._controlOptions(this._autoplayControl)
+            this._autoplayControl.addEventListener(
+                'click',
+                () => {
+                    if (this._autoplayControl.disabled) return
+                    this._userPaused = !this._userPaused
+                    if (this._userPaused) {
+                        // Settle both native smooth scrolling and timed transitions.
+                        this.goTo(this._index, { behavior: 'instant' })
+                    }
+                    update()
+                },
+                { signal },
+            )
+        }
         this._visibility = new IntersectionObserver(([entry]) => {
             this._visible = entry.isIntersecting
             update()
@@ -293,9 +312,11 @@ export default class Carousel extends ShopwareComponent {
     _schedule() {
         clearTimeout(this._autoplayTimer)
         if (this._events.signal.aborted) return
-        const suspended =
-            !this._visible || document.hidden || this._motion.matches
+        const disabled =
+            this._motion.matches || this.el.dataset.overflow !== 'true'
+        const suspended = !this._visible || document.hidden || disabled
         const paused =
+            this._userPaused ||
             suspended ||
             this._pressed ||
             this.el.matches(':hover, :focus-within')
@@ -303,6 +324,7 @@ export default class Carousel extends ShopwareComponent {
             this._stopAnimation()
             this.goTo(this._index, { behavior: 'instant' })
         }
+        this._syncAutoplayControl(disabled)
         this._status?.setAttribute('aria-live', paused ? 'polite' : 'off')
         if (paused) return
 
@@ -314,6 +336,22 @@ export default class Carousel extends ShopwareComponent {
             },
             interval > 0 ? interval : Carousel.options.autoplayTimeout,
         )
+    }
+
+    /** @param {boolean} disabled */
+    _syncAutoplayControl(disabled) {
+        const button = this._autoplayControl
+        if (!button) return
+
+        button.hidden = disabled
+        button.disabled = disabled
+        button.toggleAttribute('data-paused', this._userPaused)
+        const { playLabel, pauseLabel } = this._autoplayLabels
+        const label = this._userPaused ? playLabel : pauseLabel
+        if (label) {
+            button.setAttribute('aria-label', label)
+            button.setAttribute('title', label)
+        }
     }
 
     /** @param {AbortSignal} signal */
@@ -550,10 +588,13 @@ export default class Carousel extends ShopwareComponent {
         const { overflow, atStart, atEnd } = scrollEdges(track)
         const rewind = this._rewind() && overflow
 
-        this.el.dataset.overflow = overflow ? 'true' : 'false'
+        if (this.el.dataset.overflow !== String(overflow)) {
+            this.el.dataset.overflow = String(overflow)
+            if (this._visibility) this._schedule()
+        }
 
         for (const control of this._controls()) {
-            const isPrev = this._direction(control) === 'prev'
+            const isPrev = this._controlOptions(control).direction === 'prev'
             const disabled = !rewind && (isPrev ? atStart : atEnd)
 
             control.disabled = disabled
@@ -588,17 +629,14 @@ export default class Carousel extends ShopwareComponent {
 
     /**
      * @param {HTMLElement} control
-     * @returns {string}
+     * @returns {{ direction?: string, pauseLabel?: string, playLabel?: string }}
      */
-    _direction(control) {
+    _controlOptions(control) {
         try {
-            return String(
-                JSON.parse(
-                    control.getAttribute('data-component-options') || '{}',
-                ).direction || 'next',
-            )
+            const options = control.getAttribute('data-component-options')
+            return JSON.parse(options || '{}') ?? {}
         } catch {
-            return 'next'
+            return {}
         }
     }
 

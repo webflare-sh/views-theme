@@ -57,6 +57,21 @@
   padding-inline: var(--vi-control-inset, var(--spacing-2));
 }
 
+.vi-carousel__autoplay {
+  margin: var(--vi-carousel-autoplay-inset, var(--spacing-2));
+
+  &[hidden] {
+    visibility: hidden;
+  }
+}
+
+.vi-carousel-autoplay {
+  &:not([data-paused]) .vi-carousel-autoplay__play-icon,
+  &[data-paused] .vi-carousel-autoplay__pause-icon {
+    display: none;
+  }
+}
+
 [data-vi-carousel-single] {
   --vi-carousel-snap-stop: always;
 }
