@@ -278,7 +278,7 @@ final class SliderCmsElementResolverTest extends TestCase
         }
         $this->products->expects(self::once())->method('search')->with(self::callback(
             static fn (Criteria $criteria) => $criteria->getIds() === [$product->getId(), $deleted],
-        ))->willReturn($this->result(new SalesChannelProductCollection([$product])));
+        ))->willReturn($this->searchResult(new SalesChannelProductCollection([$product])));
         $items = $this->enrich(array_map(static fn (CategoryEntity $entry) => [
             'linkType' => 'category', 'categoryId' => $entry->getId(),
         ], array_values($categories)), ['categories_' => new CategoryCollection($categories)]);
@@ -329,14 +329,14 @@ final class SliderCmsElementResolverTest extends TestCase
         $result = new ElementDataCollection();
         $collections['media_'] ??= new MediaCollection([$this->image]);
         foreach ($collections as $prefix => $collection) {
-            $result->add($prefix . $slot->getUniqueIdentifier(), $this->result($collection));
+            $result->add($prefix . $slot->getUniqueIdentifier(), $this->searchResult($collection));
         }
         $this->resolver->enrich($slot, $this->context, $result);
 
         return $slot->getData()->getItems();
     }
 
-    private function result(EntityCollection $collection): EntitySearchResult
+    private function searchResult(EntityCollection $collection): EntitySearchResult
     {
         return new EntitySearchResult(
             $collection->first()->getApiAlias(), $collection->count(), $collection, null, new Criteria(), Context::createDefaultContext(),
