@@ -151,7 +151,7 @@ final class SliderRenderTest extends MediaRenderTestCase
             new SliderSlide('full', 'Visit', 'h1', '', $media, '/a', true),
             new SliderSlide('cta', 'Read', 'h6', '', $media, '/b', true, 'button', " \u{00a0} "),
             new SliderSlide('cta2', 'Shop', 'h4', '', $media, '/c', false, 'button', '<b>Shop</b>'),
-            new SliderSlide('gone', '<b>Title</b>', 'script', '<i>Text</i>', $media, null, true, 'button'),
+            new SliderSlide('gone', '<b>Title</b>', 'script', '', $media, null, true, 'button'),
         ]);
         $xpath = $this->xpath($html);
         $items = '//*[@data-component="ViewsTheme:Carousel:Item"]';
@@ -161,8 +161,25 @@ final class SliderRenderTest extends MediaRenderTestCase
         self::assertCount(1, $xpath->query('//h6[normalize-space(.)="Read"]/following-sibling::a[@href="/b"]/span[normalize-space(.)="viewsTheme.cms.slider.buttonLabel"]'));
         self::assertCount(0, $xpath->query('//a//a | //a//button | //script'));
         self::assertCount(1, $xpath->query('//h2[normalize-space(.)="<b>Title</b>"]'));
-        self::assertStringContainsString('&lt;i&gt;Text&lt;/i&gt;', $html);
         self::assertStringContainsString('&lt;b&gt;Shop&lt;/b&gt;', $html);
+    }
+
+    public function testDescriptionsRenderSanitizedRichTextAndOmitEmptyEditorMarkup(): void
+    {
+        $media = ['mobile' => $this->photo()];
+        $description = '<p>See <strong>more</strong></p><ul><li><a href="/info">Info</a></li></ul><script>alert(1)</script>';
+        $xpath = $this->xpath($this->slider([
+            new SliderSlide('rich', 'Visit', 'h2', $description, $media, '/shop'),
+            new SliderSlide('plain', 'Read', 'h2', 'Books & gifts', $media),
+            new SliderSlide('empty', 'Shop', 'h2', '<p>&nbsp;<br></p>', $media),
+        ]));
+
+        $copy = '//div[contains(@class, "vi-cms-slider-slide__description")]';
+        self::assertCount(2, $xpath->query($copy));
+        self::assertCount(1, $xpath->query($copy . '/p/strong[.="more"]'));
+        self::assertCount(1, $xpath->query($copy . '/ul/li/a[@href="/info"]'));
+        self::assertCount(1, $xpath->query($copy . '[normalize-space(.)="Books & gifts"]'));
+        self::assertCount(0, $xpath->query('//script | //a//a'));
     }
 
     public function testSlideAllowsNestedAttributesAndBlockOverrides(): void

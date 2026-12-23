@@ -14,7 +14,7 @@ A new element starts with three blank items. Open an item to edit it. The editor
 
 An item's `id` identifies the entry across edits. Array position determines display order. The image picker stores only a media UUID or `null`. It shares selection, replacement, removal and validation with [Newsletter registration](newsletter.md#newsletter-registration-block). The move and remove controls are shared with [Product groups tab](product-groups-tab.md).
 
-The editor and canvas use a separate dataset per CMS element ID. Each mounted view batches missing image IDs into a single media search and caches results by ID. The canvas shows plain-text excerpts. The picker and blank starter list use a three-item wireframe. Placeholders and item numbers appear only in the editor.
+The editor and canvas use a separate dataset per CMS element ID. Each mounted view batches missing image IDs into a single media search and caches results by ID. The canvas shows plain-text excerpts of up to 160 characters, like the [Slider](slider.md#editing-slides). The picker and blank starter list use a three-item wireframe. Placeholders and item numbers appear only in the editor.
 
 ## Storefront behavior
 

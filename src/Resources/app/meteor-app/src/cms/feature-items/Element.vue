@@ -2,24 +2,16 @@
 import { computed } from 'vue';
 import { MtLoader } from '@shopware-ag/meteor-component-library';
 import { t } from '../../i18n';
+import { richTextExcerpt } from '../shared/richText';
 import Preview from './Preview.vue';
 import { useFeatureItems } from './useFeatureItems';
 
 const { config, images, isLoading } = useFeatureItems();
 
-function excerpt(html: string): string {
-    const template = document.createElement('template');
-    template.innerHTML = html;
-    template.content.querySelectorAll('script, style').forEach(node => node.remove());
-    template.content.querySelectorAll('br, p, li, div').forEach(node => node.after(' '));
-    const text = template.content.textContent?.trim() ?? '';
-    return text.length > 160 ? text.slice(0, 160) + '…' : text;
-}
-
 const items = computed(() => config.value.items.value.map(item => ({
     id: item.id,
     title: item.title.trim(),
-    description: excerpt(item.description),
+    description: richTextExcerpt(item.description, 160),
     imageUrl: item.mediaId ? images.value.get(item.mediaId) : null,
 })).filter(item => item.title || item.description || item.imageUrl));
 </script>

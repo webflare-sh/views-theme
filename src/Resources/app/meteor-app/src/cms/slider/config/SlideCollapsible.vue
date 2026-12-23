@@ -6,7 +6,7 @@ import {
     MtCollapsibleTrigger,
     MtIcon,
     MtSelect,
-    MtTextarea,
+    MtTextEditor,
     MtTextField,
 } from '@shopware-ag/meteor-component-library';
 import { t } from '../../../i18n';
@@ -107,7 +107,7 @@ function setHeading(value: unknown): void {
                     class="wf-field"
                     @update:model-value="setHeading"
                 />
-                <MtTextarea
+                <MtTextEditor
                     :model-value="item.description"
                     :label="t('viewsTheme.sw-cms.elements.slider.config.description')"
                     class="wf-field"

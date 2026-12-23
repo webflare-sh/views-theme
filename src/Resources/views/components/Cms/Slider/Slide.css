@@ -19,4 +19,18 @@
 
 .vi-cms-slider-slide__description {
     max-inline-size: var(--vi-cms-slider-slide-description-max-w, 640px);
+
+    & > :last-child {
+        margin-bottom: 0;
+    }
+
+    & :is(h1, h2, h3, h4, h5, h6, a) {
+        color: inherit;
+    }
+
+    & a[href] {
+        position: relative;
+        z-index: 2;
+        text-decoration: underline;
+    }
 }

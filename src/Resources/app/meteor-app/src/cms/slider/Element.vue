@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { MtLoader } from '@shopware-ag/meteor-component-library';
 import { t } from '../../i18n';
+import { richTextExcerpt } from '../shared/richText';
 import { getEffectiveMedia } from './types';
 import { useSlider } from './useSlider';
 import Preview from './Preview.vue';
@@ -12,6 +13,7 @@ const slides = computed(() => config.value.items.value.flatMap(item => {
     return item.title.trim() && image ? [{ item, image }] : [];
 }));
 const first = computed(() => slides.value[0]);
+const description = computed(() => richTextExcerpt(first.value?.item.description ?? '', 160));
 </script>
 
 <template>
@@ -22,7 +24,7 @@ const first = computed(() => slides.value[0]);
         <img :src="first.image.url" alt="" class="wf-slider-element__image" />
         <div class="wf-stack wf-slider-element__copy">
             <strong>{{ first.item.title }}</strong>
-            <span v-if="first.item.description">{{ first.item.description }}</span>
+            <span v-if="description">{{ description }}</span>
             <strong v-if="first.item.linkType !== 'none' && first.item.linkStyle === 'button'">
                 {{ first.item.buttonLabel.trim() || t('viewsTheme.sw-cms.elements.slider.buttonLabel') }}
             </strong>

@@ -36,6 +36,13 @@ test('slider starts with one blank slide, separate ratios and autoplay disabled'
     assert.deepEqual(normalizeConfig(toPlainClone(config)), config)
 })
 
+test('slide descriptions retain rich text and existing plain text across save and reload', () => {
+    const descriptions = ['<p>New <strong>offers</strong></p><ul><li>Books &amp; gifts</li></ul>', 'Books & gifts']
+    const config = normalizeConfig({ items: field(descriptions.map(description => ({ description }))) })
+    const saved = normalizeConfig(toPlainClone(config))
+    assert.deepEqual(saved.items.value.map(item => item.description), descriptions)
+})
+
 test('slider keeps incomplete dimensions editable and inherits only complete smaller ratios', () => {
     const mobile = { width: 7, height: 12 }
     const tablet = { width: 4, height: 3 }

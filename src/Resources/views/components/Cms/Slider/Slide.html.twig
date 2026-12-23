@@ -66,8 +66,11 @@
             {% endblock %}
 
             {% block description %}
-                {% if slide.description is not empty %}
-                    <p {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ slide.description }}</p>
+                {% set description -%}
+                    {{ slide.description|sw_sanitize }}
+                {%- endset %}
+                {% if description|striptags|replace({'&nbsp;': ' ', '&#160;': ' '}) matches '/\\S/u' %}
+                    <div {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ description }}</div>
                 {% endif %}
             {% endblock %}
 

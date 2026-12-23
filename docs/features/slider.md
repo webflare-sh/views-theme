@@ -4,7 +4,9 @@ In Shopping Experiences, choose **Commerce → Slider**. The `views-slider` bloc
 
 ## Editing slides
 
-A new slider starts with one blank slide. Expand it, enter a title and select a public image for at least one viewport. Choose the heading level to fit the surrounding page. Add a plain-text description and link if needed. **Add slide** opens a new entry. Moving entries preserves their IDs and expanded state. Removing the last one saves an empty list.
+A new slider starts with one blank slide. Expand it, enter a title and select a public image for at least one viewport. Choose the heading level to fit the surrounding page. Add a rich text description and link if needed. **Add slide** opens a new entry. Moving entries preserves their IDs and expanded state. Removing the last one saves an empty list.
+
+**Description** uses Meteor’s `MtTextEditor` and stores HTML in the existing `description` field. The canvas shows a plain-text excerpt of up to 160 characters. The storefront renders the full description through Shopware’s `sw_sanitize` filter. Titles and button labels remain plain text.
 
 The canvas shows the first usable slide and the number of usable slides. It stays still and links are inactive. Each editor and canvas subscribes to its own slot dataset, batches missing media IDs and caches image URLs for that session.
 
