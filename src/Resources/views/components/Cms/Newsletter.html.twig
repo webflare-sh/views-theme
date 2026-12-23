@@ -79,6 +79,7 @@
                             messages:class="{{ vi_class('messages') }}"
                             {{ ...vi_attrs('form').defaults({
                                 'submit:color': 'none',
+                                'privacy:title': false,
                                 'privacy:cva': { link: vi_class('privacyLink') },
                             }).all() }}
                         />
