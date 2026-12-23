@@ -155,7 +155,11 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
     {
         $extension = new SwSanitizeTwigFilter(new HtmlSanitizer(cacheEnabled: false));
 
-        return $extension->getFilters()[0];
+        return new TwigFilter(
+            'sw_sanitize',
+            static fn (?string $text, ?array $options = [], bool $override = false): string => $extension->sanitize($text, $options, $override),
+            ['is_safe' => ['html']],
+        );
     }
 
     protected function extendEnvironment(Environment $twig): void
