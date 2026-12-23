@@ -220,6 +220,7 @@ Do **not** use `index.js` / `index.html.twig` naming for components (import-map 
 
 | Component | `data-component` | Script |
 |-----------|------------------|--------|
+| [Sticky header](../features/navigation-bar.md#sticky-header) | `ViewsTheme:Page:Header:Main` | `Page/Header/Main.js` |
 | Navigation bar | `ViewsTheme:Navigation:Bar` | `Navigation/Bar.js` |
 | Cart mutation owner | `ViewsTheme:Cart` | `Cart.js` |
 | Wishlist owner | `ViewsTheme:Wishlist` | `Wishlist.js` |
