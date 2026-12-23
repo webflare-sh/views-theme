@@ -120,6 +120,10 @@
   --vi-drawer-width: min(420px, 100vw);
 }
 
+.vi-cms-newsletter__panel {
+  --vi-cms-newsletter-on-primary: #{color-contrast($primary, #000, #fff, 4.5)};
+}
+
 .vi-product-listing {
   @include media-breakpoint-up(xxl) {
     --vi-product-basis: 320px;

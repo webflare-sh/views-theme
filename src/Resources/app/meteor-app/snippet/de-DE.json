@@ -219,6 +219,31 @@
             }
           }
         },
+        "newsletter": {
+          "label": "Newsletter-Anmeldung",
+          "preview": {
+            "email": "E-Mail-Adresse",
+            "privacy": "Datenschutzhinweis",
+            "submit": "Anmelden"
+          },
+          "config": {
+            "label": {
+              "title": "Überschrift (optional)",
+              "text": "Beschreibungstext",
+              "media": "Hintergrundbild (optional)",
+              "backgroundColor": "Hintergrundfarbe (optional)"
+            },
+            "backgroundColorHelp": "Gilt nur für den Formularbereich, wenn kein Bild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
+            "actions": {
+              "resetColor": "Primärfarbe des Themes verwenden",
+              "select": "Bild auswählen",
+              "replace": "Bild ersetzen",
+              "remove": "Bild entfernen"
+            },
+            "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
+            "unavailable": "Das Bild ist nicht verfügbar."
+          }
+        },
         "buyBox": {
           "config": {
             "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
@@ -233,6 +258,9 @@
         },
         "categoriesOverview": {
           "label": "Kategorien-Übersicht"
+        },
+        "newsletter": {
+          "label": "Newsletter-Anmeldung"
         }
       },
       "sections": {

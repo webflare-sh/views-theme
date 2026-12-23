@@ -14,6 +14,10 @@ import {
     ELEMENT_NAME as CATEGORIES_OVERVIEW_ELEMENT_NAME,
     getDefaultConfig as getCategoriesOverviewDefaultConfig,
 } from './cms/categories-overview/types';
+import {
+    ELEMENT_NAME as NEWSLETTER_ELEMENT_NAME,
+    getDefaultConfig as getNewsletterDefaultConfig,
+} from './cms/newsletter/types';
 
 async function registerExtensions(): Promise<void> {
     await cms.registerCmsElement({
@@ -26,6 +30,12 @@ async function registerExtensions(): Promise<void> {
         name: CATEGORIES_OVERVIEW_ELEMENT_NAME,
         label: 'viewsTheme.sw-cms.elements.categoriesOverview.label',
         defaultConfig: { ...getCategoriesOverviewDefaultConfig() },
+    });
+
+    await cms.registerCmsElement({
+        name: NEWSLETTER_ELEMENT_NAME,
+        label: 'viewsTheme.sw-cms.elements.newsletter.label',
+        defaultConfig: { ...getNewsletterDefaultConfig() },
     });
 }
 

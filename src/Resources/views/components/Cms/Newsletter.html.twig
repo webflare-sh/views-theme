@@ -1,0 +1,92 @@
+{% props
+    element,
+    config = element.fieldConfig.elements,
+    title = config.title.value|default('')|trim,
+    text = config.text.value|default(''),
+    media = element.data.media|default(null),
+    cva = {},
+%}
+
+{% set copy -%}
+    {{ text|sw_sanitize({
+        p: [], br: [], div: [], span: [], strong: [], b: [], em: [], i: [], u: [], s: [], sub: [], sup: [],
+        h1: [], h2: [], h3: [], h4: [], h5: [], h6: [], blockquote: [], ul: [], ol: ['start'], li: [],
+        a: ['href', 'title'],
+    }, true) }}
+{%- endset %}
+{% set hasText = (copy|striptags|replace({'&nbsp;': ' ', '&#160;': ' '}) matches '/\\S/u') ? true : false %}
+{% set hasMedia = media.url|default('') is not empty %}
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['content', 'intro', 'text', 'panel', 'media', 'title', 'form']) %}
+
+<div {{ attributes }} class="{{ vi_class('root') }}">
+    {% if not hasMedia and element.data.backgroundColor|default(null) and element.id|default('') matches '/^[a-z0-9_-]+$/iD' %}
+        <style>
+            [data-cms-element-id="{{ element.id }}"] .vi-cms-newsletter__panel {
+                --vi-cms-newsletter-bg: {{ element.data.backgroundColor }};
+                --vi-cms-newsletter-text-color: {{ element.data.textColor }};
+            }
+        </style>
+    {% endif %}
+
+    <twig:ViewsTheme:Grid
+        class="{{ vi_class('content', { split: hasText }) }}"
+        {{ ...vi_attrs('content').defaults({ columns: 'custom', gap: 'custom' }).all() }}
+    >
+        <twig:block name="content">
+            {% vi_block intro %}
+                {% if hasText %}
+                    <div {{ vi_attrs('intro') }} class="{{ vi_class('intro') }}">
+                        {% vi_block text %}
+                            <div {{ vi_attrs('text') }} class="{{ vi_class('text') }}">{{ copy }}</div>
+                        {% endvi_block %}
+                    </div>
+                {% endif %}
+            {% endvi_block %}
+
+            {% vi_block panel %}
+                <div {{ vi_attrs('panel') }} class="{{ vi_class('panel', { image: hasMedia }) }}">
+                    {% vi_block media %}
+                        {% if hasMedia %}
+                            <div {{ vi_attrs('media') }} class="{{ vi_class('media') }}" aria-hidden="true">
+                                {% sw_thumbnails 'cms-newsletter-image' with {
+                                    media: media,
+                                    autoColumnSizes: false,
+                                    sizes: { default: '100vw' },
+                                    attributes: {
+                                        class: vi_class('image'),
+                                        alt: '',
+                                        title: '',
+                                        loading: 'lazy',
+                                    },
+                                } %}
+                            </div>
+                        {% endif %}
+                    {% endvi_block %}
+
+                    {% vi_block title %}
+                        {% if title is not empty %}
+                            <h2 {{ vi_attrs('title') }} class="{{ vi_class('title', { standalone: not hasText }) }}">{{ title }}</h2>
+                        {% endif %}
+                    {% endvi_block %}
+
+                    {% vi_block form %}
+                        <twig:ViewsTheme:Newsletter:Form
+                            class="{{ vi_class('form', { standalone: not hasText }) }}"
+                            messages:class="{{ vi_class('messages') }}"
+                            {{ ...vi_attrs('form').defaults({
+                                'email:label': false,
+                                'email:placeholder': 'newsletter.placeholderMail'|trans|striptags,
+                                'email:input:input:aria-label': 'newsletter.labelMail'|trans|striptags,
+                                'email:group:class': 'border-0',
+                                'submit:color': 'light',
+                                'privacy:title': false,
+                                'privacy:cva': { link: vi_class('privacyLink') },
+                            }).all() }}
+                        />
+                    {% endvi_block %}
+                </div>
+            {% endvi_block %}
+        </twig:block>
+    </twig:ViewsTheme:Grid>
+</div>
