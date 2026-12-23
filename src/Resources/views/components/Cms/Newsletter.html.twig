@@ -14,7 +14,7 @@
         a: ['href', 'title'],
     }, true) }}
 {%- endset %}
-{% set hasText = copy|striptags|replace({'&nbsp;': ' ', '&#160;': ' '}) matches '/\\S/u' %}
+{% set hasText = (copy|striptags|replace({'&nbsp;': ' ', '&#160;': ' '}) matches '/\\S/u') ? true : false %}
 {% set hasMedia = media.url|default('') is not empty %}
 {% do vi_define_cva(cva) %}
 {% do vi_define_attrs(['content', 'intro', 'text', 'panel', 'media', 'title', 'form']) %}
@@ -77,7 +77,7 @@
                             {{ ...vi_attrs('form').defaults({
                                 'email:label': false,
                                 'email:placeholder': 'newsletter.placeholderMail'|trans|striptags,
-                                'email:input:aria-label': 'newsletter.labelMail'|trans|striptags,
+                                'email:input:input:aria-label': 'newsletter.labelMail'|trans|striptags,
                                 'email:group:class': 'border-0',
                                 'submit:color': 'light',
                                 'privacy:title': false,
