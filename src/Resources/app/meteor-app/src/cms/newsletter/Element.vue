@@ -146,3 +146,4 @@ const hasIntro = computed(() => Boolean(excerpt.value));
     color: var(--wf-newsletter-submit-color, var(--color-static-black));
     padding: var(--wf-newsletter-submit-padding, var(--scale-size-8));
 }
+</style>

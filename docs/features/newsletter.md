@@ -11,7 +11,7 @@ In Shopping Experiences, add **Newsletter registration** from the `commerce` cat
 | Field | Config key | Default | Behavior |
 |-------|------------|---------|----------|
 | Headline | `title` | `''` | Escaped `<h2>` with no fallback heading |
-| Extended text | `text` | `''` | The canvas shows a plain-text excerpt. Storefront renders it with Shopware’s standard `sw_sanitize` filter |
+| Extended text | `text` | `''` | The canvas shows up to three lines of plain text by default. The storefront renders the full text with Shopware’s standard `sw_sanitize` filter |
 | Background image | `media` | `null` | Select, replace or remove a decorative image. Only the media UUID is stored |
 | Background color | `backgroundColor` | `''` | Choose an opaque color with `MtColorpicker`. Clear it to restore the theme’s primary color. A resolved image takes precedence |
 
