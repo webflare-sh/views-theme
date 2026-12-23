@@ -40,7 +40,7 @@ final class NewsletterCmsElementResolverTest extends TestCase
         $key = 'media_' . $slot->getUniqueIdentifier();
         self::assertSame([$media->getId()], $criteria->all()[MediaDefinition::class][$key]->getIds());
 
-        $resolver->enrich($slot, $context, $this->result($slot, $this->image(), $media));
+        $resolver->enrich($slot, $context, $this->mediaResult($slot, $this->image(), $media));
 
         $data = $slot->getData();
         self::assertInstanceOf(NewsletterStruct::class, $data);
@@ -87,7 +87,7 @@ final class NewsletterCmsElementResolverTest extends TestCase
 
         foreach ([null, $private, $document, $spatial, $empty] as $media) {
             $slot = $this->slot(new FieldConfig('media', FieldConfig::SOURCE_STATIC, $media?->getId() ?? Uuid::randomHex()));
-            $resolver->enrich($slot, $context, $this->result($slot, $media ?? $this->image()));
+            $resolver->enrich($slot, $context, $this->mediaResult($slot, $media ?? $this->image()));
 
             self::assertInstanceOf(NewsletterStruct::class, $slot->getData());
             self::assertNull($slot->getData()->getMedia());
@@ -114,7 +114,7 @@ final class NewsletterCmsElementResolverTest extends TestCase
         return $media;
     }
 
-    private function result(CmsSlotEntity $slot, MediaEntity ...$media): ElementDataCollection
+    private function mediaResult(CmsSlotEntity $slot, MediaEntity ...$media): ElementDataCollection
     {
         $result = new ElementDataCollection();
         $result->add('media_' . $slot->getUniqueIdentifier(), new EntitySearchResult(
