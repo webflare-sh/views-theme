@@ -3,7 +3,7 @@ import { MtButton, MtLoader, MtTextEditor, MtTextField } from '@shopware-ag/mete
 import MtColorpicker from '@shopware-ag/meteor-component-library/MtColorpicker';
 import { t } from '../../../i18n';
 import { useNewsletter } from '../useNewsletter';
-import MediaField from './MediaField.vue';
+import MediaField from '../../shared/MediaField.vue';
 
 const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter();
 </script>
@@ -29,6 +29,7 @@ const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter(
         />
 
         <MediaField
+            :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.media')"
             :media-id="config.media.value"
             :image-url="imageUrl"
             :unavailable="imageUnavailable"

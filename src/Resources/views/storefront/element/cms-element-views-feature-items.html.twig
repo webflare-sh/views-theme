@@ -1,0 +1,10 @@
+{% block element_views_feature_items %}
+    {% set config = element.fieldConfig.elements %}
+
+    <twig:ViewsTheme:Cms:FeatureItems
+        :title="config.title.value|default(null)"
+        :items="element.data.items|default([])"
+        :itemWidth="config.elMinWidth.value|default(null)"
+        :slotId="element.id|default(null)"
+    />
+{% endblock %}

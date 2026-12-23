@@ -2,12 +2,12 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { data, location } from '@shopware-ag/meteor-admin-sdk';
 import {
     getDatasetId,
-    isPublicImage,
     normalizeConfig,
     toPlainClone,
     type CmsElementPayload,
     type NewsletterConfig,
 } from './types';
+import { isPublicImage } from '../shared/media';
 
 export function useNewsletter() {
     const datasetId = getDatasetId();

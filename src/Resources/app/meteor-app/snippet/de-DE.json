@@ -113,6 +113,15 @@
       "title": "Views Theme"
     },
     "sw-cms": {
+      "media": {
+        "actions": {
+          "select": "Bild auswählen",
+          "replace": "Bild ersetzen",
+          "remove": "Bild entfernen"
+        },
+        "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
+        "unavailable": "Das Bild ist nicht verfügbar."
+      },
       "elements": {
         "productListing": {
           "config": {
@@ -235,13 +244,35 @@
             },
             "backgroundColorHelp": "Gilt nur für den Formularbereich, wenn kein Bild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
             "actions": {
-              "resetColor": "Primärfarbe des Themes verwenden",
-              "select": "Bild auswählen",
-              "replace": "Bild ersetzen",
-              "remove": "Bild entfernen"
+              "resetColor": "Primärfarbe des Themes verwenden"
+            }
+          }
+        },
+        "featureItems": {
+          "label": "Vorteile",
+          "empty": "Noch keine Einträge.",
+          "config": {
+            "fallback": "Eintrag {index}",
+            "label": {
+              "title": "Überschrift",
+              "elMinWidth": "Mindestbreite pro Eintrag",
+              "items": "Einträge",
+              "itemTitle": "Titel",
+              "description": "Beschreibung",
+              "media": "Bild"
             },
-            "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
-            "unavailable": "Das Bild ist nicht verfügbar."
+            "placeholder": {
+              "title": "Überschrift eingeben",
+              "elMinWidth": "Standardmäßig 220px",
+              "itemTitle": "Titel eingeben",
+              "description": "Vorteil beschreiben"
+            },
+            "actions": {
+              "add": "Eintrag hinzufügen",
+              "moveUp": "Eintrag nach oben verschieben",
+              "moveDown": "Eintrag nach unten verschieben",
+              "remove": "Eintrag entfernen"
+            }
           }
         },
         "buyBox": {
@@ -253,6 +284,9 @@
         }
       },
       "blocks": {
+        "featureItems": {
+          "label": "Vorteile"
+        },
         "productGroupsTab": {
           "label": "Produktgruppen-Tabs"
         },

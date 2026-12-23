@@ -113,6 +113,15 @@
       "title": "Views Theme"
     },
     "sw-cms": {
+      "media": {
+        "actions": {
+          "select": "Select image",
+          "replace": "Replace image",
+          "remove": "Remove image"
+        },
+        "invalidImage": "Select a public image.",
+        "unavailable": "The image is unavailable."
+      },
       "elements": {
         "productListing": {
           "config": {
@@ -235,13 +244,35 @@
             },
             "backgroundColorHelp": "Applies only to the form panel when no image is available. Leave empty to use the theme’s primary color.",
             "actions": {
-              "resetColor": "Use theme primary color",
-              "select": "Select image",
-              "replace": "Replace image",
-              "remove": "Remove image"
+              "resetColor": "Use theme primary color"
+            }
+          }
+        },
+        "featureItems": {
+          "label": "Feature items",
+          "empty": "No items yet.",
+          "config": {
+            "fallback": "Item {index}",
+            "label": {
+              "title": "Section heading",
+              "elMinWidth": "Minimum item width",
+              "items": "Items",
+              "itemTitle": "Item title",
+              "description": "Description",
+              "media": "Image"
             },
-            "invalidImage": "Select a public image.",
-            "unavailable": "The image is unavailable."
+            "placeholder": {
+              "title": "Enter a heading",
+              "elMinWidth": "Defaults to 220px",
+              "itemTitle": "Enter an item title",
+              "description": "Describe the feature"
+            },
+            "actions": {
+              "add": "Add item",
+              "moveUp": "Move item up",
+              "moveDown": "Move item down",
+              "remove": "Remove item"
+            }
           }
         },
         "buyBox": {
@@ -253,6 +284,9 @@
         }
       },
       "blocks": {
+        "featureItems": {
+          "label": "Feature items"
+        },
         "productGroupsTab": {
           "label": "Product groups tab"
         },

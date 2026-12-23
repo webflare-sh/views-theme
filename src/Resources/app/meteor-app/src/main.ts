@@ -18,6 +18,10 @@ import {
     ELEMENT_NAME as NEWSLETTER_ELEMENT_NAME,
     getDefaultConfig as getNewsletterDefaultConfig,
 } from './cms/newsletter/types';
+import {
+    ELEMENT_NAME as FEATURE_ITEMS_ELEMENT_NAME,
+    getDefaultConfig as getFeatureItemsDefaultConfig,
+} from './cms/feature-items/types';
 
 async function registerExtensions(): Promise<void> {
     await cms.registerCmsElement({
@@ -36,6 +40,12 @@ async function registerExtensions(): Promise<void> {
         name: NEWSLETTER_ELEMENT_NAME,
         label: 'viewsTheme.sw-cms.elements.newsletter.label',
         defaultConfig: { ...getNewsletterDefaultConfig() },
+    });
+
+    await cms.registerCmsElement({
+        name: FEATURE_ITEMS_ELEMENT_NAME,
+        label: 'viewsTheme.sw-cms.elements.featureItems.label',
+        defaultConfig: { ...getFeatureItemsDefaultConfig() },
     });
 }
 

@@ -2,10 +2,11 @@
 import { ref } from 'vue';
 import { ui } from '@shopware-ag/meteor-admin-sdk';
 import { MtButton } from '@shopware-ag/meteor-component-library';
-import { t } from '../../../i18n';
-import { isPublicImage } from '../types';
+import { t } from '../../i18n';
+import { isPublicImage } from './media';
 
 defineProps<{
+    label: string;
     mediaId: string | null;
     imageUrl: string | null;
     unavailable: boolean;
@@ -23,7 +24,7 @@ async function selectImage(): Promise<void> {
         allowMultiSelect: false,
         defaultTab: 'library',
         fileAccept: 'image/*',
-        selectors: ['id', 'url', 'mimeType', 'private'],
+        selectors: ['id', 'url', 'mimeType', 'private', 'mediaType'],
         callback: ([media]) => {
             if (!isPublicImage(media)) {
                 invalid.value = true;
@@ -42,23 +43,23 @@ function removeImage(): void {
 </script>
 
 <template>
-    <div class="wf-stack wf-media-field" role="group" :aria-label="t('viewsTheme.sw-cms.elements.newsletter.config.label.media')">
-        <span>{{ t('viewsTheme.sw-cms.elements.newsletter.config.label.media') }}</span>
+    <div class="wf-stack wf-media-field" role="group" :aria-label="label">
+        <span>{{ label }}</span>
         <img v-if="imageUrl" :src="imageUrl" alt="" class="wf-media-field__image" />
         <div class="wf-row wf-media-field__actions">
             <MtButton variant="secondary" size="small" @click="selectImage">
                 {{ mediaId
-                    ? t('viewsTheme.sw-cms.elements.newsletter.config.actions.replace')
-                    : t('viewsTheme.sw-cms.elements.newsletter.config.actions.select') }}
+                    ? t('viewsTheme.sw-cms.media.actions.replace')
+                    : t('viewsTheme.sw-cms.media.actions.select') }}
             </MtButton>
             <MtButton v-if="mediaId" variant="tertiary" size="small" @click="removeImage">
-                {{ t('viewsTheme.sw-cms.elements.newsletter.config.actions.remove') }}
+                {{ t('viewsTheme.sw-cms.media.actions.remove') }}
             </MtButton>
         </div>
         <span v-if="invalid || unavailable" class="wf-media-field__error" role="alert">
             {{ invalid
-                ? t('viewsTheme.sw-cms.elements.newsletter.config.invalidImage')
-                : t('viewsTheme.sw-cms.elements.newsletter.config.unavailable') }}
+                ? t('viewsTheme.sw-cms.media.invalidImage')
+                : t('viewsTheme.sw-cms.media.unavailable') }}
         </span>
     </div>
 </template>

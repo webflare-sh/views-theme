@@ -1,0 +1,59 @@
+.wf-collapsible {
+    --wf-surface-bg: transparent;
+    overflow: hidden;
+}
+
+.wf-collapsible__header {
+    --wf-row-gap: var(--wf-collapsible-header-gap, var(--scale-size-8));
+    justify-content: space-between;
+    padding-block: var(--wf-collapsible-header-padding-block, var(--scale-size-6));
+    padding-inline-start: var(--wf-collapsible-header-padding-inline-start, var(--scale-size-8));
+    padding-inline-end: var(--wf-collapsible-header-padding-inline-end, var(--scale-size-10));
+    background-color: var(--wf-collapsible-header-bg, var(--color-background-primary-default));
+}
+
+.wf-collapsible__trigger {
+    --wf-row-gap: var(--wf-collapsible-trigger-gap, var(--scale-size-8));
+    flex: 1;
+    min-width: var(--wf-collapsible-trigger-min-width, var(--scale-size-0));
+    padding-block: var(--wf-collapsible-trigger-padding-block, var(--scale-size-4));
+    padding-inline: var(--wf-collapsible-trigger-padding-inline, var(--scale-size-6));
+    border-radius: var(--wf-collapsible-trigger-border-radius, var(--border-radius-xs));
+    color: var(--wf-collapsible-trigger-color, var(--color-text-primary-default));
+    text-align: left;
+
+    &:focus-visible {
+        outline-width: var(--wf-collapsible-trigger-focus-outline-width, var(--scale-size-2));
+        outline-style: solid;
+        outline-color: var(--wf-collapsible-trigger-focus-outline-color, var(--color-border-brand-default));
+        outline-offset: var(--wf-collapsible-trigger-focus-outline-offset, var(--scale-size-1));
+    }
+}
+
+.wf-collapsible__chevron {
+    flex-shrink: 0;
+    color: var(--wf-collapsible-chevron-color, var(--color-icon-primary-default));
+    transform: rotate(var(--wf-collapsible-chevron-rotation, 0deg));
+    transition: transform var(--wf-collapsible-chevron-transition-duration, 200ms) ease;
+
+    &.is--open {
+        --wf-collapsible-chevron-rotation: 90deg;
+    }
+}
+
+.wf-collapsible__title {
+    font-size: var(--wf-collapsible-title-font-size, var(--font-size-xs));
+    font-weight: var(--wf-collapsible-title-font-weight, var(--font-weight-semibold));
+    color: var(--wf-collapsible-title-color, var(--color-text-primary-default));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wf-collapsible__fields {
+    --wf-stack-gap: var(--wf-collapsible-fields-gap, var(--scale-size-24));
+    padding: var(--wf-collapsible-fields-padding, var(--scale-size-24));
+    border-top-width: var(--wf-collapsible-fields-border-width, var(--scale-size-1));
+    border-top-style: solid;
+    border-top-color: var(--wf-collapsible-fields-border-color, var(--color-border-primary-default));
+}

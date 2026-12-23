@@ -51,6 +51,19 @@ const NEWSLETTER_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox=
   <rect x="176" y="94" width="78" height="4" rx="2" fill="#D1D9E0"/>
 </svg>`;
 
+const FEATURE_ITEMS_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" fill="none">
+  <rect width="320" height="140" rx="6" fill="#F9FAFB"/>
+  <rect x="112" y="12" width="96" height="8" rx="4" fill="#52667A"/>
+  <g id="item">
+    <circle cx="60" cy="56" r="22" fill="#E6ECF1"/>
+    <rect x="32" y="88" width="56" height="7" rx="3" fill="#52667A"/>
+    <rect x="20" y="103" width="80" height="5" rx="2" fill="#B3BFCC"/>
+    <rect x="25" y="114" width="70" height="5" rx="2" fill="#B3BFCC"/>
+  </g>
+  <use href="#item" x="100"/>
+  <use href="#item" x="200"/>
+</svg>`;
+
 function toSvgDataUrl(svg: string): string {
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -76,6 +89,11 @@ const VIEWS_THEME_BLOCKS = [
         name: 'views-newsletter',
         label: 'viewsTheme.sw-cms.blocks.newsletter.label',
         previewImage: toSvgDataUrl(NEWSLETTER_PREVIEW_SVG),
+    },
+    {
+        name: 'views-feature-items',
+        label: 'viewsTheme.sw-cms.blocks.featureItems.label',
+        previewImage: toSvgDataUrl(FEATURE_ITEMS_PREVIEW_SVG),
     },
 ] as const;
 

@@ -1,0 +1,67 @@
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['title', 'items', 'item', 'media', 'itemTitle', 'description']) %}
+
+{% set cards %}
+    {% for item in items %}
+        {% set itemTitle = item.title|trim %}
+        {% set copy -%}
+            {{ item.description|sw_sanitize({
+                p: [], br: [], div: [], span: [], strong: [], b: [], em: [], i: [], u: [], s: [], sub: [], sup: [],
+                h1: [], h2: [], h3: [], h4: [], h5: [], h6: [], blockquote: [], ul: [], ol: ['start'], li: [],
+                a: ['href', 'title'],
+            }, true) }}
+        {%- endset %}
+        {% set hasText = copy|striptags|replace({'&nbsp;': ' ', '&#160;': ' '}) matches '/\\S/u' %}
+        {% set hasMedia = item.media.url|default('')|trim is not empty %}
+
+        {% if hasMedia or itemTitle is not empty or hasText %}
+            {% block item %}
+                <div {{ vi_attrs('item').defaults({ role: 'listitem' }) }} class="{{ vi_class('item') }}">
+                    {% block media %}
+                        {% if hasMedia %}
+                            <twig:ViewsTheme:Media
+                                class="{{ vi_class('media') }}"
+                                {{ ...vi_attrs('media').defaults({ media: item.media }).all() }}
+                            />
+                        {% endif %}
+                    {% endblock %}
+                    {% block itemTitle %}
+                        {% if itemTitle is not empty %}
+                            <h3 {{ vi_attrs('itemTitle') }} class="{{ vi_class('itemTitle') }}">{{ itemTitle }}</h3>
+                        {% endif %}
+                    {% endblock %}
+                    {% block description %}
+                        {% if hasText %}
+                            <div {{ vi_attrs('description') }} class="{{ vi_class('description') }}">{{ copy }}</div>
+                        {% endif %}
+                    {% endblock %}
+                </div>
+            {% endblock %}
+        {% endif %}
+    {% endfor %}
+{% endset %}
+
+{% if cards|trim is not empty %}
+    <div {{ attributes }} class="{{ vi_class('root') }}">
+        {% if itemWidth and slotId %}
+            <style>
+                [data-cms-element-id="{{ slotId }}"] { --vi-feature-items-item-w: {{ itemWidth }}; }
+            </style>
+        {% endif %}
+
+        {% block title %}
+            {% if title is not empty %}
+                <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h2>
+            {% endif %}
+        {% endblock %}
+
+        {% block items %}
+            <twig:ViewsTheme:Grid
+                class="{{ vi_class('items') }}"
+                {{ ...vi_attrs('items').defaults({ columns: 'custom', gap: 'md', role: 'list' }).all() }}
+            >
+                <twig:block name="content">{{ cards }}</twig:block>
+            </twig:ViewsTheme:Grid>
+        {% endblock %}
+    </div>
+{% endif %}

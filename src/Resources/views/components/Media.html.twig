@@ -1,0 +1,19 @@
+{% props
+    media,
+    sizes = { default: '100vw' }, # sw_thumbnails sizes map
+    cva = {},
+%}
+
+{% do vi_define_cva({ root: { base: 'vi-media img-fluid' } }|replace_recursive(cva)) %}
+
+{% if media.url|default('')|trim is not empty %}
+    {% sw_thumbnails 'media-image' with {
+        media: media,
+        autoColumnSizes: false,
+        sizes: sizes,
+        attributes: attributes.defaults({
+            alt: media.translated.alt|default(''),
+            loading: 'lazy',
+        }).all()|merge({ class: vi_class('root') }),
+    } %}
+{% endif %}

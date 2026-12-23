@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { MtButton, MtIcon } from '@shopware-ag/meteor-component-library';
-import { t } from '../../../i18n';
 
 defineProps<{
+    moveUpLabel: string;
+    moveDownLabel: string;
+    removeLabel: string;
     isFirst: boolean;
     isLast: boolean;
 }>();
@@ -15,18 +17,18 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <div class="wf-row wf-pgt-group-actions">
+    <div class="wf-row wf-collapsible-actions">
         <MtButton
             variant="secondary"
             size="x-small"
             square
             :disabled="isFirst"
-            :aria-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.moveUp')"
+            :aria-label="moveUpLabel"
             @click="emit('move-up')"
         >
             <MtIcon
                 name="regular-chevron-up-s"
-                size="var(--wf-group-actions-icon-size, var(--scale-size-10))"
+                size="var(--wf-collapsible-actions-icon-size, var(--scale-size-10))"
             />
         </MtButton>
 
@@ -35,12 +37,12 @@ const emit = defineEmits<{
             size="x-small"
             square
             :disabled="isLast"
-            :aria-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.moveDown')"
+            :aria-label="moveDownLabel"
             @click="emit('move-down')"
         >
             <MtIcon
                 name="regular-chevron-down-s"
-                size="var(--wf-group-actions-icon-size, var(--scale-size-10))"
+                size="var(--wf-collapsible-actions-icon-size, var(--scale-size-10))"
             />
         </MtButton>
 
@@ -48,20 +50,20 @@ const emit = defineEmits<{
             variant="critical"
             size="x-small"
             square
-            :aria-label="t('viewsTheme.sw-cms.elements.productGroupsTab.config.actions.remove')"
+            :aria-label="removeLabel"
             @click="emit('remove')"
         >
             <MtIcon
                 name="regular-trash"
-                size="var(--wf-group-actions-icon-size, var(--scale-size-10))"
+                size="var(--wf-collapsible-actions-icon-size, var(--scale-size-10))"
             />
         </MtButton>
     </div>
 </template>
 
 <style scoped>
-.wf-pgt-group-actions {
-    --wf-row-gap: var(--wf-group-actions-gap, var(--scale-size-8));
+.wf-collapsible-actions {
+    --wf-row-gap: var(--wf-collapsible-actions-gap, var(--scale-size-8));
     flex-shrink: 0;
 }
 </style>
