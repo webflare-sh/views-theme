@@ -1,8 +1,27 @@
 # Newsletter
 
-Public subscribe form for guests and logged-in customers. The [footer](footer.md) mounts it in its newsletter row (`Page:Footer:Newsletter`), which the plugin config `ViewsTheme.config.footerNewsletterActive` turns on or off (default on); compose `<twig:ViewsTheme:Newsletter:Form>` elsewhere where it is needed. The [CMS newsletter](cms.md#form-elements) adds an action selector and optional personal fields.
+Public subscribe form for guests and logged-in customers. The [footer](footer.md) and the [newsletter registration block](#newsletter-registration-block) both mount `Newsletter:Form`. The [core CMS newsletter form](cms.md#form-elements) adds an action selector and optional personal fields.
 
 Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.account.newsletter`). This form does not replace that switch.
+
+## Newsletter registration block
+
+In Shopping Experiences, add **Newsletter registration** from the `commerce` category. The `views-newsletter` block has one `content` slot with the matching element. All fields are optional. An empty configuration shows the full-width subscription form.
+
+| Field | Config key | Default | Behavior |
+|-------|------------|---------|----------|
+| Headline | `title` | `''` | Escaped `<h2>` with no fallback heading |
+| Extended text | `text` | `''` | Rich text from `MtTextEditor`. The canvas shows plain text and the storefront applies `sw_sanitize` |
+| Image | `media` | `null` | Select, replace or remove a public image. Only the media UUID is stored |
+| Image position | `mediaPosition` | `right` | `left` or `right` from `lg`. The selector appears when an image is set |
+
+`NewsletterCmsElementResolver` loads static media IDs into `NewsletterStruct` and tags resolved images with `MediaRoute::buildName()`. Missing, private, spatial and non-image media use the image-free layout. `NewsletterMediaSubscriber` protects references in slot translations during unused-media cleanup.
+
+`Cms:Newsletter` stacks copy, form and image in that order. From `lg`, the [Grid](grid.md) places the image beside the grouped copy and form. Without an image, the copy and form occupy separate columns. `Cms:MediaFrame` uses standard mode and lazy `sw_thumbnails` with translated alt and title.
+
+Nests and override blocks include `intro`, `title`, `text`, `form` and `media`. The `content` nest wraps the copy and form. CVA also exposes `root` and `image`.
+
+`ViewsTheme.config.footerNewsletterActive` controls only the footer row (default on). Each form has its own IDs, captcha, submission and messages. The block inherits the form's default privacy behavior.
 
 ## Ownership
 

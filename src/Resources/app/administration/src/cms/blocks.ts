@@ -35,6 +35,19 @@ const CATEGORIES_OVERVIEW_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg"
   <rect x="240" y="104" width="38" height="6" rx="3" fill="#B3BFCC"/>
 </svg>`;
 
+const NEWSLETTER_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" fill="none">
+  <rect width="320" height="140" rx="6" fill="#F9FAFB"/>
+  <rect x="24" y="32" width="92" height="8" rx="4" fill="#52667A"/>
+  <rect x="24" y="52" width="128" height="5" rx="2.5" fill="#B3BFCC"/>
+  <rect x="24" y="63" width="108" height="5" rx="2.5" fill="#B3BFCC"/>
+  <rect x="24" y="84" width="88" height="22" rx="4" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <rect x="32" y="93" width="44" height="4" rx="2" fill="#D1D9E0"/>
+  <rect x="118" y="84" width="34" height="22" rx="4" fill="#189EFF"/>
+  <rect x="172" y="20" width="124" height="100" rx="4" fill="#E6ECF1"/>
+  <circle cx="248" cy="52" r="8" fill="#B3BFCC"/>
+  <path d="M188 100l32-42 22 28 14-16 24 30Z" fill="#B3BFCC"/>
+</svg>`;
+
 function toSvgDataUrl(svg: string): string {
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -55,6 +68,11 @@ const VIEWS_THEME_BLOCKS = [
         name: 'views-categories-overview',
         label: 'viewsTheme.sw-cms.blocks.categoriesOverview.label',
         previewImage: toSvgDataUrl(CATEGORIES_OVERVIEW_PREVIEW_SVG),
+    },
+    {
+        name: 'views-newsletter',
+        label: 'viewsTheme.sw-cms.blocks.newsletter.label',
+        previewImage: toSvgDataUrl(NEWSLETTER_PREVIEW_SVG),
     },
 ] as const;
 

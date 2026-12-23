@@ -219,6 +219,32 @@
             }
           }
         },
+        "newsletter": {
+          "label": "Newsletter registration",
+          "preview": {
+            "email": "Email address",
+            "submit": "Subscribe"
+          },
+          "config": {
+            "label": {
+              "title": "Headline (optional)",
+              "text": "Extended text",
+              "media": "Image (optional)",
+              "mediaPosition": "Image position"
+            },
+            "positions": {
+              "left": "Left",
+              "right": "Right"
+            },
+            "actions": {
+              "select": "Select image",
+              "replace": "Replace image",
+              "remove": "Remove image"
+            },
+            "invalidImage": "Select a public image.",
+            "unavailable": "The image is unavailable."
+          }
+        },
         "buyBox": {
           "config": {
             "themeOnlyInfo": "These settings are specific to Views Theme (or themes based on it). They have no effect with other storefront themes.",
@@ -233,6 +259,9 @@
         },
         "categoriesOverview": {
           "label": "Categories overview"
+        },
+        "newsletter": {
+          "label": "Newsletter registration"
         }
       },
       "sections": {

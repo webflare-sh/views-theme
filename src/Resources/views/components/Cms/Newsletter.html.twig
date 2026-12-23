@@ -1,0 +1,83 @@
+{% props
+    element,
+    config = element.fieldConfig.elements,
+    title = config.title.value|default('')|trim,
+    text = config.text.value|default(''),
+    media = element.data.media|default(null),
+    mediaPosition = config.mediaPosition.value|default('right') == 'left' ? 'left' : 'right', # left | right
+    cva = {},
+%}
+
+{% set hasText = text|striptags|replace({'&nbsp;': ' ', '&#160;': ' '})|trim is not empty %}
+{% set hasIntro = title is not empty or hasText %}
+{% set hasMedia = media.url|default('') is not empty %}
+{% do vi_define_cva(cva) %}
+{% do vi_define_attrs(['content', 'intro', 'title', 'text', 'form', 'media']) %}
+
+<twig:ViewsTheme:Grid
+    class="{{ vi_class('root', { split: hasMedia or hasIntro }) }}"
+    {{ ...attributes.defaults({ columns: 'custom', gap: 'custom' }).all() }}
+>
+    <twig:block name="content">
+        <div {{ vi_attrs('content') }} class="{{ vi_class('content', { grouped: hasMedia }) }}">
+            {% vi_block intro %}
+                {% if hasIntro %}
+                    <div {{ vi_attrs('intro') }} class="{{ vi_class('intro') }}">
+                        {% vi_block title %}
+                            {% if title is not empty %}
+                                <h2 {{ vi_attrs('title') }} class="{{ vi_class('title') }}">{{ title }}</h2>
+                            {% endif %}
+                        {% endvi_block %}
+
+                        {% vi_block text %}
+                            {% if hasText %}
+                                <div {{ vi_attrs('text') }} class="{{ vi_class('text') }}">{{ text|sw_sanitize }}</div>
+                            {% endif %}
+                        {% endvi_block %}
+                    </div>
+                {% endif %}
+            {% endvi_block %}
+
+            {% vi_block form %}
+                <twig:ViewsTheme:Newsletter:Form
+                    class="{{ vi_class('form') }}"
+                    {{ ...vi_attrs('form') }}
+                />
+            {% endvi_block %}
+        </div>
+
+        {% vi_block media %}
+            {% if hasMedia %}
+                <twig:ViewsTheme:Cms:MediaFrame
+                    class="{{ vi_class('media', { position: mediaPosition }) }}"
+                    {{ ...vi_attrs('media').defaults({
+                        element: element,
+                        mode: 'standard',
+                        alignment: {
+                            horizontalAlign: { value: 'flex-start' },
+                            verticalAlign: { value: 'flex-start' },
+                        },
+                    }).all() }}
+                >
+                    <twig:block name="content">
+                        {% sw_thumbnails 'cms-newsletter-image' with {
+                            media: media,
+                            autoColumnSizes: false,
+                            sizes: {
+                                xs: '100vw', sm: '100vw', md: '100vw',
+                                lg: '50vw', xl: '50vw', xxl: '50vw',
+                                default: null,
+                            },
+                            attributes: {
+                                class: vi_class('image'),
+                                alt: media.translated.alt|default(''),
+                                title: media.translated.title|default(''),
+                                loading: 'lazy',
+                            },
+                        } %}
+                    </twig:block>
+                </twig:ViewsTheme:Cms:MediaFrame>
+            {% endif %}
+        {% endvi_block %}
+    </twig:block>
+</twig:ViewsTheme:Grid>

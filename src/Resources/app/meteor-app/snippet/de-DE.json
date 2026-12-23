@@ -219,6 +219,32 @@
             }
           }
         },
+        "newsletter": {
+          "label": "Newsletter-Anmeldung",
+          "preview": {
+            "email": "E-Mail-Adresse",
+            "submit": "Anmelden"
+          },
+          "config": {
+            "label": {
+              "title": "Überschrift (optional)",
+              "text": "Beschreibungstext",
+              "media": "Bild (optional)",
+              "mediaPosition": "Bildposition"
+            },
+            "positions": {
+              "left": "Links",
+              "right": "Rechts"
+            },
+            "actions": {
+              "select": "Bild auswählen",
+              "replace": "Bild ersetzen",
+              "remove": "Bild entfernen"
+            },
+            "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
+            "unavailable": "Das Bild ist nicht verfügbar."
+          }
+        },
         "buyBox": {
           "config": {
             "themeOnlyInfo": "Diese Einstellungen gelten nur für das Views Theme (oder davon abgeleitete Themes). Bei anderen Storefront-Themes haben sie keine Wirkung.",
@@ -233,6 +259,9 @@
         },
         "categoriesOverview": {
           "label": "Kategorien-Übersicht"
+        },
+        "newsletter": {
+          "label": "Newsletter-Anmeldung"
         }
       },
       "sections": {

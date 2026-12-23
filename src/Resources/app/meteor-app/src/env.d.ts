@@ -8,6 +8,12 @@ declare module '*.vue' {
 declare global {
     namespace EntitySchema {
         interface Entities {
+            media: {
+                id: string;
+                url?: string;
+                mimeType?: string | null;
+                private?: boolean;
+            };
             product_stream: {
                 id: string;
                 name?: string;
