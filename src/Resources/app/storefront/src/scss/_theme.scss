@@ -120,6 +120,12 @@
   --vi-drawer-width: min(420px, 100vw);
 }
 
+.vi-cms-newsletter__media {
+  @include media-breakpoint-up(lg) {
+    --vi-cms-newsletter-media-ar: auto;
+  }
+}
+
 .vi-product-listing {
   @include media-breakpoint-up(xxl) {
     --vi-product-basis: 320px;

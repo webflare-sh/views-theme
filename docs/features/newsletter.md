@@ -6,7 +6,7 @@ Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.acc
 
 ## Newsletter registration block
 
-In Shopping Experiences, add **Newsletter registration** from the `commerce` category. The `views-newsletter` block has one `content` slot with the matching element. All fields are optional. An empty configuration shows the full-width subscription form.
+In Shopping Experiences, add **Newsletter registration** from the `commerce` category. The `views-newsletter` block has one `content` slot with the matching element. All fields are optional. An empty configuration centers the subscription form in a rounded, tinted card.
 
 | Field | Config key | Default | Behavior |
 |-------|------------|---------|----------|
@@ -17,9 +17,15 @@ In Shopping Experiences, add **Newsletter registration** from the `commerce` cat
 
 `NewsletterCmsElementResolver` loads static media IDs into `NewsletterStruct` and tags resolved images with `MediaRoute::buildName()`. Missing, private, spatial and non-image media use the image-free layout. `NewsletterMediaSubscriber` protects references in slot translations during unused-media cleanup.
 
-`Cms:Newsletter` stacks copy, form and image in that order. From `lg`, the [Grid](grid.md) places the image beside the grouped copy and form. Without an image, the copy and form occupy separate columns. `Cms:MediaFrame` uses standard mode and lazy `sw_thumbnails` with translated alt and title.
+`Cms:Newsletter` keeps the copy, form and image in that order in the HTML. The [Grid](grid.md) adapts to the configured content.
 
-Nests and override blocks include `intro`, `title`, `text`, `form` and `media`. The `content` nest wraps the copy and form. CVA also exposes `root` and `image`.
+- **With an image**, the card shows a full-width 16:10 crop above the copy and form below `lg`. From `lg` (1024px), the image fills the selected half of the card. The padded content sets the row height, including any validation messages. `Cms:MediaFrame` uses cover mode with lazy `sw_thumbnails` and translated alt and title.
+- **Without an image**, the card stacks the copy above the form. From `lg`, the two columns are vertically centered.
+- **Without a headline or text**, the form is centered within its available column and capped at 560px.
+
+`Newsletter.css` exposes `--vi-cms-newsletter-tracking`, `--vi-cms-newsletter-text-max-w`, `--vi-cms-newsletter-form-max-w` and `--vi-cms-newsletter-media-ar`. The theme switches the media ratio to `auto` at `lg` so the image can stretch with the row.
+
+Nests and override blocks include `intro`, `title`, `text`, `form` and `media`. The `content` nest wraps the copy and form. CVA also exposes `root`, `image` and `messages`. The `messages` slot uses `d-contents` so an empty alert container takes up no space.
 
 `ViewsTheme.config.footerNewsletterActive` controls only the footer row (default on). Each form has its own IDs, captcha, submission and messages. The block inherits the form's default privacy behavior.
 

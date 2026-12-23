@@ -1,0 +1,32 @@
+.vi-cms-newsletter__title {
+    letter-spacing: var(--vi-cms-newsletter-tracking, -0.5px);
+    text-wrap: balance;
+}
+
+.vi-cms-newsletter__text {
+    max-width: var(--vi-cms-newsletter-text-max-w, 560px);
+
+    & > :is(p, ul, ol) {
+        margin-bottom: var(--spacing-3);
+    }
+
+    & :is(ul, ol) {
+        padding-inline-start: var(--spacing-5);
+    }
+
+    & li + li {
+        margin-top: var(--spacing-2);
+    }
+
+    & > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.vi-cms-newsletter__form--standalone {
+    max-width: var(--vi-cms-newsletter-form-max-w, 560px);
+}
+
+.vi-cms-newsletter__media {
+    aspect-ratio: var(--vi-cms-newsletter-media-ar, 16 / 10);
+}

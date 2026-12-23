@@ -1,19 +1,29 @@
 {
     root: {
-        base: 'vi-cms-newsletter grid-columns-1 gap-6 gap-lg-8 align-items-start',
-        variants: { split: { true: 'grid-columns-lg-2' } },
+        base: 'vi-cms-newsletter grid-columns-1 bg-body-tertiary border rounded-4 overflow-hidden',
+        variants: {
+            split: { true: 'grid-columns-lg-2' },
+            grouped: {
+                true: 'gap-0 align-items-stretch',
+                false: 'gap-8 align-items-center p-6 p-lg-8',
+            },
+        },
     },
     content: {
         base: 'vi-cms-newsletter__content d-flex flex-column gap-6 min-w-0',
-        variants: { grouped: { false: 'd-lg-contents' } },
+        variants: { grouped: { true: 'p-6 p-lg-8 p-xl-9', false: 'd-lg-contents' } },
     },
-    intro: { base: 'vi-cms-newsletter__intro d-flex flex-column gap-2' },
-    title: { base: 'vi-cms-newsletter__title fs-4 fw-semibold mb-0' },
-    text: { base: 'vi-cms-newsletter__text text-muted' },
-    form: { base: 'vi-cms-newsletter__form' },
+    intro: { base: 'vi-cms-newsletter__intro d-flex flex-column gap-3 min-w-0 text-break' },
+    title: { base: 'vi-cms-newsletter__title fs-3 fs-lg-2 fw-semibold lh-sm mb-0' },
+    text: { base: 'vi-cms-newsletter__text text-body-secondary lh-base' },
+    form: {
+        base: 'vi-cms-newsletter__form min-w-0',
+        variants: { standalone: { true: 'vi-cms-newsletter__form--standalone w-100 mx-auto' } },
+    },
+    messages: { base: 'd-contents' },
     media: {
-        base: 'vi-cms-newsletter__media min-w-0',
-        variants: { position: { left: 'order-lg-first' } },
+        base: 'vi-cms-newsletter__media min-w-0 w-100 order-first',
+        variants: { position: { right: 'order-lg-0' } },
     },
-    image: { base: 'vi-cms-newsletter__image d-block w-100 h-auto' },
+    image: { base: 'vi-cms-newsletter__image d-block position-absolute top-0 start-0 w-100 h-100 object-fit-cover' },
 }

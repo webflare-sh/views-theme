@@ -35,7 +35,9 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('data-cms-element-id="slot"', $html);
         self::assertStringContainsString('g-col-md-12', $html);
-        self::assertStringContainsString('vi-cms-newsletter grid-columns-1', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-1', 'bg-body-tertiary', 'border', 'rounded-4', 'overflow-hidden');
+        $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
+        $this->assertClasses($html, 'vi-newsletter-form-messages', 'd-contents');
         self::assertStringNotContainsString('grid-columns-lg-2', $html);
         self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
         self::assertStringNotContainsString('vi-cms-media-frame', $html);
@@ -58,10 +60,12 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         ]);
 
         self::assertStringContainsString('&lt;b&gt;Updates&lt;/b&gt;', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__title', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
         self::assertStringContainsString('<p>Join <strong>today</strong></p>', $html);
         self::assertStringNotContainsString('<img', $html);
-        self::assertStringContainsString('grid-columns-lg-2', $html);
-        self::assertStringContainsString('d-lg-contents', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'align-items-center', 'p-6', 'p-lg-8');
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'd-lg-contents');
+        self::assertStringNotContainsString('vi-cms-newsletter__form--standalone', $html);
         self::assertStringContainsString('contact.privacyNoticeInformation', $html);
         self::assertStringNotContainsString('name="acceptedDataProtection"', $html);
     }
@@ -72,27 +76,31 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
         self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
         self::assertStringNotContainsString('grid-columns-lg-2', $html);
+        self::assertStringContainsString('vi-cms-newsletter__form--standalone', $html);
+    }
+
+    public function testImageWithoutCopyKeepsTheFormCenteredInItsColumn(): void
+    {
+        $html = $this->newsletter(media: $this->image());
+
+        self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'gap-0');
+        $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
     }
 
     public function testImageFollowsTheFormInSourceOrderAndMovesLeftOnlyOnRequest(): void
     {
-        $thumbnail = new MediaThumbnailEntity();
-        $thumbnail->setId('thumbnail');
-        $thumbnail->setWidth(800);
-        $thumbnail->setUrl('/thumbnail.jpg');
-        $media = new MediaEntity();
-        $media->setUrl('/original.jpg');
-        $media->setTranslated(['alt' => 'Flowers', 'title' => 'Spring']);
-        $media->setThumbnails(new MediaThumbnailCollection([$thumbnail]));
-
+        $media = $this->image();
         foreach ([null, 'left', 'right', 'invalid'] as $position) {
             $html = $this->newsletter(['text' => '<p>Updates</p>', 'mediaPosition' => $position], $media);
             self::assertStringNotContainsString('vi-cms-newsletter__title', $html);
-            self::assertStringContainsString('grid-columns-lg-2', $html);
+            $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'gap-0', 'align-items-stretch');
+            $this->assertClasses($html, 'vi-cms-newsletter__content', 'p-6', 'p-lg-8');
             self::assertStringNotContainsString('d-lg-contents', $html);
-            self::assertSame($position === 'left', str_contains($html, 'order-lg-first'));
+            $this->assertClasses($html, 'vi-cms-newsletter__media', 'is-cover', 'order-first');
+            self::assertSame($position !== 'left', str_contains($html, 'order-lg-0'));
             self::assertMatchesRegularExpression('/<p>Updates<\/p>.*<form\b.*<\/form>.*vi-cms-media-frame.*<img/s', $html);
-            self::assertStringContainsString('vi-cms-newsletter__image d-block w-100 h-auto', $html);
+            $this->assertClasses($html, 'vi-cms-newsletter__image', 'position-absolute', 'w-100', 'h-100', 'object-fit-cover');
             self::assertStringContainsString('alt="Flowers" title="Spring" loading="lazy"', $html);
             self::assertStringContainsString('srcset="/thumbnail.jpg 800w"', $html);
             self::assertStringContainsString('(min-width: 1024px) 50vw, (min-width: 768px) 100vw', $html);
@@ -139,6 +147,37 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         ][$key]));
         $twig->addFilter(new TwigFilter('sw_encode_media_url', static fn (MediaEntity $media): string => $media->getUrl()));
         $twig->addFilter(new TwigFilter('sw_encode_url', static fn (string $url): string => $url));
+    }
+
+    private function image(): MediaEntity
+    {
+        $thumbnail = new MediaThumbnailEntity();
+        $thumbnail->setId('thumbnail');
+        $thumbnail->setWidth(800);
+        $thumbnail->setUrl('/thumbnail.jpg');
+        $media = new MediaEntity();
+        $media->setUrl('/original.jpg');
+        $media->setTranslated(['alt' => 'Flowers', 'title' => 'Spring']);
+        $media->setThumbnails(new MediaThumbnailCollection([$thumbnail]));
+
+        return $media;
+    }
+
+    private function assertClasses(string $html, string $selector, string ...$expected): void
+    {
+        preg_match_all('/class="([^"]+)"/', $html, $matches);
+        foreach ($matches[1] as $value) {
+            $classes = explode(' ', $value);
+            if (in_array($selector, $classes, true)) {
+                foreach ($expected as $class) {
+                    self::assertContains($class, $classes, $selector);
+                }
+
+                return;
+            }
+        }
+
+        self::fail('Missing class ' . $selector);
     }
 
     /** @param array<string, string|null> $fields */

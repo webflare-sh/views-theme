@@ -15,7 +15,7 @@
 {% do vi_define_attrs(['content', 'intro', 'title', 'text', 'form', 'media']) %}
 
 <twig:ViewsTheme:Grid
-    class="{{ vi_class('root', { split: hasMedia or hasIntro }) }}"
+    class="{{ vi_class('root', { split: hasMedia or hasIntro, grouped: hasMedia }) }}"
     {{ ...attributes.defaults({ columns: 'custom', gap: 'custom' }).all() }}
 >
     <twig:block name="content">
@@ -40,7 +40,8 @@
 
             {% vi_block form %}
                 <twig:ViewsTheme:Newsletter:Form
-                    class="{{ vi_class('form') }}"
+                    class="{{ vi_class('form', { standalone: not hasIntro }) }}"
+                    messages:class="{{ vi_class('messages') }}"
                     {{ ...vi_attrs('form') }}
                 />
             {% endvi_block %}
@@ -52,11 +53,7 @@
                     class="{{ vi_class('media', { position: mediaPosition }) }}"
                     {{ ...vi_attrs('media').defaults({
                         element: element,
-                        mode: 'standard',
-                        alignment: {
-                            horizontalAlign: { value: 'flex-start' },
-                            verticalAlign: { value: 'flex-start' },
-                        },
+                        mode: 'cover',
                     }).all() }}
                 >
                     <twig:block name="content">
