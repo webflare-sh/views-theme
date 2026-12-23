@@ -38,6 +38,7 @@
     }
 }
 
+.vi-cms-newsletter__title--standalone,
 .vi-cms-newsletter__form--standalone {
     max-width: var(--vi-cms-newsletter-form-max-w, 560px);
 }
@@ -51,7 +52,7 @@
         --vi-cms-newsletter-text-color: #fff;
     }
 
-    & :is(.form-label, .form-required-label, .invalid-feedback, .vi-privacy-note, .vi-privacy-note__title, .vi-privacy-note__text, a) {
+    & :is(.vi-cms-newsletter__title, .form-label, .form-required-label, .invalid-feedback, .vi-privacy-note, .vi-privacy-note__title, .vi-privacy-note__text, a) {
         color: inherit;
     }
 

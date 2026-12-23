@@ -47,6 +47,10 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn', 'btn-light');
         self::assertStringNotContainsString('btn-primary', $html);
         $this->assertClasses($html, 'input-group', 'border-0');
+        self::assertStringNotContainsString('form-label', $html);
+        self::assertDoesNotMatchRegularExpression('/<label[^>]*for="vi-newsletter-\d+-email"/', $html);
+        self::assertStringContainsString('placeholder="newsletter.placeholderMail"', $html);
+        self::assertStringContainsString('aria-label="newsletter.labelMail"', $html);
         $this->assertClasses($html, 'vi-privacy-note__link', 'text-decoration-underline');
         self::assertStringNotContainsString('vi-privacy-note__title', $html);
         self::assertStringNotContainsString('general.privacyTitle', $html);
@@ -64,7 +68,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         self::assertMatchesRegularExpression('/<input[^>]*name="acceptedDataProtection"[^>]* required/', $html);
     }
 
-    public function testCopyUsesEscapedTitleAndSanitizedHtmlBesideTheForm(): void
+    public function testCopyUsesEscapedTitleInFormPanelAndSanitizedHtmlInIntro(): void
     {
         $this->privacyCheckbox = false;
         $html = $this->newsletter([
@@ -75,7 +79,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('&lt;b&gt;Updates&lt;/b&gt;', $html);
         $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-body', 'd-flex', 'flex-column', 'justify-content-center', 'gap-3', 'p-6', 'p-lg-8', 'p-xl-9');
-        $this->assertClasses($html, 'vi-cms-newsletter__title', 'text-body', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
+        $this->assertClasses($html, 'vi-cms-newsletter__title', 'position-relative', 'z-1', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
         $this->assertClasses($html, 'vi-cms-newsletter__text', 'text-body-secondary');
         self::assertStringContainsString('<p>Join <strong>today</strong></p>', $html);
         self::assertStringNotContainsString('<img', $html);
@@ -83,6 +87,25 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         self::assertStringNotContainsString('vi-cms-newsletter__form--standalone', $html);
         self::assertStringContainsString('contact.privacyNoticeInformation', $html);
         self::assertStringNotContainsString('name="acceptedDataProtection"', $html);
+
+        $document = new DOMDocument();
+        $document->loadHTML($html, \LIBXML_NOERROR);
+        $xpath = new DOMXPath($document);
+        $intro = '//div[contains(@class, "vi-cms-newsletter__intro")]';
+        $panel = '//div[contains(@class, "vi-cms-newsletter__panel")]';
+        self::assertCount(0, $xpath->query($intro . '//h2'));
+        self::assertCount(1, $xpath->query($panel . '/h2[contains(@class, "vi-cms-newsletter__title") and following-sibling::div[@data-component="ViewsTheme:Newsletter:Form"]]'));
+    }
+
+    public function testTitleWithoutBodyTextRendersFullWidthFormPanel(): void
+    {
+        $html = $this->newsletter(['title' => 'Stay in the loop']);
+
+        self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
+        self::assertStringNotContainsString('grid-columns-lg-2', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__title', 'vi-cms-newsletter__title--standalone', 'w-100', 'mx-auto');
+        $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
+        self::assertStringContainsString('Stay in the loop', $html);
     }
 
     public function testEmptyEditorMarkupLeavesNoIntro(): void
@@ -137,7 +160,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
     public function testColorsAreScopedToTheSlotFormPanelWhenMediaIsUnavailable(): void
     {
         foreach (['#F87060' => '#000', '#DEF' => '#000', '#102030' => '#fff'] as $background => $text) {
-            $html = $this->newsletter(['title' => 'Updates', 'media' => 'deleted', 'backgroundColor' => $background]);
+            $html = $this->newsletter(['title' => 'Updates', 'text' => '<p>Body</p>', 'media' => 'deleted', 'backgroundColor' => $background]);
 
             $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-lg-2');
             $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-body');

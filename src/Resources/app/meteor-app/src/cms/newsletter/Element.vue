@@ -15,7 +15,7 @@ const excerpt = computed(() => {
 
     return template.content.textContent?.trim();
 });
-const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excerpt.value));
+const hasIntro = computed(() => Boolean(excerpt.value));
 </script>
 
 <template>
@@ -25,8 +25,7 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
 
     <div v-else class="wf-row wf-surface wf-newsletter">
         <div v-if="hasIntro" class="wf-stack wf-newsletter__intro">
-            <h2 v-if="config.title.value.trim()" class="wf-newsletter__title">{{ config.title.value }}</h2>
-            <span v-if="excerpt" class="wf-newsletter__text">{{ excerpt }}</span>
+            <span class="wf-newsletter__text">{{ excerpt }}</span>
         </div>
         <div class="wf-stack wf-newsletter__panel" :class="{ 'wf-newsletter__panel--light': panel.darkText }">
             <div v-if="panel.imageUrl" class="wf-newsletter__background wf-newsletter__photo" aria-hidden="true">
@@ -36,7 +35,7 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
                 <rect width="100%" height="100%" :fill="panel.backgroundColor" />
             </svg>
             <div class="wf-stack wf-newsletter__form" :class="{ 'wf-newsletter__form--standalone': !hasIntro }">
-                <span>{{ t('viewsTheme.sw-cms.elements.newsletter.preview.email') }}</span>
+                <h2 v-if="config.title.value.trim()" class="wf-newsletter__title">{{ config.title.value }}</h2>
                 <div class="wf-row wf-newsletter__controls">
                     <span class="wf-surface wf-newsletter__email"></span>
                     <span class="wf-surface wf-newsletter__submit">{{ t('viewsTheme.sw-cms.elements.newsletter.preview.submit') }}</span>
@@ -147,8 +146,3 @@ const hasIntro = computed(() => Boolean(config.value.title.value.trim() || excer
     color: var(--wf-newsletter-submit-color, var(--color-static-black));
     padding: var(--wf-newsletter-submit-padding, var(--scale-size-8));
 }
-
-.wf-newsletter__privacy {
-    font-size: var(--wf-newsletter-privacy-font-size, var(--font-size-xs));
-}
-</style>
