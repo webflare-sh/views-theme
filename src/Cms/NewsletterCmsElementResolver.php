@@ -48,7 +48,9 @@ class NewsletterCmsElementResolver extends AbstractCmsElementResolver
 
     public function enrich(CmsSlotEntity $slot, ResolverContext $resolverContext, ElementDataCollection $result): void
     {
-        $struct = new NewsletterStruct();
+        $color = $slot->getFieldConfig()->get('backgroundColor');
+        $value = $color?->isStatic() ? $color->getValue() : null;
+        $struct = new NewsletterStruct(\is_string($value) ? $value : null);
         $slot->setData($struct);
 
         $mediaId = $this->readMediaId($slot);

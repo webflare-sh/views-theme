@@ -229,14 +229,12 @@
             "label": {
               "title": "Überschrift (optional)",
               "text": "Beschreibungstext",
-              "media": "Bild (optional)",
-              "mediaPosition": "Bildposition"
+              "media": "Hintergrundbild (optional)",
+              "backgroundColor": "Hintergrundfarbe (optional)"
             },
-            "positions": {
-              "left": "Links",
-              "right": "Rechts"
-            },
+            "backgroundColorHelp": "Gilt, wenn kein Hintergrundbild verfügbar ist. Lass das Feld leer, um die Primärfarbe des Themes zu verwenden.",
             "actions": {
+              "resetColor": "Primärfarbe des Themes verwenden",
               "select": "Bild auswählen",
               "replace": "Bild ersetzen",
               "remove": "Bild entfernen"

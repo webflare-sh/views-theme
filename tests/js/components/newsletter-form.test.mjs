@@ -84,6 +84,29 @@ test('CMS and footer post independently and only a success-only response resets 
     assert.equal(footer.button.disabled, false)
 })
 
+test('validation feedback and retries stay inside the submitting newsletter panel', async () => {
+    const { mount, requests } = page()
+    const violation = { type: 'danger', alert: 'Invalid input' }
+    const cms = mount([violation])
+    const other = mount([success])
+
+    cms.submit()
+    await setImmediate()
+    assert.deepEqual(cms.events, ['response'])
+    assert.deepEqual(cms.alerts, [violation])
+    assert.equal(cms.button.disabled, false)
+
+    cms.form.response = [success]
+    cms.submit()
+    await setImmediate()
+    assert.deepEqual(cms.events, ['response', 'response', 'reset'])
+    assert.deepEqual(cms.alerts, [violation, success])
+    assert.deepEqual(other.alerts, [])
+    assert.deepEqual(other.events, [])
+    assert.equal(requests.length, 2)
+    assert.ok(requests.every(({ body }) => body.form === cms.form))
+})
+
 for (const captcha of ['basic-captcha', 'google-re-captcha-v2', 'google-re-captcha-v3']) {
     test(captcha + ' hands off to the matching form and releases it on destroy', async () => {
         const { mount, requests } = page()

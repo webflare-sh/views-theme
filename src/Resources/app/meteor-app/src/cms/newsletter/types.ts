@@ -11,7 +11,7 @@ export interface NewsletterConfig {
     title: StaticField<string>;
     text: StaticField<string>;
     media: StaticField<string | null> & { entity: { name: 'media' } };
-    mediaPosition: StaticField<'left' | 'right'>;
+    backgroundColor: StaticField<string>;
 }
 
 export interface CmsElementPayload {
@@ -24,7 +24,7 @@ export function getDefaultConfig(): NewsletterConfig {
         title: { source: 'static', value: '' },
         text: { source: 'static', value: '' },
         media: { source: 'static', value: null, entity: { name: 'media' } },
-        mediaPosition: { source: 'static', value: 'right' },
+        backgroundColor: { source: 'static', value: '' },
     };
 }
 
@@ -57,11 +57,22 @@ export function normalizeConfig(raw?: Partial<NewsletterConfig>): NewsletterConf
     if (raw?.media?.source === 'static' && isMediaId(raw.media.value)) {
         config.media.value = raw.media.value;
     }
-    if (raw?.mediaPosition?.value === 'left') {
-        config.mediaPosition.value = 'left';
+    const color = raw?.backgroundColor;
+    if (color?.source === 'static' && typeof color.value === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color.value)) {
+        config.backgroundColor.value = color.value;
     }
 
     return config;
+}
+
+export function prefersDarkText(color: string): boolean {
+    const hex = color.length === 4 ? color.slice(1).replace(/./g, '$&$&') : color.slice(1);
+    const [red, green, blue] = [0, 2, 4].map((offset) => {
+        const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05);
 }
 
 export function getDatasetId(): string {

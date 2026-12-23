@@ -229,14 +229,12 @@
             "label": {
               "title": "Headline (optional)",
               "text": "Extended text",
-              "media": "Image (optional)",
-              "mediaPosition": "Image position"
+              "media": "Background image (optional)",
+              "backgroundColor": "Background color (optional)"
             },
-            "positions": {
-              "left": "Left",
-              "right": "Right"
-            },
+            "backgroundColorHelp": "Used when no background image is available. Leave empty to use the theme’s primary color.",
             "actions": {
+              "resetColor": "Use theme primary color",
               "select": "Select image",
               "replace": "Replace image",
               "remove": "Remove image"

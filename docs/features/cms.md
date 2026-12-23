@@ -120,7 +120,7 @@ The page, all section, and all 40 core block templates are overridden under `vie
 | `element/cms-element-buy-box.html.twig` | `Cms:BuyBox` (theme option "Show product header", variant switch in place). See [Buy container](buy-container.md#cms-buy-box-option) |
 | `element/cms-element-views-categories-overview.html.twig` | `Cms:CategoriesOverview` (ViewsTheme-exclusive Meteor App element, rendered via `cms-block-app-renderer`: linked category cards with image/placeholder in a responsive `Grid`). See [Categories overview](categories-overview.md) |
 | `block/cms-block-views-newsletter.html.twig` | `Cms:Element` for the single `content` slot (`md:12`) |
-| `element/cms-element-views-newsletter.html.twig` | `Cms:Newsletter` combines optional copy and an image with `Newsletter:Form`. See [Newsletter registration](newsletter.md#newsletter-registration-block) |
+| `element/cms-element-views-newsletter.html.twig` | `Cms:Newsletter` stacks copy and the `Newsletter:Form` panel below `lg` and separates them into two columns from `lg`. Without copy the panel stays centered. A decorative photo covers the card, with a slot-scoped color or the theme primary as fallback. See [Newsletter registration](newsletter.md#newsletter-registration-block) |
 
 Block templates `sw_extends` their core template and override the **outer** Twig block only. The inner `block_*_left` / `*_inner` Twig blocks of core are not kept: a `{% block %}` cannot sit inside a `<twig:…>` tag.
 

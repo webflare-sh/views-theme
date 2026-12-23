@@ -6,26 +6,26 @@ Logged-in account opt-in stays [`Account:Newsletter`](account.md) (`frontend.acc
 
 ## Newsletter registration block
 
-In Shopping Experiences, add **Newsletter registration** from the `commerce` category. The `views-newsletter` block has one `content` slot with the matching element. All fields are optional. An empty configuration centers the subscription form in a rounded, tinted card.
+In Shopping Experiences, add **Newsletter registration** from the `commerce` category. The `views-newsletter` block has one `content` slot with the matching element. All fields are optional. An empty configuration centers the subscription form on the theme’s primary color.
 
 | Field | Config key | Default | Behavior |
 |-------|------------|---------|----------|
 | Headline | `title` | `''` | Escaped `<h2>` with no fallback heading |
-| Extended text | `text` | `''` | Rich text from `MtTextEditor`. The canvas shows plain text and the storefront applies `sw_sanitize` |
-| Image | `media` | `null` | Select, replace or remove a public image. Only the media UUID is stored |
-| Image position | `mediaPosition` | `right` | `left` or `right` from `lg`. The selector appears when an image is set |
+| Extended text | `text` | `''` | The canvas shows a plain-text excerpt. Storefront `sw_sanitize` keeps headings, paragraphs, emphasis, links, lists and quotes. It strips editor styles and classes so the copy inherits the card’s contrast color |
+| Background image | `media` | `null` | Select, replace or remove a decorative image. Only the media UUID is stored |
+| Background color | `backgroundColor` | `''` | Choose an opaque color with `MtColorpicker`. Clear it to restore the theme’s primary color. A resolved image takes precedence |
 
-`NewsletterCmsElementResolver` loads static media IDs into `NewsletterStruct` and tags resolved images with `MediaRoute::buildName()`. Missing, private, spatial and non-image media use the image-free layout. `NewsletterMediaSubscriber` protects references in slot translations during unused-media cleanup.
+`Cms:Newsletter` stacks the intro above the form on small screens. From `lg` (1024px), the [Grid](grid.md) places the intro and form in separate, vertically centered columns on every background. With no headline or visible text, the form sits in a single centered column capped at 560px. The form panel uses the theme’s body surface and text colors for the controls, alerts, captcha and privacy note. The content sets the card height as feedback appears.
 
-`Cms:Newsletter` keeps the copy, form and image in that order in the HTML. The [Grid](grid.md) adapts to the configured content.
+`NewsletterCmsElementResolver` loads static media IDs into `NewsletterStruct` and tags resolved images with `MediaRoute::buildName()`. `NewsletterMediaSubscriber` protects references in slot translations during unused-media cleanup.
 
-- **With an image**, the card shows a full-width 16:10 crop above the copy and form below `lg`. From `lg` (1024px), the image fills the selected half of the card. The padded content sets the row height, including any validation messages. `Cms:MediaFrame` uses cover mode with lazy `sw_thumbnails` and translated alt and title.
-- **Without an image**, the card stacks the copy above the form. From `lg`, the two columns are vertically centered.
-- **Without a headline or text**, the form is centered within its available column and capped at 560px.
+- **Photo** — Lazy `sw_thumbnails` with `sizes="100vw"` covers the card behind a dark gradient and white intro. The media layer has `aria-hidden="true"` and the image has empty alt text. Keep essential information in the copy.
+- **Custom color** — Missing, private, spatial and non-image media fall back to the configured color. Both the editor and storefront accept only static `#RGB` or `#RRGGBB` values. They compare black and white contrast ratios using relative luminance. The storefront emits the color pair in a scoped style for the validated CMS slot ID.
+- **Theme default** — Empty or invalid colors fall back to `var(--primary)`. The theme uses an empty Bootstrap variable prefix. Sass derives a contrasting foreground for the primary background and the panel’s primary submit button. If the button and panel have less than 3:1 contrast, the input group gets a darker outline and a divider. The editor uses a Meteor brand color to represent the storefront default.
 
-`Newsletter.css` exposes `--vi-cms-newsletter-tracking`, `--vi-cms-newsletter-text-max-w`, `--vi-cms-newsletter-form-max-w` and `--vi-cms-newsletter-media-ar`. The theme switches the media ratio to `auto` at `lg` so the image can stretch with the row.
+The `--vi-cms-newsletter-` tokens are `bg`, `text-color`, `on-primary`, `scrim`, `tracking`, `text-max-w` and `form-max-w`.
 
-Nests and override blocks include `intro`, `title`, `text`, `form` and `media`. The `content` nest wraps the copy and form. CVA also exposes `root`, `image` and `messages`. The `messages` slot uses `d-contents` so an empty alert container takes up no space.
+Nests and override blocks include `intro`, `title`, `text`, `form` and `media`. The `content` nest targets the Grid. CVA also exposes `root`, `image` and `messages`. The `messages` slot uses `d-contents` so an empty alert container takes up no space.
 
 `ViewsTheme.config.footerNewsletterActive` controls only the footer row (default on). Each form has its own IDs, captcha, submission and messages. The block inherits the form's default privacy behavior.
 

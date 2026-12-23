@@ -5,6 +5,7 @@ import {
     getDefaultConfig,
     isPublicImage,
     normalizeConfig,
+    prefersDarkText,
 } from '../../../src/Resources/app/meteor-app/src/cms/newsletter/types.ts'
 
 const id = 'a'.repeat(32)
@@ -14,7 +15,7 @@ test('newsletter config keeps formatted copy and stores only a static media ID',
     config.title.value = 'Updates'
     config.text.value = '<p>Join <strong>today</strong></p>'
     config.media.value = id
-    config.mediaPosition.value = 'left'
+    config.backgroundColor.value = '#F87060'
     assert.deepEqual(normalizeConfig(config), config)
     assert.deepEqual(normalizeConfig({ media: { ...config.media, url: '/image.jpg' } }).media, config.media)
 
@@ -22,8 +23,32 @@ test('newsletter config keeps formatted copy and stores only a static media ID',
         assert.deepEqual(normalizeConfig({
             media,
             text: { value: '<p>&nbsp;<br></p>' },
-            mediaPosition: { value: 'invalid' },
         }), getDefaultConfig())
+    }
+})
+
+test('only static opaque hex colors survive normalization and clearing restores the theme default', () => {
+    const defaults = getDefaultConfig()
+    assert.deepEqual(defaults.backgroundColor, { source: 'static', value: '' })
+    assert.deepEqual(Object.keys(defaults).sort(), ['backgroundColor', 'media', 'text', 'title'])
+
+    for (const value of ['#AbC', '#123456', '#F87060']) {
+        const backgroundColor = { source: 'static', value }
+        assert.deepEqual(normalizeConfig({ backgroundColor }).backgroundColor, backgroundColor)
+    }
+
+    for (const value of ['', null, 123, ['#abc'], '#fff0', '#12345678', '#abc\n', 'red', '#fff; color:red', '</style>']) {
+        assert.deepEqual(normalizeConfig({ backgroundColor: { source: 'static', value } }), defaults)
+    }
+    assert.deepEqual(normalizeConfig({ backgroundColor: { source: 'mapped', value: '#abc' } }), defaults)
+})
+
+test('newsletter preview chooses the higher contrast text across the luminance crossover', () => {
+    for (const color of ['#fff', '#F87060', '#0F0', '#767676']) {
+        assert.equal(prefersDarkText(color), true, color)
+    }
+    for (const color of ['#000', '#00F', '#757575']) {
+        assert.equal(prefersDarkText(color), false, color)
     }
 })
 

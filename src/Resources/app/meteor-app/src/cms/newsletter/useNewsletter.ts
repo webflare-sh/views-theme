@@ -29,6 +29,9 @@ export function useNewsletter() {
             ...config.value,
             [key]: { ...config.value[key], value },
         });
+        if (next[key].value === config.value[key].value) {
+            return;
+        }
         element.value = { ...element.value, config: next };
         void data.update({ id: datasetId, data: toPlainClone(element.value) });
     }

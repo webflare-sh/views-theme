@@ -11,8 +11,10 @@ use Shopware\Core\Content\Media\Aggregate\MediaThumbnail\MediaThumbnailCollectio
 use Shopware\Core\Content\Media\Aggregate\MediaThumbnail\MediaThumbnailEntity;
 use Shopware\Core\Content\Media\MediaEntity;
 use Shopware\Core\Framework\Adapter\Twig\Extension\NodeExtension;
+use Shopware\Core\Framework\Adapter\Twig\Extension\SwSanitizeTwigFilter;
 use Shopware\Core\Framework\Adapter\Twig\TemplateFinder;
 use Shopware\Core\Framework\Adapter\Twig\TemplateScopeDetector;
+use Shopware\Core\Framework\Util\HtmlSanitizer;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Shopware\Storefront\Framework\Twig\TokenParser\ThumbnailTokenParser;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -35,12 +37,16 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
         self::assertStringContainsString('data-cms-element-id="slot"', $html);
         self::assertStringContainsString('g-col-md-12', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-1', 'bg-body-tertiary', 'border', 'rounded-4', 'overflow-hidden');
+        $this->assertClasses($html, 'vi-cms-newsletter', 'position-relative', 'rounded-4', 'overflow-hidden');
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1');
         $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
+        $this->assertClasses($html, 'vi-cms-newsletter__form', 'vi-newsletter-form', 'bg-body', 'text-body', 'rounded-3', 'shadow-sm');
+        $this->assertClasses($html, 'vi-newsletter-form__submit', 'btn-primary');
         $this->assertClasses($html, 'vi-newsletter-form-messages', 'd-contents');
         self::assertStringNotContainsString('grid-columns-lg-2', $html);
         self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
-        self::assertStringNotContainsString('vi-cms-media-frame', $html);
+        self::assertStringNotContainsString('vi-cms-newsletter__media', $html);
+        self::assertStringNotContainsString('<style>', $html);
         self::assertStringContainsString('data-component="ViewsTheme:Newsletter:Form"', $html);
         self::assertStringContainsString('data-component="ViewsTheme:Form:Handler"', $html);
         self::assertStringContainsString('action="/frontend.form.newsletter.register.handle"', $html);
@@ -55,7 +61,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->privacyCheckbox = false;
         $html = $this->newsletter([
             'title' => '<b>Updates</b>',
-            'text' => '<p>Join <strong>today</strong></p><img src="bad">',
+            'text' => '<p class="text-muted">Join <strong>today</strong></p><img src="bad">',
             'media' => 'deleted',
         ]);
 
@@ -63,8 +69,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $this->assertClasses($html, 'vi-cms-newsletter__title', 'fs-3', 'fs-lg-2', 'fw-semibold', 'lh-sm');
         self::assertStringContainsString('<p>Join <strong>today</strong></p>', $html);
         self::assertStringNotContainsString('<img', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'align-items-center', 'p-6', 'p-lg-8');
-        $this->assertClasses($html, 'vi-cms-newsletter__content', 'd-lg-contents');
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-1', 'grid-columns-lg-2', 'align-items-center');
         self::assertStringNotContainsString('vi-cms-newsletter__form--standalone', $html);
         self::assertStringContainsString('contact.privacyNoticeInformation', $html);
         self::assertStringNotContainsString('name="acceptedDataProtection"', $html);
@@ -79,32 +84,52 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         self::assertStringContainsString('vi-cms-newsletter__form--standalone', $html);
     }
 
-    public function testImageWithoutCopyKeepsTheFormCenteredInItsColumn(): void
+    public function testImageWithoutCopyKeepsTheFormCenteredAcrossTheCard(): void
     {
         $html = $this->newsletter(media: $this->image());
 
         self::assertStringNotContainsString('vi-cms-newsletter__intro', $html);
-        $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'gap-0');
+        self::assertStringNotContainsString('grid-columns-lg-2', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__media', 'position-absolute', 'z-0');
         $this->assertClasses($html, 'vi-cms-newsletter__form--standalone', 'w-100', 'mx-auto');
     }
 
-    public function testImageFollowsTheFormInSourceOrderAndMovesLeftOnlyOnRequest(): void
+    public function testDecorativeBackgroundSpansBothColumnsAndTakesPrecedenceOverColor(): void
     {
-        $media = $this->image();
-        foreach ([null, 'left', 'right', 'invalid'] as $position) {
-            $html = $this->newsletter(['text' => '<p>Updates</p>', 'mediaPosition' => $position], $media);
-            self::assertStringNotContainsString('vi-cms-newsletter__title', $html);
-            $this->assertClasses($html, 'vi-cms-newsletter', 'grid-columns-lg-2', 'gap-0', 'align-items-stretch');
-            $this->assertClasses($html, 'vi-cms-newsletter__content', 'p-6', 'p-lg-8');
-            self::assertStringNotContainsString('d-lg-contents', $html);
-            $this->assertClasses($html, 'vi-cms-newsletter__media', 'is-cover', 'order-first');
-            self::assertSame($position !== 'left', str_contains($html, 'order-lg-0'));
-            self::assertMatchesRegularExpression('/<p>Updates<\/p>.*<form\b.*<\/form>.*vi-cms-media-frame.*<img/s', $html);
-            $this->assertClasses($html, 'vi-cms-newsletter__image', 'position-absolute', 'w-100', 'h-100', 'object-fit-cover');
-            self::assertStringContainsString('alt="Flowers" title="Spring" loading="lazy"', $html);
-            self::assertStringContainsString('srcset="/thumbnail.jpg 800w"', $html);
-            self::assertStringContainsString('(min-width: 1024px) 50vw, (min-width: 768px) 100vw', $html);
+        $html = $this->newsletter(['text' => '<p>Updates</p>', 'backgroundColor' => '#abc'], $this->image());
+
+        self::assertStringNotContainsString('<style>', $html);
+        self::assertStringNotContainsString('vi-cms-newsletter__title', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__media', 'position-absolute', 'z-0', 'pe-none');
+        $this->assertClasses($html, 'vi-cms-newsletter__image', 'w-100', 'h-100', 'object-fit-cover');
+        self::assertMatchesRegularExpression('/vi-cms-newsletter__media[^>]*aria-hidden="true">\s*<img/', $html);
+        self::assertStringContainsString('alt="" loading="lazy"', $html);
+        self::assertStringNotContainsString('title="Spring"', $html);
+        self::assertStringContainsString('srcset="/thumbnail.jpg 800w"', $html);
+        self::assertStringContainsString('sizes="100vw"', $html);
+        $this->assertClasses($html, 'vi-cms-newsletter__content', 'z-1', 'grid-columns-1', 'grid-columns-lg-2');
+        $this->assertClasses($html, 'vi-cms-newsletter__intro', 'text-white');
+        $this->assertClasses($html, 'vi-cms-newsletter__form', 'bg-body', 'text-body');
+        self::assertMatchesRegularExpression('/<p>Updates<\/p>.*<form\b/s', $html);
+    }
+
+    public function testColorsAreScopedToTheSlotWhenMediaIsUnavailable(): void
+    {
+        foreach (['#DEF' => '#000', '#102030' => '#fff'] as $background => $text) {
+            $html = $this->newsletter(['title' => 'Updates', 'media' => 'deleted', 'backgroundColor' => $background]);
+
+            $this->assertClasses($html, 'vi-cms-newsletter__content', 'grid-columns-lg-2');
+            self::assertStringContainsString('[data-cms-element-id="slot"] .vi-cms-newsletter {', $html);
+            self::assertStringContainsString("--vi-cms-newsletter-bg: $background;", $html);
+            self::assertStringContainsString("--vi-cms-newsletter-text-color: $text;", $html);
+            self::assertStringNotContainsString(' style=', $html);
         }
+    }
+
+    public function testInvalidColorsOrSlotIdsNeverEmitStyles(): void
+    {
+        self::assertStringNotContainsString('<style>', $this->newsletter(['backgroundColor' => '#abc; color:red']));
+        self::assertStringNotContainsString('<style>', $this->newsletter(['backgroundColor' => '#abc'], slotId: 'bad slot'));
     }
 
     public function testFooterAndCmsHaveSeparateControlsAndCaptchas(): void
@@ -128,7 +153,9 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
 
     protected function sanitizeFilter(): TwigFilter
     {
-        return new TwigFilter('sw_sanitize', static fn (string $html): string => strip_tags($html, '<p><strong>'), ['is_safe' => ['html']]);
+        $extension = new SwSanitizeTwigFilter(new HtmlSanitizer(cacheEnabled: false));
+
+        return $extension->getFilters()[0];
     }
 
     protected function extendEnvironment(Environment $twig): void
@@ -181,12 +208,16 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
     }
 
     /** @param array<string, string|null> $fields */
-    private function newsletter(array $fields = [], ?MediaEntity $media = null, bool $withFooter = false): string
-    {
-        $data = new NewsletterStruct();
+    private function newsletter(
+        array $fields = [],
+        ?MediaEntity $media = null,
+        bool $withFooter = false,
+        string $slotId = 'slot',
+    ): string {
+        $data = new NewsletterStruct($fields['backgroundColor'] ?? null);
         $data->setMedia($media);
         $slot = new CmsSlotEntity();
-        $slot->setId('slot');
+        $slot->setId($slotId);
         $slot->setType('views-newsletter');
         $slot->setSlot('content');
         $slot->setTranslated(['config' => array_map(static fn ($value) => ['source' => 'static', 'value' => $value], $fields)]);
@@ -196,7 +227,7 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
         $config->method('get')->willReturn(['basicCaptcha' => ['isActive' => true]]);
         $components = [];
         foreach ([
-            'Cms:Element', 'Cms:Newsletter', 'Cms:MediaFrame', 'Grid', 'Page:Footer:Newsletter',
+            'Cms:Element', 'Cms:Newsletter', 'Grid', 'Page:Footer:Newsletter',
             'Newsletter:Form', 'Newsletter:Form:Messages', 'Newsletter:Form:Messages:Sample',
             'Alert', 'Button', 'Form:Handler', 'Form:Input:Group', 'Form:Input', 'Captcha:Basic', 'Privacy:Note',
         ] as $name) {

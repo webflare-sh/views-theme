@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { MtLoader, MtSelect, MtTextEditor, MtTextField } from '@shopware-ag/meteor-component-library';
+import { MtButton, MtLoader, MtTextEditor, MtTextField } from '@shopware-ag/meteor-component-library';
+import MtColorpicker from '@shopware-ag/meteor-component-library/MtColorpicker';
 import { t } from '../../../i18n';
 import { useNewsletter } from '../useNewsletter';
 import MediaField from './MediaField.vue';
 
 const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter();
-const positions = computed(() => [
-    { id: 'left', value: 'left', label: t('viewsTheme.sw-cms.elements.newsletter.config.positions.left') },
-    { id: 'right', value: 'right', label: t('viewsTheme.sw-cms.elements.newsletter.config.positions.right') },
-]);
 </script>
 
 <template>
@@ -39,16 +35,25 @@ const positions = computed(() => [
             @update:media-id="update('media', $event)"
         />
 
-        <MtSelect
-            v-if="config.media.value"
-            :model-value="config.mediaPosition.value"
-            :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.mediaPosition')"
-            :options="positions"
-            :hide-clearable-button="true"
-            :enable-search="false"
-            class="wf-field"
-            @update:model-value="update('mediaPosition', $event === 'left' ? 'left' : 'right')"
-        />
+        <div class="wf-stack wf-newsletter-config__color">
+            <MtColorpicker
+                :model-value="config.backgroundColor.value"
+                :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.backgroundColor')"
+                :help-text="t('viewsTheme.sw-cms.elements.newsletter.config.backgroundColorHelp')"
+                color-output="hex"
+                :alpha="false"
+                class="wf-field"
+                @update:model-value="update('backgroundColor', $event ?? '')"
+            />
+            <MtButton
+                v-if="config.backgroundColor.value"
+                variant="tertiary"
+                size="small"
+                @click="update('backgroundColor', '')"
+            >
+                {{ t('viewsTheme.sw-cms.elements.newsletter.config.actions.resetColor') }}
+            </MtButton>
+        </div>
     </div>
 </template>
 
@@ -57,5 +62,9 @@ const positions = computed(() => [
     --wf-stack-gap: var(--wf-newsletter-config-gap, var(--scale-size-24));
     padding-block: var(--wf-newsletter-config-padding-block, var(--scale-size-8));
     padding-inline: var(--wf-newsletter-config-padding-inline, var(--scale-size-2));
+}
+
+.wf-newsletter-config__color {
+    --wf-stack-gap: var(--wf-newsletter-config-color-gap, var(--scale-size-8));
 }
 </style>
