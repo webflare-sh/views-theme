@@ -297,3 +297,10 @@ final class NewsletterRenderTest extends ComponentRenderTestCase
             $components,
             classComponents: ['ViewsTheme:Captcha' => [
                 'class' => Captcha::class,
+                'factory' => static fn () => new Captcha($config, new SalesChannelContextAccessor(new RequestStack())),
+                'template' => ['Captcha'],
+                'post_mount' => ['postMount'],
+            ]],
+        );
+    }
+}
