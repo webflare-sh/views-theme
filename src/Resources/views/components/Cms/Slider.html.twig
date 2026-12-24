@@ -1,0 +1,78 @@
+{% if items is not empty %}
+    {% do vi_define_cva(cva) %}
+    {% do vi_define_attrs(['carousel', 'item', 'slide']) %}
+    {% set total = items|length %}
+
+    <div {{ attributes }} class="{{ vi_class('root') }}">
+        {% if slotId and (aspectRatio is not empty or maxHeight is not empty or backgroundColors is not empty) %}
+            <style>
+                {%- for viewport, breakpoint in { mobile: null, tablet: 'md', desktop: 'lg' } %}
+                    {%- if aspectRatio[viewport] is defined or maxHeight[viewport] is defined %}
+                        {% if breakpoint %}@media (min-width: {{ theme_config('breakpoint.' ~ breakpoint) }}px) { {% endif %}
+                        [data-cms-element-id="{{ slotId }}"] {
+                            {% if aspectRatio[viewport] is defined %}--vi-cms-slider-aspect-ratio: {{ aspectRatio[viewport] }};{% endif %}
+                            {% if maxHeight[viewport] is defined %}--vi-cms-slider-max-h: {{ maxHeight[viewport] }};{% endif %}
+                        }
+                        {% if breakpoint %}}{% endif %}
+                    {%- endif %}
+                {%- endfor %}
+                {%- for index, color in backgroundColors %}
+                [data-cms-element-id="{{ slotId }}"] [data-vi-cms-slider-slide="{{ index }}"] { --vi-cms-slider-slide-bg: #{{ color|trim('#', 'left')|e('css') }}; }
+                {%- endfor %}
+            </style>
+        {% endif %}
+
+        {% block skip %}
+            {% if total > 1 and skipTarget %}
+                <twig:ViewsTheme:Skip:Target :targetId="skipTarget" snippet="viewsTheme.cms.slider.skip" />
+            {% endif %}
+        {% endblock %}
+
+        {% block carousel %}
+            <twig:ViewsTheme:Carousel
+                class="{{ vi_class('carousel') }}"
+                {{ ...vi_attrs('carousel').defaults({
+                    id: slotId ? 'vi-carousel-' ~ slotId : null,
+                    label: 'viewsTheme.cms.slider.ariaLabel'|trans({ '%total%': total })|striptags,
+                    slides: 1,
+                    gap: 'none',
+                    slideCount: total,
+                    controls: total > 1,
+                    controlPlacement: 'inside',
+                    dots: 'inside',
+                    rewind: true,
+                    autoSlide: autoplay,
+                    autoplayTimeout: autoplayInterval,
+                    mouseDrag: total > 1,
+                    announce: true,
+                }).all() }}
+            >
+                <twig:block name="content">
+                    {% for item in items %}
+                        {% vi_block slide %}
+                            <twig:ViewsTheme:Carousel:Item
+                                class="{{ vi_class('item') }}"
+                                :index="loop.index0"
+                                :total="total"
+                                {{ ...vi_attrs('item').all() }}
+                            >
+                                <twig:ViewsTheme:Cms:Slider:Slide
+                                    class="{{ vi_class('slide') }}"
+                                    {{ ...vi_attrs('slide').defaults({
+                                        slide: item,
+                                        priority: loop.first,
+                                        colorIndex: backgroundColors[loop.index0] is defined ? loop.index0 : null,
+                                    }).all() }}
+                                />
+                            </twig:ViewsTheme:Carousel:Item>
+                        {% endvi_block %}
+                    {% endfor %}
+                </twig:block>
+            </twig:ViewsTheme:Carousel>
+        {% endblock %}
+
+        {% if total > 1 and skipTarget %}
+            <div id="content-after-target-{{ skipTarget }}"></div>
+        {% endif %}
+    </div>
+{% endif %}

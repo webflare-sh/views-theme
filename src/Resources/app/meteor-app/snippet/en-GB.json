@@ -115,14 +115,79 @@
     "sw-cms": {
       "media": {
         "actions": {
-          "select": "Select image",
-          "replace": "Replace image",
+          "upload": "Upload image",
+          "library": "Media library",
           "remove": "Remove image"
         },
+        "empty": "No image selected",
+        "loading": "Loading image…",
+        "dimensions": "{width} × {height} px",
+        "previewFailed": "Preview unavailable",
+        "openFailed": "Could not open the media dialog. Try again.",
         "invalidImage": "Select a public image.",
-        "unavailable": "The image is unavailable."
+        "unavailable": "The selected image is unavailable. Replace it or remove it."
       },
       "elements": {
+        "slider": {
+          "label": "Slider",
+          "empty": "No slides yet.",
+          "count": "1 of {total}",
+          "buttonLabel": "Learn more",
+          "config": {
+            "fallback": "Slide {index}",
+            "viewport": "Viewport",
+            "mobile": "Mobile",
+            "tablet": "Tablet",
+            "desktop": "Desktop",
+            "aspectRatio": "Aspect ratio",
+            "width": "Width",
+            "height": "Height",
+            "maxHeight": "Maximum height (optional)",
+            "autoHeight": "Auto (no height limit)",
+            "noLimit": "No limit",
+            "inherited": "Inherited from {viewport}",
+            "fallbackImage": "Using the {viewport} image",
+            "defaultRatio": "Default ratio",
+            "incompleteRatio": "Enter both values to override the aspect ratio.",
+            "autoplay": "Autoplay",
+            "autoplayInterval": "Autoplay interval",
+            "items": "Slides",
+            "media": "Background image (optional)",
+            "backgroundColor": "Background color (optional)",
+            "backgroundColorHelp": "Used across all viewports when the slide has no image. Leave empty for the default dark background.",
+            "resetColor": "Use default background",
+            "alignment": {
+              "label": "Horizontal alignment",
+              "start": "Start",
+              "center": "Center",
+              "end": "End"
+            },
+            "required": "Enter a title to display this slide. The background image is optional.",
+            "title": "Title",
+            "headingTag": "Heading level",
+            "description": "Description",
+            "linkType": "Link target",
+            "none": "No link",
+            "url": "Custom URL",
+            "invalidUrl": "Enter an HTTP or HTTPS address, a path starting with / or a fragment starting with #.",
+            "category": "Category",
+            "product": "Product",
+            "landing_page": "Landing page",
+            "newTab": "Open in new tab",
+            "linkStyle": "Link presentation",
+            "button": "Button",
+            "full": "Entire slide",
+            "buttonLabel": "Button label",
+            "add": "Add slide",
+            "moveUp": "Move slide up",
+            "moveDown": "Move slide down",
+            "remove": "Remove slide",
+            "unavailable": "The selected target is unavailable.",
+            "loading": "Loading…",
+            "error": "Could not load data.",
+            "retry": "Retry"
+          }
+        },
         "productListing": {
           "config": {
             "filter": {
@@ -287,6 +352,9 @@
         }
       },
       "blocks": {
+        "slider": {
+          "label": "Slider"
+        },
         "featureItems": {
           "label": "Feature items"
         },

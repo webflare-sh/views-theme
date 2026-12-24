@@ -1,5 +1,14 @@
 import type {} from '../../env';
 
+export function imageFileName(url: string): string {
+    const name = url.split(/[?#]/, 1)[0].split('/').at(-1) ?? '';
+    try {
+        return decodeURIComponent(name);
+    } catch {
+        return name;
+    }
+}
+
 export function isMediaId(value: unknown): value is string {
     return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 }

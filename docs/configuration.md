@@ -212,6 +212,8 @@ There is no auto-reload for these files: edit + hard-refresh the storefront. The
 
 In `layout_head_theme_css_vars`, the head stylesheet maps [Carousel slide counts](features/carousel.md#slide-sizing) to `theme_config('breakpoint.' ~ point)` for `sm` through `xxl`, falling back to the [theme breakpoints](conventions/css-classes.md#theme-breakpoints). Each rule targets only tracks with the corresponding `data-vi-carousel-slides-*` attribute. The `md` rule also updates the gap used for column sizing to match `column-gap-md-4`. Keep this block in custom head overrides.
 
+The [Slider](features/slider.md) element sets `--vi-cms-slider-aspect-ratio` per viewport with a `16 / 9` fallback. A positive whole-pixel maximum height sets `--vi-cms-slider-max-h` for that viewport and larger ones until overridden. **Auto** sets it to `none` while preserving the saved pixel value. With Auto off, a blank field inherits the previous setting and defaults to no limit. Slides without a usable image can set a custom background color through `--vi-cms-slider-slide-bg`. Use `carousel:navigation:class` for the [navigation row](features/carousel.md#autoplay) and `carousel:autoplay:class` for the Pause/Play icon button.
+
 The [CMS image slider](features/cms.md) uses [Carousel](features/carousel.md). Configure arrow and dot placement, autoplay and speed on the CMS element. Set `--vi-slider-control-size` to change the button size and outside gutter together. Cover mode accepts a scoped pixel minimum through `--vi-slider-min-h`.
 
 The utility map includes `min-w-0` and `min-h-0` for shrinkable grid and flex children. Control appearance, media fit and static visibility classes live in the component CVA slots. The default button underline offset is 4px.

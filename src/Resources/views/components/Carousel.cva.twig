@@ -9,12 +9,12 @@
             grid: { true: 'vi-carousel--grid d-grid grid-columns-1' },
         },
     },
-    dots: {
-        base: 'vi-carousel__dots z-1',
+    navigation: {
+        base: 'vi-carousel__navigation z-1 d-flex align-items-center justify-content-center gap-2 pe-none',
         variants: {
             placement: {
-                inside: 'vi-carousel__dots--inside align-self-end mb-2',
-                outside: 'vi-carousel__dots--outside py-2',
+                inside: 'vi-carousel__navigation--inside align-self-end mb-2',
+                outside: 'vi-carousel__navigation--outside py-2',
             },
         },
     },
@@ -27,6 +27,8 @@
             },
         },
     },
+    dots: { base: 'vi-carousel__dots' },
+    autoplay: { base: 'vi-carousel__autoplay' },
     control: { base: 'vi-carousel__control' },
     controls: {
         base: 'vi-carousel__controls z-1 d-flex align-items-center justify-content-between pe-none',

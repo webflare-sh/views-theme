@@ -29,7 +29,7 @@ final class CmsMediaSubscriberTest extends TestCase
                     self::stringContains('s.id = t.cms_slot_id AND s.version_id = t.cms_slot_version_id'),
                     self::stringContains('s.type IN (:types)'),
                 ),
-                ['types' => ['views-newsletter', 'views-feature-items']],
+                ['types' => ['views-newsletter', 'views-feature-items', 'views-slider']],
                 ['types' => ArrayParameterType::STRING],
             )
             ->willReturn(new \ArrayIterator([
@@ -60,6 +60,48 @@ final class CmsMediaSubscriberTest extends TestCase
         $subscriber->$handler($event);
 
         self::assertSame([$unused], $event->getUnusedIds());
+    }
+
+    public function testProtectsOnlySliderViewportImagesIncludingIncompleteTranslatedSlides(): void
+    {
+        $mobile = Uuid::randomHex();
+        $tablet = Uuid::randomHex();
+        $desktop = Uuid::randomHex();
+        $unused = Uuid::randomHex();
+        $connection = $this->createMock(Connection::class);
+        $connection->method('iterateAssociative')->willReturn(new \ArrayIterator([
+            $this->row('views-slider', ['items' => ['value' => [
+                ['id' => $unused, 'productId' => $unused, 'media' => ['mobile' => $mobile, 'other' => $unused]],
+                ['media' => ['mobile' => $mobile, 'tablet' => $tablet]],
+                ['media' => ['desktop' => [$unused]]],
+                ['mediaId' => $unused],
+                null,
+            ]]]),
+            $this->row('views-slider', ['items' => ['value' => [['media' => ['desktop' => $desktop]]]]]),
+            $this->row('views-slider', ['items' => ['value' => ['media' => ['mobile' => $unused]]]]),
+            ['type' => 'views-slider', 'config' => '{'],
+        ]));
+        $event = new UnusedMediaSearchEvent([$mobile, $tablet, $desktop, $unused], Context::createDefaultContext());
+
+        (new CmsMediaSubscriber($connection))->removeUsedMedia($event);
+
+        self::assertSame([$unused], $event->getUnusedIds());
+    }
+
+    public function testStopsReadingTranslationsAfterLastCandidateIsProtected(): void
+    {
+        $id = Uuid::randomHex();
+        $rows = function () use ($id): \Generator {
+            yield $this->row('views-slider', ['items' => ['value' => [['media' => ['tablet' => $id]]]]]);
+            self::fail('All candidates already accounted for');
+        };
+        $connection = $this->createMock(Connection::class);
+        $connection->method('iterateAssociative')->willReturn($rows());
+        $event = new UnusedMediaSearchEvent([$id], Context::createDefaultContext());
+
+        (new CmsMediaSubscriber($connection))->removeUsedMedia($event);
+
+        self::assertSame([], $event->getUnusedIds());
     }
 
     public function testSkipsQueryWhenNoCandidatesRemain(): void

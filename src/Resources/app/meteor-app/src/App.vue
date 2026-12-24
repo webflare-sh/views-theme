@@ -33,6 +33,14 @@ import {
 import FeatureItemsElement from './cms/feature-items/Element.vue';
 import FeatureItemsConfig from './cms/feature-items/config/Config.vue';
 import FeatureItemsPreview from './cms/feature-items/Preview.vue';
+import {
+    LOCATION_CONFIG as SLIDER_LOCATION_CONFIG,
+    LOCATION_ELEMENT as SLIDER_LOCATION_ELEMENT,
+    LOCATION_PREVIEW as SLIDER_LOCATION_PREVIEW,
+} from './cms/slider/types';
+import SliderElement from './cms/slider/Element.vue';
+import SliderConfig from './cms/slider/config/Config.vue';
+import SliderPreview from './cms/slider/Preview.vue';
 
 const LOCATION_COMPONENTS: Record<string, Component> = {
     [PGT_LOCATION_ELEMENT]: ProductGroupsTabElement,
@@ -47,6 +55,9 @@ const LOCATION_COMPONENTS: Record<string, Component> = {
     [FEATURE_ITEMS_LOCATION_ELEMENT]: FeatureItemsElement,
     [FEATURE_ITEMS_LOCATION_CONFIG]: FeatureItemsConfig,
     [FEATURE_ITEMS_LOCATION_PREVIEW]: FeatureItemsPreview,
+    [SLIDER_LOCATION_ELEMENT]: SliderElement,
+    [SLIDER_LOCATION_CONFIG]: SliderConfig,
+    [SLIDER_LOCATION_PREVIEW]: SliderPreview,
 };
 
 const activeComponent = computed<Component | null>(() => {

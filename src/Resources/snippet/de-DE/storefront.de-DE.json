@@ -30,9 +30,16 @@
             "dotsAriaLabel": "Galerienavigation"
         },
         "carousel": {
+            "pause": "Diashow pausieren",
+            "play": "Diashow abspielen",
             "slideLabel": "%index% von %total%"
         },
         "cms": {
+            "slider": {
+                "ariaLabel": "Diashow mit %total% Folien",
+                "skip": "Diashow überspringen",
+                "buttonLabel": "Mehr erfahren"
+            },
             "productGroupsTab": {
                 "goToCategory": "Zur Kategorie"
             },

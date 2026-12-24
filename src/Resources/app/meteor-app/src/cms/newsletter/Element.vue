@@ -2,19 +2,13 @@
 import { computed } from 'vue';
 import { MtLoader } from '@shopware-ag/meteor-component-library';
 import { t } from '../../i18n';
+import { richTextExcerpt } from '../shared/richText';
 import { getPanelBackground } from './types';
 import { useNewsletter } from './useNewsletter';
 
 const { config, isLoading, imageUrl } = useNewsletter();
 const panel = computed(() => getPanelBackground(imageUrl.value, config.value.backgroundColor.value));
-const excerpt = computed(() => {
-    const template = document.createElement('template');
-    template.innerHTML = config.value.text.value;
-    template.content.querySelectorAll('script, style').forEach((node) => node.remove());
-    template.content.querySelectorAll('br, p, li').forEach((node) => node.after(' '));
-
-    return template.content.textContent?.trim();
-});
+const excerpt = computed(() => richTextExcerpt(config.value.text.value));
 const hasIntro = computed(() => Boolean(excerpt.value));
 </script>
 
@@ -146,3 +140,4 @@ const hasIntro = computed(() => Boolean(excerpt.value));
     color: var(--wf-newsletter-submit-color, var(--color-static-black));
     padding: var(--wf-newsletter-submit-padding, var(--scale-size-8));
 }
+</style>

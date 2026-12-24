@@ -115,14 +115,79 @@
     "sw-cms": {
       "media": {
         "actions": {
-          "select": "Bild auswählen",
-          "replace": "Bild ersetzen",
+          "upload": "Bild hochladen",
+          "library": "Mediathek",
           "remove": "Bild entfernen"
         },
+        "empty": "Kein Bild ausgewählt",
+        "loading": "Bild wird geladen…",
+        "dimensions": "{width} × {height} px",
+        "previewFailed": "Vorschau nicht verfügbar",
+        "openFailed": "Der Mediendialog konnte nicht geöffnet werden. Versuche es erneut.",
         "invalidImage": "Wähle ein öffentlich zugängliches Bild aus.",
-        "unavailable": "Das Bild ist nicht verfügbar."
+        "unavailable": "Das ausgewählte Bild ist nicht verfügbar. Ersetze oder entferne es."
       },
       "elements": {
+        "slider": {
+          "label": "Slider",
+          "empty": "Noch keine Folien vorhanden.",
+          "count": "1 von {total}",
+          "buttonLabel": "Mehr erfahren",
+          "config": {
+            "fallback": "Folie {index}",
+            "viewport": "Ansicht",
+            "mobile": "Mobil",
+            "tablet": "Tablet",
+            "desktop": "Desktop",
+            "aspectRatio": "Seitenverhältnis",
+            "width": "Breite",
+            "height": "Höhe",
+            "maxHeight": "Maximale Höhe (optional)",
+            "autoHeight": "Automatisch (keine Höhenbegrenzung)",
+            "noLimit": "Unbegrenzt",
+            "inherited": "Übernommen von {viewport}",
+            "fallbackImage": "Bild aus der Ansicht „{viewport}“",
+            "defaultRatio": "Standardverhältnis",
+            "incompleteRatio": "Beide Werte eingeben, um das Seitenverhältnis zu ändern.",
+            "autoplay": "Automatische Wiedergabe",
+            "autoplayInterval": "Wiedergabeintervall",
+            "items": "Folien",
+            "media": "Hintergrundbild (optional)",
+            "backgroundColor": "Hintergrundfarbe (optional)",
+            "backgroundColorHelp": "Gilt für alle Ansichten, wenn die Folie kein Bild hat. Lass das Feld leer, um den dunklen Standardhintergrund zu verwenden.",
+            "resetColor": "Standardhintergrund verwenden",
+            "alignment": {
+              "label": "Horizontale Ausrichtung",
+              "start": "Anfang",
+              "center": "Mitte",
+              "end": "Ende"
+            },
+            "required": "Gib einen Titel ein, damit die Folie angezeigt wird. Das Hintergrundbild ist optional.",
+            "title": "Titel",
+            "headingTag": "Überschriftenebene",
+            "description": "Beschreibung",
+            "linkType": "Linkziel",
+            "none": "Kein Link",
+            "url": "Eigene URL",
+            "invalidUrl": "Gib eine HTTP- oder HTTPS-Adresse, einen Pfad mit / oder einen Anker mit # ein.",
+            "category": "Kategorie",
+            "product": "Produkt",
+            "landing_page": "Landingpage",
+            "newTab": "In neuem Tab öffnen",
+            "linkStyle": "Linkdarstellung",
+            "button": "Button",
+            "full": "Ganze Folie",
+            "buttonLabel": "Button-Beschriftung",
+            "add": "Folie hinzufügen",
+            "moveUp": "Folie nach oben verschieben",
+            "moveDown": "Folie nach unten verschieben",
+            "remove": "Folie entfernen",
+            "unavailable": "Das ausgewählte Ziel ist nicht verfügbar.",
+            "loading": "Wird geladen…",
+            "error": "Daten konnten nicht geladen werden.",
+            "retry": "Erneut versuchen"
+          }
+        },
         "productListing": {
           "config": {
             "filter": {
@@ -287,6 +352,9 @@
         }
       },
       "blocks": {
+        "slider": {
+          "label": "Slider"
+        },
         "featureItems": {
           "label": "Vorteile"
         },

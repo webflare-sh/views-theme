@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { MtButton, MtLoader, MtTextEditor, MtTextField } from '@shopware-ag/meteor-component-library';
-import MtColorpicker from '@shopware-ag/meteor-component-library/MtColorpicker';
+import { MtLoader, MtTextEditor, MtTextField } from '@shopware-ag/meteor-component-library';
 import { t } from '../../../i18n';
 import { useNewsletter } from '../useNewsletter';
+import BackgroundColorField from '../../shared/BackgroundColorField.vue';
 import MediaField from '../../shared/MediaField.vue';
 
 const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter();
@@ -32,29 +32,18 @@ const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter(
             :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.media')"
             :media-id="config.media.value"
             :image-url="imageUrl"
+            :loading="!!config.media.value && !imageUrl && !imageUnavailable"
             :unavailable="imageUnavailable"
             @update:media-id="update('media', $event)"
         />
 
-        <div class="wf-stack wf-newsletter-config__color">
-            <MtColorpicker
-                :model-value="config.backgroundColor.value"
-                :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.backgroundColor')"
-                :help-text="t('viewsTheme.sw-cms.elements.newsletter.config.backgroundColorHelp')"
-                color-output="hex"
-                :alpha="false"
-                class="wf-field"
-                @update:model-value="update('backgroundColor', $event ?? '')"
-            />
-            <MtButton
-                v-if="config.backgroundColor.value"
-                variant="tertiary"
-                size="small"
-                @click="update('backgroundColor', '')"
-            >
-                {{ t('viewsTheme.sw-cms.elements.newsletter.config.actions.resetColor') }}
-            </MtButton>
-        </div>
+        <BackgroundColorField
+            :model-value="config.backgroundColor.value"
+            :label="t('viewsTheme.sw-cms.elements.newsletter.config.label.backgroundColor')"
+            :help-text="t('viewsTheme.sw-cms.elements.newsletter.config.backgroundColorHelp')"
+            :reset-label="t('viewsTheme.sw-cms.elements.newsletter.config.actions.resetColor')"
+            @update:model-value="update('backgroundColor', $event)"
+        />
     </div>
 </template>
 
@@ -63,9 +52,5 @@ const { config, isLoading, imageUrl, imageUnavailable, update } = useNewsletter(
     --wf-stack-gap: var(--wf-newsletter-config-gap, var(--scale-size-24));
     padding-block: var(--wf-newsletter-config-padding-block, var(--scale-size-8));
     padding-inline: var(--wf-newsletter-config-padding-inline, var(--scale-size-2));
-}
-
-.wf-newsletter-config__color {
-    --wf-stack-gap: var(--wf-newsletter-config-color-gap, var(--scale-size-8));
 }
 </style>

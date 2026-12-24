@@ -12,9 +12,9 @@ A new element starts with three blank items. Open an item to edit it. The editor
 | `elMinWidth` | `null` | Minimum grid track width in whole pixels. Leave empty to use the CSS default of `220px` |
 | `items` | Three blank entries | Ordered array of `{ id, title, description, mediaId }` |
 
-An item's `id` identifies the entry across edits. Array position determines display order. The image picker stores only a media UUID or `null`. It shares selection, replacement, removal and validation with [Newsletter registration](newsletter.md#newsletter-registration-block). The move and remove controls are shared with [Product groups tab](product-groups-tab.md).
+An item's `id` identifies the entry across edits. Array position determines display order. The shared [image field](cms.md#image-field) lets editors upload an image or choose one from the media library. It stores only a media UUID or `null`. The move and remove controls are shared with [Product groups tab](product-groups-tab.md).
 
-The editor and canvas use a separate dataset per CMS element ID. Each mounted view batches missing image IDs into a single media search and caches results by ID. The canvas shows plain-text excerpts. The picker and blank starter list use a three-item wireframe. Placeholders and item numbers appear only in the editor.
+The editor and canvas use a separate dataset per CMS element ID. Each mounted view batches missing image IDs into a single media search and caches results by ID. The canvas shows plain-text excerpts of up to 160 characters, like the [Slider](slider.md#editing-slides). The picker and blank starter list use a three-item wireframe. Placeholders and item numbers appear only in the editor.
 
 ## Storefront behavior
 
@@ -22,7 +22,7 @@ The editor and canvas use a separate dataset per CMS element ID. Each mounted vi
 
 Missing, private, spatial, non-image and URL-less media leave the remaining text visible. In `#[PostMount]`, `FeatureItems` keeps entries in order when they have a trimmed title, a nonblank image URL or visible description text. It strips tags and decodes entities for the text check, so `<p>&nbsp;<br></p>` and `&#160;` count as blank. The original HTML of a visible description passes to the item for sanitization. With no items left, the list renders nothing, including the heading and scoped style. [CMS layout](cms.md) then suppresses the empty slot and block.
 
-During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs with matching slot IDs and version IDs. It checks only `views-feature-items` at `items.value[*].mediaId` and `views-newsletter` at `media.value`. PHP extracts references and intersects them with the current cleanup candidates. MySQL and MariaDB use the same query.
+During unused-media cleanup, `CmsMediaSubscriber` reads translated slot configs with matching slot IDs and version IDs. It checks `views-feature-items` at `items.value[*].mediaId`, `views-newsletter` at `media.value` and [Slider](slider.md) at `items.value[*].media.{mobile,tablet,desktop}`. PHP extracts references and intersects them with the current cleanup candidates. MySQL and MariaDB use the same query.
 
 ## Component API
 

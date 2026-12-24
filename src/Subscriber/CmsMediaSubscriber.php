@@ -11,6 +11,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Webflare\ViewsTheme\Cms\CmsMedia;
 use Webflare\ViewsTheme\Cms\FeatureItemsCmsElementResolver;
 use Webflare\ViewsTheme\Cms\NewsletterCmsElementResolver;
+use Webflare\ViewsTheme\Cms\SliderCmsElementResolver;
 
 class CmsMediaSubscriber implements EventSubscriberInterface
 {
@@ -41,7 +42,11 @@ class CmsMediaSubscriber implements EventSubscriberInterface
             INNER JOIN cms_slot s ON s.id = t.cms_slot_id AND s.version_id = t.cms_slot_version_id
             WHERE s.type IN (:types) AND t.config IS NOT NULL
             SQL,
-            ['types' => [NewsletterCmsElementResolver::TYPE, FeatureItemsCmsElementResolver::TYPE]],
+            ['types' => [
+                NewsletterCmsElementResolver::TYPE,
+                FeatureItemsCmsElementResolver::TYPE,
+                SliderCmsElementResolver::TYPE,
+            ]],
             ['types' => ArrayParameterType::STRING],
         );
 
@@ -70,9 +75,17 @@ class CmsMediaSubscriber implements EventSubscriberInterface
             yield $config->media->value ?? null;
         }
 
-        if ($type === FeatureItemsCmsElementResolver::TYPE && \is_array($config->items->value ?? null)) {
-            foreach ($config->items->value as $item) {
+        if (!\is_array($config->items->value ?? null)) {
+            return;
+        }
+
+        foreach ($config->items->value as $item) {
+            if ($type === FeatureItemsCmsElementResolver::TYPE) {
                 yield $item->mediaId ?? null;
+            } elseif ($type === SliderCmsElementResolver::TYPE) {
+                foreach (['mobile', 'tablet', 'desktop'] as $viewport) {
+                    yield $item->media->{$viewport} ?? null;
+                }
             }
         }
     }

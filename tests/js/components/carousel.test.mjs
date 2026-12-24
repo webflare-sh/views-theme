@@ -5,7 +5,7 @@ globalThis.ShopwareComponent = class {}
 const { default: Carousel } =
     await import('../../../src/Resources/views/components/Carousel.js')
 
-function mount(t, options = {}, total = 3) {
+function mount(t, { withDots = true, ...options } = {}, total = 3) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     const motion = Object.assign(new EventTarget(), { matches: false })
     const changes = []
@@ -47,12 +47,12 @@ function mount(t, options = {}, total = 3) {
         dataset: {},
         matches: () => root.paused,
         querySelector: () => status,
-        querySelectorAll: (selector) =>
-            selector.includes(':Item')
-                ? items
-                : selector.includes(':Dot')
-                  ? dots
-                  : [],
+        querySelectorAll(selector) {
+            if (selector.includes(':Item')) return items
+            if (selector.includes(':Dot')) return dots
+            if (selector.includes(':Autoplay')) return [nested, autoplay]
+            return []
+        },
     })
     function element() {
         return Object.assign(new EventTarget(), {
@@ -89,7 +89,15 @@ function mount(t, options = {}, total = 3) {
             'aria-label': String(i + 1),
         }),
     )
-    const dots = items.map(element)
+    const dots = withDots ? items.map(element) : []
+    const nested = Object.assign(element(), { closest: () => ({}) })
+    const autoplay = Object.assign(element(), {
+        hidden: true,
+        'data-component-options': JSON.stringify({
+            pauseLabel: 'Pause slideshow',
+            playLabel: 'Play slideshow',
+        }),
+    })
     const carousel = new Carousel()
     carousel.el = root
     carousel.options = {
@@ -106,6 +114,8 @@ function mount(t, options = {}, total = 3) {
         track,
         status,
         dots,
+        autoplay,
+        nested,
         items,
         changes,
         motion,
@@ -154,6 +164,123 @@ test('autoplay waits for visibility, wraps and stops on destroy', (t) => {
     carousel.destroy()
     tick()
     assert.equal(track.scrollLeft, 0)
+})
+
+test('autoplay works without dots and keeps the icon and action label in sync', (t) => {
+    const { autoplay, track, intersect, tick } = mount(t, {
+        autoSlide: true,
+        withDots: false,
+    })
+    intersect(true)
+    assert.equal(autoplay.hidden, false)
+    assert.equal(autoplay['data-paused'], false)
+    assert.equal(autoplay['aria-label'], 'Pause slideshow')
+
+    autoplay.dispatchEvent(new Event('click'))
+    tick()
+    assert.equal(track.scrollLeft, 0)
+    assert.equal(autoplay['data-paused'], true)
+    assert.equal(autoplay['aria-label'], 'Play slideshow')
+
+    autoplay.dispatchEvent(new Event('click'))
+    tick()
+    assert.equal(track.scrollLeft, 100)
+    assert.equal(autoplay['data-paused'], false)
+    assert.equal(autoplay['aria-label'], 'Pause slideshow')
+})
+
+test('autoplay stays hidden when only one item is discovered', (t) => {
+    const { autoplay } = mount(t, { autoSlide: true, withDots: false }, 1)
+    assert.equal(autoplay.hidden, true)
+})
+
+test('pause survives temporary suspensions and play waits for focus to leave', async (t) => {
+    const { root, track, status, autoplay, nested, intersect, tick, motion } =
+        mount(t, { autoSlide: true })
+    intersect(true)
+    nested.dispatchEvent(new Event('click'))
+    assert.equal(status['aria-live'], 'off')
+    assert.equal(autoplay['aria-label'], 'Pause slideshow')
+    assert.equal(autoplay.hidden, false)
+    autoplay.dispatchEvent(new Event('click'))
+    assert.equal(autoplay['data-paused'], true)
+    assert.equal(autoplay['aria-label'], 'Play slideshow')
+    assert.equal(autoplay.title, 'Play slideshow')
+    assert.equal(status['aria-live'], 'polite')
+
+    intersect(false)
+    intersect(true)
+    motion.matches = true
+    motion.dispatchEvent(new Event('change'))
+    assert.equal(autoplay.hidden, true)
+    assert.equal(autoplay.disabled, true)
+    motion.matches = false
+    motion.dispatchEvent(new Event('change'))
+    assert.equal(autoplay.disabled, false)
+    assert.equal(autoplay.hidden, false)
+    root.dispatchEvent(new Event('mouseleave'))
+    root.dispatchEvent(new Event('pointerdown'))
+    window.dispatchEvent(new Event('pointerup'))
+    document.hidden = true
+    document.dispatchEvent(new Event('visibilitychange'))
+    document.hidden = false
+    document.dispatchEvent(new Event('visibilitychange'))
+    tick()
+    assert.equal(track.scrollLeft, 0)
+
+    root.paused = true
+    root.dispatchEvent(new Event('focusin'))
+    autoplay.dispatchEvent(new Event('click'))
+    assert.equal(autoplay['data-paused'], false)
+    assert.equal(autoplay.title, 'Pause slideshow')
+    tick()
+    assert.equal(status['aria-live'], 'polite')
+    assert.equal(track.scrollLeft, 0)
+    root.paused = false
+    root.dispatchEvent(new Event('focusout'))
+    await Promise.resolve()
+    autoplay.dispatchEvent(new Event('click'))
+    autoplay.dispatchEvent(new Event('click'))
+    tick()
+    assert.equal(status['aria-live'], 'off')
+    assert.equal(track.scrollLeft, 100)
+})
+
+test('autoplay pauses on loss of overflow without restarting on each scroll', (t) => {
+    const { track, status, autoplay, tick, intersect } = mount(t, {
+        autoSlide: true,
+    })
+    intersect(true)
+    track.scrollWidth = track.clientWidth
+    track.resize()
+    tick()
+    assert.equal(autoplay.hidden, true)
+    assert.equal(status['aria-live'], 'polite')
+    track.scrollWidth = 300
+    track.resize()
+    assert.equal(autoplay.hidden, false)
+    t.mock.timers.tick(500)
+    track.dispatchEvent(new Event('scrollend'))
+    t.mock.timers.tick(500)
+    assert.equal(track.scrollLeft, 100)
+})
+
+test('pause settles an animated transition and teardown removes the listener', (t) => {
+    const { carousel, track, autoplay, intersect, tick } = mount(t, {
+        autoSlide: true,
+        speed: 500,
+    })
+    intersect(true)
+    tick()
+    assert.equal(track['data-moving'], true)
+    autoplay.dispatchEvent(new Event('click'))
+    assert.equal(track['data-moving'], undefined)
+    assert.equal(track.scrollLeft, 0)
+    autoplay.dispatchEvent(new Event('click'))
+    carousel.destroy()
+    track.scrollLeft = 100
+    autoplay.dispatchEvent(new Event('click'))
+    assert.equal(track.scrollLeft, 100)
 })
 
 test('motion preference, hidden document, hover, focus and press pause rotation', async (t) => {

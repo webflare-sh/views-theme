@@ -18,11 +18,13 @@
 %}
 
 {% set showDots = slideCount > 1 and dots in ['inside', 'outside'] %}
+{% set showAutoplay = autoSlide and slideCount != 1 %}
+{% set showNavigation = showDots or showAutoplay %}
 {% set placement = controls ? controlPlacement : 'none' %}
 {% set trackId = id ~ '-track' %}
 
 {% do vi_define_cva(cva) %}
-{% do vi_define_attrs(['track', 'controls', 'control', 'dots']) %}
+{% do vi_define_attrs(['track', 'controls', 'control', 'navigation', 'dots', 'autoplay']) %}
 
 {% set counts = slides is mapping ? slides : { base: slides } %}
 {% set slideStyles = [] %}
@@ -58,7 +60,7 @@
             autoHeight: autoHeight,
         }|json_encode,
     }) }}
-    class="{{ vi_class('root', { placement: placement, grid: showDots or placement in ['inside', 'outside'] }) }}"
+    class="{{ vi_class('root', { placement: placement, grid: showNavigation or placement in ['inside', 'outside'] }) }}"
 >
     <div
         {{ vi_attrs('track').without('style').defaults(slideMarkers|merge({
@@ -94,12 +96,27 @@
         {% endblock %}
     {% endif %}
 
-    {% if showDots %}
-        {% block dots %}
-            <twig:ViewsTheme:Carousel:Dots
-                class="{{ vi_class('dots', { placement: dots }) }}"
-                {{ ...vi_attrs('dots').defaults({ total: slideCount, trackId: trackId }).all() }}
-            />
-        {% endblock %}
+    {% if showNavigation %}
+        <div
+            {{ vi_attrs('navigation') }}
+            class="{{ vi_class('navigation', { placement: showDots ? dots : 'outside' }) }}"
+        >
+            {% if showDots %}
+                {% block dots %}
+                    <twig:ViewsTheme:Carousel:Dots
+                        class="{{ vi_class('dots') }}"
+                        {{ ...vi_attrs('dots').defaults({ total: slideCount, trackId: trackId }).all() }}
+                    />
+                {% endblock %}
+            {% endif %}
+            {% if showAutoplay %}
+                {% block autoplay %}
+                    <twig:ViewsTheme:Carousel:Autoplay
+                        class="{{ vi_class('autoplay') }}"
+                        {{ ...vi_attrs('autoplay').defaults({ 'aria-controls': trackId }).all() }}
+                    />
+                {% endblock %}
+            {% endif %}
+        </div>
     {% endif %}
 </div>

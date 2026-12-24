@@ -1,0 +1,39 @@
+.vi-cms-slider-slide {
+    grid-template-rows: minmax(0, 1fr);
+    max-block-size: var(--vi-cms-slider-max-h, none);
+}
+
+.vi-cms-slider-slide[data-vi-cms-slider-slide] {
+    background-color: var(--vi-cms-slider-slide-bg, var(--dark));
+}
+
+.vi-cms-slider-slide::before {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    max-block-size: inherit;
+    aspect-ratio: var(--vi-cms-slider-aspect-ratio, 16 / 9);
+    pointer-events: none;
+}
+
+.vi-cms-slider-slide__scroll {
+    grid-area: 1 / 1;
+}
+
+.vi-cms-slider-slide__description {
+    max-inline-size: var(--vi-cms-slider-slide-description-max-w, 640px);
+
+    & > :last-child {
+        margin-bottom: 0;
+    }
+
+    & :is(h1, h2, h3, h4, h5, h6, a) {
+        color: inherit;
+    }
+
+    & a[href] {
+        position: relative;
+        z-index: 2;
+        text-decoration: underline;
+    }
+}

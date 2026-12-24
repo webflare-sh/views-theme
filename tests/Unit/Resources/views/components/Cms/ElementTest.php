@@ -161,6 +161,7 @@ final class ElementTest extends ComponentRenderTestCase
         self::assertStringContainsString('aria-controls="vi-carousel-slot-track"', $html);
         self::assertTrue($options['mouseDrag']);
         self::assertTrue($options['autoSlide']);
+        self::assertSame(1, substr_count($html, 'data-component="ViewsTheme:Carousel:Autoplay"'));
         self::assertStringContainsString('aria-live="off"', $html);
         self::assertStringContainsString('href="/go"', $html);
         self::assertStringContainsString('rel="noopener"', $html);
@@ -180,6 +181,7 @@ final class ElementTest extends ComponentRenderTestCase
         ], ['sliderItems' => [['media' => self::MEDIA]]]);
 
         self::assertStringNotContainsString('ViewsTheme:Carousel:Control', $html);
+        self::assertStringNotContainsString('ViewsTheme:Carousel:Autoplay', $html);
         self::assertStringNotContainsString('ViewsTheme:Carousel:Dot', $html);
         self::assertStringNotContainsString('--vi-slider-min-h', $html);
         self::assertStringContainsString('alt="Alt"', $html);
@@ -201,7 +203,7 @@ final class ElementTest extends ComponentRenderTestCase
                     self::assertStringNotContainsString('layout=', $html);
                     self::assertTrue($options['keyboard']);
                     self::assertStringContainsString('aria-live="polite"', $html);
-                    self::assertSame($dots === 'inside', str_contains($html, 'vi-carousel__dots--inside'));
+                    self::assertSame($dots === 'inside', str_contains($html, 'vi-carousel__navigation--inside'));
                     self::assertSame($arrows === 'inside', str_contains($html, 'vi-carousel--inside'));
                     self::assertSame($mode === 'standard', $options['autoHeight']);
                     self::assertSame($mode === 'cover', str_contains($html, '--vi-slider-min-h: 180px'));
@@ -209,7 +211,7 @@ final class ElementTest extends ComponentRenderTestCase
                     self::assertSame($arrows !== 'none', str_contains($html, 'ViewsTheme:Carousel:Control'));
                     self::assertSame($arrows === 'outside', str_contains($html, 'vi-carousel--outside'));
                     self::assertSame($dots !== 'none', str_contains($html, 'ViewsTheme:Carousel:Dot'));
-                    self::assertSame($dots === 'outside', str_contains($html, 'vi-carousel__dots--outside'));
+                    self::assertSame($dots === 'outside', str_contains($html, 'vi-carousel__navigation--outside'));
                 }
             }
         }
@@ -312,7 +314,7 @@ final class ElementTest extends ComponentRenderTestCase
             'ViewsTheme:Carousel' => ['Carousel'],
             'ViewsTheme:Control' => ['Control'],
         ];
-        foreach (['Control', 'Item', 'Dots', 'Dot'] as $name) {
+        foreach (['Control', 'Item', 'Dots', 'Dot', 'Autoplay'] as $name) {
             $components['ViewsTheme:Carousel:' . $name] = ['Carousel', $name];
         }
         foreach (['Element', 'Aligned', 'Text', 'Html', 'CategoryName', 'ProductName', 'CategoryNavigation', 'ProductBox', 'ProductListing', 'WishlistListing', 'Image', 'ManufacturerLogo', 'MediaFrame', 'ImageSlider', 'Video', 'YouTubeVideo', 'VimeoVideo', 'EmbeddedVideo'] as $name) {

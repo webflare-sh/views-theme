@@ -64,6 +64,19 @@ const FEATURE_ITEMS_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewB
   <use href="#item" x="200"/>
 </svg>`;
 
+const SLIDER_PREVIEW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" fill="none">
+  <rect width="320" height="120" rx="6" fill="#526F91"/>
+  <circle cx="266" cy="27" r="13" fill="#7898B9"/>
+  <path d="M124 120L208 28L254 82L280 55L320 96V120Z" fill="#3C5777"/>
+  <path d="M22 54l-6 6 6 6M298 54l6 6-6 6" stroke="white" stroke-width="2"/>
+  <rect x="44" y="32" width="100" height="10" rx="5" fill="white"/>
+  <rect x="44" y="54" width="132" height="5" rx="2.5" fill="#D1D9E0"/>
+  <rect x="44" y="72" width="64" height="18" rx="4" fill="#189EFF"/>
+  <circle cx="148" cy="130" r="3" fill="#189EFF"/>
+  <circle cx="160" cy="130" r="3" fill="#B3BFCC"/>
+  <circle cx="172" cy="130" r="3" fill="#B3BFCC"/>
+</svg>`;
+
 function toSvgDataUrl(svg: string): string {
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -94,6 +107,11 @@ const VIEWS_THEME_BLOCKS = [
         name: 'views-feature-items',
         label: 'viewsTheme.sw-cms.blocks.featureItems.label',
         previewImage: toSvgDataUrl(FEATURE_ITEMS_PREVIEW_SVG),
+    },
+    {
+        name: 'views-slider',
+        label: 'viewsTheme.sw-cms.blocks.slider.label',
+        previewImage: toSvgDataUrl(SLIDER_PREVIEW_SVG),
     },
 ] as const;
 
